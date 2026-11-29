@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -27,6 +27,8 @@ out.mkdir(parents=True,exist_ok=True)
 rows=dict(l.split('\t',1) for l in Path('scripts/voice-lines.tsv').read_text().splitlines())
 if args.lesson in ('hand','hand-polish'):
     rows.update(l.split('\t',1) for l in Path('scripts/hand-voice-lines.tsv').read_text().splitlines())
+if args.lesson=='bird':
+    rows.update(l.split('\t',1) for l in Path('scripts/bird-voice-lines.tsv').read_text().splitlines())
 styles={
  'mu':'清楚读完整句子，第一声与第二遍之间自然停顿，字音清晰，语速稍慢，避免重复稿子以外的内容。',
  'match':'亮一些，像夸孩子找对了，非常短，笑意自然。',
@@ -122,3 +124,12 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
     if args.lesson in ('all','ear','ear-guide'):
         torch.manual_seed(31024)
         render_group(tmp,('ear-guide',),[default],tokens=240)
+
+    if args.lesson=='bird':
+        torch.manual_seed(31024)
+        render_group(tmp,('niao',),[default+'普通话第三声“小鸟”的鸟，读清楚稿子的三处“鸟”，轻松停顿。'],
+                     tokens=200,temperature=.52,min_seconds=2.5)
+        torch.manual_seed(24051)
+        render_group(tmp,('xiaoniao','niaodan','niaowo'),[default]*3,tokens=160)
+        torch.manual_seed(39127)
+        render_group(tmp,('bird-sentence','bird-learn','bird-win'),[default]*3,tokens=200)
