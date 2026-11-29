@@ -3,7 +3,8 @@
   'use strict';
   const stages=['learn','know','read','quiz','write'];
   const names=['学','认','读','练','写'];
-  const labels=['看照片找人','认识「目」','开口读一读','码头找字','动手写一写'];
+  const stageLabel=(l,i)=>[l.id===15?'听唱片':l.id===14?'看照片找人':l.activity,
+    '认识「'+l.han+'」','开口读一读',({14:'码头找字',15:'机器人找字',18:'小火车找字'})[l.id]||'果汁机找字','动手写一写'][i];
   let words=[
     {word:'目',pinyin:'mù',sound:'mu',meaning:'「目」就是眼睛。'},
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
@@ -118,6 +119,15 @@
     if(id===muLesson.id)return {high:Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0)),
       done:load('wordharbor.finished',false)===true,started:Number(load('wordharbor.progress',0))>0||load('wordharbor.finished',false)===true};
     return {high:0,done:false,started:false};
+  }
+  function entryScene(target,progress){
+    if(!progress.done&&progress.started)return stages[progress.high];
+    return target===earLesson?'intro':'learn';
+  }
+  function openLesson(target){
+    const startScene=entryScene(target,readProgress(target.id));
+    activate(target);
+    sceneTo(startScene);
   }
   let highest=0, finished=false, started=false, muted=load('wordharbor.muted',false)===true;
   function persist(){
@@ -327,7 +337,7 @@
     if(scene==='intro')return '<header class="top"><button id="home" class="bubble icon" aria-label="回到地图">‹</button></header>';
     if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
-      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${isEar()?['听唱片','认识「耳」',labels[2],'机器人找字',labels[4]][i]:isBird()?['啄木鸟找虫','认识「鸟」',labels[2],'小火车找字',labels[4]][i]:isHand()?['节奏挑战','认识「手」',labels[2],'果汁机找字',labels[4]][i]:isDown()?['沿藤蔓下来','认识「下」',labels[2],'果汁机找字',labels[4]][i]:labels[i]}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
+      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
   }
   function sceneTo(s,sound){
@@ -353,9 +363,13 @@
   function map(){
     const mapOffset=mapPages[mapPage];
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=nextMapLesson();
-    const label=total===lessonIds.length?'再玩一次':next.id===14?(readProgress(14).started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
+    const progress=readProgress(next.id);
+    const label=total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
+    const activity=total===lessonIds.length?'选一个学过的字，再练一次。':
+      entryScene(next,progress)===stages[progress.high]&&progress.high>0?
+        '继续「'+next.han+'」：'+stageLabel(next,progress.high):'下一关：'+next.activity;
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / 50</span><h1>字趣港湾</h1>
-      <p id="map-activity">${total===lessonIds.length?'选一个学过的字，再练一次。':'下一关：'+next.activity}</p>
+      <p id="map-activity">${activity}</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
       <button id="start" class="pill mainbtn">${label}</button></section>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${mapOffset+7}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapOffset>=43?'disabled':''}>›</button></div>
@@ -652,11 +666,8 @@
     if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted){stopAudio();stopNotes();}b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
-    if(b.dataset.lesson){activate(lessons[b.dataset.lesson]);sceneTo(isEar()?'intro':'learn');return;}
-    if(b.id==='start'){
-      activate(nextMapLesson());
-      sceneTo(isEar()&&highest===0?'intro':finished?'learn':stages[highest]);return;
-    }
+    if(b.dataset.lesson){openLesson(lessons[b.dataset.lesson]);return;}
+    if(b.id==='start'){openLesson(nextMapLesson());return;}
     if(isDown()&&scene==='learn'&&b.dataset.vineFood!==undefined){advanceVine(Number(b.dataset.vineFood));return;}
     if(isDown()&&scene==='learn'&&b.hasAttribute('data-down-next')){sceneTo('know');return;}
     if(isDown()&&scene==='know'&&b.hasAttribute('data-down-vine')){squirrelStarted=true;runKnow(0);return;}
