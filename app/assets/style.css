@@ -54,8 +54,8 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 .maptrack i{position:relative;width:15%;height:31%;border-radius:42% 42% 14% 14%;background:#7aacee;box-shadow:inset 0 .85em 1em #ffffff70,0 .45em #4e81b470;transform:translateY(-20%)}
 .maptrack i:nth-child(2n){background:#aa93e6}.maptrack i:nth-child(5){background:#ed9ed4}.maptrack i:nth-child(6){background:#ed8993}.maptrack i:nth-child(7){background:#e9a4ac}
 .maptrack i:nth-child(2){height:35%}.maptrack i:nth-child(3){height:41%}.maptrack i:nth-child(4){height:52%}.maptrack i:nth-child(5){height:68%}.maptrack i:nth-child(6){height:84%}.maptrack i:nth-child(7){height:96%}
-.maptrack span{position:absolute;bottom:70%;left:26%;width:45%;height:calc(var(--u)*7);display:flex;align-items:center;justify-content:center;border-radius:48% 48% 55% 55%;font-style:normal;color:#1b5e8a;background:radial-gradient(circle at 33% 25%,#e9ffff,#70c3eb 70%,#5aa6d9);box-shadow:0 0 .6em #ecffee79;font-size:calc(var(--u)*2.5)}
-.maptrack .maptrack-3 span{background:radial-gradient(circle at 37% 20%,#fff7a8,#f8cd60 70%,#dc982c);color:#9b5729;animation:glow-lesson 2.3s ease-in-out infinite}
+.maptrack span,.maptrack button{position:absolute;bottom:70%;left:26%;width:45%;height:calc(var(--u)*7);display:flex;align-items:center;justify-content:center;border-radius:48% 48% 55% 55%;font-style:normal;color:#1b5e8a;background:radial-gradient(circle at 33% 25%,#e9ffff,#70c3eb 70%,#5aa6d9);box-shadow:0 0 .6em #ecffee79;font-size:calc(var(--u)*2.5)}
+.maptrack .maptrack-3 button{pointer-events:auto;background:radial-gradient(circle at 37% 20%,#fff7a8,#f8cd60 70%,#dc982c);color:#9b5729;animation:glow-lesson 2.3s ease-in-out infinite}
 .mapmic{right:36%;top:49%;width:19%;z-index:3}.mapmoss{right:23%;top:34%;width:18%;z-index:2}.mapbead{top:0;left:9%;right:auto;width:12%;transform-origin:52% 0;animation:swing-rig 3.8s ease-in-out infinite}
 .islandStep{display:none}
 .teachboard{left:4.4%;top:16%;width:29%;height:65%;border-radius:12% 12% 6% 6%;box-shadow:0 .9em #90604567,inset 0 .7em #f9c45c;z-index:2;animation:poster-in .48s ease-out both}

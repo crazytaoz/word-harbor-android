@@ -118,6 +118,8 @@ const {pathToFileURL} = require('node:url');
       const card=await page.getByRole('button',{name:'再玩一次'}).boundingBox();
       assert(card.x>=0&&card.y>=0&&card.x+card.width<=viewport.width&&card.y+card.height<=viewport.height);
     }
+    await page.getByRole('button',{name:'打开目字关卡'}).click();
+    assert.equal(await scene(),'learn');
     console.log('PASS: all five stages, offline audio, three questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -94,8 +94,8 @@
       <p>跟着伙伴逛字趣小镇</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
       <button id="start" class="pill mainbtn">${finished?'再玩一次':highest?'继续学习':'出发认字'}</button></section>
-      <div class="maptrack" aria-hidden="true">${['人','个','上','目','耳','下','手'].map((han,i)=>
-        `<i class="maptrack-${i}"><span>${han}</span></i>`).join('')}</div>
+      <div class="maptrack">${['人','个','上','目','耳','下','手'].map((han,i)=>
+        `<i class="maptrack-${i}">${i===3?'<button id="lesson-marker" aria-label="打开目字关卡">目</button>':'<span aria-hidden="true">'+han+'</span>'}</i>`).join('')}</div>
       <div class="maptoys">${Art.mascot('dog','mapmic')}${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
       <div class="islandStep"><span>目</span><small>眼睛的秘密</small></div>`;
   }
@@ -169,7 +169,7 @@
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted)stopAudio();b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
-    if(b.id==='start'){sceneTo(finished?'learn':stages[highest]);return;}
+    if(b.id==='start'||b.id==='lesson-marker'){sceneTo(finished?'learn':stages[highest]);return;}
     if(b.dataset.stage!==undefined){sceneTo(stages[Number(b.dataset.stage)]);return;}
     if(b.dataset.say){say(b.dataset.say);return;}
     if(b.dataset.word!==undefined){flash=Number(b.dataset.word);render();say(words[flash].sound);return;}
