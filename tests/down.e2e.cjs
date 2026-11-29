@@ -93,8 +93,10 @@ const path=require('node:path');
     assert.equal(await p.locator('.down-finish-board .ink').count(),3);
     await p.waitForFunction(()=>endedCues.some(e=>e[0]==='win'&&e[1]==='down-win.mp3'));
     await shot('08-celebration');
-    assert.deepEqual(await p.evaluate(()=>[14,15,16].map(id=>JSON.parse(localStorage.getItem('wordharbor.lesson.'+id)))),
+    const progress=await p.evaluate(()=>[14,15,16].map(id=>JSON.parse(localStorage.getItem('wordharbor.lesson.'+id))));
+    assert.deepEqual(progress.map(({high,done})=>({high,done})),
       [{high:4,done:true},{high:4,done:true},{high:4,done:true}]);
+    assert.equal(progress[2].started,true);
     await p.reload();
     assert.equal(await p.locator('[data-lesson="16"].passed').count(),1);
     assert.deepEqual(requests,[]);

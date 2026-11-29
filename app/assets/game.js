@@ -68,7 +68,11 @@
   const following=id=>lessons[lessonIds.find(x=>x>id)];
   const nextMapLesson=()=>lessons[lessonIds.find(id=>!readProgress(id).done)||lessonIds[0]];
   const mapPages=[0,5,10,15,20,25,30,35,40,43];
-  let lesson=muLesson, mapPage=2;
+  let lesson=muLesson, mapPage=2, walkFrom=null;
+  function showTargetPage(id){
+    const i=mapPages.findIndex(offset=>id>offset&&id<=offset+7);
+    if(i>=0)mapPage=i;
+  }
   const isEar=()=>lesson===earLesson;
   const isDown=()=>lesson===downLesson;
   let vineRunner=0,vineStep=0,vineBusy=false,vineFound=false,squirrelStarted=false;
@@ -81,30 +85,32 @@
   const progressKey=(id)=>'wordharbor.lesson.'+id;
   function readProgress(id){
     const p=load(progressKey(id),null);
-    if(p&&typeof p==='object')return {high:Math.max(0,Math.min(4,Number(p.high)||0)),done:p.done===true};
+    if(p&&typeof p==='object')return {high:Math.max(0,Math.min(4,Number(p.high)||0)),done:p.done===true,started:p.started===true||p.high>0||p.done===true};
     if(id===muLesson.id)return {high:Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0)),
-      done:load('wordharbor.finished',false)===true};
-    return {high:0,done:false};
+      done:load('wordharbor.finished',false)===true,started:Number(load('wordharbor.progress',0))>0||load('wordharbor.finished',false)===true};
+    return {high:0,done:false,started:false};
   }
-  let highest=0, finished=false, muted=load('wordharbor.muted',false)===true;
+  let highest=0, finished=false, started=false, muted=load('wordharbor.muted',false)===true;
   function persist(){
-    save(progressKey(lesson.id),{high:highest,done:finished});
+    save(progressKey(lesson.id),{high:highest,done:finished,started});
     if(lesson===muLesson){save('wordharbor.progress',highest);if(finished)save('wordharbor.finished',true);}
   }
   function activate(l){
     lesson=l;
     words=l.words;readWords=l.readWords||l.words;quiz=l.quiz;knowSounds=l.knowSounds;strokes=l.strokes;strokeNames=l.strokeNames;
-    const p=readProgress(l.id);highest=p.high;finished=p.done;
+    const p=readProgress(l.id);highest=p.high;finished=p.done;started=p.started;
     if(l===muLesson)persist();
   }
   activate(muLesson);
+  showTargetPage(nextMapLesson().id);
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
   let currentVoice=null, stageTask=null, gfx=0, readPrompt=false, recordActive=-1, heard=[], recordTimer=null;
   const notes=new Set();
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
-  const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught','er','erduo','yueer','ear-sentence','ear-win','xia','xiamian','xiaqu','xialai','down-sentence','down-learn','down-win'];
+  const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught','er','erduo','yueer','ear-sentence','ear-win','xia','xiamian','xiaqu','xialai','down-sentence','down-learn','down-win','ear-guide'];
   const voice=new Map();
-  let nativePaused=false, replayStageVoice=null;
+  let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
+  const readWindow=4000, ringLength=2*Math.PI*43;
   const inBackground=()=>nativePaused||document.hidden;
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
@@ -154,7 +160,7 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();};
+  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();};
   function scheduleNote(osc,gain,start,end){
     function release(){
       osc.onended=null;
@@ -227,6 +233,11 @@
       currentVoice=null;
       if(interrupted){interrupted.audio.pause();shell.classList.remove('speaking');}
       stopNotes();
+      if(scene==='read'&&readBusy&&!readSuccess){
+        stopReadTimer();
+        readBusy=false;
+        playReadPrompt();
+      }
     }else if(replayStageVoice&&!stageTask)replayStageVoice();
   }
 
@@ -244,9 +255,12 @@
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
   }
   function sceneTo(s,sound){
+    if(s==='map'&&scene!=='map'){
+      walkFrom=lesson.id;showTargetPage(nextMapLesson().id);
+    }
     clear(); stopAudio(); scene=s;
     const index=stages.indexOf(s);
-    if(index>=0){highest=Math.max(highest,index);persist();}
+    if(index>=0||s==='intro'){started=true;highest=Math.max(highest,index);persist();}
     if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
     if(s==='know'){flash=0;shown=0;squirrelStarted=false;}
     if(s==='read'){read=0;readBusy=false;readSuccess=false;readPrompt=true;}
@@ -256,7 +270,7 @@
     if(s==='intro')afterVoice(lesson.sound,1750,7000,()=>sceneTo('learn',null));
     else if(sound)say(sound);
     else if(s==='learn'&&isDown())say('down-learn');
-    else if(s==='learn'&&!isEar())say('learn1');
+    else if(s==='learn')say(isEar()?'ear-guide':'learn1');
     else if(s==='know'&&!isDown())runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
     else if(s==='quiz'&&(isEar()||isDown()))say(quiz[0].sound);
@@ -264,20 +278,41 @@
   function map(){
     const mapOffset=mapPages[mapPage];
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=nextMapLesson();
-    const label=total===lessonIds.length?'再玩一次':next.id===14?(readProgress(14).high?'继续学习':'出发认字'):'继续学「'+next.han+'」';
+    const label=total===lessonIds.length?'再玩一次':next.id===14?(readProgress(14).started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / 50</span><h1>字趣港湾</h1>
       <p>跟着伙伴逛字趣小镇</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
       <button id="start" class="pill mainbtn">${label}</button></section>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${mapOffset+7}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapOffset>=43?'disabled':''}>›</button></div>
       <div class="maptrack">${Curriculum.slice(mapOffset,mapOffset+7).map((han,i)=>{
-        const id=mapOffset+i+1, playable=lessons[id], passed=playable&&readProgress(id).done;
-        return '<i class="maptrack-'+i+'" style="--stone:'+i+'">'+(playable?
-          '<button data-lesson="'+id+'" '+(id===14?'id="lesson-marker" ':'')+'class="map-gem'+(passed?' passed':'')+'" aria-label="打开'+han+'字关卡">'+han+(passed?'<small aria-hidden="true">★</small>':'')+'</button>':
-          '<span title="'+(han?'尚未开放':'暂无源视频')+'" aria-label="'+(han||'缺集')+'">'+(han||'…')+'</span>')+'</i>';
+        const id=mapOffset+i+1, playable=lessons[id], p=readProgress(id);
+        const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
+        const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
+        const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
+        return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
+          '<button data-lesson="'+id+'" '+(id===14?'id="lesson-marker" ':'')+'class="map-gem '+state+(id===next.id?' map-target':'')+'" aria-label="打开'+han+'字关卡" aria-describedby="map-status-'+id+'">'+han+chip+'</button>':
+          '<span title="'+(han?'尚未开放':'暂无源视频')+'" aria-label="'+(han||'缺集')+'">'+(han||'…')+chip+'</span>')+'</i>';
       }).join('')}</div>
-      <div class="maptoys">${Art.mascot('dog','mapmic')}${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
+      <div class="maptoys">${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
+      <div class="map-walker" aria-hidden="true" data-target="${next.id}">${Art.mascot('dog','route-dog')}</div>
       <div class="islandStep"><span>${next.han}</span><small>${next.id===16?'沿藤蔓下来':next.id===15?'听声音':'眼睛的秘密'}</small></div>`;
+  }
+  function placeMapWalker(){
+    const avatar=shell.querySelector('.map-walker');
+    const target=shell.querySelector('[data-node="'+avatar.dataset.target+'"] .map-gem');
+    const previous=walkFrom===null?null:shell.querySelector('[data-node="'+walkFrom+'"]');
+    walkFrom=null;
+    if(!target){avatar.hidden=true;return;}
+    const box=shell.getBoundingClientRect();
+    const node=target.parentNode.getBoundingClientRect();
+    const x=node.left+node.width*.485-box.left, y=node.top+node.height*.30-box.top;
+    avatar.style.left=100*x/box.width+'%';avatar.style.top=100*y/box.height+'%';
+    const prev=previous?previous.getBoundingClientRect():null;
+    const fromX=prev&&previous!==target.parentNode?prev.left+prev.width*.485-box.left:x-box.width*.082;
+    const fromY=prev&&previous!==target.parentNode?prev.top+prev.height*.30-box.top:y+box.height*.035;
+    avatar.style.setProperty('--walk-x',fromX-x+'px');
+    avatar.style.setProperty('--walk-y',fromY-y+'px');
+    avatar.classList.add('map-walk');
   }
   function earIntro(){
     return '<div class="ear-intro-board" aria-label="耳字字形"><svg viewBox="40 10 270 282" aria-hidden="true"><path d="M175 16V283M49 152H299" fill="none" stroke="#b8d4d1" stroke-width="2" stroke-dasharray="5 7"/>'+
@@ -287,8 +322,8 @@
   function earLearn(){
     return EarArt.person('dancer')+EarArt.bird('#5ec7c4','street-bird left')+EarArt.bird('#ffd04e','street-bird right')+
       '<span class="ear-music-notes" aria-hidden="true">♪ ♫ ♪</span><div class="ear-records" aria-label="唱片转盘">'+
-      EarArt.disks.map((d,i)=>'<button class="ear-record '+(i===recordActive?'spinning':'')+'" data-record="'+i+'" aria-label="播放'+d[0]+'唱片">'+EarArt.record(i)+'</button>').join('')+
-      '</div><button class="ear-next" data-ear-next aria-label="进入认字" '+(heard.length?'':'disabled')+'>›</button>';
+      EarArt.disks.map((d,i)=>'<button class="ear-record '+(!heard.length&&i===0?'record-hint ':'')+(i===recordActive?'spinning':'')+'" data-record="'+i+'" aria-label="播放'+d[0]+'唱片">'+EarArt.record(i)+'</button>').join('')+
+      '</div><p id="ear-guide" class="ear-guide" role="status">'+(heard.length?'再听一张唱片，或点箭头继续。':'点右边任意一张唱片，听听是什么声音。')+'</p><button class="ear-next" data-ear-next aria-label="进入认字" '+(heard.length?'':'disabled')+'>›</button>';
   }
   function chooseRecord(i){
     clear();stopAudio();recordActive=i;if(heard.indexOf(i)<0)heard.push(i);render();playRecord(i);
@@ -420,29 +455,41 @@
   function readPage(){
     const a=readWords[read];
     return `<div class="hearts" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
-      ${isDown()?DownArt.forest(read,readSuccess):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
-      ${readSuccess?'<div class="read-spark" role="status">👍</div>':`<div class="read-shade"></div>
+      ${isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${readSuccess?'<div class="read-spark read-finished" role="status">练习结束<small>不判断发音</small></div>':`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}</button>
-      <small class="read-hint" role="status">${readPrompt?'先听一听。':readBusy?'听完后，自己念一遍。':'点麦克风跟读，不录音、不评分。'}</small>`}`;
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
+      ${readBusy?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
+      <small class="read-hint" role="status">${readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':'点麦克风开始练习，不录音、不评分。'}</small>`}`;
   }
   function playReadPrompt(){
     readPrompt=true;render();
-    afterVoice(readWords[read].sound,350,read===0?7500:5500,()=>{
+    afterVoice(readWords[read].sound,350,8000,()=>{
       readPrompt=false;render();
     });
   }
+  function stopReadTimer(){
+    if(readFrame)cancelAnimationFrame(readFrame);
+    readFrame=0;readDeadline=0;
+  }
   function readTurn(){
-    if(readPrompt||readBusy||readSuccess)return;
+    if(readPrompt||readBusy||readSuccess||inBackground())return;
     stopAudio();
-    readBusy=true;render();
-    later(()=>{
-      readSuccess=true;render();jingle(true);
+    readBusy=true;readDeadline=performance.now()+readWindow;render();
+    const arc=by('mic-progress');
+    const tick=now=>{
+      if(!readDeadline||inBackground()||scene!=='read')return;
+      const remaining=Math.max(0,readDeadline-now);
+      arc.setAttribute('stroke-dashoffset',String(ringLength*(1-remaining/readWindow)));
+      if(remaining>0){readFrame=requestAnimationFrame(tick);return;}
+      stopReadTimer();
+      readSuccess=true;render();
       later(()=>{
         if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
         else sceneTo('quiz',lesson.sound);
       },1100);
-    },1800);
+    };
+    readFrame=requestAnimationFrame(tick);
   }
   function quizPage(){
     const q=quiz[round];
@@ -485,6 +532,7 @@
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
     shell.innerHTML=(isDown()&&scene!=='map'?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
+    if(scene==='map')placeMapWalker();
     if(scene==='write')attachTrace();
     if(isDown()&&scene==='learn')attachVine();
     shell.classList.toggle('ship-departing',scene==='quiz'&&departing);

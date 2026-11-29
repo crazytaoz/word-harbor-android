@@ -253,3 +253,34 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 @keyframes down-sip{40%,65%{transform:translate(-10px,-17px) rotate(-28deg)}}
 @media (prefers-reduced-motion:reduce){.down-treat svg,.down-runner svg,.down-glove,.down-vine-reveal,.down-drop,.down-final,.down-stream,.down-quiz-bird,.down-drinker.sip{animation:none}.down-runner{transition:none}}
 button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.92)}
+
+/* Progress is readable by badge as well as colour. One guide walks to the current word. */
+.maptrack{animation:none}
+.maptrack button.map-gem{animation:none}
+.maptrack i button.map-gem.fresh{background:radial-gradient(circle at 33% 25%,#f0fcff,#7ec9f0 70%,#59a6d7);color:#194e70}
+.maptrack i button.map-gem.started{background:radial-gradient(circle at 33% 25%,#fffbcd,#ffd479 70%,#d99a2f);color:#714512}
+.maptrack i button.map-gem.passed{background:radial-gradient(circle at 33% 25%,#e9ffe4,#90dca2 70%,#5cac77);color:#235739}
+.maptrack i button.map-gem.map-target{box-shadow:0 0 0 calc(var(--u)*.32) #fff2a2,0 0 calc(var(--u)*1) #f3a735}
+.maptrack i>span{background:linear-gradient(#e8edf3,#b3bec9);color:#354b63}
+.maptrack .map-state{position:absolute;left:50%;right:auto;top:90%;bottom:auto;transform:translateX(-50%);white-space:nowrap;padding:.19em .38em;border-radius:.6em;font-weight:850;font-size:calc(var(--u)*1.28);line-height:1.15;text-shadow:none;background:#f3f5f7;color:#364756}
+.maptrack .map-state.passed{background:#dffbe5;color:#194e29}
+.maptrack .map-state.started{background:#fff1b6;color:#724512}
+.maptrack .map-state.fresh{background:#e7f6ff;color:#194e70}
+.map-walker{position:absolute;width:10%;height:16%;z-index:3;transform:translate(-50%,-174%);pointer-events:none}
+.map-walker .route-dog{top:0;left:0;width:100%;height:100%}
+.map-walk{animation:walk-to-word .94s ease-out both}
+.map-walk .route-dog{animation:walk-bounce .22s ease-in-out 4}
+@keyframes walk-to-word{from{transform:translate(calc(-50% + var(--walk-x)),calc(-174% + var(--walk-y)))}}
+@keyframes walk-bounce{50%{transform:translateY(-12%) rotate(5deg)}}
+
+.ear-guide{position:absolute;left:10%;bottom:6%;width:58%;text-align:center;font-weight:800;line-height:1.35;background:#fff7dcec;color:#583b32;padding:.55em .7em;border-radius:1em;box-shadow:0 .19em #754f4e3a;font-size:calc(var(--u)*1.76);pointer-events:none}
+.record-hint{filter:drop-shadow(0 0 .46em #fff5aa);animation:record-pulse 1.5s ease-in-out infinite}
+@keyframes record-pulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 .7em #ffe183)}}
+.wing-mic.mic-busy{box-shadow:none}
+.wing-mic .mic-countdown{width:112%;height:100%;position:absolute;top:0;left:-6%;pointer-events:none;transform:rotate(-90deg);overflow:visible}
+.mic-countdown circle{fill:none;stroke-width:6;stroke-linecap:round}
+.mic-track{stroke:#51456b99}
+#mic-progress{stroke:#ffd65a}
+.read-finished{width:auto;min-width:24%;padding:.5em .75em;text-align:center;border-radius:1em;font-size:calc(var(--u)*2.8);line-height:1.25;background:#fff4d1;color:#634b45}
+.read-finished small{display:block;font-size:.55em}
+.maptrack i button.map-gem.map-target:focus-visible{outline:3px solid #33568c;outline-offset:2px}

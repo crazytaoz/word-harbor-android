@@ -36,7 +36,7 @@ const assert=require('node:assert/strict');
       Object.defineProperty(document,'hidden',{configurable:true,value:true});
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    await p.waitForTimeout(5700); // More than the current codec fallback deadline.
+    await p.waitForTimeout(5700); // Hold beyond the original 5.5-second deadline.
     assert.equal(await mic.isDisabled(),true,'Backgrounding cannot consume the prompt');
     assert.deepEqual(await p.evaluate(()=>[guideStarts,guideEnds,guide.paused]),[1,0,true]);
     await p.evaluate(()=>{

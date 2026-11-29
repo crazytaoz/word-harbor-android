@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -118,3 +118,7 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
             rows[key]=line
             torch.manual_seed(seed)
             render_group(tmp,(key,),[default+extra],tokens=170,temperature=.48,min_seconds=1.8)
+
+    if args.lesson in ('all','ear','ear-guide'):
+        torch.manual_seed(31024)
+        render_group(tmp,('ear-guide',),[default],tokens=240)
