@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -109,3 +109,12 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         torch.manual_seed(60221)
         hand_alt='普通话女老师讲给小朋友听。说完整句子，稍慢清晰，带笑意，自然停顿。'
         render_group(tmp,('huishou','hand-sentence'),[hand_alt,hand_alt],tokens=195,temperature=.58)
+
+    if args.lesson=='hand-focus':
+        # Contextual retakes for the two words flagged by offline speech QA.
+        for key,seed,line,extra in (
+            ('huishou',60221,'挥手，跟朋友说再见。挥手。','语速稍慢。挥手要咬字清楚，两次都要说。'),
+            ('hand-sentence',39127,'我们要养成勤洗手的好习惯！','像在跟小朋友聊天，自然、清晰地读完，不要吞字。')):
+            rows[key]=line
+            torch.manual_seed(seed)
+            render_group(tmp,(key,),[default+extra],tokens=170,temperature=.48,min_seconds=1.8)
