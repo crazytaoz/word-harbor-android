@@ -4,11 +4,11 @@
 
 | 字卡地图 | 港口挑战 | 五笔描红 |
 |---|---|---|
-| ![字卡地图](docs/screens/01-map.png) | ![港口挑战](docs/screens/05-quiz.png) | ![五笔描红](docs/screens/06-write.png) |
+| ![字卡地图，Android 9 模拟器实拍](docs/android9/01-map.png) | ![港口挑战](docs/screens/05-quiz.png) | ![五笔描红](docs/screens/06-write.png) |
 
 ## 安装与玩法
 
-在 [Release](https://github.com/crazytaoz/word-harbor-android/releases) 下载预览 APK，适用于 Android 7.0 及以上，建议使用设备可用的最新 Android System WebView。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网、登录或麦克风权限。
+在 [Release](https://github.com/crazytaoz/word-harbor-android/releases) 下载预览 APK，适用于 Android 7.0 及以上，在 Android 9 模拟器自带的 WebView 66 下已验证离线启动。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网、登录或麦克风权限。
 
 - 学：三幕小故事，从眼睛的轮廓学到「目」。
 - 认：点「目」「目光」「眉目」卡片，听读音，看释义。
@@ -33,7 +33,7 @@ export ANDROID_SDK_ROOT=/你的/Android/sdk
 
 ## 验证范围
 
-本地 Chromium 自动化走通完整游戏、离线音频播放、三轮题、错题重试、逆向/断笔/偏离拒绝、五笔完成、重开和横屏尺寸适配。APK 已完成构建、签名及资源检查。尚未在安卓真机验证；预览截图来自同一套随 APK 打包的界面资源。
+本地 Chromium 自动化走通完整游戏、离线音频播放、三轮题、错题重试、逆向/断笔/偏离拒绝、五笔完成、重开和横屏尺寸适配。APK 已完成构建、签名及资源检查。安卓模拟器验证：Android 9（API 28），系统自带 WebView 66。旧 APK 在启动脚本报错，无法显示地图；v0.1.1 在 Wi-Fi 和移动数据关闭且无活动默认网络时装包冷启动，正常显示地图。地图截图来自模拟器；表中的另外两张是浏览器预览。尚未在安卓真机验证。
 
 要复测 APK 本身而不是桌面浏览器，请先启动一个专用于测试的安卓模拟器，再用 ADB 安装并验证。脚本会断开模拟器的移动数据、Wi-Fi，并清除这个应用的进度；不会运行在真机上。
 
