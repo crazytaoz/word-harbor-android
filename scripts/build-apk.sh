@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname -- "$0")/.."
+sdk=${ANDROID_SDK_ROOT:-"$PWD/.local/sdk"}
+tools="$sdk/build-tools/35.0.0"
+jar="$sdk/platforms/android-35/android.jar"
+[[ -r "$jar" && -x "$tools/aapt2" ]] || { echo "需要 Android SDK platform 35 与 build-tools 35.0.0。" >&2; exit 1; }
+mkdir -p build/classes build/dex out .local
+key=${WORDHARBOR_KEYSTORE:-"$PWD/.local/development.keystore"}
+if [[ ! -f "$key" ]]; then
+    (umask 077; keytool -genkeypair -storetype PKCS12 -keystore "$key" -storepass android -keypass android \
+      -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=WordHarbor Preview,O=Independent Development,C=CN')
+fi
+"$tools/aapt2" compile --dir app/res -o build/resources.zip
+"$tools/aapt2" link -o build/base.apk --manifest app/AndroidManifest.xml -I "$jar" -A app/assets build/resources.zip
+javac --release 8 -classpath "$jar" -d build/classes $(find app/java -name '*.java' -print)
+find build/classes -name '*.class' -print > build/d8-input-list
+"$tools/d8" --min-api 24 --lib "$jar" --output build/dex @build/d8-input-list
+cp build/base.apk build/unsigned.apk
+(cd build/dex && zip -q -0 ../unsigned.apk classes.dex)
+"$tools/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+apk=out/WordHarbor-0.1.0-preview.apk
+"$tools/apksigner" sign --ks "$key" --ks-key-alias androiddebugkey \
+  --ks-pass pass:android --key-pass pass:android --out "$apk" build/aligned.apk
+"$tools/zipalign" -c -p 4 "$apk"
+"$tools/apksigner" verify --verbose "$apk"
+sha256sum "$apk"
