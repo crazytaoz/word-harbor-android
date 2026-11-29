@@ -19,26 +19,29 @@
   let pose=null,poseAt=-10,hitAt=-10,musicSlot=-1,muted=false,fallbackPose=null;
   const notes=new Set();
   const options=by('choices');const icons=[];
-  function setMode(mode){
+  function log(line){console.info('WordHarborDemo: '+line);}
+  function setMode(mode,reason){
     stage.dataset.mode=mode;
+    stage.dataset.renderReason=reason;
+    log('mode='+mode+' reason='+reason);
     by('mode').textContent=mode==='3d'?'3D 试作':'2D 兼容模式';
   }
-  function fallback(){
+  function fallback(reason){
     if(rendering){const old=rendering;rendering=null;old.dispose();}
-    setMode('flat');
+    setMode('flat',reason);
     host.classList.add('fallback');
     fallbackPose=null;host.innerHTML=HandArt.stage(null);
   }
   const webViewChrome=/Chrome\/(\d+)/.exec(navigator.userAgent);
   const legacyAndroid=/Android/.test(navigator.userAgent)&&webViewChrome&&Number(webViewChrome[1])<80;
-  try{
-    // The stock legacy Android WebView accepted the GL context but composited a
-    // blank canvas during emulator QA. Don't ship a missing actor to that path.
-    if(legacyAndroid)throw new Error('Legacy Android WebView uses the SVG scene');
+  // The stock legacy Android WebView created a WebGL context but did not
+  // visibly composite the canvas. Keep this experimental guard explicit.
+  if(legacyAndroid)fallback('legacy-webview');
+  else try{
     rendering=HandScene.create(host,faces);
-    rendering.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();});
-    setMode('3d');
-  }catch(err){fallback();}
+    rendering.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('context-lost');});
+    setMode('3d','context-created');
+  }catch(err){fallback('unavailable-graphics');}
   function clock(){return performance.now()/1000;}
   function stopNotes(){
     notes.forEach(e=>{try{e[0].stop();}catch(err){}e[0].disconnect();e[1].disconnect();});
@@ -75,7 +78,10 @@
     });
     const age=t-poseAt, p=age<.58?pose:null;
     if(rendering){
-      try{rendering.draw(t,p,age,pending,quiet);}catch(err){fallback();}
+      try{
+        rendering.draw(t,p,age,pending,quiet);
+        if(stage.dataset.renderReason==='context-created')setMode('3d','first-frame-drawn');
+      }catch(err){fallback(err.message==='Blank first WebGL frame'?'blank-first-frame':'draw-failed');}
     }
     if(!rendering&&fallbackPose!==p){fallbackPose=p;host.innerHTML=HandArt.stage(p);}
     target.classList.toggle('hit',t-hitAt<.32&&t>=hitAt);
@@ -114,6 +120,7 @@
     pose=key;poseAt=t;
     if(hit.outcome==='hit'){
       hitAt=t;announce('踩中节拍！ +100');cue(880,.13,.19,'sine');
+      log('hit='+key+' score='+hit.score+' mode='+stage.dataset.mode);
     }else if(hit.outcome==='wrong'){
       announce('看看圆圈里的图案，再跟上下一拍。');
     }

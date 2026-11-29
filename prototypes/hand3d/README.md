@@ -19,3 +19,5 @@ WORDHARBOR_KEEP_STAGED="$PWD/.local/hand3d-staged" \
 输出 `out/WordHarbor-Hand-3D-Prototype.apk`，独立应用 ID `studio.wordharbor.hand3d`，没有应用权限。Three.js 为 MIT，上游 LICENSE 随 APK 一并打包。仅试作锁定旧版是为了测试至 WebGL 1 的兼容性，不建议把弃用构建当成长期升级路线。
 
 浏览器触屏断网验收：`node tests/hand3d-prototype.e2e.cjs`（按项目测试法指定 Chromium / Playwright）。随后在断网模拟器安装同一 APK，实测入场、手势触控和完成结果，有条件再在 Android 10 实机测帧率。
+
+设备记录：断网时用 `adb shell dumpsys webviewupdate` 确认实际提供程序，`adb logcat -d -s WordHarbor` 可区分 3D 首帧读回、旧版替代、创建失败、空画面和上下文丢失。日志只记录模式和击中的按键/分数，局限于独立试作包，本地不上传。一次从点开始到分数变化、手势可见的试玩，比只看「3D」标签更有说服力；读回成功并不保证屏幕合成可见。Android 版本不等于 WebView 版本。
