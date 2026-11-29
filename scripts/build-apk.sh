@@ -7,9 +7,22 @@ jar="$sdk/platforms/android-35/android.jar"
 manifest=${WORDHARBOR_BUILD_MANIFEST:-app/AndroidManifest.xml}
 assets=${WORDHARBOR_BUILD_ASSETS:-app/assets}
 [[ -r "$jar" && -x "$tools/aapt2" ]] || { echo "需要 Android SDK platform 35 与 build-tools 35.0.0。" >&2; exit 1; }
+key=${WORDHARBOR_KEYSTORE:-"$PWD/.local/development.keystore"}
+if [[ -n "${WORDHARBOR_UPGRADE_FROM:-}" ]]; then
+    [[ -n "${WORDHARBOR_KEYSTORE:-}" && -r "$key" && -f "$key" ]] || {
+        echo '构建覆盖升级包必须明确指定已有的签名文件；不会自动创建新签名。' >&2; exit 1;
+    }
+    [[ -r "$WORDHARBOR_UPGRADE_FROM" ]] || { echo '找不到上一版 APK，无法验证升级签名。' >&2; exit 1; }
+    [[ -n "${WORDHARBOR_APK_PATH:-}" ]] || { echo '请为升级包明确指定新的输出路径。' >&2; exit 1; }
+    if [[ "$WORDHARBOR_APK_PATH" -ef "$WORDHARBOR_UPGRADE_FROM" ]]; then
+        echo '升级包不能覆盖用于校验的上一版 APK。' >&2; exit 1
+    fi
+fi
+if [[ -n "${WORDHARBOR_KEYSTORE:-}" && ! -f "$key" ]]; then
+    echo '指定的签名文件不存在；不会自动创建新签名。' >&2; exit 1
+fi
 rm -rf build/classes build/dex
 mkdir -p build/classes build/dex out .local
-key=${WORDHARBOR_KEYSTORE:-"$PWD/.local/development.keystore"}
 if [[ ! -f "$key" ]]; then
     (umask 077; keytool -genkeypair -storetype PKCS12 -keystore "$key" -storepass android -keypass android \
       -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=WordHarbor Preview,O=Independent Development,C=CN')
@@ -36,4 +49,7 @@ apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.6.1-preview.apk}
   --ks-pass pass:android --key-pass pass:android --out "$apk" build/aligned.apk
 "$tools/zipalign" -c -p 4 "$apk"
 "$tools/apksigner" verify --verbose "$apk"
+if [[ -n "${WORDHARBOR_UPGRADE_FROM:-}" ]]; then
+    ANDROID_SDK_ROOT="$sdk" python3 tests/verify-apk-upgrade.py "$WORDHARBOR_UPGRADE_FROM" "$apk"
+fi
 sha256sum "$apk"
