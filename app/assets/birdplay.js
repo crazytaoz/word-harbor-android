@@ -40,6 +40,40 @@ const BirdPlay=(()=>{
     }
     return {act,settle,state};
   }
-  return {create};
+  function mount(root,opts){
+    const model=create();
+    let stopped=false,timer=0;
+    const delays={peck:400,reveal:670,catch:650,between:640};
+    const guidance={ready:'点树干上的亮圈，看啄木鸟能找到什么。',peck:'笃！再仔细看看。',reveal:'树洞里有什么动静？',
+      worm:'虫子探头了，点它一下。',catch:'找到啦！',between:'飞去看看下一个树洞。',done:'虫子都找到了，来认识「鸟」吧！'};
+    function render(){
+      const s=model.state(),target=s.step;
+      const interactive=s.phase==='ready'||s.phase==='worm';
+      const label=s.phase==='worm'?'点探出头的小虫':'点亮圈请啄木鸟啄树';
+      root.innerHTML=BirdArt.forest(s)+
+        (interactive?'<button class="bird-target" style="left:'+target.x/10+'%;top:'+target.y/5+'%;" type="button" aria-label="'+label+'"></button>':'')+
+        '<p class="bird-guide" role="status">'+guidance[s.phase]+'</p>'+
+        '<span class="bird-count" aria-label="找虫进度">'+s.index+' / 5</span>';
+      const tap=root.querySelector('.bird-target');
+      if(tap)tap.onclick=()=>{
+        if(stopped||opts.hidden())return;
+        const outcome=model.act().outcome;
+        if(outcome!=='ignored'){opts.effect(outcome);render();advance(outcome);}
+      };
+    }
+    function advance(phase){
+      clearTimeout(timer);
+      timer=setTimeout(()=>{
+        if(stopped)return;
+        if(opts.hidden()){advance(phase);return;}
+        const result=model.settle();render();
+        if(result==='between')advance(result);
+        else if(result==='done'){opts.celebrate();timer=setTimeout(()=>{if(!stopped)opts.next();},950);}
+      },delays[phase]||650);
+    }
+    render();
+    return ()=>{stopped=true;clearTimeout(timer);};
+  }
+  return {create,mount};
 })();
 if(typeof module==='object'&&module.exports)module.exports=BirdPlay;
