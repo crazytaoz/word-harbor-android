@@ -10,3 +10,17 @@
 .sun-canyon[data-action=finish] .sun-runner-body,
 .sun-canyon[data-action=done] .sun-runner-body{transform:translateY(calc(var(--sun-fall,0)*22px)) rotate(calc(var(--sun-fall,0)*73deg))}
 @keyframes sun-stride{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
+.sun-race-ui{position:absolute;inset:0;pointer-events:none;z-index:2}
+.sun-race-track{position:absolute;left:38%;right:23%;height:4%;top:7%;border:.24em solid #e7ad53;background:#65bc99;border-radius:2em;box-shadow:0 .19em #af8254}
+.sun-race-filled{display:block;height:100%;border-radius:2em;background:#d3e284}
+.sun-race-badge{position:absolute;top:50%;width:10%;height:210%;border-radius:50%;transform:translate(-50%,-50%);background:#ffe490;box-shadow:0 .1em .25em #9c763f99}
+.sun-race-badge svg{display:block;width:100%;height:100%;border-radius:50%}
+.sun-race-badge.hunter{background:#f4be8d}
+.sun-race-badge.solar{margin-left:.4em}
+.sun-race-hearts{position:absolute;top:6%;right:10%;color:#e87079;font-size:calc(var(--u)*2.7);font-weight:900;text-shadow:0 .07em #fff2c0;-webkit-text-stroke:.035em #a84c5c}
+.sun-run-button{position:absolute;right:8%;bottom:13%;width:11%;height:19%;border-radius:50%;pointer-events:auto;font-size:calc(var(--u)*5.2);font-family:serif;color:#f8fff3;background:radial-gradient(ellipse at 38% 27%,#97dc61,#4cac5d 70%);box-shadow:0 .10em #317f52,0 0 0 .07em #d0f39a;text-shadow:0 .06em #317f52}
+.sun-run-button:disabled{opacity:.6}
+.sun-pointing{position:absolute;right:18.5%;bottom:13%;font-size:calc(var(--u)*7);color:#fff7e1;text-shadow:0 .06em #9d604a;animation:sun-point 1.1s ease-in-out infinite alternate}
+.sun-pointing[hidden]{display:none}
+.sun-race-hint{position:absolute;bottom:5%;left:20%;right:20%;text-align:center;font-size:calc(var(--u)*1.9);font-weight:800;color:#58332e}
+@keyframes sun-point{to{transform:translateX(12%)}}

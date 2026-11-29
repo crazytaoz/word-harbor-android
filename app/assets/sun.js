@@ -80,9 +80,13 @@ const SunArt=(()=>{
         group('sun-smile',face('smile'))+group('sun-laugh',face('laugh'))+
         group('day-mark','<text y="18" text-anchor="middle" font-size="57" font-family="serif" font-weight="900" fill="#fff8ec" stroke="#e98b91" stroke-width="8" paint-order="stroke">日</text>')));
   }
+  const layerCache=new WeakMap();
   function drawCanyon(svg,model,phase){
-    const layers={};
-    svg.querySelectorAll('[data-sun-layer]').forEach(el=>{layers[el.dataset.sunLayer]=el;});
+    let layers=layerCache.get(svg);
+    if(!layers){
+      layers={};svg.querySelectorAll('[data-sun-layer]').forEach(el=>{layers[el.dataset.sunLayer]=el;});
+      layerCache.set(svg,layers);
+    }
     const move=(name,x,y=0)=>layers[name].setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
     const alpha=(name,value)=>layers[name].setAttribute('opacity',String(value));
     move('clouds',-model.landscape*52);
@@ -99,5 +103,5 @@ const SunArt=(()=>{
     alpha('sun-smile',ending?0:1);
     alpha('sun-laugh',ending?1:0);
   }
-  return Object.freeze({canyon,drawCanyon,face,frame,ellipse,path,line,at});
+  return Object.freeze({canyon,drawCanyon,face,runner,frame,ellipse,path,line,at});
 })();

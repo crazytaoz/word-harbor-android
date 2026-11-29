@@ -31,5 +31,54 @@ const SunChase=(()=>{
       hearts:3
     };
   }
-  return Object.freeze({initial,tap,tick,frame});
+  function mount(host,options){
+    host.innerHTML=SunArt.canyon()+'<div class="sun-race-ui">'+
+      '<div class="sun-race-track" role="progressbar" aria-label="追日进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+
+      '<i class="sun-race-filled"></i><span class="sun-race-badge hunter" aria-hidden="true"><svg viewBox="-39 -190 95 93">'+SunArt.runner()+'</svg></span>'+
+      '<span class="sun-race-badge solar" aria-hidden="true"><svg viewBox="-86 -86 172 172">'+SunArt.face('smile')+'</svg></span></div>'+
+      '<div class="sun-race-hearts" aria-hidden="true">♥ ♥ ♥</div>'+
+      '<button class="sun-run-button" aria-label="点日字让太阳往前跑">日</button>'+
+      '<span class="sun-pointing" aria-hidden="true">☞</span>'+
+      '<p class="sun-race-hint" role="status">点右边的「日」，帮太阳往前跑。</p></div>';
+    const q=selector=>host.querySelector(selector), art=q('.sun-canyon'), control=q('.sun-run-button');
+    const progress=q('.sun-race-track'), hunter=q('.hunter'), solar=q('.solar'), fill=q('.sun-race-filled');
+    const caption=q('.sun-race-hint'), pointer=q('.sun-pointing');
+    let state=initial(), prior=null, raf=0, alive=true, percent=-1;
+    const show=()=>{
+      const model=frame(state);
+      SunArt.drawCanyon(art,model,state.phase);
+      hunter.style.left=100*model.runner+'%';solar.style.left=100*model.sun+'%';
+      fill.style.width=100*model.sun+'%';
+      const pct=Math.round(model.landscape*100);
+      if(percent!==pct){percent=pct;progress.setAttribute('aria-valuenow',String(pct));}
+    };
+    const step=now=>{
+      if(!alive)return;
+      if(options.hidden())prior=null;
+      else{
+        const previousPhase=state.phase;
+        if(prior!==null)state=tick(state,now-prior);
+        prior=now;
+        show();
+        if(previousPhase==='chase'&&state.phase==='finish'){
+          control.disabled=true;caption.textContent='太阳到终点啦！';options.celebrate();
+        }
+        if(state.phase==='done'){options.next();return;}
+      }
+      raf=requestAnimationFrame(step);
+    };
+    control.onclick=()=>{
+      if(!alive||options.hidden())return;
+      const ready=state.phase==='ready';
+      state=tap(state);
+      if(ready){
+        options.start();caption.textContent='再点「日」，看太阳加速！';pointer.hidden=true;
+        raf=requestAnimationFrame(step);
+      }
+      show();
+    };
+    show();
+    return ()=>{alive=false;cancelAnimationFrame(raf);control.onclick=null;};
+  }
+  return Object.freeze({initial,tap,tick,frame,mount});
 })();
