@@ -604,7 +604,7 @@
       (after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':'')+'</div>';
     const finalArt=isBird()?BirdArt.paper()+Art.mascot('radio','hand-final red')+Art.mascot('builder','hand-final green')+Art.mascot('dog','hand-final blue')+Art.mascot('monocle','hand-final gold'):isEar()?Art.mascot('radio','ear-final-red')+Art.mascot('builder','ear-final-green')+Art.mascot('dog','ear-final-blue')+Art.mascot('monocle','ear-final-gold'):'';
     return `${finalArt}<div class="veil"></div>${petals()}
-      <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot('dog','wintoy')}${Art.mascot('shades','win-left')}${Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
+      <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot(isBird()?'radio':'dog','wintoy')}${isBird()?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
   const screens={map,intro:earIntro,learn,know,read:readPage,quiz:quizPage,write:writePage,win};
