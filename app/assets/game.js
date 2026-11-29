@@ -123,7 +123,7 @@
     const run=currentVoice;
     if(run){run.audio.pause();settleVoice(run);}
   }
-  function say(k,done){
+  function say(k,done,playing){
     if(inBackground())return;
     if(muted||wordsSound.indexOf(k)<0){if(done)done();return;}
     stopAudio();
@@ -131,7 +131,10 @@
     if(!a){
       a=new Audio('audio/'+k+'.mp3');
       a.addEventListener('playing',()=>{
-        if(currentVoice&&currentVoice.audio===a&&!a.paused)shell.classList.add('speaking');
+        const run=currentVoice;
+        if(!run||run.audio!==a||a.paused)return;
+        shell.classList.add('speaking');
+        if(run.playing){const started=run.playing;run.playing=null;started(a);}
       });
       a.addEventListener('ended',()=>{
         if(currentVoice&&currentVoice.audio===a&&a.ended)settleVoice(currentVoice);
@@ -142,7 +145,7 @@
       voice.set(k,a);
     }
     if(a.readyState>0)a.currentTime=0;
-    const run={audio:a,done};
+    const run={audio:a,done,playing};
     currentVoice=run;
     try{
       const result=a.play();if(result&&result.catch)result.catch(()=>settleVoice(run));
@@ -207,18 +210,32 @@
   function afterVoice(k,min,max,next){
     function start(){
       if(inBackground()||replayStageVoice!==start)return;
-      let timeOK=false,soundOK=false;
+      let timeOK=false,soundOK=false,limit=null,deadline=0;
+      const startAt=performance.now();
       const epoch=()=>{
         if(stageTask!==epoch||inBackground()||!timeOK||!soundOK)return;
         cancelStageTask();clearTimeout(limit);next();
       };
+      const armLimit=ms=>{
+        clearTimeout(limit);
+        deadline=performance.now()+ms;
+        limit=later(()=>{
+          if(stageTask!==epoch||inBackground())return;
+          stopAudio();soundOK=true;epoch();
+        },ms);
+      };
       stageTask=epoch;
       later(()=>{timeOK=true;epoch();},min);
-      const limit=later(()=>{
-        if(stageTask!==epoch||inBackground())return;
-        stopAudio();soundOK=true;epoch();
-      },max);
-      say(k,()=>{soundOK=true;epoch();});
+      armLimit(max);
+      say(k,()=>{soundOK=true;epoch();},a=>{
+        if(stageTask!==epoch||inBackground()||!Number.isFinite(a.duration))return;
+        // A decoded local clip may outlast the no-start watchdog. Give its
+        // remaining audio an end-event margin, still with a bounded stall exit.
+        const now=performance.now();
+        const headroom=Math.min(startAt+Math.max(max,14000)-now,
+          Math.max(0,a.duration-a.currentTime)*1000+1250);
+        if(now+headroom>deadline)armLimit(headroom);
+      });
     }
     replayStageVoice=start;
     start();
