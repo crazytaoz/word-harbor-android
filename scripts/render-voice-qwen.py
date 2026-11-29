@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -25,6 +25,8 @@ root=args.model_dir.resolve()
 out=args.output
 out.mkdir(parents=True,exist_ok=True)
 rows=dict(l.split('\t',1) for l in Path('scripts/voice-lines.tsv').read_text().splitlines())
+if args.lesson in ('hand','hand-polish'):
+    rows.update(l.split('\t',1) for l in Path('scripts/hand-voice-lines.tsv').read_text().splitlines())
 styles={
  'mu':'清楚读完整句子，第一声与第二遍之间自然停顿，字音清晰，语速稍慢，避免重复稿子以外的内容。',
  'match':'亮一些，像夸孩子找对了，非常短，笑意自然。',
@@ -95,3 +97,15 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('xiamian','xiaqu','xialai','down-sentence','down-learn','down-win'),[default]*6,tokens=240)
         torch.manual_seed(31024)
         render_group(tmp,('xia',),[default+'请分开念清楚两次“下”，自然停顿，不要吞掉字尾。'],tokens=240,min_seconds=2.5)
+    if args.lesson=='hand':
+        torch.manual_seed(24051)
+        render_group(tmp,('huishou','xishou','paishou','hand-sentence','hand-learn','hand-win'),[default]*6,tokens=240)
+        torch.manual_seed(39127)
+        hand_focus=[default+'分开念清楚这几处“手”。“手”是普通话第三声，小手的手。',
+            default+'像老师示范挥手说再见，清楚读完整句子。挥是第一声，手是第三声。',
+            default+'把“勤洗手”三个字一字一字念清楚，读完整原句，不增减字。']
+        render_group(tmp,('shou','huishou','hand-sentence'),hand_focus,tokens=240,temperature=.52)
+    if args.lesson in ('hand','hand-polish'):
+        torch.manual_seed(60221)
+        hand_alt='普通话女老师讲给小朋友听。说完整句子，稍慢清晰，带笑意，自然停顿。'
+        render_group(tmp,('huishou','hand-sentence'),[hand_alt,hand_alt],tokens=195,temperature=.58)
