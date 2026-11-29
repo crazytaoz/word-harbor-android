@@ -79,7 +79,8 @@
   }
   activate(muLesson);
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
-  let currentVoice=null, stageTask=null, gfx=0, readPrompt=false, recordActive=-1, heard=[], notes=[];
+  let currentVoice=null, stageTask=null, gfx=0, readPrompt=false, recordActive=-1, heard=[], recordTimer=null;
+  const notes=new Set();
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
   const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught','er','erduo','yueer','ear-sentence','ear-win'];
   const voice=new Map();
@@ -122,35 +123,59 @@
     }catch(err){settleVoice(run);}
   }
   function jingle(good){
-    if(muted)return; const a=audioContext(); if(!a)return;
+    if(muted||inBackground())return; const a=audioContext(); if(!a)return;
     const result=a.resume();if(result&&result.catch)result.catch(()=>{});
     const t=a.currentTime;
     (good?[523.25,659.25,783.99]:[290,244]).forEach((note,i)=>{
       const start=t+i*.09,osc=a.createOscillator(), gain=a.createGain();
       osc.type='sine';osc.frequency.value=note;osc.connect(gain);gain.connect(a.destination);
       gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.085,start+.02);
-      gain.gain.exponentialRampToValueAtTime(.001,start+.17);osc.start(start);osc.stop(start+.19);
+      gain.gain.exponentialRampToValueAtTime(.001,start+.17);scheduleNote(osc,gain,start,start+.19);
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
   const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();};
+  function scheduleNote(osc,gain,start,end){
+    function release(){
+      osc.onended=null;
+      osc.disconnect();
+      gain.disconnect();
+    }
+    function cancel(){
+      try{osc.stop();}catch(err){}
+      // Disconnect immediately, including notes whose start is still queued.
+      release();
+    }
+    osc.start(start);osc.stop(end);
+    notes.add(cancel);
+    osc.onended=()=>{notes.delete(cancel);release();};
+  }
+  function resetRecord(){
+    clearTimeout(recordTimer);recordTimer=null;
+    recordActive=-1;
+    shell.classList.remove('ear-playing');
+    const spinning=shell.querySelector('.ear-record.spinning');
+    if(spinning)spinning.classList.remove('spinning');
+  }
   function stopNotes(){
-    notes.forEach(n=>{try{n.stop();}catch(err){}});notes=[];
+    notes.forEach(cancel=>cancel());
+    notes.clear();
+    resetRecord();
   }
   function playRecord(i){
-    const a=audioContext();if(!a||muted)return;
+    const a=audioContext();if(!a||muted||inBackground())return;
     const resumed=a.resume();if(resumed&&resumed.catch)resumed.catch(()=>{});
     const tunes=[[72,76,79,76,74,72],[67,69,72,74,72,69],[60,64,67,72,67,64],[72,69,65,67,62,60],
       [65,69,72,77,72,69],[60,67,60,65,69,72]];
     const t=a.currentTime;
-    notes=tunes[i].map((pitch,j)=>{
+    tunes[i].forEach((pitch,j)=>{
       const start=t+j*(i===3?.36:.23),osc=a.createOscillator(),gain=a.createGain();
       osc.type=['sine','triangle','triangle','sine','triangle','sine'][i];
       osc.frequency.value=440*Math.pow(2,(pitch-69)/12);
       osc.connect(gain);gain.connect(a.destination);
       gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.11,start+.045);
-      gain.gain.exponentialRampToValueAtTime(.0001,start+(i===3?.52:.34));osc.start(start);osc.stop(start+.55);
-      return osc;
+      gain.gain.exponentialRampToValueAtTime(.0001,start+(i===3?.52:.34));
+      scheduleNote(osc,gain,start,start+.55);
     });
   }
   function afterVoice(k,min,max,next){
@@ -246,7 +271,7 @@
   }
   function chooseRecord(i){
     clear();stopAudio();recordActive=i;if(heard.indexOf(i)<0)heard.push(i);render();playRecord(i);
-    later(()=>{recordActive=-1;render();},i===3?2550:1950);
+    recordTimer=setTimeout(resetRecord,i===3?2550:1950);
   }
   function wantedCard(actor,placed){
     return `<span class="wanted-paper ${placed?'stamped':''}"><span class="wanted-ink">通 缉</span><span class="wanted-rule"></span>
