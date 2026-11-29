@@ -9,6 +9,7 @@
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
     {word:'眉目',pinyin:'méi mù',sound:'meimu',meaning:'这里指眉毛和眼睛。'}
   ];
+  let readWords=words;
   let quiz=[
     {prompt:'♫',sound:'mu',choices:['雨','目','火','风']},
     {prompt:'♫',sound:'mu',choices:['火','目','上','个']},
@@ -72,7 +73,7 @@
   }
   function activate(l){
     lesson=l;
-    words=l.words;quiz=l.quiz;knowSounds=l.knowSounds;strokes=l.strokes;strokeNames=l.strokeNames;
+    words=l.words;readWords=l.readWords||l.words;quiz=l.quiz;knowSounds=l.knowSounds;strokes=l.strokes;strokeNames=l.strokeNames;
     const p=readProgress(l.id);highest=p.high;finished=p.done;
     if(l===muLesson)persist();
   }
@@ -82,6 +83,8 @@
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
   const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught','er','erduo','yueer','ear-sentence','ear-win'];
   const voice=new Map();
+  let nativePaused=false, replayStageVoice=null;
+  const inBackground=()=>nativePaused||document.hidden;
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
     if(!run||currentVoice!==run)return;
@@ -94,6 +97,7 @@
     if(run){run.audio.pause();settleVoice(run);}
   }
   function say(k,done){
+    if(inBackground())return;
     if(muted||wordsSound.indexOf(k)<0){if(done)done();return;}
     stopAudio();
     let a=voice.get(k);
@@ -129,7 +133,7 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{stageTask=null;autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();};
+  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();};
   function stopNotes(){
     notes.forEach(n=>{try{n.stop();}catch(err){}});notes=[];
   }
@@ -150,17 +154,36 @@
     });
   }
   function afterVoice(k,min,max,next){
-    const epoch=()=>{if(stageTask!==epoch||!timeOK||!soundOK)return;stageTask=null;clearTimeout(limit);next();};
-    stageTask=epoch;
-    let timeOK=false,soundOK=false;
-    later(()=>{timeOK=true;epoch();},min);
-    const limit=later(()=>{
-      if(stageTask!==epoch)return;
-      stopAudio();soundOK=true;epoch();
-    },max);
-    say(k,()=>{soundOK=true;epoch();});
+    function start(){
+      if(inBackground()||replayStageVoice!==start)return;
+      let timeOK=false,soundOK=false;
+      const epoch=()=>{
+        if(stageTask!==epoch||inBackground()||!timeOK||!soundOK)return;
+        cancelStageTask();clearTimeout(limit);next();
+      };
+      stageTask=epoch;
+      later(()=>{timeOK=true;epoch();},min);
+      const limit=later(()=>{
+        if(stageTask!==epoch||inBackground())return;
+        stopAudio();soundOK=true;epoch();
+      },max);
+      say(k,()=>{soundOK=true;epoch();});
+    }
+    replayStageVoice=start;
+    start();
   }
-  function cancelStageTask(){stageTask=null;}
+  function cancelStageTask(){stageTask=null;replayStageVoice=null;}
+  function syncVoiceVisibility(){
+    if(inBackground()){
+      // Pausing is not completion. Disarm the old deadline and keep the
+      // current cue to replay when both the app and the page are visible.
+      stageTask=null;
+      const interrupted=currentVoice;
+      currentVoice=null;
+      if(interrupted){interrupted.audio.pause();shell.classList.remove('speaking');}
+      stopNotes();
+    }else if(replayStageVoice&&!stageTask)replayStageVoice();
+  }
 
   const speaker='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h9l12-9v28l-12-9H7z" fill="currentColor"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   const mic='<svg viewBox="0 0 96 124" aria-hidden="true"><path d="M30 72Q7 61 4 77q-3 16 30 18m30-23q23-11 27 5q4 15-29 18" fill="#f5fbf7" stroke="#cfe8f2" stroke-width="3"/><path d="M31 48h34l-7 59q-1 10-10 10t-10-10z" fill="#e9a34a" stroke="#ffe7ac" stroke-width="3"/><path d="M34 66h28" stroke="#9d73c0" stroke-width="8"/><path d="M24 45a24 24 0 0 1 48 0q0 15-24 15T24 45" fill="#f9c95c" stroke="#ffd886" stroke-width="3"/><path d="M28 48h40m-37-8h34m-30-8h26m-21-7h15" stroke="#e2a044" stroke-width="2" opacity=".65"/><circle cx="48" cy="85" r="4.5" fill="#fff0bb"/></svg>';
@@ -283,7 +306,7 @@
     });
   }
   function readPage(){
-    const a=words[read];
+    const a=readWords[read];
     return `<div class="hearts" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
       ${isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?'<div class="read-spark" role="status">👍</div>':`<div class="read-shade"></div>
@@ -293,7 +316,7 @@
   }
   function playReadPrompt(){
     readPrompt=true;render();
-    afterVoice(words[read].sound,350,read===0?7500:5500,()=>{
+    afterVoice(readWords[read].sound,350,read===0?7500:5500,()=>{
       readPrompt=false;render();
     });
   }
@@ -304,7 +327,7 @@
     later(()=>{
       readSuccess=true;render();jingle(true);
       later(()=>{
-        if(read<words.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
+        if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
         else sceneTo('quiz',lesson.sound);
       },1100);
     },1800);
@@ -471,8 +494,9 @@
     };
   }
   window.wordHarborBack=()=>{if(scene!=='map')sceneTo('map');};
-  window.wordHarborPauseAudio=stopAudio;
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});
+  window.wordHarborPauseAudio=()=>{nativePaused=true;syncVoiceVisibility();};
+  window.wordHarborResumeAudio=()=>{nativePaused=false;syncVoiceVisibility();};
+  document.addEventListener('visibilitychange',syncVoiceVisibility);
   render();
   window.wordHarborReady=true;
 })();

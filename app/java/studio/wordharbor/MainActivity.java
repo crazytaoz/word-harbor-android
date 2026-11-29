@@ -232,7 +232,10 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        if (web != null) {
+            web.onResume();
+            web.evaluateJavascript("window.wordHarborResumeAudio && window.wordHarborResumeAudio()", null);
+        }
         immersive();
     }
     @Override protected void onDestroy() {
