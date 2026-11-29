@@ -318,7 +318,7 @@
   }
 
   const speaker='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h9l12-9v28l-12-9H7z" fill="currentColor"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-  const mic='<svg viewBox="0 0 96 124" aria-hidden="true"><path d="M30 72Q7 61 4 77q-3 16 30 18m30-23q23-11 27 5q4 15-29 18" fill="#f5fbf7" stroke="#cfe8f2" stroke-width="3"/><path d="M31 48h34l-7 59q-1 10-10 10t-10-10z" fill="#e9a34a" stroke="#ffe7ac" stroke-width="3"/><path d="M34 66h28" stroke="#9d73c0" stroke-width="8"/><path d="M24 45a24 24 0 0 1 48 0q0 15-24 15T24 45" fill="#f9c95c" stroke="#ffd886" stroke-width="3"/><path d="M28 48h40m-37-8h34m-30-8h26m-21-7h15" stroke="#e2a044" stroke-width="2" opacity=".65"/><circle cx="48" cy="85" r="4.5" fill="#fff0bb"/></svg>';
+  const mic='<svg class="mic-art" viewBox="0 0 96 124" aria-hidden="true"><path d="M30 72Q7 61 4 77q-3 16 30 18m30-23q23-11 27 5q4 15-29 18" fill="#f5fbf7" stroke="#cfe8f2" stroke-width="3"/><path d="M31 48h34l-7 59q-1 10-10 10t-10-10z" fill="#e9a34a" stroke="#ffe7ac" stroke-width="3"/><path d="M34 66h28" stroke="#9d73c0" stroke-width="8"/><path d="M24 45a24 24 0 0 1 48 0q0 15-24 15T24 45" fill="#f9c95c" stroke="#ffd886" stroke-width="3"/><path d="M28 48h40m-37-8h34m-30-8h26m-21-7h15" stroke="#e2a044" stroke-width="2" opacity=".65"/><circle cx="48" cy="85" r="4.5" fill="#fff0bb"/></svg>';
   function petals(){
     const colors=['#ffd464','#ff7c86','#89d9a2','#7dd1f1','#b58df3'];
     return `<div class="confetti" aria-hidden="true">${Array.from({length:30},(_,i)=>`<i style="--x:${(i*23)%100}%;--d:${i%10*.048}s;--a:${i*53}deg;--c:${colors[i%5]}"></i>`).join('')}</div>`;

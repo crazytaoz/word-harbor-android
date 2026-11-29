@@ -129,10 +129,11 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 .readtoy{top:32%;left:35%;right:auto;width:27%}.read-reclined{transform:rotate(-75deg);left:36%;top:34%}
 .read-shade{position:absolute;top:0;bottom:0;left:0;right:0;background:#19323b52;pointer-events:none}
 .floating-word{position:absolute;top:22%;left:40%;width:20%;height:23%;border-radius:14%;box-shadow:0 .15em #7bb8d9;background:#e0f8ff;color:#286894;font-family:serif;font-size:calc(var(--u)*6.3)}
-.wing-mic{position:absolute;top:58%;left:45%;width:10%;height:21%;border-radius:55%;color:#d3642e;font-size:calc(var(--u)*6.2);z-index:3;text-shadow:0 .07em #ffedb1;background:radial-gradient(#fff5ab,#e3a240 63%,transparent 65%);animation:star-float 2.2s ease-in-out infinite}
-.wing-mic:before,.wing-mic:after{content:'';position:absolute;width:40%;height:21%;top:60%;background:#eefbff;border-radius:60%;transform:rotate(22deg);left:-18%;z-index:-1}
-.wing-mic:after{left:auto;right:-18%;transform:rotate(-22deg)}
-.mic-busy{animation:none!important;box-shadow:0 0 0 .12em #ffe5a6}
+.wing-mic{position:absolute;top:58%;left:43%;width:14%;height:21%;border-radius:55%;z-index:3}
+button.wing-mic:not([disabled]):active{transform:none}
+.wing-mic .mic-art{display:block;width:72%;height:100%;margin:auto;pointer-events:none;animation:mic-sway 2.2s ease-in-out infinite}
+.wing-mic.mic-busy .mic-art{animation:none}
+@keyframes mic-sway{0%,100%{transform:translateY(0) rotate(-11deg)}50%{transform:translateY(-6%) rotate(11deg)}}
 .read-hint{position:absolute;bottom:7%;left:25%;right:25%;text-align:center;color:#fff8ef;text-shadow:0 1px #563a37;font-size:calc(var(--u)*1.55)}
 .read-spark{position:absolute;left:59%;top:47%;font-size:calc(var(--u)*5);animation:heart-pop .7s ease-out both}
 .reference-cue{left:10%;top:31%;min-width:0;padding:0;background:none;box-shadow:none}.reference-cue .cue{min-width:calc(var(--u)*8);min-height:calc(var(--u)*7.5)}
@@ -148,7 +149,6 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 .ship .full-sail{opacity:0}.ship-departing .ship .full-sail{opacity:1}.ship-departing .ship .furled-sail{opacity:0}
 .poster-peek{position:absolute;z-index:7;left:39%;top:21%;width:24%;height:61%;pointer-events:none;animation:photo-to-board .95s ease-in-out both}
 @keyframes photo-to-board{0%{transform:translateY(30%) rotate(-6deg);opacity:0}25%,57%{transform:translate(0,0) rotate(1deg);opacity:1}100%{transform:translate(-145%,9%) scale(.59) rotate(1deg);opacity:0}}
-.wing-mic{background:transparent}.wing-mic:before,.wing-mic:after{display:none}.wing-mic svg{width:100%;height:100%;margin:auto}
 
 /* Animated route and EP15 reference mini-games. */
 .map-pager{position:absolute;right:4%;top:16%;z-index:3;display:flex;align-items:center;gap:.52em;color:#286369;font-size:calc(var(--u)*1.66);font-weight:850}
@@ -276,8 +276,7 @@ button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.9
 .ear-guide{position:absolute;left:10%;bottom:6%;width:58%;text-align:center;font-weight:800;line-height:1.35;background:#fff7dcec;color:#583b32;padding:.55em .7em;border-radius:1em;box-shadow:0 .19em #754f4e3a;font-size:calc(var(--u)*1.76);pointer-events:none}
 .record-hint{filter:drop-shadow(0 0 .46em #fff5aa);animation:record-pulse 1.5s ease-in-out infinite}
 @keyframes record-pulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 .7em #ffe183)}}
-.wing-mic.mic-busy{box-shadow:none}
-.wing-mic .mic-countdown{width:112%;height:100%;position:absolute;top:0;left:-6%;pointer-events:none;transform:rotate(-90deg);overflow:visible}
+.wing-mic .mic-countdown{width:100%;height:100%;position:absolute;top:0;left:0;pointer-events:none;transform:rotate(-90deg);overflow:visible}
 .mic-countdown circle{fill:none;stroke-width:6;stroke-linecap:round}
 .mic-track{stroke:#51456b99}
 #mic-progress{stroke:#ffd65a}

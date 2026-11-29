@@ -52,20 +52,43 @@ const fs=require('node:fs');
   assert.match(await p.locator('.recognize-words').textContent(),/小鸟\s*鸟蛋/);
   assert.equal(await p.locator('.recognize-sentence').textContent(),'小鸟破壳而出了。');
   await shot('03-recognize');
+  await p.emulateMedia({reducedMotion:'no-preference'});
   for(const [i,word] of ['鸟','小鸟','鸟窝'].entries()){
    const mic=p.getByRole('button',{name:'点麦克风跟读 '+word,exact:true});
    await p.waitForSelector('button[data-mic]:not(:disabled)',{timeout:20000});
    assert(await mic.isEnabled());
    const cues=await p.evaluate(()=>birdMedia.filter(a=>a[0]==='ended'&&a[1]==='read'&&a[2]!=='read.mp3').map(a=>a[2]));
    assert.deepEqual(cues,['niao.mp3','xiaoniao.mp3','niaowo.mp3'].slice(0,i+1));
+   if(i===0){
+    const reading=await mic.evaluate(async button=>{
+     const art=button.querySelector('.mic-art');
+     const snap=()=>{
+      const {x,y,width,height}=button.getBoundingClientRect();
+      return {box:[x,y,width,height],hit:document.elementFromPoint(x+width/2,y+height/2)===button,art:getComputedStyle(art).transform};
+     };
+     const first=snap();
+     await new Promise(resolve=>setTimeout(resolve,190));
+     return {first,last:snap()};
+    });
+    assert.deepEqual(reading.first.box,reading.last.box,'The microphone touch area stays still');
+    assert.ok(reading.first.hit&&reading.last.hit,'Microphone art does not intercept touches');
+    assert.notEqual(reading.first.art,reading.last.art,'Decorative microphone remains animated at normal motion');
+   }
    await mic.tap();
    await p.locator('#mic-progress').waitFor();
+   if(i===0){
+    const ring=p.locator('.mic-countdown'),arc=p.locator('#mic-progress');
+    const first=await ring.boundingBox(),initial=Number(await arc.getAttribute('stroke-dashoffset'));
+    await p.waitForFunction(offset=>Number(document.getElementById('mic-progress')?.getAttribute('stroke-dashoffset'))>offset+5,initial);
+    assert.deepEqual(await ring.boundingBox(),first,'Countdown ring remains fixed while the arc shrinks');
+   }
    if(word==='鸟窝')await shot('04-read');
    if(i===0){
     await p.waitForSelector('.read-finished');
     await p.getByText('不判断发音',{exact:true}).waitFor({timeout:1000});
    }
   }
+  await p.emulateMedia({reducedMotion:'reduce'});
   const train=p.locator('.bird-train-art');
   for(const [i,items] of [['鸟','上','耳','目'],['目','下','个','鸟'],['石','人','田','鸟'],['鸟','雨','下','耳']].entries()){
    await p.waitForFunction(list=>Array.from(document.querySelectorAll('.answer:not(:disabled)')).map(b=>b.textContent).join('')===list.join(''),items);
