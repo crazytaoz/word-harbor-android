@@ -1,0 +1,12 @@
+/* Sun chase: the runner, sky, rocks and flames move independently. */
+.sun-picture{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sun-runner-body{transform-box:fill-box;transform-origin:50% 88%}
+.sun-runner-stride,.sun-runner-arm{transform-box:fill-box;transform-origin:32% 9%}
+.sun-runner-arm{transform-origin:44% 47%}
+.sun-canyon[data-action=chase] .sun-runner-stride,
+.sun-canyon[data-action=chase] .sun-runner-arm{animation:sun-stride .46s ease-in-out infinite alternate}
+.sun-canyon[data-action=chase] .sun-runner-stride.back,
+.sun-canyon[data-action=chase] .sun-runner-arm.front{animation-direction:alternate-reverse}
+.sun-canyon[data-action=finish] .sun-runner-body,
+.sun-canyon[data-action=done] .sun-runner-body{transform:translateY(calc(var(--sun-fall,0)*22px)) rotate(calc(var(--sun-fall,0)*73deg))}
+@keyframes sun-stride{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
