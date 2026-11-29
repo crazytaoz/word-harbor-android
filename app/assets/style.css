@@ -381,3 +381,4 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 #stage[data-lesson="18"] .trace .ink{stroke:#ecb94d}
 #stage[data-lesson="18"] .help{z-index:3}
 @media(prefers-reduced-motion:reduce){.bird-target,.bird-pecking,.bird-flapping,.bird-flapping .bird-wing,.bird-parrot-moving,.bird-parrot-moving .bird-parrot-wing,.bird-worm,.bird-chips{animation:none}}
+#stage[data-lesson="18"] .dock-away{animation:none}

@@ -6,7 +6,7 @@ const fs=require('node:fs');
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||'/usr/bin/chromium',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  try{
-  const ctx=await browser.newContext({viewport:{width:960,height:540},hasTouch:true,offline:true});
+  const ctx=await browser.newContext({viewport:{width:960,height:540},hasTouch:true,offline:true,reducedMotion:"reduce"});
   const p=await ctx.newPage(),network=[],errors=[];
   p.on('request',r=>{if(!r.url().startsWith('file:'))network.push(r.url());});
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
