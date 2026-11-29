@@ -342,3 +342,5 @@ button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.9
 @keyframes hand-wave{50%{transform:rotate(7deg)}}
 @keyframes hand-tap-water{50%{opacity:.42}}
 @media(prefers-reduced-motion:reduce){.hand-girl-wave,.hand-tap-water{animation:none}}
+#stage[data-lesson="17"] .writecard,#stage[data-lesson="17"] .hearts{z-index:2}
+#stage[data-lesson="17"] .help{z-index:3}

@@ -16,11 +16,20 @@ const fs=require('node:fs');
    const base=performance.now.bind(performance);
    window.handClockDelta=0;
    performance.now=()=>base()+window.handClockDelta;
-   const seen=new WeakSet(),original=HTMLMediaElement.prototype.play;
+   const seen=new WeakSet(),started=new WeakMap(),original=HTMLMediaElement.prototype.play;
    window.voiceEnded=[];
+   window.practiceResults=[];
+   new MutationObserver(records=>{
+    for(const record of records)for(const node of record.addedNodes){
+     if(node.nodeType!==1)continue;
+     const result=node.matches('.read-finished')?node:node.querySelector('.read-finished');
+     if(result)practiceResults.push(result.textContent);
+    }
+   }).observe(document,{childList:true,subtree:true});
    HTMLMediaElement.prototype.play=function(){
+    started.set(this,document.getElementById('stage').dataset.scene);
     if(!seen.has(this)){
-     this.addEventListener('ended',()=>voiceEnded.push([document.getElementById('stage').dataset.scene,this.src.split('/').pop()]));
+     this.addEventListener('ended',()=>voiceEnded.push([started.get(this),this.src.split('/').pop()]));
      seen.add(this);
     }
     return original.call(this);
@@ -64,15 +73,15 @@ const fs=require('node:fs');
   await p.waitForSelector('.recognize-sentence');
   assert.match(await p.locator('.recognize-words').textContent(),/挥手\s*洗手/);
   await capture('03-recognize');
-  for(const word of ['手','挥手','拍手']){
+  for(const [i,word] of ['手','挥手','拍手'].entries()){
    const mic=p.getByRole('button',{name:'点麦克风跟读 '+word,exact:true});
    await p.waitForSelector('button[data-mic]:not(:disabled)',{timeout:20000});
    assert(await mic.isEnabled());
    await mic.tap();
    assert(await p.locator('#mic-progress').isVisible());
    if(word==='拍手')await capture('04-read');
-   await p.waitForSelector('.read-finished');
-   assert.match(await p.locator('.read-finished').textContent(),/不判断发音/);
+   await p.waitForFunction(index=>practiceResults.length>index,i);
+   assert.match(await p.evaluate(index=>practiceResults[index],i),/不判断发音/);
   }
   for(const [i,items] of [['风','手','雨','田'],['个','手','石','人'],['雨','手','田','风'],['雨','目','人','手']].entries()){
    await p.waitForFunction(list=>Array.from(document.querySelectorAll('.answer:not(:disabled)')).map(b=>b.textContent).join('')===list.join(''),items);
@@ -83,6 +92,10 @@ const fs=require('node:fs');
   }
   const board=p.locator('#trace');
   await board.waitFor();
+  assert(await board.evaluate(svg=>{
+   const card=getComputedStyle(svg.closest('.writecard')), backdrop=getComputedStyle(document.querySelector('.hand-picture'));
+   return Number(card.zIndex)>Number(backdrop.zIndex==='auto'?0:backdrop.zIndex);
+  }),'The decorative paper SVG must not paint over the tracing board');
   await capture('06-write');
   const cdp=await p.context().newCDPSession(p);
   const touch=(type,pt)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[{x:pt.x,y:pt.y,id:0}]:[]});
