@@ -17,6 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
+cli.add_argument('--lesson',choices=('all','mu','ear'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -64,23 +65,28 @@ def encode(raw,key,w,sr):
       '-af','highpass=f=55,loudnorm=I=-17:TP=-2:LRA=6,aresample=24000,apad=pad_dur=0.12',
       '-c:a','libmp3lame','-b:a','80k','-map_metadata','-1',str(out/(key+'.mp3'))],check=True)
 
-with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
-    for group in groups:
-       t=time.monotonic()
-       raw_audio,sr=model.generate_custom_voice(text=[rows[k] for k in group],speaker='Serena',language='Chinese',
-             instruct=[styles.get(k,default) for k in group],max_new_tokens=135,
-             do_sample=True,temperature=.58)
-       for key,w in zip(group,raw_audio):
-           w=trim_gaps(w,sr,key)
-           f=Path(tmp)/(key+'.wav')
-           encode(f,key,w,sr)
-           print(key,round(len(w)/sr,2),'s',flush=True)
-       print('batch seconds',round(time.monotonic()-t,1),flush=True)
+def render_group(tmp,group,instructions,tokens=135,temperature=.58,min_seconds=0):
+    t=time.monotonic()
+    clips,sr=model.generate_custom_voice(text=[rows[k] for k in group],speaker='Serena',language='Chinese',
+             instruct=instructions,max_new_tokens=tokens,do_sample=True,temperature=temperature)
+    for key,w in zip(group,clips):
+       w=trim_gaps(w,sr,key)
+       if len(w)/sr<min_seconds:
+           raise RuntimeError('Clip too short: '+key)
+       encode(Path(tmp)/(key+'.wav'),key,w,sr)
+       print(key,round(len(w)/sr,2),'s',flush=True)
+    print('batch seconds',round(time.monotonic()-t,1),flush=True)
 
-    # Render the single-character cue separately. The fixed batch may omit the
-    # second syllable; the standalone seed gives a verified two-pronunciation take.
-    torch.manual_seed(31024)
-    focus='普通话识字课女老师，慢一点念清两个“目”，重读两个“目”，两次读字之间从容停顿，字尾不要吞音。语调自然，不拉长助词。'
-    raw_audio,sr=model.generate_custom_voice(text=rows['mu'],speaker='Serena',language='Chinese',
-          instruct=focus,max_new_tokens=240,do_sample=True,temperature=.62)
-    encode(Path(tmp)/'mu-standalone.wav','mu',trim_gaps(raw_audio[0],sr,'mu'),sr)
+with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
+    if args.lesson in ('all','mu'):
+        for group in groups:
+            render_group(tmp,group,[styles.get(k,default) for k in group])
+        # This fixed standalone seed gives a clear two-pronunciation take.
+        torch.manual_seed(31024)
+        focus='普通话识字课女老师，慢一点念清两个“目”，重读两个“目”，两次读字之间从容停顿，字尾不要吞音。语调自然，不拉长助词。'
+        render_group(tmp,('mu',),[focus],tokens=240,temperature=.62,min_seconds=2.5)
+    if args.lesson in ('all','ear'):
+        torch.manual_seed(24051)
+        render_group(tmp,('erduo','yueer','ear-sentence','ear-win'),[default]*4,tokens=240)
+        torch.manual_seed(31024)
+        render_group(tmp,('er',),[default+'清楚念完整两个耳。'],tokens=240,min_seconds=2.5)

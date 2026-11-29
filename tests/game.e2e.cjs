@@ -148,7 +148,7 @@ const {pathToFileURL} = require('node:url');
     await page.getByRole('button',{name:'回到字卡地图'}).click();
     assert.equal(await scene(),'map');
     await page.reload();
-    await page.getByRole('button',{name:'再玩一次'}).waitFor();
+    await page.getByRole('button',{name:'继续学「耳」'}).waitFor();
     const assets=await page.evaluate(()=>window.voiceEvents.length);
     assert(Number.isInteger(assets));
     const unexpected=failures.filter(([url,reason])=>!url.startsWith('file:')||reason!=='net::ERR_ABORTED');
@@ -156,11 +156,90 @@ const {pathToFileURL} = require('node:url');
     assert.deepEqual(exceptions,[]);
     for(const viewport of [{width:813,height:375},{width:1024,height:768},{width:640,height:360}]){
       await page.setViewportSize(viewport);
-      const card=await page.getByRole('button',{name:'再玩一次'}).boundingBox();
+      const card=await page.getByRole('button',{name:'继续学「耳」'}).boundingBox();
       assert(card.x>=0&&card.y>=0&&card.x+card.width<=viewport.width&&card.y+card.height<=viewport.height);
     }
     await page.getByRole('button',{name:'打开目字关卡'}).click();
     assert.equal(await scene(),'learn');
+    await page.setViewportSize({width:960,height:540});
+    await page.getByRole('button',{name:'回到地图'}).tap();
+    await page.getByRole('button',{name:'看前面的汉字'}).tap();
+    await page.getByRole('button',{name:'看前面的汉字'}).tap();
+    assert.deepEqual(await page.locator('.maptrack span').allTextContents(),['口','云','山','水','火','…','风']);
+    await page.getByRole('button',{name:'看后面的汉字'}).tap();
+    await page.getByRole('button',{name:'看后面的汉字'}).tap();
+    assert.equal(await page.locator('.map-gem.passed').count(),1);
+    await page.getByRole('button',{name:'打开耳字关卡'}).tap();
+    assert.equal(await page.locator('#stage').getAttribute('data-lesson'),'15');
+    assert.equal(await page.getByRole('button',{name:'机器人找字'}).isDisabled(),true);
+    assert.equal(await page.locator('[data-record]').count(),6);
+    assert.equal(await page.locator('[data-ear-next]').isDisabled(),true);
+    for(const i of [3,4,5,0,1,2]){
+      await page.locator('[data-record="'+i+'"]').tap();
+      assert.equal(await page.locator('[data-record="'+i+'"].spinning').count(),1);
+    }
+    await shot('08-ear-records');
+    await page.getByRole('button',{name:'进入认字'}).tap();
+    await page.getByRole('button',{name:'我喜欢小鸟悦耳的歌声。'}).waitFor();
+    await shot('09-ear-recognize');
+    for(const [actor,word,file] of [['hat','耳','er'],['guitar','耳朵','erduo'],['headphones','悦耳','yueer']]){
+      await page.locator('.ear-'+actor).waitFor();
+      await page.waitForFunction(name=>window.voiceEnds.some(e=>e.scene==='read'&&e.url.endsWith('/'+name+'.mp3')),file);
+      await shot('10-ear-read-'+actor);
+      await page.getByRole('button',{name:'点麦克风跟读 '+word,exact:true}).tap();
+      await page.locator('.read-spark').waitFor();
+    }
+    await page.locator('.ear-machine').waitFor();
+    assert.equal(await scene(),'quiz');
+    const sets=[['耳','上','雨','风'],['个','石','耳','火'],['雨','目','上','耳'],['人','石','月','耳']];
+    for(const [i,choices] of sets.entries()){
+      await page.waitForFunction(expected=>Array.from(document.querySelectorAll('.answer'))
+        .map(x=>x.textContent).join('')===expected.join(''),choices);
+      await shot('11-ear-quiz-'+i);
+      if(i===0){
+        await page.getByRole('button',{name:'风',exact:true}).tap();
+        assert.equal(await page.locator('.ear-reward').count(),0);
+      }
+      await page.getByRole('button',{name:'耳',exact:true}).tap();
+      await page.locator('.ear-reward').waitFor();
+    }
+    await page.locator('#trace').waitFor();
+    assert.equal(await scene(),'write');
+    assert.equal(await page.locator('.outline').count(),6);
+    await shot('12-ear-write');
+    const earPaths=[
+      [[94,54],[145,50],[195,46],[251,40]],
+      [[116,55],[118,96],[119,130],[121,164]],
+      [[204,47],[204,101],[205,156],[205,207],[203,266]],
+      [[122,92],[146,91],[174,88]],[[122,126],[148,125],[175,121]],
+      [[65,174],[119,167],[176,162],[234,156],[286,159]]
+    ];
+    for(let i=0;i<earPaths.length;i++){
+      await draw(earPaths[i]);
+      if(i<5)assert.equal(await page.locator('.outline.ink').count(),i+1);
+    }
+    await page.getByRole('heading',{name:'胜利过关'}).waitFor();
+    await page.waitForFunction(()=>window.voiceEnds.some(e=>e.url.endsWith('/ear-win.mp3')&&e.scene==='win'));
+    await shot('13-ear-win');
+    const saved=await page.evaluate(()=>[14,15].map(i=>JSON.parse(localStorage.getItem('wordharbor.lesson.'+i))));
+    assert.deepEqual(saved,[{high:4,done:true},{high:4,done:true}]);
+    await page.getByRole('button',{name:'回到字卡地图'}).tap();
+    const errors=failures.filter(([url,reason])=>!url.startsWith('file:')||reason!=='net::ERR_ABORTED');
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(exceptions,[]);
+    const upgrade=await browser.newPage({viewport:{width:960,height:540},reducedMotion:'reduce',hasTouch:true});
+    await upgrade.addInitScript(()=>{
+      localStorage.setItem('wordharbor.progress','4');
+      localStorage.setItem('wordharbor.finished','true');
+    });
+    await upgrade.goto(pathToFileURL(path.join(__dirname,'../app/assets/index.html')).href);
+    assert.equal(await upgrade.locator('[data-lesson="14"].passed').count(),1);
+    assert.equal(await upgrade.locator('[data-lesson="15"].passed').count(),0);
+    await upgrade.getByRole('button',{name:'继续学「耳」'}).tap();
+    assert.equal(await upgrade.locator('#stage').getAttribute('data-lesson'),'15');
+    assert.equal(await upgrade.locator('#stage').getAttribute('data-scene'),'learn');
+    assert.equal(await upgrade.getByRole('button',{name:'沿着亮点描「耳」'}).count(),0);
+    await upgrade.close();
     for(const interruption of ['muted','rejected','stalled']){
       const fallback=await browser.newPage({viewport:{width:960,height:540},reducedMotion:'reduce'});
       await fallback.addInitScript(mode=>{
@@ -181,6 +260,6 @@ const {pathToFileURL} = require('node:url');
       await fallback.getByRole('button',{name:'个',exact:true}).waitFor({timeout:8500});
       await fallback.close();
     }
-    console.log('PASS: all five stages, offline audio completion, mute/error/stall recovery, three photo matches and four reference questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
+    console.log('PASS: two reference lessons via touch, automatic offline follow-along cues, four questions apiece, 5+6 traces, animated map, independent saves and legacy migration, mute/error/stall recovery');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
