@@ -29,26 +29,119 @@
     }
     return `<svg class="scenery" viewBox="0 0 960 540" aria-hidden="true" preserveAspectRatio="none">${g}<rect width="960" height="540" fill="url(#sky)"/>${decor}</svg>`;
   }
-  function mascot(name='pip',cls=''){
-    const cfg={
-      pip:['#ffb878','#e46c54','#ffedc3','#346e77','M34 48L39 23Q49 12 64 38M119 37Q135 11 147 26L148 54'],
-      moss:['#9bdc9b','#51aa87','#f6e8b2','#e78862','M56 47Q51 20 76 19l12 19m11 0q7-25 28-15l-8 21'],
-      bead:['#a6d0ff','#6868b7','#ece7fa','#dd825f','M40 46Q13 25 24 62l17 22m100-38q27-21 16 16l-16 22']
-    }[name];
-    const [a,b,c,scarf,ears]=cfg;
-    return `<svg class="mascot ${cls}" viewBox="0 0 180 168" aria-hidden="true">
-      <defs><radialGradient id="fur-${name}" cx=".34" cy=".25" r=".78"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>
-      <ellipse cx="90" cy="150" rx="58" ry="12" fill="#404067" opacity=".18"/>
-      <g class="toy"><path d="${ears}" fill="url(#fur-${name})" stroke="${b}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M43 98q-22 4-23 17 3 12 23 6m95-21q21 2 23 14-2 13-23 8" fill="${b}" stroke="${b}" stroke-width="4"/>
-      <ellipse cx="57" cy="143" rx="17" ry="10" fill="${b}"/><ellipse cx="123" cy="143" rx="17" ry="10" fill="${b}"/>
-      <path d="M33 92Q33 39 91 37Q148 38 148 93Q149 147 91 147Q34 146 33 92Z" fill="url(#fur-${name})"/>
-      <path d="M53 97Q64 75 90 90Q114 73 130 97Q142 117 119 127Q90 140 61 127Q38 119 53 97Z" fill="${c}"/>
-      <g class="eyes"><ellipse cx="69" cy="82" rx="7.7" ry="11.5" fill="#432f48"/><ellipse cx="112" cy="82" rx="7.7" ry="11.5" fill="#432f48"/><circle cx="67" cy="79" r="2.7" fill="white"/><circle cx="110" cy="79" r="2.7" fill="white"/></g>
-      <ellipse cx="54" cy="98" rx="7" ry="4" fill="#ef867e" opacity=".76"/><ellipse cx="127" cy="98" rx="7" ry="4" fill="#ef867e" opacity=".76"/>
-      <path d="M84 97q8-6 13 0-5 9-13 0Z" fill="#704451"/><path d="M82 109q8 10 18 0" fill="none" stroke="#794559" stroke-width="3.3" stroke-linecap="round"/>
-      <path d="M61 130q27 12 58-2l-3 9q-30 12-51 1Z" fill="${scarf}"/><path d="M102 135l15 2 1 16-14-9Z" fill="${scarf}"/>
-      </g></svg>`;
+  // Re-drawn from the authorized visual reference. Each actor is a vector rig:
+  // body, eyes, hands, feet and mouth can move separately, without video frames.
+  let serial = 0;
+  const oval = (x,y,rx,ry,color) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}"/>`;
+  const part = (p, color, stroke='', width=0) => `<path d="${p}" fill="${color}" stroke="${stroke||'none'}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const round = (x,y,w,h,r,color) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
+  const limb = (kind, p, color, width=10) => `<g class="limb ${kind}">${part(p,'none',color,width)}</g>`;
+  const eyes2 = (x,y,space,r,iris='#59352e') => `<g class="eyes">${[x,x+space].map(a=>oval(a,y,r,r*1.11,'#fff8e9')+oval(a+1.8,y+1,r*.63,r*.71,iris)+oval(a+.5,y-2,r*.21,r*.23,'#fff')).join('')}</g>`;
+  const eye = (x,y,r,iris='#775145') => `<g class="eyes">${oval(x,y,r,r,'#fff7df')}${oval(x+1,y,r*.66,r*.66,iris)}${oval(x-2,y-3,r*.23,r*.23,'white')}</g>`;
+  const mouth = (x,y,c='#713e38') => `<g class="mouth">${oval(x,y,5.3,3.6,c)}${oval(x+.5,y+1.7,3.1,1.6,'#f68b8a')}</g>`;
+  const schemes = {
+    dog:['#72d5ff','#1669c9','#03488e'], alpaca:['#fffdf0','#e2d3b4','#b9a488'],
+    swing:['#ffcfbb','#f49483','#a7566a'], builder:['#b4ce58','#67942e','#315d32'],
+    shades:['#bbb9ff','#7d75dd','#5145aa'], radio:['#fc8676','#d2484b','#9a293a'],
+    reader:['#93d3dc','#47758c','#243440'], monocle:['#fff08a','#e8b84d','#c57a36'],
+    boy:['#ffddb2','#f0aa7f','#cb7660'], portorange:['#ffab60','#df6940','#9c3e36'],
+    portgreen:['#8cb674','#51897b','#374d51'], pirateblue:['#7ac5e1','#4599bf','#355e89'],
+    piratered:['#f28a71','#da5a52','#a02b44']
+  };
+  function actor(name,cls=''){
+    const colors=schemes[name];
+    if(!colors) throw new Error('Unknown actor '+name);
+    const id='paint'+(++serial), ink=`url(#${id})`, shadow=colors[1], dark=colors[2];
+    const foot=(x,y,rx=12) => oval(x,y,rx,7,shadow);
+    const body = part('M44 103 Q42 62 64 48 Q88 32 116 41 Q143 46 147 86 Q154 128 125 145 Q94 161 62 147 Q45 138 44 103Z',ink);
+    let bits='';
+    if(name==='dog'){
+      bits = `
+       ${foot(79,153,16)}${foot(113,153,16)}
+       ${part('M74 111q22-12 47 0l3 26q-17 18-47 4Z','#f48d3e')}${part('M78 138q22 6 42 0l-5 13-14 2-7-7-5 7-13-2Z','#5bbae0')}
+       ${limb('armL','M76 118Q62 123 63 139','#8ccff5',9)}${limb('armR','M118 117Q132 123 132 135','#82cafa',9)}
+       ${part('M53 42Q19 35 19 49Q20 68 47 78L68 60Z',shadow)}${part('M130 43Q164 34 168 49Q166 67 142 80L121 60Z',shadow)}
+       ${part('M49 48q8-22 46-23q37 0 47 25q15 27 5 46q-12 26-51 26q-45 0-52-27q-4-18 5-47Z',ink)}
+       ${part('M89 42q5-8 11 0l4 43-17 1z','#fcf2dc')}${oval(95,96,43,21,'#ffefdf')}${eyes2(72,77,49,14,'#805529')}
+       ${oval(95,92,10,7,'#ab481d')}${oval(93,89,4,2,'#ee8d44')}${mouth(96,105)}
+       ${oval(81,151,12,6,'#fff8e6')}${oval(112,151,13,6,'#fff8e6')}`;
+    } else if(name==='alpaca'){
+      bits = `
+       ${foot(82,158)}${foot(109,158)}
+       ${part('M64 147Q55 134 59 117Q51 101 61 87Q53 72 68 56L122 56Q137 74 131 91Q141 109 132 123Q135 138 119 151Z',ink)}
+       ${oval(71,45,12,21,shadow)}${oval(118,45,12,21,shadow)}
+       ${oval(94,54,40,28,ink)}${oval(74,32,18,16,ink)}${oval(95,27,20,17,ink)}${oval(116,34,16,15,ink)}
+       ${oval(94,62,26,17,'#f0d7c0')}${eyes2(80,56,28,5.5)}${oval(94,67,5,3,'#98715e')}${mouth(95,73,'#98715e')}`;
+    } else if(name==='swing'){
+      bits = `
+        ${part('M63 91L50 4M130 92L144 4','none','#6c9f83',4)}
+        ${oval(96,99,49,32,'#8975b9')}${oval(96,99,43,24,'#b59cd3')}
+        ${oval(97,82,25,23,ink)}${eyes2(89,78,16,4)}${mouth(98,88)}
+        ${part('M49 99q40 28 95 0q-6 35-43 40q-43-3-52-40Z','#b09bcc')}${part('M57 111q41 23 74 4','none','#e2cbeb',5)}`;
+    } else if(name==='builder'){
+      bits = `
+        ${foot(69,150)}${foot(120,150)}${body}
+        ${part('M46 66q1-38 42-44q43-3 55 36l12 4q6 8-3 14q-59 10-116-1q-6-7 10-9Z','#ffd156')}
+        ${round(82,33,23,29,4,'#ef9b32')}${part('M88 41h10m-10 6h10m-10 6h10','none','#ffde75',2)}
+        ${eyes2(73,90,43,9.3,'#45553c')}${part('M57 85l34 4m11 1 32-7','none','#83a53b',7)}
+        ${limb('armL','M53 115q0 13 18 10','#a9c966',13)}${limb('armR','M140 114q9 8-1 18','#a9c966',13)}
+        ${round(63,110,24,24,4,'#f27b40')}${oval(75,109,13,4,'#ffe698')}${mouth(94,111)}`;
+    } else if(name==='shades'){
+      bits = `
+        ${foot(70,151)}${foot(120,151)}
+        ${part('M107 46q-3-22 11-23q12 0 12 17q16-10 20 1q2 15-19 21Z','#544dc0')}${body}
+        ${part('M48 114q44 19 98-2q-4 34-45 41q-44 1-53-39Z','#6252bd')}
+        ${limb('armL','M53 104q-14 13-9 25','#a099e9',13)}${limb('armR','M138 107q13 8 6 21','#a099e9',13)}
+        ${round(47,64,44,31,8,'#b5c44e')}${round(99,64,44,31,8,'#b5c44e')}
+        ${part('M53 72h31m-31 8h31m-31 8h31m21-16h31m-31 8h31m-31 8h31m-45-10h9','none','#5e7b33',4)}
+        ${mouth(96,109)}`;
+    } else if(name==='radio'||name==='monocle'){
+      const blue=name==='radio'?'#6ebee9':'#3b9db5';
+      bits = `
+        ${foot(74,149)}${foot(118,149)}
+        ${name==='radio'?part('M57 63Q53 11 93 13q49 1 46 47','none','#333c56',11):part('M82 43l-7-22m39 22 10-21','none','#e8bf62',9)}
+        ${body}
+        ${name==='radio'?round(35,70,15,46,7,'#75c0e5')+round(140,70,15,46,7,'#75c0e5'):''}
+        ${round(60,59,70,64,20,blue)}
+        ${round(66,64,58,54,17,name==='radio'?'#ff9b82':'#ffe899')}
+        ${name==='radio'?'':eye(95,88,15,'#75513f')}
+        ${part('M70 83h50m-50 17h50','none',blue,5)}
+        ${limb('armL','M49 112q-7 8 4 15',shadow,11)}${limb('armR','M143 112q12-1 11-13',shadow,11)}
+        ${mouth(97,135)}`;
+    } else if(name==='reader'){
+      bits = `
+        ${foot(73,150)}${foot(117,150)}${body}
+        ${part('M46 71q15 26 98 4q-5 53-49 51q-43 1-49-55Z',dark)}
+        ${part('M66 91q9-8 17 0m25 0q7-8 16-1','none','#f8aa98',3)}
+        ${part('M54 95q26-4 42 6q16-10 44-8l-5 31q-22-4-39 8q-19-11-43-9Z','#738492')}
+        ${part('M96 101v30','none','#acb2b8',2)}
+        ${limb('armL','M46 111q6 10 14 9','#f0a191',10)}${limb('armR','M146 111q-5 10-12 10','#f0a191',10)}
+        ${oval(72,150,12,6,'#f0a191')}${oval(120,150,12,6,'#f0a191')}`;
+    } else if(name==='boy'){
+      bits = `
+        ${part('M70 120q30-14 53 0l-5 24-11 3-10-7-8 8-15-4Z','#416fab')}
+        ${part('M72 116l9-11h29l14 10-4 12H74Z','#edf4fa')}${part('M76 121l6-12h8l-4 11h20l-3-11h9l8 12-3 20H77Z','#528bd1')}
+        ${part('M97 122l2 4 5 1-3 4 1 4-5-2-4 2 1-5-3-3 4-1Z','#8dc3ff')}
+        ${limb('armL','M77 116q-14 9-15 25','#f8bb98',7)}${limb('armR','M119 118q10 12 16 15','#f8bb98',7)}
+        ${part('M84 143l-2 10m27-10 1 10','none','#f1b48c',8)}${oval(80,154,11,5,'#608cd2')}${oval(113,154,11,5,'#608cd2')}
+        ${oval(95,79,40,37,ink)}${oval(56,89,7,8,shadow)}${oval(133,89,7,8,shadow)}
+        ${part('M53 75q-13-33 12-47q29-19 58 1q19 8 16 38q-7 3-13-9q-3 16-20 7q-3 15-19 6q-8 13-21 7q-4-1-5 13Z','#6c3e32')}
+        ${eyes2(80,85,29,10.8,'#588087')}${oval(95,95,4,3,'#b07058')}${mouth(97,105)}`;
+    } else {
+      const pirate=name.indexOf('pirate')===0, green=name==='portgreen', orange=name==='portorange';
+      const head= (pirate? part('M45 126q16-75 42-90q14-14 31-1q-6 2-9 12q41 19 41 70q-12 32-53 34q-31 1-52-25Z',ink) : body);
+      bits = `
+        ${foot(70,149)}${foot(94,151,10)}${foot(118,149)}
+        ${green?part('M59 58l-3-25 21 14m36-3 20-12-3 23','#e7d28b'):''}
+        ${head}${pirate?oval(99,86,28,29,'#ffcfab'):''}
+        ${green?eyes2(76,85,37,7.4):orange?eye(94,81,17):eyes2(90,77,19,6.1)}
+        ${limb('armL','M51 105q-14 10-14 24',shadow,11)}${limb('armR','M140 103q14 9 13 24',shadow,11)}
+        ${mouth(96,107)}`;
+    }
+    return `<svg class="mascot ${cls} actor-${name}" viewBox="0 0 192 168" aria-hidden="true">
+      <defs><radialGradient id="${id}" cx=".34" cy=".22" r=".85"><stop stop-color="${colors[0]}"/><stop offset=".65" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/></radialGradient></defs>
+      ${oval(97,154,54,9,'#55465926')}<g class="toy">${bits}</g></svg>`;
   }
+  const mascot = actor;
   window.Art={scene,mascot};
 })();

@@ -46,3 +46,43 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 .veil{position:absolute;top:0;right:0;bottom:0;left:0;background:#36203d71}.winner{position:absolute;top:16%;bottom:12%;left:29%;width:42%;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;gap:4.8%;padding:5%;border-radius:calc(var(--u)*3.4);background:linear-gradient(#fff9d0,#ffd78e);box-shadow:0 calc(var(--u)*1) 0 #8e4b4c7a;text-align:center}.winner h1{font-size:calc(var(--u)*5.1);line-height:1;color:#744528;white-space:nowrap}.winner p{font-weight:850;color:#684834;font-size:calc(var(--u)*1.65)}.wintoy{top:-4%;width:44%;left:28%}.star{position:absolute;font-size:calc(var(--u)*10.5);top:-19%;left:40%;color:#fff1a0;text-shadow:0 .05em #dc9557;transform:rotate(11deg)}.confetti{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none}.confetti i{position:absolute;left:var(--x);top:-10%;width:calc(var(--u)*1.3);height:calc(var(--u)*.8);background:var(--c);border-radius:25%;animation:confetti 2.6s var(--d) ease-in both}
 @keyframes confetti{to{transform:translate(calc(var(--u)*4),65vh) rotate(var(--a));opacity:0}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(1.5deg)}}@keyframes blink{0%,45%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}@keyframes pulse{50%{transform:scale(.76);opacity:.55}}@keyframes sail{50%{transform:translateY(4px) rotate(1deg)}}@keyframes tide{50%{transform:translateX(13px);opacity:.38}}@keyframes sign-in{from{scale:.8;opacity:.2}}@keyframes turn-eye{from{transform:rotate(0)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes boarding{50%{transform:translate(-39%,-51%) rotate(-10deg)}100%{transform:translate(-101%,-28%) scale(.62);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Re-staged from the game recording. Keep the effects to CSS supported
+   by old Android WebView: SVG gradients, transforms, opacity and keyframes. */
+.mapcard{top:16%;left:9%;z-index:2}.mapcard h1{font-size:calc(var(--u)*6.8)}
+.maptrack{position:absolute;right:0;bottom:5%;left:-2%;height:28%;display:flex;align-items:flex-end;pointer-events:none}
+.maptrack i{position:relative;width:15%;height:31%;border-radius:42% 42% 14% 14%;background:#7aacee;box-shadow:inset 0 .85em 1em #ffffff70,0 .45em #4e81b470;transform:translateY(-20%)}
+.maptrack i:nth-child(2n){background:#aa93e6}.maptrack i:nth-child(5){background:#ed9ed4}.maptrack i:nth-child(6){background:#ed8993}.maptrack i:nth-child(7){background:#e9a4ac}
+.maptrack i:nth-child(2){height:35%}.maptrack i:nth-child(3){height:41%}.maptrack i:nth-child(4){height:52%}.maptrack i:nth-child(5){height:68%}.maptrack i:nth-child(6){height:84%}.maptrack i:nth-child(7){height:96%}
+.maptrack span{position:absolute;bottom:70%;left:26%;width:45%;height:calc(var(--u)*7);display:flex;align-items:center;justify-content:center;border-radius:48% 48% 55% 55%;font-style:normal;color:#1b5e8a;background:radial-gradient(circle at 33% 25%,#e9ffff,#70c3eb 70%,#5aa6d9);box-shadow:0 0 .6em #ecffee79;font-size:calc(var(--u)*2.5)}
+.maptrack .maptrack-3 span{background:radial-gradient(circle at 37% 20%,#fff7a8,#f8cd60 70%,#dc982c);color:#9b5729;animation:glow-lesson 2.3s ease-in-out infinite}
+.mapmic{right:36%;top:49%;width:19%;z-index:3}.mapmoss{right:23%;top:34%;width:18%;z-index:2}.mapbead{top:0;left:9%;right:auto;width:12%;transform-origin:52% 0;animation:swing-rig 3.8s ease-in-out infinite}
+.islandStep{display:none}
+.teachboard{left:4.4%;top:16%;width:29%;height:65%;border-radius:12% 12% 6% 6%;box-shadow:0 .9em #90604567,inset 0 .7em #f9c45c;z-index:2;animation:poster-in .48s ease-out both}
+.teachboard h1{font-size:calc(var(--u)*2.8)}.teachboard p{font-size:calc(var(--u)*1.72)}
+.story-1 .eye-sign,.story-2 .big-sign{animation-duration:.65s}
+.story-builder{left:30%;top:47%;width:16%}.story-shades{left:43%;top:43%;width:16%}.story-radio{left:56%;top:50%;width:17%}.story-reader{left:68%;top:46%;width:16%}.story-monocle{left:81%;top:50%;width:16%}
+.story-radio .toy{animation:radio-dance 1.65s ease-in-out infinite}
+.flycapsule{position:absolute;z-index:4;top:28%;left:64%;width:12%;height:13%;display:flex;align-items:center;justify-content:center;border:.22em solid #ffe3ab;border-radius:50%;font-size:calc(var(--u)*3.2);color:#fff5bc;background:linear-gradient(#83d4ef,#6279ca);box-shadow:0 .3em .4em #5e43594d;animation:capsule-flight 1.75s cubic-bezier(.2,.75,.35,1) both;pointer-events:none}
+.knowtoy{right:15%;top:21%;width:35%}.eye-beam{position:absolute;left:64%;top:41%;width:24%;height:8%;transform:rotate(-17deg);transform-origin:left center;border-radius:100% 60% 50% 100%;background:linear-gradient(90deg,#ffec8dd9,#ffe18500);pointer-events:none;animation:beam-in .8s .12s ease-out both}
+.readcard{left:7%;top:25%;width:32%;height:58%;background:#fffbe5ed}
+.readtoy{right:23%;top:25%;width:32%;transform:none}.readtoy .toy{animation:read-hop 2.6s ease-in-out infinite}.readstar{position:absolute;left:78%;top:27%;color:#ffe15c;font-size:calc(var(--u)*5.4);text-shadow:0 .1em .3em #ed963c;animation:star-float 1.75s ease-in-out infinite;pointer-events:none}
+.hearts{position:absolute;right:10%;top:5%;color:#fba7a2;font-size:calc(var(--u)*2.9);text-shadow:0 .1em #d77482}.hearts span{display:inline-block;margin-right:.24em}.hearts .done{color:#f36779;animation:heart-pop .5s ease-out both}
+.passenger{left:53%;top:47%;width:16%;z-index:2}.waiter{left:66%;top:48%;width:15%;z-index:1}
+.crew{left:47%;top:31%;width:12%}.crew.second{left:59%;top:31%;width:12%}
+.passenger.board .toy{animation:none}.hintHand{pointer-events:none;filter:drop-shadow(0 2px 2px #6e87936e)}
+.writetoy{left:11%;top:54%;width:14%;opacity:.8}
+.win-left,.win-right{width:29%;bottom:-3%;pointer-events:none}.win-left{left:-54%;transform:rotate(-8deg)}.win-right{right:-54%;transform:rotate(8deg)}.winner .toy{animation:read-hop 1.4s ease-in-out infinite}
+.mascot .limb,.mascot .mouth{transform-origin:center;transform-box:fill-box}.mascot .armL{animation:wave-left 3s ease-in-out infinite}.mascot .armR{animation:wave-right 3s ease-in-out infinite}.mascot .armR:nth-child(2n){animation-delay:-.7s}
+.speaking .mascot .mouth{animation:talk-rig .29s ease-in-out infinite}.speaking .knowtoy .toy{animation:read-hop 1.55s ease-in-out infinite}.speaking .readtoy .armR{animation:wave-right .57s ease-in-out infinite}
+@keyframes talk-rig{0%,100%{transform:scaleY(.4)}38%{transform:scaleY(1.25)}65%{transform:scaleY(.72)}}
+@keyframes wave-left{0%,37%,100%{transform:rotate(0deg)}51%,75%{transform:rotate(14deg)}60%,85%{transform:rotate(-8deg)}}
+@keyframes wave-right{0%,34%,100%{transform:rotate(0deg)}55%,73%{transform:rotate(-13deg)}63%,83%{transform:rotate(9deg)}}
+@keyframes radio-dance{0%,100%{transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-5px) rotate(2deg)}50%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes read-hop{0%,49%,100%{transform:translateY(0) rotate(0deg)}63%{transform:translateY(-7%) rotate(-7deg)}82%{transform:translateY(-2%) rotate(5deg)}}
+@keyframes poster-in{from{transform:translateY(-12%) rotate(-5deg);opacity:.35}to{transform:none;opacity:1}}
+@keyframes capsule-flight{from{transform:translate(110%,32%) rotate(40deg);opacity:0}30%{opacity:1}to{transform:translate(-55%,-38%) rotate(-17deg);opacity:.96}}
+@keyframes swing-rig{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
+@keyframes glow-lesson{0%,100%{box-shadow:0 0 .5em #ffed8bb3}50%{box-shadow:0 0 1.1em #fff2ad}}
+@keyframes star-float{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-.21em) rotate(14deg)}}
+@keyframes heart-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
