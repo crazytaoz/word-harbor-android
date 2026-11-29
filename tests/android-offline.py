@@ -16,6 +16,7 @@ PARSER = argparse.ArgumentParser(description=__doc__)
 PARSER.add_argument('apk', type=Path)
 PARSER.add_argument('screens', type=Path)
 PARSER.add_argument('--start-only', action='store_true')
+PARSER.add_argument('--previous-apk', type=Path, help='Install previous APK first and verify its completed 目 survives upgrade')
 PARSER.add_argument('--expect-blank', action='store_true', help='Reproduce the old launch failure')
 PARSER.add_argument('--gesture-dex', type=Path, default=Path('build/android-gesture.dex'))
 ARGS = PARSER.parse_args()
@@ -51,7 +52,7 @@ def dump():
     return ET.fromstring(shell('cat', xml))
 
 
-def find(label, match='exact', seconds=35):
+def find(label, match='exact', seconds=35, require_enabled=False):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         try:
@@ -69,7 +70,7 @@ def find(label, match='exact', seconds=35):
                 shell('input', 'tap', str((x+u)//2), str((y+v)//2))
                 continue
         for node in nodes:
-            if node.get('package') != APP:
+            if node.get('package') != APP or require_enabled and node.get('enabled') != 'true':
                 continue
             for value in (node.get('text', ''), node.get('content-desc', '')):
                 if (label == value if match == 'exact' else label in value):
@@ -83,7 +84,7 @@ def bounds(node):
 
 
 def tap(label, match='exact'):
-    x, y, u, v = bounds(find(label, match))
+    x, y, u, v = bounds(find(label, match, require_enabled=True))
     assert u > x and v > y, label
     shell('input', 'tap', str((x+u)//2), str((y+v)//2))
 
@@ -112,7 +113,7 @@ def offline():
 
 
 def outline_bbox():
-    x, y, u, v = bounds(find('目的五笔描红田字格'))
+    x, y, u, v = bounds(find('目的五笔描红田字格' if ARGS.previous_apk else '目字描红田字格'))
     # It is the content box of the SVG element; the 350:310 viewBox may letterbox.
     scale = min((u-x) / 350, (v-y) / 310)
     return x + (u-x-350*scale)/2, y + (v-y-310*scale)/2, scale
@@ -138,7 +139,8 @@ print(next((line.strip() for line in shell('dumpsys', 'webviewupdate').splitline
             if 'Current WebView package' in line), 'WebView version not reported'), flush=True)
 offline()
 print('Offline: Wi-Fi off, mobile data off, no active default network', flush=True)
-print(adb('install', '-r', str(APK)).strip() + ' (' + APK.name + ')', flush=True)
+initial = ARGS.previous_apk.resolve() if ARGS.previous_apk else APK
+print(adb('install', '-r', str(initial)).strip() + ' (' + initial.name + ')', flush=True)
 shell('pm', 'clear', APP)
 shell('input', 'keyevent', 'KEYCODE_WAKEUP')
 shell('input', 'keyevent', '82')  # Unlock a test AVD without a PIN.
@@ -177,7 +179,7 @@ if not ARGS.start_only:
         tap('目')
     find('第 1 / 5 笔')
     capture('04-trace')
-    print('PASS: reading and three quiz answers unlocked tracing', flush=True)
+    print('PASS: reading and four quiz answers unlocked tracing', flush=True)
     draw([(99, 248), (100, 64)])
     find('先从亮点开始哦。')
     draw([(100, 64), (99, 248)])
@@ -192,5 +194,15 @@ if not ARGS.start_only:
     find('胜利过关')
     capture('05-win')
     launch()
-    find('再玩一次')
-    print('PASS: offline learning, flashcards, pronunciation buttons, quiz, handwriting and persisted victory', flush=True)
+    if ARGS.previous_apk:
+        find('再玩一次')
+        print(adb('install', '-r', str(APK)).strip() + ' (upgrade: ' + APK.name + ')', flush=True)
+        launch()
+    find('继续学「耳」')
+    tap('继续学「耳」')
+    find('播放谱纸唱片')
+    tap('播放谱纸唱片')
+    tap('进入认字')
+    find('播放 耳 的读音')
+    capture('06-ear-recognition')
+    print('PASS: offline learning, persistence, independent 耳 and a working record', flush=True)
