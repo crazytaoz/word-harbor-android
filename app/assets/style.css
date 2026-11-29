@@ -146,3 +146,6 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 @keyframes expanded-poster{from{transform:translateY(22%) rotate(-8deg);opacity:0}to{transform:translateY(0) rotate(2deg);opacity:1}}
 @keyframes capture-in{0%{transform:translateX(75%) scale(.6);opacity:0}25%,55%{transform:translateX(0) scale(1);opacity:1}100%{transform:translateX(-140%) scale(.8);opacity:0}}
 .ship .full-sail{opacity:0}.ship-departing .ship .full-sail{opacity:1}.ship-departing .ship .furled-sail{opacity:0}
+.poster-peek{position:absolute;z-index:7;left:39%;top:21%;width:24%;height:61%;pointer-events:none;animation:photo-to-board .95s ease-in-out both}
+@keyframes photo-to-board{0%{transform:translateY(30%) rotate(-6deg);opacity:0}25%,57%{transform:translate(0,0) rotate(1deg);opacity:1}100%{transform:translate(-145%,9%) scale(.59) rotate(1deg);opacity:0}}
+.wing-mic{background:transparent}.wing-mic:before,.wing-mic:after{display:none}.wing-mic svg{width:100%;height:100%;margin:auto}

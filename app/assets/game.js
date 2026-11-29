@@ -104,7 +104,11 @@
   function cancelStageTask(){stageTask=null;}
 
   const speaker='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h9l12-9v28l-12-9H7z" fill="currentColor"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-  const mic='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 22v2a11 11 0 0 0 22 0v-2m-11 13v7m-7 0h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  const mic='<svg viewBox="0 0 96 124" aria-hidden="true"><path d="M30 72Q7 61 4 77q-3 16 30 18m30-23q23-11 27 5q4 15-29 18" fill="#f5fbf7" stroke="#cfe8f2" stroke-width="3"/><path d="M31 48h34l-7 59q-1 10-10 10t-10-10z" fill="#e9a34a" stroke="#ffe7ac" stroke-width="3"/><path d="M34 66h28" stroke="#9d73c0" stroke-width="8"/><path d="M24 45a24 24 0 0 1 48 0q0 15-24 15T24 45" fill="#f9c95c" stroke="#ffd886" stroke-width="3"/><path d="M28 48h40m-37-8h34m-30-8h26m-21-7h15" stroke="#e2a044" stroke-width="2" opacity=".65"/><circle cx="48" cy="85" r="4.5" fill="#fff0bb"/></svg>';
+  function petals(){
+    const colors=['#ffd464','#ff7c86','#89d9a2','#7dd1f1','#b58df3'];
+    return `<div class="confetti" aria-hidden="true">${Array.from({length:30},(_,i)=>`<i style="--x:${(i*23)%100}%;--d:${i%10*.048}s;--a:${i*53}deg;--c:${colors[i%5]}"></i>`).join('')}</div>`;
+  }
   function chrome(){
     if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
@@ -150,8 +154,9 @@
       <div class="learntoys">${street.map(([name,label])=>wanted.indexOf(name)>=0&&(wanted.indexOf(name)<story||catching&&name===target)?'':
         `<button class="street-person street-${name}" data-person="${name}" aria-label="${label}" ${catching||caughtAll||posterOpen?'disabled':''}>${Art.mascot(name,'street-actor')}</button>`).join('')}</div>
       ${catching?capsule(target):''}
+      ${!catching&&!caughtAll&&!posterOpen?`<span class="poster-peek" aria-hidden="true">${wantedCard(target,false)}</span>`:''}
       ${posterOpen&&!caughtAll?`<button data-poster class="poster-close" aria-label="关闭放大照片">${wantedCard(target,false)}</button>`:''}
-      ${caughtAll?`<div class="all-posters" aria-label="三位角色都已找到">${wanted.map(x=>wantedCard(x,true)).join('')}</div>`:''}
+      ${caughtAll?`<div class="all-posters" aria-label="三位角色都已找到">${wanted.map(x=>wantedCard(x,true)).join('')}</div>${petals()}`:''}
       <span id="learn-feedback" class="game-caption" role="status">${caughtAll?'三位都找到了！':catching?'找对啦！':'看看左边的照片，再点街上对应的角色。'}</span>`;
   }
   function choosePerson(name,button){
@@ -197,7 +202,7 @@
       ${Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?'<div class="read-spark" role="status">👍</div>':`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy?'disabled':''} aria-label="点麦克风跟读 ${a.word}"><span>🎤</span></button>
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}</button>
       <small class="read-hint" role="status">${readBusy?'听完后，自己念一遍。':'点麦克风跟读，不录音、不评分。'}</small>`}`;
   }
   function readTurn(){
@@ -217,6 +222,7 @@
       <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:q.prompt}</button>
       </section><div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c==='目'?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>`}
       <div class="dockcrew ${departing?'dock-away':''}">${passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
+      ${departing?petals():''}
       <p class="feedback" id="feedback" role="status">${departing?'':correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
@@ -235,8 +241,7 @@
       ${Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
   }
   function win(){
-    const colors=['#ffd464','#ff7c86','#89d9a2','#7dd1f1','#b58df3'];
-    return `<div class="veil"></div><div class="confetti" aria-hidden="true">${Array.from({length:38},(_,i)=>`<i style="--x:${(i*23)%100}%;--d:${i%10*.065}s;--a:${i*53}deg;--c:${colors[i%5]}"></i>`).join('')}</div>
+    return `<div class="veil"></div>${petals()}
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot('dog','wintoy')}${Art.mascot('shades','win-left')}${Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「目」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button></section>`;
   }
