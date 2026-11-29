@@ -594,6 +594,7 @@
       if(handPlayer)handPlayer.destroy();
       handPlayer=HandPlay.attach(shell,{
         hidden:inBackground,beat:handBeat,next:()=>sceneTo('know'),
+        celebrate:()=>{jingle(true);shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals());},
         start:()=>{stopAudio();if(!muted){const a=audioContext();if(a)a.resume().catch(()=>{});}}
       });
     }

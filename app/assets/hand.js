@@ -58,7 +58,7 @@ const HandArt=(()=>{
       [[5,128],[96,191],[141,267],[994,120],[902,181],[864,274]].map(([x,y])=>oval(x,y,19,19,'#dcacfe')).join('')+
       '<path d="M0 359q208-61 506-56 290 0 494 58v139H0Z" fill="url(#hand-stagefloor)"/>'+
       '<path d="M172 437 391 406l113-66 104 65 234 35-191 27-50 33H403l-46-37Z" fill="#ffd1bc"/>'+
-      speaker(59,346,-13)+speaker(925,375,10)+at(500,274,1.05,dancer(pose),'class="hand-dancer"'));
+      speaker(59,346,-13)+speaker(925,375,10)+at(500,274,1.05,'<g class="hand-dancer">'+dancer(pose)+'</g>'));
   }
   function know(phase){
     const blue='<defs><linearGradient id="hand-know" x2="0" y2="1"><stop stop-color="#8bdbea"/><stop offset="1" stop-color="#d1f6f7"/></linearGradient></defs>'+rect(0,0,1000,500,0,'url(#hand-know)');
@@ -76,10 +76,10 @@ const HandArt=(()=>{
       '<path d="M-29-10q-7-37 21-42 37-6 37 37-7-3-9-22-5 18-10 19-5-7-5-17-6 18-13 17-4-7-5-14-5 16-16 22Z" fill="#8b5541"/>'+
       '<path d="M22-32q-2-16 10-15l4 13 12-6 5 10-14 4-9 11Z" fill="#559dc4"/>';
     const wash=phase>=2;
-    return frame(blue+at(602,254,1.17,rabbit(phase===1))+at(694,240,1.16,girl(phase===1))+
+    return frame(blue+at(602,254,1.17,rabbit(phase===1))+at(694,240,1.16,'<g class="'+(phase===1?'hand-girl-wave':'')+'">'+girl(phase===1)+'</g>')+
       (wash?at(646,323,1.18,'<path d="M-98-1q0 43 38 46H69q31-4 31-46Z" fill="#e4a3ca"/>'+oval(0,0,100,25,'#fff5f6')+
         oval(0,0,62,18,'#d398c2')+outline('M10 15v-53q-9-21-22-11l-5 13','#a3b6bf',8)+
-        (phase===2?outline('M-17-34v39','#c5fbff',7)+'<circle cx="-17" cy="9" r="8" fill="#f7fdff" opacity=".64"/>':'')+
+        (phase===2?'<g class="hand-tap-water">'+outline('M-17-34v39','#c5fbff',7)+'<circle cx="-17" cy="9" r="8" fill="#f7fdff" opacity=".64"/><circle cx="-29" cy="3" r="4" fill="#ddfdff"/></g>':'')+
         oval(63,-19,22,14,'#efa74d')+oval(63,-24,24,9,'#ffd259')+
         '<path d="M55-25v-14l5 4 5-3v12m8-2 7-12 7 10-9 6Z" fill="#f7a441"/>'):''));
   }

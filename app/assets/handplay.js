@@ -4,7 +4,7 @@ const HandPlay=(()=>{
   const keys=['fist','victory','palm','character'], labels=['拳头','剪刀手','手掌','手字'];
   const duration=63, travel=3.4;
   // Authored to match the observed gesture family and approximate scene length.
-  const bars=[[0,1,2,0],[2,1,0,3],[1,2,2,3],[0,0,1,3],[2,1,2,3],[2,0,1,3],[0,1,2,3],[1,2,0,3]];
+  const bars=[[3,2,0,1],[2,1,0,3],[1,2,2,3],[0,0,1,3],[2,1,2,3],[2,0,1,3],[0,1,2,3],[1,2,0,3]];
   const chart=[];
   bars.forEach((bar,i)=>bar.forEach((k,j)=>chart.push({key:keys[k],at:4.0+i*7.6+j*1.15})));
   const markup=()=>'<div id="hand-stage-art" data-pose="rest">'+HandArt.stage()+'</div>'+
@@ -21,7 +21,7 @@ const HandPlay=(()=>{
     const stage=get('stage-art'),track=get('track'),cue=get('status'),target=get('target');
     const start=get('start'),next=get('next'), buttons=Array.from(root.querySelectorAll('.hand-choice'));
     const clock=()=>performance.now()/1000, engine=Rhythm.create({clock,cues:chart,duration,early:.32,late:.36,points:100});
-    let frame=0,destroyed=false,mode='ready',lastNote=-1,until=0,pose='',lastTarget='',go=false;
+    let frame=0,destroyed=false,mode='ready',lastNote=-1,until=0,pose='',lastTarget='',go=false,advance=0;
     const notes=chart.map((c,i)=>{
       const el=document.createElement('span');
       el.className='hand-note';
@@ -37,7 +37,6 @@ const HandPlay=(()=>{
       frame=0;
       if(destroyed||mode!=='playing'||opts.hidden())return;
       const s=engine.state();
-      stage.style.setProperty('--beat-phase',String(s.time));
       get('progress').style.width=s.progress*100+'%';
       const mark=Math.floor(s.time/.575);
       if(mark!==lastNote){lastNote=mark;opts.beat(mark);}
@@ -53,10 +52,12 @@ const HandPlay=(()=>{
       const key=nearest?nearest.key:'';
       if(key!==lastTarget){target.classList.toggle('lit',!!key);lastTarget=key;}
       if(s.time>=until&&pose){pose='';stage.dataset.pose='rest';stage.innerHTML=HandArt.stage();}
+      if(s.time>=8&&!go){next.hidden=false;go=true;}
       if(s.done){
         active(false);mode='done';target.classList.remove('lit');next.hidden=false;
+        opts.celebrate();
         cue.textContent='节奏挑战结束，下面来认识「手」！';
-        go=true;return;
+        go=true;advance=setTimeout(()=>{if(go&&!destroyed&&!opts.hidden())next.click();},1800);return;
       }
       frame=requestAnimationFrame(animate);
     }
@@ -90,7 +91,7 @@ const HandPlay=(()=>{
         cue.textContent='已暂停。点继续接着玩。';
       },
       destroy(){
-        destroyed=true;cancelAnimationFrame(frame);
+        destroyed=true;cancelAnimationFrame(frame);clearTimeout(advance);
       }
     };
   }

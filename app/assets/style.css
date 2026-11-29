@@ -292,7 +292,7 @@ button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.9
 #stage[data-lesson="17"][data-scene="quiz"]{background:#b2e3e9}
 #stage[data-lesson="17"][data-scene="write"],#stage[data-lesson="17"][data-scene="win"]{background:#f7b7b1}
 .hand-picture,#hand-stage-art{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#hand-stage-art .hand-dancer{transform-box:view-box;transform-origin:500px 350px}
+#hand-stage-art .hand-dancer{transform-box:view-box;transform-origin:0px 55px}
 #hand-stage-art .hand-dancer .hand-glove{transform-box:fill-box;transform-origin:center}
 .hand-dancing .hand-dancer>g{filter:drop-shadow(0 4px 3px #7a366059)}
 .hand-dancing[data-pose="rest"] .hand-dancer{animation:hand-groove 1.15s ease-in-out infinite}
@@ -304,18 +304,19 @@ button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.9
 .hand-meter{position:absolute;top:7.4%;left:40%;width:28%;height:2.6%;border-radius:100px;background:#321d61;border:2px solid #efd3fc;overflow:hidden}
 .hand-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd160,#ff9bc7);border-radius:inherit}
 .hand-score{position:absolute;top:6%;right:12%;color:#fff8cd;padding:.25em .65em;background:#412261;border-radius:1em;font-size:calc(var(--u)*2.2);white-space:nowrap}
-.hand-track{position:absolute;left:5%;right:5%;top:55%;height:16%;background:#54a6d5bb;box-shadow:inset 0 .12em .52em #1d4d8b92;border-radius:100px;border:2px solid #caf5ff8c;overflow:hidden}
+.hand-track{position:absolute;left:0;right:0;top:15%;height:15%;background:#54a6d58c;box-shadow:inset 0 .12em .52em #1d4d8b92;border-top:2px solid #caf5ff8c;border-bottom:2px solid #caf5ff8c;overflow:hidden}
 #hand-target,.hand-note{position:absolute;top:50%;height:95%;width:calc(var(--u)*8.4);transform:translate(-50%,-50%);display:grid;place-items:center}
-#hand-target{left:34%;border:calc(var(--u)*.47) solid #ffe5ac;background:#4f629960;border-radius:50%}
-#hand-target.lit{background:#fff4bb96;box-shadow:0 0 calc(var(--u)*1.8) #fff0b6}
+#hand-target{left:34%;border:calc(var(--u)*.47) solid #ffd893;background:#fff2c4;border-radius:50%}
+#hand-target.lit{background:#ffffd7;box-shadow:0 0 calc(var(--u)*1.8) #fff0b6}
 #hand-target.hit{animation:hand-hit .56s ease-out}
 @keyframes hand-hit{20%{background:#ffffd9;box-shadow:0 0 calc(var(--u)*2.4) #fff5a0;transform:translate(-50%,-50%) scale(1.17)}}
 .hand-note[hidden],#hand-next[hidden],#hand-start[hidden]{display:none}
 .hand-icon{height:92%;width:92%}
 .hand-inputs{position:absolute;left:24%;right:24%;bottom:8.1%;height:16%;display:flex;gap:6%;align-items:center;justify-content:center}
-.hand-choice{border-radius:50%;height:100%;width:calc(var(--u)*8.75);flex:none;border:2px solid #fef0ca;box-shadow:0 .29em #58346180;background:linear-gradient(#9a67be,#6546a1);display:grid;place-items:center}
+.hand-choice{border-radius:50%;height:100%;width:calc(var(--u)*8.75);flex:none;border:2px solid #fef0ca;box-shadow:0 .29em #58346180;background:linear-gradient(#fffdef,#ffefd4);display:grid;place-items:center}
 .hand-choice:disabled{opacity:.83}
 .hand-choice:active:not([disabled]){background:#d581b4}
+.hand-choice .hand-icon{height:75%;width:75%}
 #hand-start,#hand-next{position:absolute;right:5%;bottom:10.5%;z-index:3;font-size:calc(var(--u)*1.65);padding:.65em 1em}
 .hand-instruction{position:absolute;bottom:1.4%;left:18%;right:18%;text-align:center;font-weight:800;color:#3d235f;font-size:calc(var(--u)*1.75)}
 .hand-show-word{position:absolute;left:42%;bottom:6%}
@@ -335,3 +336,9 @@ button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.9
 @keyframes hand-claw{50%{transform:rotate(14deg)}}
 @keyframes hand-mascot{50%{transform:translateY(-15%)}}
 @media(prefers-reduced-motion:reduce){.hand-dancing .hand-dancer,.hand-dancing .hand-disco-ball,.hand-claw,.hand-final{animation:none}}
+
+.hand-girl-wave{transform-origin:0 48px;animation:hand-wave .67s ease-in-out 4}
+.hand-tap-water{animation:hand-tap-water .75s ease-in-out 5}
+@keyframes hand-wave{50%{transform:rotate(7deg)}}
+@keyframes hand-tap-water{50%{opacity:.42}}
+@media(prefers-reduced-motion:reduce){.hand-girl-wave,.hand-tap-water{animation:none}}
