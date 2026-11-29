@@ -194,3 +194,9 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 #stage[data-lesson="15"] .writecard{background:linear-gradient(#fffdf6,#fff5ce)}
 #stage[data-lesson="15"] .trace .ink{stroke:#fb9452}
 #stage[data-lesson="15"] .outline:not(.ink){stroke:#989799}
+.ear-intro-board{position:absolute;left:37%;top:22%;width:26%;height:52%;border-radius:11%;background:linear-gradient(#f6ffff,#e1f7f5);box-shadow:0 .65em #79b2b870;animation:map-arrive .33s ease-out both}
+.ear-intro-board svg{width:100%;height:100%}.ear-intro-dog{width:23%;left:21%;top:43%;transform:rotate(-5deg)}
+.ear-intro-car{width:17%;height:33%;position:absolute;left:60%;top:55%;animation:ear-roll .7s ease-out both}
+@keyframes ear-roll{from{transform:translateX(65%);opacity:.2}}
+.ear-final-red,.ear-final-green,.ear-final-blue,.ear-final-gold{z-index:1;bottom:5%}
+.ear-final-red{left:7%;width:19%}.ear-final-green{left:21%;width:13%}.ear-final-blue{right:22%;width:15%}.ear-final-gold{right:6%;width:20%}

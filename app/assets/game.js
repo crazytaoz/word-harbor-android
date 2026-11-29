@@ -169,6 +169,7 @@
     return `<div class="confetti" aria-hidden="true">${Array.from({length:30},(_,i)=>`<i style="--x:${(i*23)%100}%;--d:${i%10*.048}s;--a:${i*53}deg;--c:${colors[i%5]}"></i>`).join('')}</div>`;
   }
   function chrome(){
+    if(scene==='intro')return '<header class="top"><button id="home" class="bubble icon" aria-label="回到地图">‹</button></header>';
     if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
       <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${isEar()?['听唱片','认识「耳」',labels[2],'机器人找字',labels[4]][i]:labels[i]}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
@@ -184,8 +185,9 @@
     if(s==='quiz'){round=0;correct=false;departing=false;}
     if(s==='write')stroke=0;
     render();
-    if(sound)say(sound);
-    else if(s==='learn')say(isEar()?'er':'learn1');
+    if(s==='intro')afterVoice(lesson.sound,1750,7000,()=>sceneTo('learn',null));
+    else if(sound)say(sound);
+    else if(s==='learn'&&!isEar())say('learn1');
     else if(s==='know')runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
     else if(s==='quiz'&&isEar())say(quiz[0].sound);
@@ -207,6 +209,11 @@
       }).join('')}</div>
       <div class="maptoys">${Art.mascot('dog','mapmic')}${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
       <div class="islandStep"><span>${muDone?'耳':'目'}</span><small>${muDone?'听声音':'眼睛的秘密'}</small></div>`;
+  }
+  function earIntro(){
+    return '<div class="ear-intro-board" aria-label="耳字字形"><svg viewBox="40 10 270 282" aria-hidden="true"><path d="M175 16V283M49 152H299" fill="none" stroke="#b8d4d1" stroke-width="2" stroke-dasharray="5 7"/>'+
+      strokes.map(p=>'<path fill="none" stroke="#4e4e59" stroke-width="17" stroke-linecap="round" d="'+path(p)+'"/>').join('')+
+      '</svg></div>'+Art.mascot('dog','ear-intro-dog')+EarArt.introCar();
   }
   function earLearn(){
     return EarArt.person('dancer')+EarArt.bird('#5ec7c4','street-bird left')+EarArt.bird('#ffd04e','street-bird right')+
@@ -327,11 +334,12 @@
       ${isEar()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
   }
   function win(){
-    return `<div class="veil"></div>${petals()}
+    const finalArt=isEar()?Art.mascot('radio','ear-final-red')+Art.mascot('builder','ear-final-green')+Art.mascot('dog','ear-final-blue')+Art.mascot('monocle','ear-final-gold'):'';
+    return `${finalArt}<div class="veil"></div>${petals()}
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot('dog','wintoy')}${Art.mascot('shades','win-left')}${Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${!isEar()?'<button class="pill" data-lesson="15">继续学「耳」</button>':''}</section>`;
   }
-  const screens={map,learn,know,read:readPage,quiz:quizPage,write:writePage,win};
+  const screens={map,intro:earIntro,learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
@@ -358,10 +366,10 @@
     if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted){stopAudio();stopNotes();}b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
-    if(b.dataset.lesson){activate(lessons[b.dataset.lesson]);sceneTo('learn');return;}
+    if(b.dataset.lesson){activate(lessons[b.dataset.lesson]);sceneTo(isEar()?'intro':'learn');return;}
     if(b.id==='start'){
       activate(readProgress(14).done&&!readProgress(15).done?earLesson:muLesson);
-      sceneTo(finished?'learn':stages[highest]);return;
+      sceneTo(isEar()&&highest===0?'intro':finished?'learn':stages[highest]);return;
     }
     if(isEar()&&scene==='learn'&&b.dataset.record!==undefined){chooseRecord(Number(b.dataset.record));return;}
     if(isEar()&&scene==='learn'&&b.hasAttribute('data-ear-next')){sceneTo('know');return;}
