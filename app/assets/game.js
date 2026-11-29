@@ -355,7 +355,7 @@
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=nextMapLesson();
     const label=total===lessonIds.length?'再玩一次':next.id===14?(readProgress(14).started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / 50</span><h1>字趣港湾</h1>
-      <p>跟着伙伴逛字趣小镇</p>
+      <p id="map-activity">${total===lessonIds.length?'选一个学过的字，再练一次。':'下一关：'+next.activity}</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
       <button id="start" class="pill mainbtn">${label}</button></section>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${mapOffset+7}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapOffset>=43?'disabled':''}>›</button></div>
