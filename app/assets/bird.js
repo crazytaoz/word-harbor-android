@@ -126,16 +126,26 @@ const BirdArt=(()=>{
     const scene='<path d="M0 0H1000V500H0Z" fill="#ade0ea"/><path d="M0 255 146 125l117 99L387 99l112 136L640 127l115 104L861 114l139 139v97H0Z" fill="#85b8d2"/>'+
       '<path d="M0 250q180-49 362 2 277 40 638-26v274H0Z" fill="#bdda85"/>';
     const cars=departing?4:round+(correct?1:0),moving=correct||departing;
-    const stationary=departing?'':branchHeights.map((y,i)=>i>=round+(correct?1:0)?at(570,y-5,1.04,trainCar(i),'bird-waiting-car'):'').join('');
-    const consist=engine()+Array.from({length:cars},(_,i)=>at(-85-i*68,0,.95,trainCar(i),'bird-joined-car')).join('');
-    const route=departing?'M170 258H1120':'M170 258Q266 258 355 '+branchHeights[round]+'H646Q731 '+branchHeights[round]+' 827 258H1100';
+    const stationary=departing?'':branchHeights.map((y,i)=>{
+      if(i<round)return '';
+      const attach=i===round&&correct?'<set attributeName="visibility" to="hidden" begin="1s" fill="freeze"/>':'';
+      return at(570,y-5,1.04,trainCar(i)+attach,'bird-waiting-car');
+    }).join('');
+    const connected=departing?4:round;
+    const consist=engine()+Array.from({length:connected},(_,i)=>at(-85-i*68,0,.95,trainCar(i),'bird-joined-car')).join('');
+    const y=branchHeights[round];
+    const route=departing?'M170 258H1120':'M170 258Q266 258 355 '+y+'H646Q731 '+y+' 827 258H1100';
     const motion=departing?'route-depot':'route-'+(round+1);
-    const animated=moving?'<g><animateMotion dur="'+(departing?'1.55':'1.8')+'s" path="'+route+'" fill="freeze"/>'+consist+'</g>':at(168,255,1,consist);
+    const path='<animateMotion dur="'+(departing?'1.55':'1.9')+'s" path="'+route+'" fill="freeze"/>';
+    const animated=moving?'<g>'+path+consist+'</g>':at(168,255,1,consist);
+    const pickup=correct&&!departing?'<g visibility="hidden"><set attributeName="visibility" to="visible" begin="1s" fill="freeze"/>'+
+      '<animateMotion begin="1s" dur="1.17s" path="M570 '+(y-5)+'H646Q731 '+y+' 827 258H1016" fill="freeze"/>'+
+      trainCar(round)+'</g>':'';
     const depot=departing?at(866,245,1,'<path d="M-109-132 0-189 110-129v142h-219Z" fill="#ef9c95"/>'+
       '<path d="M-128-132 0-205 128-132H-128Z" fill="#ffcf64"/><path d="M-57 18v-71q0-58 57-58 56 0 56 58v71Z" fill="#7656a7"/>'+
       '<path d="M-105-124h210v19h-210Z" fill="#7ad0d7"/>'):'';
     return '<div class="bird-train-art" data-route="'+(moving?motion:'waiting')+'" data-cars="'+cars+'">'+
-      page(scene+tracks+stationary+animated+depot)+'</div>';
+      page(scene+tracks+stationary+animated+pickup+depot)+'</div>';
   }
   function paper(){
     const jar=(x,y,scale,c)=>at(x,y,scale,

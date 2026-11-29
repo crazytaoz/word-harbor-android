@@ -18,6 +18,7 @@ const fs=require('node:fs');
    performance.now=()=>base()+window.handClockDelta;
    const seen=new WeakSet(),started=new WeakMap(),original=HTMLMediaElement.prototype.play;
    window.voiceEnded=[];
+   window.birdGuidePlaying=0;
    window.practiceResults=[];
    new MutationObserver(records=>{
     for(const record of records)for(const node of record.addedNodes){
@@ -29,6 +30,7 @@ const fs=require('node:fs');
    HTMLMediaElement.prototype.play=function(){
     started.set(this,document.getElementById('stage').dataset.scene);
     if(!seen.has(this)){
+     if(this.src.endsWith('/bird-learn.mp3'))this.addEventListener('playing',()=>birdGuidePlaying++);
      this.addEventListener('ended',()=>voiceEnded.push([started.get(this),this.src.split('/').pop()]));
      seen.add(this);
     }
@@ -123,7 +125,11 @@ const fs=require('node:fs');
   await p.waitForSelector('.hand-finish-board');
   await capture('07-win');
   assert.equal(await p.locator('.hand-final').count(),4);
-  await tap('回到字卡地图');
+  await tap('继续学「鸟」');
+  assert.equal(await stage.getAttribute('data-lesson'),'18');
+  assert.equal(await stage.getAttribute('data-scene'),'learn');
+  await p.waitForFunction(()=>birdGuidePlaying===1);
+  await tap('回到地图');
   assert.match(await p.locator('#map-status-17').textContent(),/已学/);
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.17')).done),true);
   const voice=await p.evaluate(()=>voiceEnded);
