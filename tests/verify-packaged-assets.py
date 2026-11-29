@@ -26,7 +26,8 @@ with ZipFile(apk) as archive:
         if not name.endswith('.mp3'):
             assert b'https://' not in contents and b'http://' not in contents, ('External URL', name)
     audio = [name for name in actual if name.endswith('.mp3')]
-    assert len(audio) == 12
+    expected_audio = {line.split('\t', 1)[0] for line in (ROOT / 'scripts/voice-lines.tsv').read_text().splitlines() if line}
+    assert {Path(i).stem for i in audio} == expected_audio
     size = sum(archive.getinfo(name).file_size for name in audio)
 permissions = subprocess.check_output(
     [str(sdk / 'build-tools/35.0.0/aapt2'), 'dump', 'permissions', str(apk)], text=True)

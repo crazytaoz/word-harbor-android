@@ -32,7 +32,7 @@ model = KModel(repo_id=repo, config=str(model_dir/'config.json'),
 pipeline = KPipeline(lang_code='z', repo_id=repo, model=model, device='cpu', en_callable=lambda _: '')
 voice = torch.load(model_dir / 'voices' / (args.voice+'.pt'), map_location='cpu', weights_only=True)
 punct_pause = 2400
-slow = {'mu':.86, 'muguang':.9, 'meimu':.9, 'stroke':.96}
+slow = {'mu':.86, 'match':1.03, 'allcaught':1.01, 'muguang':.9, 'meimu':.9, 'stroke':.96}
 
 with tempfile.TemporaryDirectory() as tmp, torch.inference_mode():
     for line in Path('scripts/voice-lines.tsv').read_text().splitlines():
