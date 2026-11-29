@@ -87,5 +87,65 @@ const BirdArt=(()=>{
       (phase>=2?nest(phase===3?680:857,phase===3?184:322,phase===3):'');
     return page(bg+oval(126,385,85,52,'#90cec0')+oval(915,419,138,63,'#9bc786')+bark+shade+front);
   }
-  return {forest,recognize};
+  function singing(turn,practiceDone){
+    const arch='<path d="M192 433V155Q199 54 500 54t308 101v278" fill="none" stroke="#b48fe3" stroke-width="40"/>';
+    const bulbs=Array.from({length:21},(_,i)=>{const t=i*Math.PI/20;return oval(500-Math.cos(t)*300,190-Math.sin(t)*115,5,5,'#ffefd0');}).join('');
+    const audio=x=>at(x,343,1,'<rect x="-39" y="-65" width="78" height="135" rx="15" fill="#7251a3"/>'+
+      oval(0,-29,24,25,'#473f87')+oval(0,28,25,25,'#44387b')+oval(0,-28,12,12,'#927fc7')+oval(0,29,13,13,'#8c70b9'));
+    return page('<path d="M0 0H1000V500H0Z" fill="#5655a1"/><path d="M0 376H1000V500H0Z" fill="#6053a7"/>'+
+      '<path d="M0 0H191Q149 172 114 384L0 430ZM1000 0H809Q851 172 886 384l114 46Z" fill="#5a9bd9"/>'+
+      '<path d="M18 0h34q30 173 17 397L18 423ZM982 0h-34q-30 173-17 397l51 26Z" fill="#375caa"/>'+
+      arch+bulbs+'<path d="M302 0h47l92 372H211Zm177 0h43l91 403H385Zm166 0h50l97 372H555Z" fill="#ffe6ad" opacity=".15"/>'+
+      '<path d="M498 356l104 47 152 12-100 29 38 48-193-25-186 28 33-49-87-27 146-14Z" fill="#79c6ea"/>'+
+      audio(146)+audio(857)+[[322,359,red,0],[508,342,green,1],[695,359,red,2]].map(([x,y,p,n])=>
+        at(x,y,n===1?1.14:.88,parrot(p,practiceDone&&(turn===2||turn===n)))).join(''));
+  }
+  function trainCar(n){
+    const colors=['#f5aa64','#e87994','#a2b66e','#78b6d6'];
+    const cargo=['<path d="M-18-16 6-44 24-18Z" fill="#f6cb50"/>','<path d="M-20-17v-24H0v24m3 0v-15h21v15" fill="#f29b50"/>',
+      '<path d="M3-20v-29h14v12H9v17Z" fill="#f6ca66"/><circle cx="14" cy="-46" r="7" fill="#ffe3a0"/>','<path d="M-16-18v-31H10v31m0 0v-21h15v21" fill="#f2b953"/>'];
+    return cargo[n]+'<rect x="-30" y="-20" width="60" height="25" rx="5" fill="'+colors[n]+'"/>'+
+      oval(-18,8,8,8,'#714e92')+oval(18,8,8,8,'#714e92');
+  }
+  function engine(){
+    return '<rect x="-48" y="-32" width="100" height="36" rx="8" fill="#efa36a"/>'+
+      '<rect x="-44" y="-66" width="44" height="63" rx="7" fill="#f49196"/>'+
+      '<rect x="-36" y="-58" width="29" height="26" rx="6" fill="#ccedee"/>'+
+      oval(-22,-45,10,10,'#5999cd')+oval(-25,-47,2,2,'#fff')+oval(-19,-47,2,2,'#fff')+
+      '<path d="M27-32v-28l20-8v-12H34v7L14-65l-7 33Z" fill="#e28783"/>'+
+      [-32,5,36].map(x=>oval(x,5,12,12,'#6a5292')+oval(x,5,5,5,'#ffe28a')).join('');
+  }
+  const branchHeights=[106,178,267,342];
+  function rail(i){
+    const y=branchHeights[i];
+    return 'M-75 258H169Q266 258 355 '+y+'H646Q731 '+y+' 827 258H1100';
+  }
+  function train(round,correct,departing){
+    const tracks=branchHeights.map((_,i)=>line(rail(i),'#edac77',18,'stroke-dasharray="10 16"')+
+      line(rail(i),'#8e67ac',7)).join('');
+    const scene='<path d="M0 0H1000V500H0Z" fill="#ade0ea"/><path d="M0 255 146 125l117 99L387 99l112 136L640 127l115 104L861 114l139 139v97H0Z" fill="#85b8d2"/>'+
+      '<path d="M0 250q180-49 362 2 277 40 638-26v274H0Z" fill="#bdda85"/>';
+    const cars=departing?4:round+(correct?1:0),moving=correct||departing;
+    const stationary=departing?'':branchHeights.map((y,i)=>i>=round+(correct?1:0)?at(570,y-5,1.04,trainCar(i),'bird-waiting-car'):'').join('');
+    const consist=engine()+Array.from({length:cars},(_,i)=>at(-85-i*68,0,.95,trainCar(i),'bird-joined-car')).join('');
+    const route=departing?'M170 258H1120':'M170 258Q266 258 355 '+branchHeights[round]+'H646Q731 '+branchHeights[round]+' 827 258H1100';
+    const motion=departing?'route-depot':'route-'+(round+1);
+    const animated=moving?'<g><animateMotion dur="'+(departing?'1.55':'1.8')+'s" path="'+route+'" fill="freeze"/>'+consist+'</g>':at(168,255,1,consist);
+    const depot=departing?at(866,245,1,'<path d="M-109-132 0-189 110-129v142h-219Z" fill="#ef9c95"/>'+
+      '<path d="M-128-132 0-205 128-132H-128Z" fill="#ffcf64"/><path d="M-57 18v-71q0-58 57-58 56 0 56 58v71Z" fill="#7656a7"/>'+
+      '<path d="M-105-124h210v19h-210Z" fill="#7ad0d7"/>'):'';
+    return '<div class="bird-train-art" data-route="'+(moving?motion:'waiting')+'" data-cars="'+cars+'">'+
+      page(scene+tracks+stationary+animated+depot)+'</div>';
+  }
+  function paper(){
+    const jar=(x,y,scale,c)=>at(x,y,scale,
+      '<path d="M-41-64h82q-5 12-17 17 32 17 32 52 0 19-21 19h-70Q-56 24-56 4q0-33 32-51-13-8-17-17Z" fill="'+c+'"/>'+
+      oval(0,-64,41,10,'#a5dfe6'));
+    return page('<path d="M0 0H1000V500H0Z" fill="#bfabd9"/><path d="M0 437q432-38 1000 2v61H0Z" fill="#ad96c9"/>'+
+      '<path d="M116 424q-38-81-79-93m73 100q13-74 65-103m681 114q43-90 90-107" fill="none" stroke="#60a8c9" stroke-width="16" stroke-linecap="round"/>'+
+      jar(133,456,1.12,'#6caebd')+jar(220,458,.64,'#92be9c')+jar(889,469,.78,'#77afd3')+
+      '<path d="M189 389V351m-10 14 10 19 17-26" stroke="#92af62" stroke-width="6" fill="none"/>'+
+      oval(189,347,15,16,'#f4cb67')+oval(189,347,6,7,'#f2a55b'));
+  }
+  return {forest,recognize,singing,train,paper};
 })();
