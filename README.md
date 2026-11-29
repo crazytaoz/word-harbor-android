@@ -33,12 +33,12 @@ export ANDROID_SDK_ROOT=/你的/Android/sdk
 
 ## 验证范围
 
-v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，实点打开「手」及开始节奏挑战。Chromium 触屏自动化覆盖四字完整流程，「手」包括命中、错按、重复按、暂停、全段离线范读、四道题和四笔描红。校验签名及 46 项本地资源。Android 10 真机尚未验证本版；模拟器验收以本版的开场触屏短测为限。
+v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，实点打开「手」及开始节奏挑战。Chromium 触屏自动化覆盖四字完整流程，「手」包括命中、错按、重复按、暂停、全段离线范读、四道题和四笔描红。校验签名及 46 项本地资源。Android 10 真机尚未验证本版；模拟器验收以开场触屏短测为限。v0.6.1 修正返回前台时继续节奏和继续认字按钮重叠。
 
 要复测 APK 本身而不是桌面浏览器，请先启动一个专用于测试的安卓模拟器，再用 ADB 安装并验证。脚本会断开模拟器的移动数据、Wi-Fi，并清除这个应用的进度；不会运行在真机上。
 
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.6.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.6.1-preview.apk /tmp/wordharbor-emulator-shots
 ```

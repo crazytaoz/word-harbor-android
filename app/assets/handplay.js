@@ -65,7 +65,7 @@ const HandPlay=(()=>{
       if(destroyed||opts.hidden()||mode==='playing'||mode==='done')return;
       opts.start();
       const fresh=mode==='ready'; mode='playing';engine.start();
-      start.hidden=true;active(true);
+      start.hidden=true;next.hidden=!go;active(true);
       cue.textContent=fresh?'图案滑到圆圈时，点下方一样的图案。':'继续跟着节拍点图案。';
       animate();
     };
@@ -87,7 +87,7 @@ const HandPlay=(()=>{
       pause(){
         if(mode!=='playing')return;
         engine.pause();mode='paused';cancelAnimationFrame(frame);frame=0;
-        active(false);start.hidden=false;start.textContent='继续节奏挑战';
+        active(false);next.hidden=true;start.hidden=false;start.textContent='继续节奏挑战';
         cue.textContent='已暂停。点继续接着玩。';
       },
       destroy(){
