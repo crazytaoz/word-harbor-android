@@ -191,7 +191,7 @@
   function runKnow(i){
     if(scene!=='know')return;
     flash=i;shown=Math.max(shown,i);render();
-    afterVoice(knowSounds[i],i===0?2450:2350,i===3?6900:5500,()=>{
+    afterVoice(knowSounds[i],i===0?2450:2350,i===3||i===0?7500:5500,()=>{
       if(shown<knowSounds.length-1)runKnow(shown+1);
       else sceneTo('read');
     });
@@ -208,7 +208,7 @@
   function readTurn(){
     if(readBusy||readSuccess)return;
     readBusy=true;render();
-    afterVoice(words[read].sound,800,5500,()=>{
+    afterVoice(words[read].sound,800,read===0?7500:5500,()=>{
       later(()=>{
         readSuccess=true;render();jingle(true);
         later(()=>{

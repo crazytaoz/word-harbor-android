@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Generate the game clips from a local Qwen3-TTS CustomVoice model (CPU, offline)."""
+from pathlib import Path
+import argparse
+import os
+import subprocess
+import tempfile
+import time
+os.environ['HF_HUB_OFFLINE']='1'
+os.environ['TRANSFORMERS_OFFLINE']='1'
+os.environ['TOKENIZERS_PARALLELISM']='false'
+import numpy as np
+import torch
+import soundfile as sf
+from qwen_tts import Qwen3TTSModel
+
+torch.set_num_threads(6)
+torch.manual_seed(24051)
+cli=argparse.ArgumentParser(description=__doc__)
+cli.add_argument('--model-dir',type=Path,required=True)
+cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
+args=cli.parse_args()
+root=args.model_dir.resolve()
+out=args.output
+out.mkdir(parents=True,exist_ok=True)
+rows=dict(l.split('\t',1) for l in Path('scripts/voice-lines.tsv').read_text().splitlines())
+styles={
+ 'mu':'清楚读完整句子，第一声与第二遍之间自然停顿，字音清晰，语速稍慢，避免重复稿子以外的内容。',
+ 'match':'亮一些，像夸孩子找对了，非常短，笑意自然。',
+ 'correct':'开心，语调轻快上扬，像夸答对题的小朋友。',
+ 'retry':'耐心安慰，语速稍慢，有自然停顿。',
+ 'win':'惊喜，充满笑意，开心地夸奖孩子。',
+ 'stroke':'清楚，耐心，像老师在身旁示范，语速稍慢。',
+ 'allcaught':'开心而温暖，短句轻快。',
+}
+default='亲切的普通话年轻女声，讲给孩子听，温暖有笑意，语调有起伏，不像新闻播报，自然停顿且读完字尾。'
+groups=[('mu','muguang','meimu','match'),('correct','again','retry','allcaught'),
+        ('intro','learn1','learn2','learn3'),('read','stroke','sentence','win')]
+model=Qwen3TTSModel.from_pretrained(str(root),device_map='cpu',dtype=torch.bfloat16,attn_implementation='sdpa',local_files_only=True)
+print('model loaded',flush=True)
+
+def trim_gaps(w,sr,key):
+    # Preserve natural short pauses and shorten hesitations when the generative model
+    # inserts them. Do not speed up or pitch-shift the phonemes.
+    limit_ms=560 if key=='mu' else 460
+    hop=sr//100
+    power=np.array([np.mean(np.square(w[i:i+hop])) for i in range(0,len(w),hop)])
+    active=np.flatnonzero(power>max(1.8e-6,np.max(power)*.0012))
+    if not active.size:raise RuntimeError('Silence in '+key)
+    aa,bb=active[0],active[-1]
+    chunks=[]
+    last=max(0,(aa-8)*hop)
+    for i,j in zip(active[:-1],active[1:]):
+       if j-i>max(68,limit_ms//10):
+           lo,hi=(i+8)*hop,(j-8)*hop
+           chunks.extend([w[last:lo],np.zeros(max(0,(limit_ms//10-16)*hop),dtype='float32')])
+           last=hi
+    chunks.append(w[last:min(len(w),(bb+16)*hop)])
+    return np.concatenate(chunks)
+
+def encode(raw,key,w,sr):
+    sf.write(raw,w,sr)
+    subprocess.run(['ffmpeg','-y','-v','error','-i',str(raw),
+      '-af','highpass=f=55,loudnorm=I=-17:TP=-2:LRA=6,aresample=24000,apad=pad_dur=0.12',
+      '-c:a','libmp3lame','-b:a','80k','-map_metadata','-1',str(out/(key+'.mp3'))],check=True)
+
+with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
+    for group in groups:
+       t=time.monotonic()
+       raw_audio,sr=model.generate_custom_voice(text=[rows[k] for k in group],speaker='Serena',language='Chinese',
+             instruct=[styles.get(k,default) for k in group],max_new_tokens=135,
+             do_sample=True,temperature=.58)
+       for key,w in zip(group,raw_audio):
+           w=trim_gaps(w,sr,key)
+           f=Path(tmp)/(key+'.wav')
+           encode(f,key,w,sr)
+           print(key,round(len(w)/sr,2),'s',flush=True)
+       print('batch seconds',round(time.monotonic()-t,1),flush=True)
+
+    # Render the single-character cue separately. The fixed batch may omit the
+    # second syllable; the standalone seed gives a verified two-pronunciation take.
+    torch.manual_seed(31024)
+    focus='普通话识字课女老师，慢一点念清两个“目”，重读两个“目”，两次读字之间从容停顿，字尾不要吞音。语调自然，不拉长助词。'
+    raw_audio,sr=model.generate_custom_voice(text=rows['mu'],speaker='Serena',language='Chinese',
+          instruct=focus,max_new_tokens=240,do_sample=True,temperature=.62)
+    encode(Path(tmp)/'mu-standalone.wav','mu',trim_gaps(raw_audio[0],sr,'mu'),sr)

@@ -14,7 +14,7 @@
 
 [查看逐段核对记录](docs/reference-ep14.md)。人物和场景为分层二维重绘，不是原游戏的 3D 素材或逐像素复制。没有提取、打包参考录像或公开角色素材包。
 
-普通话旁白和字词共 16 段，开发电脑上预生成，随 APK 打包。单字「目」带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
+普通话旁白和字词共 16 段，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字「目」带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
 
 ## 构建
 
@@ -27,7 +27,7 @@ export ANDROID_SDK_ROOT=/你的/Android/sdk
 
 如果只有 JRE，可用 Eclipse ECJ 3.38.0，设置 `ECJ_JAR` 为其 JAR 路径。脚本会在忽略目录创建测试签名文件并将预览 APK 放在 `out/`。不同签名不能相互覆盖安装，不要把自己的密钥提交到 Git。
 
-合成语音已随源码提供，不需要模型即可构建。只有需要修改配音时才需要准备官方 Kokoro 中文模型（固定修订 `01e7505bd6a7a2ac4975463114c3a7650a9f7218`）、FFmpeg 和 Python 的 CPU PyTorch 2.6、`kokoro==0.9.4`、`misaki[zh]==0.9.4`、SoundFile。模型目录应包含 `config.json`、`kokoro-v1_1-zh.pth` 和 `voices/zf_001.pt`。运行 `python scripts/render-voice-neural.py --model-dir /你的/模型目录` 即可本地重新生成。
+合成语音已随源码提供，不需要模型即可构建。只有重生成配音时才需准备 [Qwen3-TTS-12Hz-1.7B-CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) 的本地模型目录（此次固定修订 `0c0e3051f131929182e2c023b9537f8b1c68adfe`），FFmpeg 和 `qwen-tts==0.1.1` 的 CPU 环境。运行 `python scripts/render-voice-qwen.py --model-dir /你的/模型目录` 可本地生成。源模型和任何第三方试听文件都未随 APK 发布。
 
 ## 验证范围
 
