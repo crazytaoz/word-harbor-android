@@ -119,5 +119,13 @@ const HandArt=(()=>{
       (turn===0?at(success?367:281,success?350:392,1,claw,'class="hand-loose-claw"'):arm(412,success))+
       arm(582,success&&turn>0));
   }
-  return {stage,icon,know,lab};
+  function paper(){
+    return frame('<defs><linearGradient id="hand-paper" x2="0" y2="1"><stop stop-color="#f3adae"/><stop offset="1" stop-color="#fcd0bc"/></linearGradient></defs>'+
+      rect(0,0,1000,500,0,'url(#hand-paper)')+oval(492,462,422,28,'#d68588','opacity=".21"')+
+      '<path d="M0 409q87-42 152-12 75 18 159 20l-19 83H0Zm1000-19q-59-6-129 25-31 14-109 12l27 73h211Z" fill="#f49c95"/>'+
+      '<path d="M75 462q-54-30-50-64 37 29 50 64-12-62 2-72 18 28 0 72 37-49 61-39-19 37-55 41Z" fill="#ca647f"/>'+
+      oval(191,442,43,26,'#7596bb')+oval(185,433,29,14,'#9ad4df')+oval(850,454,58,27,'#80af84')+oval(856,441,42,17,'#a1c591')+
+      [823,843,872,884].map((x,i)=>oval(x,439+(i%2)*12,4+i,5,'#63a9c0')).join(''));
+  }
+  return {stage,icon,know,lab,paper};
 })();

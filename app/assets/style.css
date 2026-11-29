@@ -284,3 +284,54 @@ button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.9
 .read-finished{width:auto;min-width:24%;padding:.5em .75em;text-align:center;border-radius:1em;font-size:calc(var(--u)*2.8);line-height:1.25;background:#fff4d1;color:#634b45}
 .read-finished small{display:block;font-size:.55em}
 .maptrack i button.map-gem.map-target:focus-visible{outline:3px solid #33568c;outline-offset:2px}
+
+/* EP17 stays on the 2D renderer on every phone. */
+#stage[data-lesson="17"][data-scene="learn"]{background:#683f8d}
+#stage[data-lesson="17"][data-scene="know"]{background:#a7e4ef;--accent:#276d80}
+#stage[data-lesson="17"][data-scene="read"]{background:#aabd94}
+#stage[data-lesson="17"][data-scene="quiz"]{background:#b2e3e9}
+#stage[data-lesson="17"][data-scene="write"],#stage[data-lesson="17"][data-scene="win"]{background:#f7b7b1}
+.hand-picture,#hand-stage-art{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#hand-stage-art .hand-dancer{transform-box:view-box;transform-origin:500px 350px}
+#hand-stage-art .hand-dancer .hand-glove{transform-box:fill-box;transform-origin:center}
+.hand-dancing .hand-dancer>g{filter:drop-shadow(0 4px 3px #7a366059)}
+.hand-dancing[data-pose="rest"] .hand-dancer{animation:hand-groove 1.15s ease-in-out infinite}
+.hand-dancing:not([data-pose="rest"]) .hand-dancer{animation:hand-cheer .55s ease-out}
+.hand-dancing .hand-disco-ball{animation:hand-lights 2.3s ease-in-out infinite}
+@keyframes hand-groove{0%,100%{transform:rotate(-5deg) translateY(2px)}50%{transform:rotate(5deg) translateY(-8px)}}
+@keyframes hand-cheer{0%,100%{transform:translateY(0)}34%{transform:translateY(-19px) rotate(-4deg)}62%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes hand-lights{50%{fill:#ca74c6}}
+.hand-meter{position:absolute;top:7.4%;left:40%;width:28%;height:2.6%;border-radius:100px;background:#321d61;border:2px solid #efd3fc;overflow:hidden}
+.hand-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd160,#ff9bc7);border-radius:inherit}
+.hand-score{position:absolute;top:6%;right:12%;color:#fff8cd;padding:.25em .65em;background:#412261;border-radius:1em;font-size:calc(var(--u)*2.2);white-space:nowrap}
+.hand-track{position:absolute;left:5%;right:5%;top:55%;height:16%;background:#54a6d5bb;box-shadow:inset 0 .12em .52em #1d4d8b92;border-radius:100px;border:2px solid #caf5ff8c;overflow:hidden}
+#hand-target,.hand-note{position:absolute;top:50%;height:95%;width:calc(var(--u)*8.4);transform:translate(-50%,-50%);display:grid;place-items:center}
+#hand-target{left:34%;border:calc(var(--u)*.47) solid #ffe5ac;background:#4f629960;border-radius:50%}
+#hand-target.lit{background:#fff4bb96;box-shadow:0 0 calc(var(--u)*1.8) #fff0b6}
+#hand-target.hit{animation:hand-hit .56s ease-out}
+@keyframes hand-hit{20%{background:#ffffd9;box-shadow:0 0 calc(var(--u)*2.4) #fff5a0;transform:translate(-50%,-50%) scale(1.17)}}
+.hand-note[hidden],#hand-next[hidden],#hand-start[hidden]{display:none}
+.hand-icon{height:92%;width:92%}
+.hand-inputs{position:absolute;left:24%;right:24%;bottom:8.1%;height:16%;display:flex;gap:6%;align-items:center;justify-content:center}
+.hand-choice{border-radius:50%;height:100%;width:calc(var(--u)*8.75);flex:none;border:2px solid #fef0ca;box-shadow:0 .29em #58346180;background:linear-gradient(#9a67be,#6546a1);display:grid;place-items:center}
+.hand-choice:disabled{opacity:.83}
+.hand-choice:active:not([disabled]){background:#d581b4}
+#hand-start,#hand-next{position:absolute;right:5%;bottom:10.5%;z-index:3;font-size:calc(var(--u)*1.65);padding:.65em 1em}
+.hand-instruction{position:absolute;bottom:1.4%;left:18%;right:18%;text-align:center;font-weight:800;color:#3d235f;font-size:calc(var(--u)*1.75)}
+.hand-show-word{position:absolute;left:42%;bottom:6%}
+#stage[data-lesson="17"] .recognize-cards{left:12%;width:30%}
+#stage[data-lesson="17"] .recognize-cards button{background:#fffef5;color:#2b687a}
+#stage[data-lesson="17"] .floating-word{top:24%}
+#stage[data-lesson="17"] .dockcrew{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="17"] .quizhead{z-index:2}
+#stage[data-lesson="17"] .answers{left:28%;right:26%;bottom:7.4%}
+#stage[data-lesson="17"] .answer{width:21%;height:calc(var(--u)*8.2)}
+#stage[data-lesson="17"] .writecard,.hand-finish-board{background:#fff8f0;box-shadow:0 .4em 1em #9a4d6050;border-radius:5%}
+#stage[data-lesson="17"] .trace .ink,.hand-finish-board .ink{stroke:#56cabe}
+.hand-finish-board{position:absolute;left:33%;top:14%;width:34%;height:66%}
+.hand-final{width:16%;bottom:9%;animation:hand-mascot .8s ease-in-out 4}
+.hand-final.red{left:4%}.hand-final.green{left:18%;animation-delay:.1s}.hand-final.blue{right:19%;animation-delay:.25s}.hand-final.gold{right:4%;animation-delay:.38s}
+.hand-claw{animation:hand-claw .7s ease-in-out 2;transform-box:fill-box;transform-origin:center bottom}
+@keyframes hand-claw{50%{transform:rotate(14deg)}}
+@keyframes hand-mascot{50%{transform:translateY(-15%)}}
+@media(prefers-reduced-motion:reduce){.hand-dancing .hand-dancer,.hand-dancing .hand-disco-ball,.hand-claw,.hand-final{animation:none}}
