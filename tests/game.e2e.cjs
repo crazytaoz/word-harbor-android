@@ -8,7 +8,7 @@ const {pathToFileURL} = require('node:url');
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_BIN||'/usr/bin/chromium',
     args:['--no-sandbox','--disable-dev-shm-usage']});
   try {
-    const page = await browser.newPage({viewport:{width:960,height:540}, reducedMotion:'reduce'});
+    const page = await browser.newPage({viewport:{width:960,height:540}, reducedMotion:'reduce',hasTouch:true});
     const failures = [];
     const exceptions = [];
     page.on('pageerror', e=> exceptions.push(e.message));
@@ -39,46 +39,62 @@ const {pathToFileURL} = require('node:url');
     const shots=process.env.TEST_SCREENSHOTS;
     const shot=async stage=>{if(shots)await page.screenshot({path:path.join(shots,stage+'.png')});};
     await shot('01-map');
+    assert.equal(await page.locator('#next').count(),0);
     await page.getByRole('button',{name:'出发认字'}).click();
     assert.equal(await scene(),'learn');
     await page.waitForFunction(()=>window.voiceEvents.some(x=>x.endsWith('/learn1.mp3')));
     assert.equal(await page.locator('.learntoys .mascot').count(),5);
     assert.equal(await page.locator('#stage.speaking').count(),1);
     await shot('02-learn');
-    await page.getByRole('button',{name:/继续看/}).click();
-    await page.getByRole('button',{name:/继续看/}).click();
-    assert.equal(await page.locator('.flycapsule').count(),1);
-    await page.getByRole('button',{name:/去认字/}).click();
+    await page.getByRole('button',{name:'放大左侧通缉照片'}).tap();
+    await page.getByRole('button',{name:'关闭放大照片'}).tap();
+    await page.getByRole('button',{name:'绿衣黄帽'}).tap();
+    await page.getByText('再看看左边的照片。').waitFor();
+    assert.equal(await page.locator('.wanted-board .wanted-shades').count(),1);
+    for(const [portrait,label] of [['shades','紫色墨镜'],['monocle','黄色独眼'],['radio','红色耳机']]){
+      await page.locator('.wanted-board .wanted-'+portrait).waitFor();
+      await page.getByRole('button',{name:label}).tap();
+      await page.locator('.capture-capsule.capsule-'+portrait).waitFor();
+    }
+    await page.locator('.all-posters').waitFor();
+    assert.equal(await page.locator('.all-posters .stamped').count(),3);
+    await page.locator('.recognize-main').waitFor();
     assert.equal(await scene(),'know');
     assert.equal(await page.locator('.actor-boy').count(),1);
-    await page.getByRole('button',{name:'目光',exact:true}).click();
-    assert.equal(await page.locator('.eye-beam').count(),1);
-    await page.getByRole('button',{name:'眉目',exact:true}).click();
-    assert.equal(await page.getByRole('button',{name:'播放 眉目 的读音'}).count(),1);
+    await page.getByRole('button',{name:'目光',exact:true}).waitFor();
+    await page.locator('.eye-beam').waitFor();
+    await page.getByRole('button',{name:'眉目',exact:true}).waitFor();
+    await page.getByRole('button',{name:'他被气得怒目圆睁。'}).waitFor();
     await shot('03-know');
-    await page.getByRole('button',{name:/去读一读/}).click();
-    await page.getByRole('button',{name:'播放示范读音'}).click();
+    await page.locator('.wing-mic').waitFor();
     assert.equal(await scene(),'read');
     assert.equal(await page.locator('.hearts span').count(),3);
-    assert.equal(await page.locator('.actor-monocle.readtoy').count(),1);
     await shot('04-read');
-    await page.getByRole('button',{name:/读下一个/}).click();
-    await page.getByRole('button',{name:/读下一个/}).click();
-    await page.getByRole('button',{name:/去码头练习/}).click();
+    for(const [actor,word] of [['monocle','目'],['robot','目光'],['pink','眉目']]){
+      await page.locator('.actor-'+actor+'.readtoy').waitFor();
+      await page.getByRole('button',{name:'点麦克风跟读 '+word,exact:true}).tap();
+      await page.getByText('听完后，自己念一遍。').waitFor();
+      await page.locator('.read-spark').waitFor();
+    }
+    await page.locator('.answers').waitFor();
     assert.equal(await scene(),'quiz');
     await shot('05-quiz');
     await page.getByRole('button',{name:'火',exact:true}).click();
     await page.getByText('再听一听，试试另一张。').waitFor();
-    for(const i of [1,2,3]){
-      await page.getByText(new RegExp('码头挑战 · '+i+' / 3')).waitFor();
-      await page.getByRole('button',{name:'目',exact:true}).click();
+    for(const i of [1,2,3,4]){
+      const sets=[['雨','目','火','风'],['火','目','上','个'],['目','石','月','田'],['风','目','人','田']];
+      await page.waitForFunction(expected=>Array.from(document.querySelectorAll('.answer'))
+        .map(x=>x.textContent).join('')===expected.join(''),sets[i-1]);
+      assert.deepEqual(await page.locator('.answer').allTextContents(),sets[i-1]);
+      await page.getByRole('button',{name:'目',exact:true}).tap();
       await page.getByText('答对啦！伙伴上船。').waitFor();
       assert.equal(await page.locator('.passenger.board').count(),1);
     }
+    await page.locator('#stage.ship-departing').waitFor();
     await page.locator('#trace').waitFor();
     assert.equal(await scene(),'write');
     const correctEnds=await page.evaluate(()=>window.voiceEnds.filter(e=>e.url.endsWith('/correct.mp3')));
-    assert.deepEqual(correctEnds.map(e=>e.scene),['quiz','quiz','quiz'],
+    assert.deepEqual(correctEnds.map(e=>e.scene),['quiz','quiz','quiz','quiz'],
       'All boarding narration must finish before advancing, including the last round');
     await page.waitForFunction(()=>window.voiceEnds.some(e=>e.url.endsWith('/stroke.mp3')&&e.scene==='write'));
     await shot('06-write');
@@ -150,9 +166,9 @@ const {pathToFileURL} = require('node:url');
       await fallback.goto(pathToFileURL(path.join(__dirname,'../app/assets/index.html')).href);
       await fallback.getByRole('button',{name:'继续学习'}).click();
       await fallback.getByRole('button',{name:'目',exact:true}).click();
-      await fallback.getByText('码头挑战 · 2 / 3').waitFor({timeout:7000});
+      await fallback.getByRole('button',{name:'个',exact:true}).waitFor({timeout:8500});
       await fallback.close();
     }
-    console.log('PASS: all five stages, offline audio completion, mute/error/stall recovery, three questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
+    console.log('PASS: all five stages, offline audio completion, mute/error/stall recovery, three photo matches and four reference questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

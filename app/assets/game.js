@@ -3,17 +3,26 @@
   'use strict';
   const stages=['learn','know','read','quiz','write'];
   const names=['学','认','读','练','写'];
-  const labels=['眼睛的故事','认识「目」','开口读一读','码头找字','动手写一写'];
+  const labels=['看照片找人','认识「目」','开口读一读','码头找字','动手写一写'];
   const words=[
     {word:'目',pinyin:'mù',sound:'mu',meaning:'「目」就是眼睛。'},
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
     {word:'眉目',pinyin:'méi mù',sound:'meimu',meaning:'这里指眉毛和眼睛。'}
   ];
   const quiz=[
-    {cue:'听一听，找出听到的字',prompt:'♫',sound:'mu',choices:['火','目','上','个']},
-    {cue:'选一个字，把词补完整',prompt:'眉？',sound:'meimu',choices:['目','石','月','田']},
-    {cue:'选一个字，把词补完整',prompt:'？光',sound:'muguang',choices:['日','田','目','山']}
+    {prompt:'♫',sound:'mu',choices:['雨','目','火','风']},
+    {prompt:'♫',sound:'mu',choices:['火','目','上','个']},
+    {prompt:'眉？',sound:'meimu',choices:['目','石','月','田']},
+    {prompt:'？光',sound:'muguang',choices:['风','目','人','田']}
   ];
+  const street=[
+    ['builder','绿衣黄帽'],['shades','紫色墨镜'],['radio','红色耳机'],
+    ['reader','蓝色读报'],['monocle','黄色独眼']
+  ];
+  const wanted=['shades','monocle','radio'];
+  const passengers=['piratered','pirateblue','portorange','portgreen'];
+  const followers=['monocle','robot','pink'];
+  const knowSounds=['mu','muguang','meimu','sentence'];
   const strokes=[
     [[100,64],[102,126],[101,187],[99,248]],
     [[103,65],[153,64],[202,64],[252,64],[253,125],[253,187],[253,250]],
@@ -29,8 +38,9 @@
   let highest=Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0));
   let finished=load('wordharbor.finished',false)===true, muted=load('wordharbor.muted',false)===true;
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
-  let currentVoice=null, pendingBoarding=null, gfx=0;
-  const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro'];
+  let currentVoice=null, stageTask=null, gfx=0;
+  let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
+  const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught'];
   const voice=new Map();
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
@@ -79,7 +89,20 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{pendingBoarding=null;autoTimers.forEach(clearTimeout);autoTimers=[];};
+  const clear=()=>{stageTask=null;autoTimers.forEach(clearTimeout);autoTimers=[];};
+  function afterVoice(k,min,max,next){
+    const epoch=()=>{if(stageTask!==epoch||!timeOK||!soundOK)return;stageTask=null;clearTimeout(limit);next();};
+    stageTask=epoch;
+    let timeOK=false,soundOK=false;
+    later(()=>{timeOK=true;epoch();},min);
+    const limit=later(()=>{
+      if(stageTask!==epoch)return;
+      stopAudio();soundOK=true;epoch();
+    },max);
+    say(k,()=>{soundOK=true;epoch();});
+  }
+  function cancelStageTask(){stageTask=null;}
+
   const speaker='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h9l12-9v28l-12-9H7z" fill="currentColor"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   const mic='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 22v2a11 11 0 0 0 22 0v-2m-11 13v7m-7 0h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   function chrome(){
@@ -92,15 +115,15 @@
     clear(); stopAudio(); scene=s;
     const index=stages.indexOf(s);
     if(index>=0){highest=Math.max(highest,index);save('wordharbor.progress',highest);}
-    if(s==='learn')story=0;
-    if(s==='know')flash=0;
-    if(s==='read')read=0;
-    if(s==='quiz'){round=0;correct=false;}
+    if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;}
+    if(s==='know'){flash=0;shown=0;}
+    if(s==='read'){read=0;readBusy=false;readSuccess=false;}
+    if(s==='quiz'){round=0;correct=false;departing=false;}
     if(s==='write')stroke=0;
     render();
     if(sound)say(sound);
     else if(s==='learn')say('learn1');
-    else if(s==='know')say('mu');
+    else if(s==='know')runKnow(0);
     else if(s==='read')say('read');
   }
   function map(){
@@ -113,40 +136,88 @@
       <div class="maptoys">${Art.mascot('dog','mapmic')}${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
       <div class="islandStep"><span>目</span><small>眼睛的秘密</small></div>`;
   }
-  const storySteps=[
-    ['奇怪的店招','小镇上来了一张新海报。你能从画里找到眼睛吗？'],
-    ['眼睛像什么？','看，一只眼睛转过来，像不像一个长长的方框？'],
-    ['眼睛变成字','外面是方框，里面加上两条横，就成了「目」。']
-  ];
+  function wantedCard(actor,placed){
+    return `<span class="wanted-paper ${placed?'stamped':''}"><span class="wanted-ink">通 缉</span><span class="wanted-rule"></span>
+      <span class="wanted-pic wanted-${actor}">${Art.mascot(actor,'portrait-art')}</span>${placed?'<span class="wanted-stamp">已找到</span>':''}</span>`;
+  }
+  function capsule(actor){
+    return `<div class="capture-capsule capsule-${actor}" aria-hidden="true"><span class="capsule-siren"></span><span class="capsule-window">${Art.mascot(actor,'window-art')}</span>
+      <span class="capsule-bars"></span></div>`;
+  }
   function learn(){
-    const [head,sub]=storySteps[story];
-    const icon=story===0?'<div class="eye-sign" aria-hidden="true"><i></i></div>':story===1?'<div class="eye-sign upright" aria-hidden="true"><i></i></div>':'<div class="big-sign">目</div>';
-    return `<section class="teachboard story-${story}"><span class="kicker">第 ${story+1} 幕 / 3</span>${icon}<h1>${head}</h1><p>${sub}</p></section>
-      <div class="learntoys">${Art.mascot('builder','story-builder')}${Art.mascot('shades','story-shades')}${Art.mascot('radio','story-radio')}${Art.mascot('reader','story-reader')}${Art.mascot('monocle','story-monocle')}</div>
-      ${story===2?'<div class="flycapsule" aria-hidden="true">✶</div>':''}
-      <div class="bottom"><button class="bubble icon" data-say="learn${story+1}" aria-label="重播讲解">${speaker}</button><button id="next" class="pill">${story===2?'去认字':'继续看'} <span>›</span></button></div>`;
+    const target=wanted[story];
+    return `<button class="wanted-board" data-poster aria-label="放大左侧通缉照片" ${catching||caughtAll?'disabled':''}>${wantedCard(target,false)}</button>
+      <div class="learntoys">${street.map(([name,label])=>wanted.indexOf(name)>=0&&(wanted.indexOf(name)<story||catching&&name===target)?'':
+        `<button class="street-person street-${name}" data-person="${name}" aria-label="${label}" ${catching||caughtAll||posterOpen?'disabled':''}>${Art.mascot(name,'street-actor')}</button>`).join('')}</div>
+      ${catching?capsule(target):''}
+      ${posterOpen&&!caughtAll?`<button data-poster class="poster-close" aria-label="关闭放大照片">${wantedCard(target,false)}</button>`:''}
+      ${caughtAll?`<div class="all-posters" aria-label="三位角色都已找到">${wanted.map(x=>wantedCard(x,true)).join('')}</div>`:''}
+      <span id="learn-feedback" class="game-caption" role="status">${caughtAll?'三位都找到了！':catching?'找对啦！':'看看左边的照片，再点街上对应的角色。'}</span>`;
+  }
+  function choosePerson(name,button){
+    if(catching||caughtAll||posterOpen)return;
+    if(name!==wanted[story]){
+      button.classList.remove('person-miss');void button.offsetWidth;button.classList.add('person-miss');
+      by('learn-feedback').textContent='再看看左边的照片。';say('retry');return;
+    }
+    catching=true;render();jingle(true);
+    afterVoice('match',1550,4300,()=>{
+      if(story<wanted.length-1){
+        story++;catching=false;render();
+        say(story===1?'learn2':'learn3');
+      }else{
+        catching=false;caughtAll=true;render();
+        afterVoice('allcaught',1650,5400,()=>sceneTo('know'));
+      }
+    });
   }
   function know(){
-    const o=words[flash];
-    return `<section class="knowledge"><span class="kicker">点一点字卡，听它怎么读</span><button class="wordcard" data-say="${o.sound}" aria-label="播放 ${o.word} 的读音"><small>${o.pinyin}</small><strong>${o.word}</strong><i>${speaker}</i></button>
-      <div class="chips">${words.map((a,i)=>`<button data-word="${i}" aria-pressed="${flash===i}">${a.word}</button>`).join('')}</div><p>${o.meaning}</p></section>
-      ${Art.mascot('boy','knowtoy')}${flash===1?'<div class="eye-beam" aria-hidden="true"></div>':''}<div class="bottom"><button id="next" class="pill">去读一读 <span>›</span></button></div>`;
+    return `<section class="recognize-cards" aria-label="识字卡">
+      <button class="recognize-main" data-word="0" aria-label="播放 目 的读音">目</button>
+      <div class="recognize-words">
+        ${shown>=1?'<button data-word="1">目光</button>':''}
+        ${shown>=2?'<button data-word="2">眉目</button>':''}
+      </div>
+      ${shown>=3?'<button class="recognize-sentence" data-word="3">他被气得怒目圆睁。</button>':''}
+      </section>${Art.mascot('boy','knowtoy')}
+      ${flash===1?'<div class="eye-beam" aria-hidden="true"></div>':''}
+      ${shown>=2?'<span class="know-vine" aria-hidden="true"></span>'+Art.mascot('monkey','know-monkey'):''}`;
+  }
+  function runKnow(i){
+    if(scene!=='know')return;
+    flash=i;shown=Math.max(shown,i);render();
+    afterVoice(knowSounds[i],i===0?2450:2350,i===3?6900:5500,()=>{
+      if(shown<knowSounds.length-1)runKnow(shown+1);
+      else sceneTo('read');
+    });
   }
   function readPage(){
     const a=words[read];
     return `<div class="hearts" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
-      <section class="readcard"><span class="kicker">跟读练习 · ${read+1} / ${words.length}</span><span class="reading">${a.word}</span><small>${a.pinyin}</small>
-      <button class="bubble icon mic" data-say="${a.sound}" aria-label="播放示范读音">${mic}</button>
-      <p>点麦克风听示范，自己读一遍。</p><small class="no-score">离线跟读，不录音、不评分</small></section>
-      ${Art.mascot('monocle','readtoy')}<span class="readstar" aria-hidden="true">✦</span><div class="bottom"><button id="next" class="pill">${read===2?'去码头练习':'读下一个'} <span>›</span></button></div>`;
+      ${Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${readSuccess?'<div class="read-spark" role="status">👍</div>':`<div class="read-shade"></div>
+      <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy?'disabled':''} aria-label="点麦克风跟读 ${a.word}"><span>🎤</span></button>
+      <small class="read-hint" role="status">${readBusy?'听完后，自己念一遍。':'点麦克风跟读，不录音、不评分。'}</small>`}`;
+  }
+  function readTurn(){
+    if(readBusy||readSuccess)return;
+    readBusy=true;render();
+    afterVoice(words[read].sound,3200,5500,()=>{
+      readSuccess=true;render();jingle(true);
+      later(()=>{
+        if(read<words.length-1){read++;readSuccess=false;readBusy=false;render();}
+        else sceneTo('quiz','mu');
+      },1100);
+    });
   }
   function quizPage(){
     const q=quiz[round];
-    return `<section class="quizhead"><span class="kicker">码头挑战 · ${round+1} / ${quiz.length}</span><h1>${q.cue}</h1>
-      <button class="cue" data-say="${q.sound}" aria-label="${round===0?'播放题目读音':'听完整词语'}">${round===0?speaker:q.prompt}</button>
-      </section><div class="dockcrew">${Art.mascot('portorange','passenger '+(correct?'board':''))}${Art.mascot('portgreen','waiter')}${Art.mascot('pirateblue','crew')}${Art.mascot('piratered','crew second')}</div>
-      <div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c==='目'?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>
-      <p class="feedback" id="feedback" role="status">${correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
+    return `${departing?'':`<section class="quizhead reference-cue">
+      <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:q.prompt}</button>
+      </section><div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c==='目'?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>`}
+      <div class="dockcrew ${departing?'dock-away':''}">${passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
+      <p class="feedback" id="feedback" role="status">${departing?'':correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
@@ -174,28 +245,19 @@
     shell.dataset.scene=scene;
     shell.innerHTML=Art.scene(scene==='win'?'write':scene)+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='write')attachTrace();
+    shell.classList.toggle('ship-departing',scene==='quiz'&&departing);
   }
   function afterCorrect(){
-    if(round<2){round++;correct=false;render();if(round===0)say('mu');}
-    else sceneTo('write','stroke');
+    if(round<quiz.length-1){
+      round++;correct=false;render();if(quiz[round].prompt==='♫')say('mu');
+    }else{
+      departing=true;render();
+      later(()=>sceneTo('write','stroke'),1750);
+    }
   }
   function celebrateCorrect(){
     correct=true;render();jingle(true);
-    let animationDone=false, voiceDone=false;
-    const advance=()=>{
-      if(pendingBoarding!==advance||!animationDone||!voiceDone)return;
-      pendingBoarding=null;
-      clearTimeout(deadline);
-      afterCorrect();
-    };
-    pendingBoarding=advance;
-    later(()=>{animationDone=true;advance();},1300);
-    const deadline=later(()=>{
-      // On a stalled decoder, leave the quiz playable instead of waiting forever.
-      if(pendingBoarding===advance)stopAudio();
-      voiceDone=true;advance();
-    },4000);
-    say('correct',()=>{voiceDone=true;advance();});
+    afterVoice('correct',1300,5200,afterCorrect);
   }
   shell.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -203,14 +265,11 @@
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
     if(b.id==='start'||b.id==='lesson-marker'){sceneTo(finished?'learn':stages[highest]);return;}
     if(b.dataset.stage!==undefined){sceneTo(stages[Number(b.dataset.stage)]);return;}
-    if(b.dataset.say){if(scene!=='quiz'||!correct)say(b.dataset.say);return;}
-    if(b.dataset.word!==undefined){flash=Number(b.dataset.word);render();say(words[flash].sound);return;}
-    if(b.id==='next'){
-      if(scene==='learn'){if(story<2){story++;render();say('learn'+(story+1));}else sceneTo('know');}
-      else if(scene==='know')sceneTo('read');
-      else if(scene==='read'){if(read<2){read++;render();say(words[read].sound);}else sceneTo('quiz','mu');}
-      return;
-    }
+    if(b.hasAttribute('data-poster')){posterOpen=!posterOpen;render();return;}
+    if(b.dataset.person&&scene==='learn'){choosePerson(b.dataset.person,b);return;}
+    if(b.hasAttribute('data-mic')&&scene==='read'){readTurn();return;}
+    if(b.dataset.word!==undefined&&scene==='know'){cancelStageTask();runKnow(Number(b.dataset.word));return;}
+    if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy))say(b.dataset.say);return;}
     if(b.dataset.answer&&scene==='quiz'&&!correct){
       if(b.dataset.answer==='目'){celebrateCorrect();}
       else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');by('feedback').textContent='再听一听，试试另一张。';jingle(false);say('again');}
