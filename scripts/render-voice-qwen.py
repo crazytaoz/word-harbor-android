@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -90,3 +90,8 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('erduo','yueer','ear-sentence','ear-win'),[default]*4,tokens=240)
         torch.manual_seed(31024)
         render_group(tmp,('er',),[default+'清楚念完整两个耳。'],tokens=240,min_seconds=2.5)
+    if args.lesson in ('all','down'):
+        torch.manual_seed(24051)
+        render_group(tmp,('xiamian','xiaqu','xialai','down-sentence','down-learn','down-win'),[default]*6,tokens=240)
+        torch.manual_seed(31024)
+        render_group(tmp,('xia',),[default+'请分开念清楚两次“下”，自然停顿，不要吞掉字尾。'],tokens=240,min_seconds=2.5)

@@ -202,3 +202,52 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 .ear-final-red{left:7%;width:19%}.ear-final-green{left:21%;width:13%}.ear-final-blue{right:22%;width:15%}.ear-final-gold{right:6%;width:20%}
 /* The full-width header must not swallow taps on the top record. */
 .top{pointer-events:none}.top button{pointer-events:auto}
+
+/* 下: hillside, recognition tree, climbing monkeys, fruit truck, aqua tracing. */
+#stage[data-lesson="16"][data-scene="learn"]{background:linear-gradient(160deg,#c7e294,#edf3c6 64%,#d9eab5)}
+#stage[data-lesson="16"][data-scene="know"]{background:radial-gradient(ellipse at 72% 85%,#dadeac,#abb57c)}
+#stage[data-lesson="16"][data-scene="read"]{background:radial-gradient(ellipse at 48% 40%,#edf8b7,#b3cd81 58%,#829a62)}
+#stage[data-lesson="16"][data-scene="quiz"]{background:linear-gradient(#94d7ef,#e2f5ef 75%,#a4c574)}
+#stage[data-lesson="16"][data-scene="write"],#stage[data-lesson="16"][data-scene="win"]{background:radial-gradient(ellipse at 54% 61%,#88ddd2,#4abbae)}
+.down-picture,.down-path{position:absolute;left:0;top:0;width:100%;height:100%}
+.down-picture{pointer-events:none}.down-path{touch-action:none}
+.down-treat,.down-runner{position:absolute;transform:translate(-50%,-50%);width:8%;height:13%}
+.down-treat{z-index:1;width:7.3%;height:12%;background:transparent}
+.down-treat.eaten{opacity:0;pointer-events:none}
+.down-treat.target svg{animation:down-pulse 1.4s ease-in-out infinite}
+.down-treat-icon,.down-bug-icon{display:block;width:100%;height:100%;pointer-events:none}
+.down-runner{transition:left .43s ease-in-out,top .43s ease-in-out;pointer-events:none}
+.down-runner.moving svg{animation:down-hop .43s ease-in-out}
+.down-runner.landed svg{animation:down-pulse 1.45s ease-in-out infinite}
+.down-glove,.down-vine-reveal{position:absolute;color:#fffbe8;font-size:calc(var(--u)*6);text-shadow:0 3px 0 #86aebf;animation:down-pulse 1.45s ease-in-out infinite}
+.down-glove{left:67%;top:39%;pointer-events:none;transform:rotate(186deg)}
+.down-vine-reveal{left:62%;top:46%;z-index:2;border-radius:50%;padding:.12em .23em;background:#eef7b03d}
+.down-drop{position:absolute;left:50%;top:76%;height:12%;width:7%;z-index:2;color:#f7f9e7;text-shadow:0 2px #5e8c4a;font-size:calc(var(--u)*4.2);animation:down-pulse 1s ease-in-out infinite}
+.down-next{z-index:3}.down-next[hidden]{display:none}
+#stage[data-lesson="16"] .recognize-cards{left:12%;top:21%;width:28%}
+#stage[data-lesson="16"] .recognize-cards button{color:#596744;background:#fffdf1;box-shadow:0 .12em .32em #75795532}
+#stage[data-lesson="16"] .floating-word{background:linear-gradient(#effcff,#d6f5fc);color:#377b9f;border-color:#9fd5e9}
+#stage[data-lesson="16"] .hearts{z-index:2}
+#stage[data-lesson="16"] .dockcrew{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="16"] .quizhead{z-index:2}
+#stage[data-lesson="16"] .answer{background:linear-gradient(#fffbec,#ffe5c8);color:#854944}
+#stage[data-lesson="16"] .answer.right{background:linear-gradient(#fffac1,#d0ef8d);color:#4b6a38}
+#stage[data-lesson="16"] .writecard,.down-finish-board{background:linear-gradient(#eefbf0,#c9eae0);box-shadow:0 .4em 1.2em #2b8f8a40}
+#stage[data-lesson="16"] .writecard{z-index:2}
+#stage[data-lesson="16"] .help{z-index:3}
+#stage[data-lesson="16"] .trace .outline,#stage[data-lesson="16"] .down-finish-board .outline{stroke:#a9b5b4}
+#stage[data-lesson="16"] .trace .ink,#stage[data-lesson="16"] .down-finish-board .ink{stroke:#a7cc59}
+.down-finish-board{position:absolute;left:33%;top:14%;width:34%;height:66%;border-radius:5%;z-index:1}
+.down-final{position:relative;animation:down-hop .65s ease-out 3}
+.down-finish-actions{position:absolute;bottom:4%;left:28%;width:44%;z-index:4;text-align:center;color:#175e58;font-size:calc(var(--u)*2.3);font-weight:800}
+.down-finish-actions p{margin:0 0 .18em}
+.down-stream{stroke-dasharray:30;animation:down-pour .58s ease-out 2}
+.down-quiz-bird{animation:down-fly 1.37s ease-in-out both}
+.down-drinker.sip{animation:down-sip .66s ease-in-out .5s 2}
+@keyframes down-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-20%)}}
+@keyframes down-pulse{0%,100%{opacity:1}50%{opacity:.62}}
+@keyframes down-pour{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@keyframes down-fly{to{transform:translate(780px,-30px)}}
+@keyframes down-sip{50%{opacity:.86}}
+@media (prefers-reduced-motion:reduce){.down-treat svg,.down-runner svg,.down-glove,.down-vine-reveal,.down-drop,.down-final,.down-stream,.down-quiz-bird,.down-drinker.sip{animation:none}.down-runner{transition:none}}
+button.down-treat:not([disabled]):active{transform:translate(-50%,-50%) scale(.92)}

@@ -1,6 +1,6 @@
 # 字趣港湾
 
-离线安卓横屏识字游戏。当前预览可玩「目」「耳」，每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
+离线安卓横屏识字游戏。当前预览可玩「目」「耳」「下」，每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
 
 ## 安装与玩法
 
@@ -12,11 +12,11 @@
 - 练：按原录像四组选项答题，乘客逐个登船；答完开船进入描红。
 - 写：按五笔在田字格描金色笔迹，完成后自动出通关画面并保存进度。
 
-「耳」依次玩听唱片、学耳朵和悦耳、跟读、机器人玩具机和六笔描红。地图按集数翻页，只能点击已开放的两个字；旧版「目」进度在覆盖安装时保留，新的「耳」进度单独记录。
+「耳」依次玩听唱片、学耳朵和悦耳、跟读、机器人玩具机和六笔描红。「下」先帮两只小虫沿藤下来，再看松鼠学「下面」「下去」，跟读「下」「下面」「下来」，用果汁机做四道题，最后写三笔。地图按集数翻页，已开放的字可点；覆盖安装保留旧进度，每字单独记录。
 
-[「目」分镜](docs/reference-ep14.md) · [「耳」分镜](docs/reference-ep15.md) · [课程进度](docs/curriculum-status.md)。人物和场景为分层二维重绘，不是原游戏的 3D 素材或逐像素复制。没有提取、打包参考录像或公开角色素材包。
+[「目」分镜](docs/reference-ep14.md) · [「耳」分镜](docs/reference-ep15.md) · [「下」分镜](docs/reference-ep16.md) · [课程进度](docs/curriculum-status.md)。人物和场景为分层二维重绘，不是原游戏的 3D 素材或逐像素复制。没有提取、打包参考录像或公开角色素材包。
 
-普通话旁白和字词共 21 段，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字「目」带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
+普通话旁白和字词共 28 段，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字范读带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
 
 ## 构建
 
@@ -40,5 +40,5 @@ v0.3.0 在 Android 9（WebView 66）模拟器断开 Wi-Fi 和移动数据后安�
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.4.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.5.0-preview.apk /tmp/wordharbor-emulator-shots
 ```
