@@ -208,12 +208,14 @@
   function readTurn(){
     if(readBusy||readSuccess)return;
     readBusy=true;render();
-    afterVoice(words[read].sound,3200,5500,()=>{
-      readSuccess=true;render();jingle(true);
+    afterVoice(words[read].sound,800,5500,()=>{
       later(()=>{
-        if(read<words.length-1){read++;readSuccess=false;readBusy=false;render();}
-        else sceneTo('quiz','mu');
-      },1100);
+        readSuccess=true;render();jingle(true);
+        later(()=>{
+          if(read<words.length-1){read++;readSuccess=false;readBusy=false;render();}
+          else sceneTo('quiz','mu');
+        },1100);
+      },1800);
     });
   }
   function quizPage(){
