@@ -4,18 +4,44 @@ import android.app.Activity;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebChromeClient;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
+import android.widget.FrameLayout;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public final class MainActivity extends Activity {
     private static final String GAME = "file:///android_asset/index.html";
+    private static final String TAG = "WordHarbor";
+    private final Handler timer = new Handler(Looper.getMainLooper());
     private WebView web;
+    private FrameLayout root;
+    private LinearLayout panel;
+    private TextView status;
+    private Button retry;
+    private long startupDeadline;
+    private boolean ready;
+    private boolean failed;
+    private final Runnable check = new Runnable() {
+        @Override public void run() { checkReady(); }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -25,6 +51,61 @@ public final class MainActivity extends Activity {
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
             getWindow().setAttributes(p);
         }
+        root = new FrameLayout(this);
+        root.setBackgroundColor(0xff123942);
+        if (Build.VERSION.SDK_INT >= 28) {
+            root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override public WindowInsets onApplyWindowInsets(View view, WindowInsets insets) {
+                    android.view.DisplayCutout cutout = insets.getDisplayCutout();
+                    view.setPadding(cutout == null ? 0 : cutout.getSafeInsetLeft(),
+                            cutout == null ? 0 : cutout.getSafeInsetTop(),
+                            cutout == null ? 0 : cutout.getSafeInsetRight(),
+                            cutout == null ? 0 : cutout.getSafeInsetBottom());
+                    return insets;
+                }
+            });
+        }
+        panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setBackgroundColor(0xff123942);
+        int padding = (int) (24 * getResources().getDisplayMetrics().density);
+        panel.setPadding(padding, padding, padding, padding);
+        status = new TextView(this);
+        status.setTextColor(0xfffff6da);
+        status.setTextSize(19);
+        status.setGravity(Gravity.CENTER);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        panel.addView(status);
+        retry = new Button(this);
+        retry.setText("重新启动游戏");
+        retry.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) { startGame(); }
+        });
+        panel.addView(retry);
+        root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        startGame();
+        immersive();
+    }
+
+    private void startGame() {
+        closeWebView();
+        ready = false;
+        failed = false;
+        panel.setVisibility(View.VISIBLE);
+        retry.setVisibility(View.GONE);
+        status.setText("字趣港湾\n正在打开离线关卡…");
+
+        try {
+            createWebView();
+        } catch (RuntimeException error) {
+            Log.e(TAG, "WebView unavailable", error);
+            showFailure("系统 WebView 不可用，请检查它是否已启用。");
+        }
+    }
+
+    private void createWebView() {
         web = new WebView(this);
         web.setBackgroundColor(0xff123942);
         WebSettings config = web.getSettings();
@@ -35,15 +116,83 @@ public final class MainActivity extends Activity {
         config.setBlockNetworkLoads(true);
         config.setSupportMultipleWindows(false);
         config.setMediaPlaybackRequiresUserGesture(true);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(ConsoleMessage message) {
+                if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    Log.e(TAG, message.sourceId() + ":" + message.lineNumber() + " " + message.message());
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 return !GAME.equals(url.toString());
             }
+
+            @Override public void onReceivedError(WebView view, WebResourceRequest request,
+                                                  WebResourceError error) {
+                if (view != web) return;
+                Log.e(TAG, request.getUrl() + " " + error.getDescription());
+                if (request.isForMainFrame()) showFailure("无法打开 APK 内的游戏页面。");
+            }
+
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view == web) {
+                    closeWebView();
+                    showFailure("游戏画面进程已停止，请重新启动。");
+                }
+                return true;
+            }
         });
-        setContentView(web);
+        root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
+        startupDeadline = SystemClock.uptimeMillis() + 20000;
         web.loadUrl(GAME);
-        immersive();
+        timer.postDelayed(check, 400);
+    }
+
+    private void checkReady() {
+        if (web == null || ready || failed) return;
+        if (SystemClock.uptimeMillis() >= startupDeadline) {
+            showFailure("离线关卡启动失败。请重试；若仍失败，可将此界面截图反馈。");
+            return;
+        }
+        final WebView current = web;
+        if (GAME.equals(current.getUrl())) {
+            current.evaluateJavascript("(function(){var b=document.getElementById('start');" +
+                    "return window.wordHarborReady===true&&!!b&&b.offsetWidth>0&&b.offsetHeight>0;})()",
+                    new ValueCallback<String>() {
+                        @Override public void onReceiveValue(String value) {
+                            if (current == web && !failed && !ready && "true".equals(value)) {
+                                ready = true;
+                                timer.removeCallbacks(check);
+                                panel.setVisibility(View.GONE);
+                                Log.i(TAG, "Offline lesson ready");
+                            }
+                        }
+                    });
+        }
+        timer.postDelayed(check, 500);
+    }
+
+    private void showFailure(String message) {
+        failed = true;
+        ready = false;
+        timer.removeCallbacks(check);
+        status.setText("字趣港湾\n" + message);
+        retry.setVisibility(View.VISIBLE);
+        panel.setVisibility(View.VISIBLE);
+    }
+
+    private void closeWebView() {
+        timer.removeCallbacks(check);
+        if (web != null) {
+            WebView old = web;
+            web = null;
+            root.removeView(old);
+            old.stopLoading();
+            old.destroy();
+        }
     }
 
     private void immersive() {
@@ -66,7 +215,11 @@ public final class MainActivity extends Activity {
         if (focused) immersive();
     }
     @Override public void onBackPressed() {
-        if (web != null) web.evaluateJavascript("window.wordHarborBack && window.wordHarborBack()", null);
+        if (ready && web != null) {
+            web.evaluateJavascript("window.wordHarborBack && window.wordHarborBack()", null);
+        } else {
+            super.onBackPressed();
+        }
     }
     @Override protected void onPause() {
         if (web != null) {
@@ -81,11 +234,7 @@ public final class MainActivity extends Activity {
         immersive();
     }
     @Override protected void onDestroy() {
-        if (web != null) {
-            web.stopLoading();
-            web.destroy();
-            web = null;
-        }
+        closeWebView();
         super.onDestroy();
     }
 }

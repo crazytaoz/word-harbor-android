@@ -24,24 +24,24 @@
   const strokeNames=['竖','横折','横','横','横'];
   const by=(x)=>document.getElementById(x);
   const shell=by('stage');
-  const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}};
-  const save=(k,v)=>{try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
+  const load=(k,f)=>{try{const value=JSON.parse(localStorage.getItem(k));return value===null?f:value;}catch(err){return f;}};
+  const save=(k,v)=>{try{ localStorage.setItem(k,JSON.stringify(v)); }catch(err){} };
   let highest=Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0));
   let finished=load('wordharbor.finished',false)===true, muted=load('wordharbor.muted',false)===true;
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
   let currentAudio=null, gfx=0;
   const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro'];
   const voice=new Map(wordsSound.map(k=>[k,new Audio('audio/'+k+'.mp3')]));
-  const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch{return null;}};
+  const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function stopAudio(){ if(currentAudio){currentAudio.pause(); currentAudio=null;} }
   function say(k){
     if(muted)return; stopAudio(); const a=voice.get(k); if(!a)return;
     a.currentTime=0; currentAudio=a;
-    a.play().catch(()=>{});
+    const result=a.play();if(result&&result.catch)result.catch(()=>{});
   }
   function jingle(good){
     if(muted)return; const a=audioContext(); if(!a)return;
-    a.resume().catch(()=>{});
+    const result=a.resume();if(result&&result.catch)result.catch(()=>{});
     const t=a.currentTime;
     (good?[523.25,659.25,783.99]:[290,244]).forEach((note,i)=>{
       const start=t+i*.09,osc=a.createOscillator(), gain=a.createGain();
@@ -189,34 +189,58 @@
     let active=null, pointer=null, trail=[], anim=null, playingDemo=false;
     const point=e=>{const pt=canvas.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(canvas.getScreenCTM().inverse());return [q.x,q.y];};
     const reset=()=>{active=null;pointer=null;trail=[];dst.setAttribute('d','');hint.classList.remove('invisible');};
-    canvas.addEventListener('pointerdown',e=>{
+    const down=e=>{
       if(stroke>=5||active||playingDemo)return;
       const s=traceState(strokes[stroke]), p=point(e);
       if(!tracePoint(s,p)){status.textContent='先从亮点开始哦。';return;}
       active=s; pointer=e.pointerId; trail=[p]; hint.classList.add('invisible');
-      try{canvas.setPointerCapture(pointer);}catch{}
+      try{if(canvas.setPointerCapture)canvas.setPointerCapture(pointer);}catch(err){}
       e.preventDefault();
-    });
-    canvas.addEventListener('pointermove',e=>{
+    };
+    const move=e=>{
       if(!active||e.pointerId!==pointer)return;
       const p=point(e);tracePoint(active,p);trail.push(p);dst.setAttribute('d',path(trail));
       if(active.bad>7){reset();status.textContent='慢一点，沿着灰色笔画再试。';}
-    });
-    canvas.addEventListener('pointerup',e=>{
+    };
+    const up=e=>{
       if(!active||e.pointerId!==pointer)return;
       tracePoint(active,point(e));
       const ok=tracePass(active);reset();
       if(!ok){status.textContent='再试一次，沿着灰色笔画写到末尾。';jingle(false);return;}
       stroke++;jingle(true);render();
       if(stroke===5){finished=true;save('wordharbor.finished',true);later(()=>{sceneTo('win','win');jingle(true);},650);}
-    });
-    canvas.addEventListener('pointercancel',reset);
+    };
+    if(window.PointerEvent){
+      canvas.addEventListener('pointerdown',down);
+      canvas.addEventListener('pointermove',move);
+      canvas.addEventListener('pointerup',up);
+      canvas.addEventListener('pointercancel',reset);
+      canvas.addEventListener('lostpointercapture',reset);
+    }else{
+      // Some Android 7 devices originally shipped a WebView without Pointer Events.
+      const handleTouch=fn=>e=>{
+        const touches=e.changedTouches;
+        for(let i=0;i<touches.length;i++){
+          const touch=touches[i];
+          if(pointer===null||touch.identifier===pointer){
+            e.preventDefault();
+            fn({pointerId:touch.identifier,clientX:touch.clientX,clientY:touch.clientY,
+              preventDefault:()=>{}});
+            break;
+          }
+        }
+      };
+      canvas.addEventListener('touchstart',handleTouch(down),{passive:false});
+      canvas.addEventListener('touchmove',handleTouch(move),{passive:false});
+      canvas.addEventListener('touchend',handleTouch(up),{passive:false});
+      canvas.addEventListener('touchcancel',handleTouch(reset),{passive:false});
+    }
     by('demo').onclick=()=>{
       if(active||stroke>=5||playingDemo)return;
       const pts=strokes[stroke], p=canvas.querySelectorAll('.outline')[stroke],len=p.getTotalLength();
       playingDemo=true; const start=performance.now();
       const tick=(now)=>{
-        if(!canvas.isConnected)return;
+        if(!document.documentElement.contains(canvas))return;
         const f=Math.min((now-start)/1400,1), q=p.getPointAtLength(f*len);
         hint.setAttribute('cx',q.x);hint.setAttribute('cy',q.y);
         if(f<1)anim=requestAnimationFrame(tick);
@@ -229,4 +253,5 @@
   window.wordHarborPauseAudio=stopAudio;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});
   render();
+  window.wordHarborReady=true;
 })();
