@@ -107,6 +107,12 @@ public final class MainActivity extends Activity {
 
     private void createWebView() {
         web = new WebView(this);
+        final boolean demo = "studio.wordharbor.hand3d".equals(getPackageName());
+        if (demo && Build.VERSION.SDK_INT >= 26) {
+            android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
+            Log.i(TAG, "WordHarborDemo: provider=" + (provider == null ? "unknown"
+                    : provider.packageName + "/" + provider.versionName));
+        }
         web.setBackgroundColor(0xff123942);
         WebSettings config = web.getSettings();
         config.setJavaScriptEnabled(true);
@@ -122,6 +128,8 @@ public final class MainActivity extends Activity {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
                     Log.e(TAG, message.sourceId() + ":" + message.lineNumber() + " " + message.message());
+                } else if (demo && message.message().startsWith("WordHarborDemo: ")) {
+                    Log.i(TAG, message.message());
                 }
                 return true;
             }
