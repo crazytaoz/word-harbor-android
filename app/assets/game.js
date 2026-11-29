@@ -268,7 +268,8 @@
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted)stopAudio();b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
-    if(b.id==='start'||b.id==='lesson-marker'){sceneTo(finished?'learn':stages[highest]);return;}
+    if(b.id==='lesson-marker'){sceneTo('learn');return;}
+    if(b.id==='start'){sceneTo(finished?'learn':stages[highest]);return;}
     if(b.dataset.stage!==undefined){sceneTo(stages[Number(b.dataset.stage)]);return;}
     if(b.hasAttribute('data-poster')){posterOpen=!posterOpen;render();return;}
     if(b.dataset.person&&scene==='learn'){choosePerson(b.dataset.person,b);return;}

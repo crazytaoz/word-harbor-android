@@ -16,6 +16,7 @@ const {pathToFileURL} = require('node:url');
     await page.addInitScript(()=>{
        window.voiceEvents=[];
        window.voiceEnds=[];
+       window.voiceDurations={};
        const seen=new WeakSet();
        document.addEventListener('playing', e=>{if(e.target instanceof HTMLMediaElement)window.voiceEvents.push(e.target.currentSrc);},true);
        const play=HTMLMediaElement.prototype.play;
@@ -23,6 +24,7 @@ const {pathToFileURL} = require('node:url');
          this.addEventListener('playing',()=>window.voiceEvents.push(this.currentSrc),{once:true});
          if(!seen.has(this)){
            seen.add(this);
+           this.addEventListener('loadedmetadata',()=>{window.voiceDurations[this.currentSrc.split('/').pop()]=this.duration;});
            this.addEventListener('ended',()=>window.voiceEnds.push({
              url:this.currentSrc,scene:document.getElementById('stage').dataset.scene
            }),{capture:true});
@@ -40,7 +42,7 @@ const {pathToFileURL} = require('node:url');
     const shot=async stage=>{if(shots)await page.screenshot({path:path.join(shots,stage+'.png')});};
     await shot('01-map');
     assert.equal(await page.locator('#next').count(),0);
-    await page.getByRole('button',{name:'出发认字'}).click();
+    await page.getByRole('button',{name:'出发认字'}).tap();
     assert.equal(await scene(),'learn');
     await page.waitForFunction(()=>window.voiceEvents.some(x=>x.endsWith('/learn1.mp3')));
     assert.equal(await page.locator('.learntoys .mascot').count(),5);
@@ -78,6 +80,8 @@ const {pathToFileURL} = require('node:url');
     }
     await page.locator('.answers').waitFor();
     assert.equal(await scene(),'quiz');
+    assert.equal(await page.locator('#next').count(),0);
+    assert((await page.evaluate(()=>window.voiceDurations['mu.mp3']))>=1.8,'Single character cue must include both copies and pause');
     await shot('05-quiz');
     await page.getByRole('button',{name:'火',exact:true}).click();
     await page.getByText('再听一听，试试另一张。').waitFor();
@@ -110,13 +114,20 @@ const {pathToFileURL} = require('node:url');
       [[106,243],[153,241],[202,241],[249,242]]
     ];
     const svg=page.locator('#trace');
+    const cdp=await page.context().newCDPSession(page);
     const draw = async(points)=>{
       const ps=await svg.evaluate((s,points)=>points.map(([x,y])=>{
         const p=s.createSVGPoint();p.x=x;p.y=y; const o=p.matrixTransform(s.getScreenCTM());return [o.x,o.y];
       }),points);
-      await page.mouse.move(...ps[0]);await page.mouse.down();
-      for(const p of ps.slice(1))await page.mouse.move(...p,{steps:8});
-      await page.mouse.up();
+      const event=(type,p)=>cdp.send('Input.dispatchTouchEvent',{
+        type,touchPoints:p?[{x:p[0],y:p[1],id:0}]:[]
+      });
+      await event('touchStart',ps[0]);
+      for(let i=1;i<ps.length;i++){
+        const [ax,ay]=ps[i-1], [bx,by]=ps[i];
+        for(let t=1;t<=8;t++)await event('touchMove',[ax+(bx-ax)*t/8,ay+(by-ay)*t/8]);
+      }
+      await event('touchEnd');
     };
     await draw(paths[0].slice().reverse());
     assert.equal(await page.locator('.outline.ink').count(),0);
