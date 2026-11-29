@@ -149,3 +149,48 @@ h1,p{margin:0}svg{display:block}.screen,.scenery{position:absolute;top:0;right:0
 .poster-peek{position:absolute;z-index:7;left:39%;top:21%;width:24%;height:61%;pointer-events:none;animation:photo-to-board .95s ease-in-out both}
 @keyframes photo-to-board{0%{transform:translateY(30%) rotate(-6deg);opacity:0}25%,57%{transform:translate(0,0) rotate(1deg);opacity:1}100%{transform:translate(-145%,9%) scale(.59) rotate(1deg);opacity:0}}
 .wing-mic{background:transparent}.wing-mic:before,.wing-mic:after{display:none}.wing-mic svg{width:100%;height:100%;margin:auto}
+
+/* Animated route and EP15 reference mini-games. */
+.map-pager{position:absolute;right:4%;top:16%;z-index:3;display:flex;align-items:center;gap:.52em;color:#286369;font-size:calc(var(--u)*1.66);font-weight:850}
+.map-pager button{width:2em;height:1.8em;font-size:1.3em}.map-pager button:disabled{opacity:.46}
+.maptrack{animation:map-arrive .37s ease-out both}
+.maptrack button.map-gem{z-index:2;pointer-events:auto;animation:map-bounce 2.5s ease-in-out infinite}
+.maptrack .maptrack-4 .map-gem{background:radial-gradient(circle at 36% 24%,#fff7b7,#ffd26c 67%,#e6a43c);color:#8a5923;animation-delay:.3s}
+.map-gem small{position:absolute;right:-13%;bottom:-8%;font-size:.66em;color:#fff6b5;text-shadow:0 .13em .13em #a65f34}
+@keyframes map-bounce{50%{transform:translateY(-12%);box-shadow:0 .19em .8em #fcffd1}}
+@keyframes map-arrive{from{transform:translateX(3%);opacity:.62}}
+.winner button+button{margin-top:calc(var(--u)*.25)}
+.ear-person,.ear-bird{position:absolute;pointer-events:none;overflow:visible}
+.ear-dancer{left:35%;top:19%;width:25%;height:62%}
+.ear-records{position:absolute;top:0;bottom:0;left:70%;width:14%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;background:#f4eef68f}
+.ear-record{display:flex;align-items:center;justify-content:center;width:75%;height:16%;max-width:calc(var(--u)*9.9);transform-origin:50% 50%;filter:drop-shadow(0 2px 2px #45405a7a)}
+.ear-record svg{width:100%;height:100%;pointer-events:none}.ear-record.spinning svg{animation:ear-spin 2s linear infinite}
+.ear-playing .ear-dancer .ear-body{animation:ear-dance .47s ease-in-out infinite}
+.ear-playing .ear-dancer .ear-arm{animation:ear-arm .47s ease-in-out infinite}
+.street-bird{bottom:6%;width:8%;opacity:0}.street-bird.left{left:13%}.street-bird.right{left:52%}
+.ear-playing .street-bird{opacity:1;animation:ear-dance .46s ease-in-out infinite alternate}.ear-playing .street-bird.right{animation-delay:-.2s}
+.ear-music-notes{position:absolute;left:55%;top:35%;font-size:calc(var(--u)*4.7);color:#ffd767;text-shadow:0 2px #a27253;opacity:0;pointer-events:none}
+.ear-playing .ear-music-notes{animation:ear-notes 1s ease-out infinite}
+.ear-next{position:absolute;right:3%;bottom:5%;color:#fff9e0;font-size:calc(var(--u)*6.2);height:19%;width:7%;text-shadow:0 2px #7e614c}.ear-next:disabled{opacity:.32}
+@keyframes ear-spin{to{transform:rotate(360deg)}}@keyframes ear-dance{50%{transform:translateY(-7%) rotate(3deg)}}
+@keyframes ear-arm{50%{transform:translateY(-4%) rotate(-3deg)}}@keyframes ear-notes{from{opacity:0;transform:translateY(22%)}25%{opacity:1}to{opacity:0;transform:translateY(-25%)}}
+#stage[data-lesson="15"][data-scene=know]{--ink:#8d5c26}
+#stage[data-lesson="15"] .recognize-cards{color:#85591f}
+.ear-listener{left:49%;top:29%;width:22%;height:55%;animation:ear-listen 2s ease-in-out infinite}
+.know-bird{top:66%;width:6%;animation:ear-dance 2.1s ease-in-out infinite}.know-bird.first{left:69%}.know-bird.second{left:75%;animation-delay:.5s}
+@keyframes ear-listen{50%{transform:rotate(3deg)}}
+#stage[data-lesson="15"][data-scene=read] .ear-person{top:30%;left:34%;width:29%;height:66%}
+#stage[data-lesson="15"][data-scene=read] .ear-person .ear-arm{animation:ear-arm .6s ease-in-out infinite}
+.ear-branch-monkey{left:60%;top:20%;width:17%;transform:rotate(14deg);transform-origin:50% 10%;animation:ear-swing 2s ease-in-out infinite}
+@keyframes ear-swing{50%{transform:rotate(-12deg)}}
+#stage[data-lesson="15"][data-scene=quiz] .quizhead{top:29%;left:13%}
+#stage[data-lesson="15"][data-scene=quiz] .answers{left:27%;right:25%;bottom:7.5%}
+#stage[data-lesson="15"] .ear-machine{position:absolute;top:11%;left:30%;width:41%;height:78%;pointer-events:none}
+.ear-machine .machine-arm{transform-origin:50% 70%}
+.ear-machine.machine-give .machine-arm{animation:ear-pump .48s ease-in-out 3}
+@keyframes ear-pump{50%{transform:scaleY(.84) rotate(-5deg)}}
+.ear-reward{position:absolute;top:36%;left:49%;width:9.2%;z-index:4;pointer-events:none;opacity:0;animation:ear-reward 1.8s ease-out both}
+@keyframes ear-reward{0%{opacity:0;transform:translate(0,40%) scale(.4)}20%{opacity:1}55%{opacity:1;transform:translate(-210%,-150%) rotate(-22deg) scale(1.07)}95%{opacity:1}to{transform:translate(-300%,10%) rotate(5deg);opacity:0}}
+#stage[data-lesson="15"] .writecard{background:linear-gradient(#fffdf6,#fff5ce)}
+#stage[data-lesson="15"] .trace .ink{stroke:#fb9452}
+#stage[data-lesson="15"] .outline:not(.ink){stroke:#989799}

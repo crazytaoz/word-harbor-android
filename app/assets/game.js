@@ -4,12 +4,12 @@
   const stages=['learn','know','read','quiz','write'];
   const names=['学','认','读','练','写'];
   const labels=['看照片找人','认识「目」','开口读一读','码头找字','动手写一写'];
-  const words=[
+  let words=[
     {word:'目',pinyin:'mù',sound:'mu',meaning:'「目」就是眼睛。'},
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
     {word:'眉目',pinyin:'méi mù',sound:'meimu',meaning:'这里指眉毛和眼睛。'}
   ];
-  const quiz=[
+  let quiz=[
     {prompt:'♫',sound:'mu',choices:['雨','目','火','风']},
     {prompt:'♫',sound:'mu',choices:['火','目','上','个']},
     {prompt:'眉？',sound:'meimu',choices:['目','石','月','田']},
@@ -22,25 +22,65 @@
   const wanted=['shades','monocle','radio'];
   const passengers=['piratered','pirateblue','portorange','portgreen'];
   const followers=['monocle','robot','pink'];
-  const knowSounds=['mu','muguang','meimu','sentence'];
-  const strokes=[
+  let knowSounds=['mu','muguang','meimu','sentence'];
+  let strokes=[
     [[100,64],[102,126],[101,187],[99,248]],
     [[103,65],[153,64],[202,64],[252,64],[253,125],[253,187],[253,250]],
     [[105,124],[153,124],[202,123],[250,123]],
     [[106,183],[153,184],[202,184],[249,183]],
     [[106,243],[153,241],[202,241],[249,242]]
   ];
-  const strokeNames=['竖','横折','横','横','横'];
+  let strokeNames=['竖','横折','横','横','横'];
+  const muLesson={han:'目', id:14, words,quiz,knowSounds,strokes,strokeNames,
+    sentence:'他被气得怒目圆睁。',win:'win',sound:'mu'};
+  const earLesson={han:'耳', id:15, sound:'er',win:'ear-win',
+    words:[{word:'耳',pinyin:'ěr',sound:'er'},{word:'耳朵',pinyin:'ěr duo',sound:'erduo'},
+      {word:'悦耳',pinyin:'yuè ěr',sound:'yueer'}],
+    quiz:[{prompt:'♫',sound:'er',choices:['耳','上','雨','风']},
+      {prompt:'♫',sound:'er',choices:['个','石','耳','火']},
+      {prompt:'悦？',sound:'yueer',choices:['雨','目','上','耳']},
+      {prompt:'？朵',sound:'erduo',choices:['人','石','月','耳']}],
+    knowSounds:['er','erduo','yueer','ear-sentence'],sentence:'我喜欢小鸟悦耳的歌声。',
+    strokes:[
+      [[94,54],[145,50],[195,46],[251,40]],
+      [[116,55],[118,96],[119,130],[121,164]],
+      [[204,47],[204,101],[205,156],[205,207],[203,266]],
+      [[122,92],[146,91],[174,88]],
+      [[122,126],[148,125],[175,121]],
+      [[65,174],[119,167],[176,162],[234,156],[286,159]]],
+    strokeNames:['横','竖','竖','横','横','横']};
+  const lessons={14:muLesson,15:earLesson};
+  const mapPages=[0,5,10,15,20,25,30,35,40,43];
+  let lesson=muLesson, mapPage=2;
+  const isEar=()=>lesson===earLesson;
   const by=(x)=>document.getElementById(x);
   const shell=by('stage');
   const load=(k,f)=>{try{const value=JSON.parse(localStorage.getItem(k));return value===null?f:value;}catch(err){return f;}};
   const save=(k,v)=>{try{ localStorage.setItem(k,JSON.stringify(v)); }catch(err){} };
-  let highest=Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0));
-  let finished=load('wordharbor.finished',false)===true, muted=load('wordharbor.muted',false)===true;
+  const progressKey=(id)=>'wordharbor.lesson.'+id;
+  function readProgress(id){
+    const p=load(progressKey(id),null);
+    if(p&&typeof p==='object')return {high:Math.max(0,Math.min(4,Number(p.high)||0)),done:p.done===true};
+    if(id===muLesson.id)return {high:Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0)),
+      done:load('wordharbor.finished',false)===true};
+    return {high:0,done:false};
+  }
+  let highest=0, finished=false, muted=load('wordharbor.muted',false)===true;
+  function persist(){
+    save(progressKey(lesson.id),{high:highest,done:finished});
+    if(lesson===muLesson){save('wordharbor.progress',highest);if(finished)save('wordharbor.finished',true);}
+  }
+  function activate(l){
+    lesson=l;
+    words=l.words;quiz=l.quiz;knowSounds=l.knowSounds;strokes=l.strokes;strokeNames=l.strokeNames;
+    const p=readProgress(l.id);highest=p.high;finished=p.done;
+    if(l===muLesson)persist();
+  }
+  activate(muLesson);
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
-  let currentVoice=null, stageTask=null, gfx=0, readPrompt=false;
+  let currentVoice=null, stageTask=null, gfx=0, readPrompt=false, recordActive=-1, heard=[], notes=[];
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
-  const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught'];
+  const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught','er','erduo','yueer','ear-sentence','ear-win'];
   const voice=new Map();
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
@@ -89,7 +129,26 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{stageTask=null;autoTimers.forEach(clearTimeout);autoTimers=[];};
+  const clear=()=>{stageTask=null;autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();};
+  function stopNotes(){
+    notes.forEach(n=>{try{n.stop();}catch(err){}});notes=[];
+  }
+  function playRecord(i){
+    const a=audioContext();if(!a||muted)return;
+    const resumed=a.resume();if(resumed&&resumed.catch)resumed.catch(()=>{});
+    const tunes=[[72,76,79,76,74,72],[67,69,72,74,72,69],[60,64,67,72,67,64],[72,69,65,67,62,60],
+      [65,69,72,77,72,69],[60,67,60,65,69,72]];
+    const t=a.currentTime;
+    notes=tunes[i].map((pitch,j)=>{
+      const start=t+j*(i===3?.36:.23),osc=a.createOscillator(),gain=a.createGain();
+      osc.type=['sine','triangle','triangle','sine','triangle','sine'][i];
+      osc.frequency.value=440*Math.pow(2,(pitch-69)/12);
+      osc.connect(gain);gain.connect(a.destination);
+      gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.11,start+.045);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+(i===3?.52:.34));osc.start(start);osc.stop(start+.55);
+      return osc;
+    });
+  }
   function afterVoice(k,min,max,next){
     const epoch=()=>{if(stageTask!==epoch||!timeOK||!soundOK)return;stageTask=null;clearTimeout(limit);next();};
     stageTask=epoch;
@@ -112,33 +171,52 @@
   function chrome(){
     if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
-      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${labels[i]}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
+      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${isEar()?['听唱片','认识「耳」',labels[2],'机器人找字',labels[4]][i]:labels[i]}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
   }
   function sceneTo(s,sound){
     clear(); stopAudio(); scene=s;
     const index=stages.indexOf(s);
-    if(index>=0){highest=Math.max(highest,index);save('wordharbor.progress',highest);}
-    if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;}
+    if(index>=0){highest=Math.max(highest,index);persist();}
+    if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];}
     if(s==='know'){flash=0;shown=0;}
     if(s==='read'){read=0;readBusy=false;readSuccess=false;readPrompt=true;}
     if(s==='quiz'){round=0;correct=false;departing=false;}
     if(s==='write')stroke=0;
     render();
     if(sound)say(sound);
-    else if(s==='learn')say('learn1');
+    else if(s==='learn')say(isEar()?'er':'learn1');
     else if(s==='know')runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
+    else if(s==='quiz'&&isEar())say(quiz[0].sound);
   }
   function map(){
-    return `<section class="mapcard"><span class="kicker">启蒙识字 · 第 1 关</span><h1>字趣港湾</h1>
+    const mapOffset=mapPages[mapPage];
+    const muDone=readProgress(14).done, earNow=readProgress(15), total=Number(muDone)+Number(earNow.done);
+    const label=total===2?'再玩一次':muDone?'继续学「耳」':readProgress(14).high?'继续学习':'出发认字';
+    return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / 50</span><h1>字趣港湾</h1>
       <p>跟着伙伴逛字趣小镇</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
-      <button id="start" class="pill mainbtn">${finished?'再玩一次':highest?'继续学习':'出发认字'}</button></section>
-      <div class="maptrack">${['人','个','上','目','耳','下','手'].map((han,i)=>
-        `<i class="maptrack-${i}">${i===3?'<button id="lesson-marker" aria-label="打开目字关卡">目</button>':'<span aria-hidden="true">'+han+'</span>'}</i>`).join('')}</div>
+      <button id="start" class="pill mainbtn">${label}</button></section>
+      <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${mapOffset+7}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapOffset>=43?'disabled':''}>›</button></div>
+      <div class="maptrack">${Curriculum.slice(mapOffset,mapOffset+7).map((han,i)=>{
+        const id=mapOffset+i+1, playable=lessons[id], passed=playable&&readProgress(id).done;
+        return '<i class="maptrack-'+i+'" style="--stone:'+i+'">'+(playable?
+          '<button data-lesson="'+id+'" '+(id===14?'id="lesson-marker" ':'')+'class="map-gem'+(passed?' passed':'')+'" aria-label="打开'+han+'字关卡">'+han+(passed?'<small aria-hidden="true">★</small>':'')+'</button>':
+          '<span title="'+(han?'尚未开放':'暂无源视频')+'" aria-label="'+(han||'缺集')+'">'+(han||'…')+'</span>')+'</i>';
+      }).join('')}</div>
       <div class="maptoys">${Art.mascot('dog','mapmic')}${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
-      <div class="islandStep"><span>目</span><small>眼睛的秘密</small></div>`;
+      <div class="islandStep"><span>${muDone?'耳':'目'}</span><small>${muDone?'听声音':'眼睛的秘密'}</small></div>`;
+  }
+  function earLearn(){
+    return EarArt.person('dancer')+EarArt.bird('#5ec7c4','street-bird left')+EarArt.bird('#ffd04e','street-bird right')+
+      '<span class="ear-music-notes" aria-hidden="true">♪ ♫ ♪</span><div class="ear-records" aria-label="唱片转盘">'+
+      EarArt.disks.map((d,i)=>'<button class="ear-record '+(i===recordActive?'spinning':'')+'" data-record="'+i+'" aria-label="播放'+d[0]+'唱片">'+EarArt.record(i)+'</button>').join('')+
+      '</div><button class="ear-next" data-ear-next aria-label="进入认字" '+(heard.length?'':'disabled')+'>›</button>';
+  }
+  function chooseRecord(i){
+    clear();stopAudio();recordActive=i;if(heard.indexOf(i)<0)heard.push(i);render();playRecord(i);
+    later(()=>{recordActive=-1;render();},i===3?2550:1950);
   }
   function wantedCard(actor,placed){
     return `<span class="wanted-paper ${placed?'stamped':''}"><span class="wanted-ink">通 缉</span><span class="wanted-rule"></span>
@@ -149,6 +227,7 @@
       <span class="capsule-bars"></span></div>`;
   }
   function learn(){
+    if(isEar())return earLearn();
     const target=wanted[story];
     return `<button class="wanted-board" data-poster aria-label="放大左侧通缉照片" ${catching||caughtAll?'disabled':''}>${wantedCard(target,false)}</button>
       <div class="learntoys">${street.map(([name,label])=>wanted.indexOf(name)>=0&&(wanted.indexOf(name)<story||catching&&name===target)?'':
@@ -178,15 +257,15 @@
   }
   function know(){
     return `<section class="recognize-cards" aria-label="识字卡">
-      <button class="recognize-main" data-word="0" aria-label="播放 目 的读音">目</button>
+      <button class="recognize-main" data-word="0" aria-label="播放 ${lesson.han} 的读音">${lesson.han}</button>
       <div class="recognize-words">
-        ${shown>=1?'<button data-word="1">目光</button>':''}
-        ${shown>=2?'<button data-word="2">眉目</button>':''}
+        ${shown>=1?'<button data-word="1">'+words[1].word+'</button>':''}
+        ${shown>=2?'<button data-word="2">'+words[2].word+'</button>':''}
       </div>
-      ${shown>=3?'<button class="recognize-sentence" data-word="3">他被气得怒目圆睁。</button>':''}
-      </section>${Art.mascot('boy','knowtoy')}
-      ${flash===1?'<div class="eye-beam" aria-hidden="true"></div>':''}
-      ${shown>=2?'<span class="know-vine" aria-hidden="true"></span>'+Art.mascot('monkey','know-monkey'):''}`;
+      ${shown>=3?'<button class="recognize-sentence" data-word="3">'+lesson.sentence+'</button>':''}
+      </section>${isEar()?EarArt.person('listener')+EarArt.bird('#5ec7c4','know-bird first')+EarArt.bird('#ffd04e','know-bird second'):Art.mascot('boy','knowtoy')}
+      ${!isEar()&&flash===1?'<div class="eye-beam" aria-hidden="true"></div>':''}
+      ${!isEar()&&shown>=2?'<span class="know-vine" aria-hidden="true"></span>'+Art.mascot('monkey','know-monkey'):''}`;
   }
   function runKnow(i){
     if(scene!=='know')return;
@@ -199,7 +278,7 @@
   function readPage(){
     const a=words[read];
     return `<div class="hearts" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
-      ${Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?'<div class="read-spark" role="status">👍</div>':`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
       <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}</button>
@@ -219,7 +298,7 @@
       readSuccess=true;render();jingle(true);
       later(()=>{
         if(read<words.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
-        else sceneTo('quiz','mu');
+        else sceneTo('quiz',lesson.sound);
       },1100);
     },1800);
   }
@@ -227,41 +306,44 @@
     const q=quiz[round];
     return `${departing?'':`<section class="quizhead reference-cue">
       <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:q.prompt}</button>
-      </section><div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c==='目'?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>`}
-      <div class="dockcrew ${departing?'dock-away':''}">${passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
+      </section><div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c===lesson.han?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>`}
+      <div class="dockcrew ${departing?'dock-away':''}">${isEar()?EarArt.machine(correct,round):passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
       ${departing?petals():''}
-      <p class="feedback" id="feedback" role="status">${departing?'':correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
+      <p class="feedback" id="feedback" role="status">${departing?'':isEar()?correct?'答对啦！机器人送出玩具。':'听一听，帮机器人找字。':correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
-    return `<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,5)} / 5 笔</span><strong>沿着亮点描「目」</strong></div>
-      <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="目的五笔描红田字格">
+    return `<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
+      <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${lesson.han}字描红田字格">
        <path d="M175 0V310M0 155H350" stroke="#f0b6aa" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
        ${strokes.map((p,i)=>`<path class="outline ${i<stroke?'ink':''}" d="${path(p)}"/>`).join('')}
        <path id="drawn" class="ink" fill="none"/>
-       <circle id="hintDot" cx="${strokes[Math.min(stroke,4)][0][0]}" cy="${strokes[Math.min(stroke,4)][0][1]}" r="10" class="hintDot"/>
-       <g id="hintHand" class="hintHand" transform="translate(${strokes[Math.min(stroke,4)][0].join(' ')})">
+       <circle id="hintDot" cx="${strokes[Math.min(stroke,strokes.length-1)][0][0]}" cy="${strokes[Math.min(stroke,strokes.length-1)][0][1]}" r="10" class="hintDot"/>
+       <g id="hintHand" class="hintHand" transform="translate(${strokes[Math.min(stroke,strokes.length-1)][0].join(' ')})">
         <path d="M0 1c2-3 5-3 7 0l14 14 1-4c2-2 5-1 6 0l6 8 2-1c3-1 6 2 9 7l3 7c4 10-3 19-13 19l-8-1c-4-1-6-5-11-10L7 30c-2-3 2-6 5-4l9 7L0 6c-1-2-1-4 0-5Z" fill="#fffaf5" stroke="#cee7f0" stroke-width="3"/>
        </g>
       </svg>
-      <p id="trace-status" role="status">${stroke<5?'这一笔：'+strokeNames[stroke]:'五笔写好啦！'}</p></section>
-      ${Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
+      <p id="trace-status" role="status">${stroke<strokes.length?'这一笔：'+strokeNames[stroke]:'写好啦！'}</p></section>
+      ${isEar()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
   }
   function win(){
     return `<div class="veil"></div>${petals()}
-      <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot('dog','wintoy')}${Art.mascot('shades','win-left')}${Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「目」啦！</p>
-        <button class="pill" id="replay">回到字卡地图</button></section>`;
+      <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot('dog','wintoy')}${Art.mascot('shades','win-left')}${Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
+        <button class="pill" id="replay">回到字卡地图</button>${!isEar()?'<button class="pill" data-lesson="15">继续学「耳」</button>':''}</section>`;
   }
   const screens={map,learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
     shell.dataset.scene=scene;
-    shell.innerHTML=Art.scene(scene==='win'?'write':scene)+chrome()+`<div class="screen">${screens[scene]()}</div>`;
+    shell.dataset.lesson=lesson.id;
+    shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
+    shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
+    shell.innerHTML=(isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='write')attachTrace();
     shell.classList.toggle('ship-departing',scene==='quiz'&&departing);
   }
   function afterCorrect(){
     if(round<quiz.length-1){
-      round++;correct=false;render();if(quiz[round].prompt==='♫')say('mu');
+      round++;correct=false;render();if(isEar()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
       later(()=>sceneTo('write','stroke'),1750);
@@ -269,14 +351,20 @@
   }
   function celebrateCorrect(){
     correct=true;render();jingle(true);
-    afterVoice('correct',1300,5200,afterCorrect);
+    afterVoice(isEar()?'match':'correct',isEar()?1950:1300,5200,afterCorrect);
   }
   shell.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted)stopAudio();b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
+    if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted){stopAudio();stopNotes();}b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
-    if(b.id==='lesson-marker'){sceneTo('learn');return;}
-    if(b.id==='start'){sceneTo(finished?'learn':stages[highest]);return;}
+    if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
+    if(b.dataset.lesson){activate(lessons[b.dataset.lesson]);sceneTo('learn');return;}
+    if(b.id==='start'){
+      activate(readProgress(14).done&&!readProgress(15).done?earLesson:muLesson);
+      sceneTo(finished?'learn':stages[highest]);return;
+    }
+    if(isEar()&&scene==='learn'&&b.dataset.record!==undefined){chooseRecord(Number(b.dataset.record));return;}
+    if(isEar()&&scene==='learn'&&b.hasAttribute('data-ear-next')){sceneTo('know');return;}
     if(b.dataset.stage!==undefined){sceneTo(stages[Number(b.dataset.stage)]);return;}
     if(b.hasAttribute('data-poster')){posterOpen=!posterOpen;render();return;}
     if(b.dataset.person&&scene==='learn'){choosePerson(b.dataset.person,b);return;}
@@ -284,7 +372,7 @@
     if(b.dataset.word!==undefined&&scene==='know'){cancelStageTask();runKnow(Number(b.dataset.word));return;}
     if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy&&!readPrompt))say(b.dataset.say);return;}
     if(b.dataset.answer&&scene==='quiz'&&!correct){
-      if(b.dataset.answer==='目'){celebrateCorrect();}
+      if(b.dataset.answer===lesson.han){celebrateCorrect();}
       else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');by('feedback').textContent='再听一听，试试另一张。';jingle(false);say('again');}
     }
   });
@@ -315,7 +403,7 @@
     const point=e=>{const pt=canvas.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(canvas.getScreenCTM().inverse());return [q.x,q.y];};
     const reset=()=>{active=null;pointer=null;trail=[];dst.setAttribute('d','');hint.classList.remove('invisible');hand.classList.remove('invisible');};
     const down=e=>{
-      if(stroke>=5||active||playingDemo)return;
+      if(stroke>=strokes.length||active||playingDemo)return;
       const s=traceState(strokes[stroke]), p=point(e);
       if(!tracePoint(s,p)){status.textContent='先从亮点开始哦。';return;}
       active=s; pointer=e.pointerId; trail=[p]; hint.classList.add('invisible');hand.classList.add('invisible');
@@ -333,7 +421,7 @@
       const ok=tracePass(active);reset();
       if(!ok){status.textContent='再试一次，沿着灰色笔画写到末尾。';jingle(false);return;}
       stroke++;jingle(true);render();
-      if(stroke===5){finished=true;save('wordharbor.finished',true);later(()=>{sceneTo('win','win');jingle(true);},650);}
+      if(stroke===strokes.length){finished=true;persist();later(()=>{sceneTo('win',lesson.win);jingle(true);},650);}
     };
     if(window.PointerEvent){
       canvas.addEventListener('pointerdown',down);
@@ -361,7 +449,7 @@
       canvas.addEventListener('touchcancel',handleTouch(reset),{passive:false});
     }
     by('demo').onclick=()=>{
-      if(active||stroke>=5||playingDemo)return;
+      if(active||stroke>=strokes.length||playingDemo)return;
       const pts=strokes[stroke], p=canvas.querySelectorAll('.outline')[stroke],len=p.getTotalLength();
       playingDemo=true; const start=performance.now();
       const tick=(now)=>{
