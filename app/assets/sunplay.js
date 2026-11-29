@@ -27,7 +27,7 @@ const SunChase=(()=>{
       landscape: road, sun: arrived?1:Math.min(.97,.05+.92*speed),
       runner: arrived?.93:Math.min(.92,.015+.89*road), flash:state.flash/BOOST,
       settle: arrived?Math.min(1,Math.max(0,(state.elapsed-FINISH)/FOLLOW_THROUGH)):0,
-      flames:[.32,.66].map(position=>Math.round(1300-(road-position+.06)*1800)),
+      flames:[.32,.66].map(position=>Math.round(500-(road-position)*2300)),
       hearts:3
     };
   }

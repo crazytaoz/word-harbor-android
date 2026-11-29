@@ -20,6 +20,8 @@ assert.ok(game.frame(boosted).sun>game.frame(unboosted).sun);
 assert.ok(game.frame(boosted).flash>0);
 assert.equal(game.frame(boosted).flames.length,2);
 assert.ok(game.frame(run(first,32)).flames[0]<game.frame(first).flames[0]);
+assert.equal(game.frame(run(launched,320)).flames[0],500);
+assert.equal(game.frame(run(launched,660)).flames[1],500);
 assert.ok(game.tick(first,600000).elapsed<=first.elapsed+64);
 assert.strictEqual(game.tick(first,NaN),first);
 const finish=run(launched,1000);
