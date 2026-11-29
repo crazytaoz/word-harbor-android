@@ -38,7 +38,7 @@
   let highest=Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0));
   let finished=load('wordharbor.finished',false)===true, muted=load('wordharbor.muted',false)===true;
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
-  let currentVoice=null, stageTask=null, gfx=0;
+  let currentVoice=null, stageTask=null, gfx=0, readPrompt=false;
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
   const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro','sentence','match','retry','allcaught'];
   const voice=new Map();
@@ -121,14 +121,14 @@
     if(index>=0){highest=Math.max(highest,index);save('wordharbor.progress',highest);}
     if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;}
     if(s==='know'){flash=0;shown=0;}
-    if(s==='read'){read=0;readBusy=false;readSuccess=false;}
+    if(s==='read'){read=0;readBusy=false;readSuccess=false;readPrompt=true;}
     if(s==='quiz'){round=0;correct=false;departing=false;}
     if(s==='write')stroke=0;
     render();
     if(sound)say(sound);
     else if(s==='learn')say('learn1');
     else if(s==='know')runKnow(0);
-    else if(s==='read')say('read');
+    else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
   }
   function map(){
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 第 1 关</span><h1>字趣港湾</h1>
@@ -202,21 +202,26 @@
       ${Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?'<div class="read-spark" role="status">👍</div>':`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}</button>
-      <small class="read-hint" role="status">${readBusy?'听完后，自己念一遍。':'点麦克风跟读，不录音、不评分。'}</small>`}`;
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}</button>
+      <small class="read-hint" role="status">${readPrompt?'先听一听。':readBusy?'听完后，自己念一遍。':'点麦克风跟读，不录音、不评分。'}</small>`}`;
+  }
+  function playReadPrompt(){
+    readPrompt=true;render();
+    afterVoice(words[read].sound,350,read===0?7500:5500,()=>{
+      readPrompt=false;render();
+    });
   }
   function readTurn(){
-    if(readBusy||readSuccess)return;
+    if(readPrompt||readBusy||readSuccess)return;
+    stopAudio();
     readBusy=true;render();
-    afterVoice(words[read].sound,800,read===0?7500:5500,()=>{
+    later(()=>{
+      readSuccess=true;render();jingle(true);
       later(()=>{
-        readSuccess=true;render();jingle(true);
-        later(()=>{
-          if(read<words.length-1){read++;readSuccess=false;readBusy=false;render();}
-          else sceneTo('quiz','mu');
-        },1100);
-      },1800);
-    });
+        if(read<words.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
+        else sceneTo('quiz','mu');
+      },1100);
+    },1800);
   }
   function quizPage(){
     const q=quiz[round];
@@ -277,7 +282,7 @@
     if(b.dataset.person&&scene==='learn'){choosePerson(b.dataset.person,b);return;}
     if(b.hasAttribute('data-mic')&&scene==='read'){readTurn();return;}
     if(b.dataset.word!==undefined&&scene==='know'){cancelStageTask();runKnow(Number(b.dataset.word));return;}
-    if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy))say(b.dataset.say);return;}
+    if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy&&!readPrompt))say(b.dataset.say);return;}
     if(b.dataset.answer&&scene==='quiz'&&!correct){
       if(b.dataset.answer==='目'){celebrateCorrect();}
       else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');by('feedback').textContent='再听一听，试试另一张。';jingle(false);say('again');}

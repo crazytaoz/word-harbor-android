@@ -72,8 +72,9 @@ const {pathToFileURL} = require('node:url');
     assert.equal(await scene(),'read');
     assert.equal(await page.locator('.hearts span').count(),3);
     await shot('04-read');
-    for(const [actor,word] of [['monocle','目'],['robot','目光'],['pink','眉目']]){
+    for(const [actor,word,file] of [['monocle','目','mu'],['robot','目光','muguang'],['pink','眉目','meimu']]){
       await page.locator('.actor-'+actor+'.readtoy').waitFor();
+      await page.waitForFunction(name=>window.voiceEnds.some(e=>e.scene==='read'&&e.url.endsWith('/'+name+'.mp3')),file);
       await page.getByRole('button',{name:'点麦克风跟读 '+word,exact:true}).tap();
       await page.getByText('听完后，自己念一遍。').waitFor();
       await page.locator('.read-spark').waitFor();
