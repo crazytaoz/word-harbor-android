@@ -52,5 +52,40 @@ const BirdArt=(()=>{
       state.visibleHoles.map(p=>hole(p.x,p.y,p.worm,false)).join('')+targetArt+chips+wood+
       oval(193,480,188,37,leaf)+oval(746,496,238,24,leaf));
   }
-  return {forest};
+  function parrot(palette,wing){
+    const [body,bib,beak,crest,plume]=palette;
+    return '<g class="bird-parrot '+(wing?'bird-parrot-moving':'')+'">'+
+      '<path d="M22 26q38 8 48 45-19 2-45-18l16 25-26-13-7-32Z" fill="'+plume+'"/>'+
+      oval(5,11,35,44,body)+oval(-4,15,26,32,bib)+
+      '<path class="bird-parrot-wing" d="M12-6q33-10 44 23-4 30-20 31Q17 42 12-6Z" fill="'+plume+'"/>'+
+      '<path d="M-18-58q-4-22 11-27 15 2 8 20 11-22 23-13 10 11-8 25Z" fill="'+crest+'"/>'+
+      oval(-8,-32,33,32,body)+oval(-26,-36,14,17,'#fff7e5')+oval(-28,-37,6,9,'#3c415d')+oval(-29,-40,2,2,'#fff')+
+      '<path d="M-30-30q-31-14-28 12 1 11 13 17 10-14 20-18Z" fill="'+beak+'"/>'+
+      line('M-14 47l-13 12-9-2m27-7 7 7-11 6','#c87a4e',5)+'</g>';
+  }
+  const green=['#b8db63','#e8eb83','#f7af50','#f49a46','#76aa58'];
+  const red=['#ef8787','#ffd39c','#e76d88','#69cad5','#638bd4'];
+  const blue=['#77bfde','#c1ebdb','#f6c864','#77cde4','#665aa9'];
+  function nest(x,y,hatched){
+    return at(x,y,1,oval(0,4,58,17,'#cc9955')+oval(0,0,49,13,'#b08451')+
+      [-17,17].map(i=>at(i,-9,1,oval(0,-5,15,21,'#bea0df')+
+        (hatched?oval(0,-20,11,13,'#ffda6e')+oval(-4,-22,2.2,3,'#54415c')+
+          oval(4,-22,2.2,3,'#54415c')+'<path d="M-5-17H5L0-12Z" fill="#db9144"/>':'')+
+        (hatched?'<path d="M-14-9 -5-13 0-8 6-14 14-9q-2 22-14 22T-14-9Z" fill="#c6aaf0"/>':''))).join('')+
+      line('M-56 4q44 24 110 0M-44 15q40 14 87-1','#e2ba71',4));
+  }
+  function recognize(phase){
+    const bg='<path d="M0 0H1000V500H0Z" fill="#aee4ec"/><path d="M0 368q158-63 303-29 210 39 330 13 213-56 367 15v133H0Z" fill="#b9d990"/>';
+    const bark='<path d="M738 487q36-66 20-142-17-97-7-242l58-18q-6 236 3 312 4 52 22 90Z" fill="#ab7955"/>'+
+      line('M778 263q-66-73-116-71M780 305q63-46 115-53','#ab7955',28);
+    const shade=[[603,121,79],[673,85,74],[755,73,99],[845,89,100],[905,145,78],[797,137,89]]
+      .map(([x,y,r],i)=>oval(x,y,r,r*.79,['#a9d79d','#86c891','#a1d482'][i%3])).join('');
+    const front=phase===0?at(627,291,1.42,parrot(red,true))+
+      '<text x="617" y="345" fill="#214966" opacity=".7" text-anchor="middle" font-family="serif" font-size="151" font-weight="900">鸟</text>':
+      at(881,222,.94,parrot(red,false))+
+      (phase>=1?at(577,403,.91,parrot(green,phase===1))+at(686,421,.81,parrot(blue,phase===1)):'')+
+      (phase>=2?nest(phase===3?680:857,phase===3?184:322,phase===3):'');
+    return page(bg+oval(126,385,85,52,'#90cec0')+oval(915,419,138,63,'#9bc786')+bark+shade+front);
+  }
+  return {forest,recognize};
 })();
