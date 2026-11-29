@@ -13,7 +13,16 @@ if [[ ! -f "$key" ]]; then
 fi
 "$tools/aapt2" compile --dir app/res -o build/resources.zip
 "$tools/aapt2" link -o build/base.apk --manifest app/AndroidManifest.xml -I "$jar" -A app/assets build/resources.zip
-javac --release 8 -classpath "$jar" -d build/classes $(find app/java -name '*.java' -print)
+mapfile -t sources < <(find app/java -name '*.java' -print | sort)
+if command -v javac >/dev/null; then
+    javac --release 8 -classpath "$jar" -d build/classes "${sources[@]}"
+elif [[ -r "${ECJ_JAR:-.local/ecj.jar}" ]]; then
+    java -jar "${ECJ_JAR:-.local/ecj.jar}" -source 8 -target 8 -bootclasspath "$jar" \
+        -d build/classes "${sources[@]}"
+else
+    echo "需要 JDK 的 javac，或设置 ECJ_JAR 指向 Eclipse Java 编译器。" >&2
+    exit 1
+fi
 find build/classes -name '*.class' -print > build/d8-input-list
 "$tools/d8" --min-api 24 --lib "$jar" --output build/dex @build/d8-input-list
 cp build/base.apk build/unsigned.apk

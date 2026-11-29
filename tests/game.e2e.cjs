@@ -1,0 +1,108 @@
+/* Run: PLAYWRIGHT_MODULE=playwright CHROMIUM_BIN=chromium node tests/game.e2e.cjs */
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+
+(async () => {
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_BIN||'/usr/bin/chromium',
+    args:['--no-sandbox','--disable-dev-shm-usage']});
+  try {
+    const page = await browser.newPage({viewport:{width:960,height:540}, reducedMotion:'reduce'});
+    const failures = [];
+    const exceptions = [];
+    page.on('pageerror', e=> exceptions.push(e.message));
+    page.on('requestfailed',req=>failures.push([req.url(),req.failure()?.errorText]));
+    await page.addInitScript(()=>{
+       window.voiceEvents=[];
+       document.addEventListener('playing', e=>{if(e.target instanceof HTMLMediaElement)window.voiceEvents.push(e.target.currentSrc);},true);
+       const play=HTMLMediaElement.prototype.play;
+       HTMLMediaElement.prototype.play=function(){
+         this.addEventListener('playing',()=>window.voiceEvents.push(this.currentSrc),{once:true});
+         return play.call(this);
+       };
+    });
+    await page.goto(pathToFileURL(path.join(__dirname,'../app/assets/index.html')).href);
+    const scene=()=>page.locator('#stage').getAttribute('data-scene');
+    assert.equal(await scene(),'map');
+    assert.equal(await page.getByRole('heading',{name:'字趣港湾'}).count(),1);
+    const shots=process.env.TEST_SCREENSHOTS;
+    const shot=async stage=>{if(shots)await page.screenshot({path:path.join(shots,stage+'.png')});};
+    await shot('01-map');
+    await page.getByRole('button',{name:'出发认字'}).click();
+    assert.equal(await scene(),'learn');
+    await page.waitForFunction(()=>window.voiceEvents.some(x=>x.endsWith('/learn1.mp3')));
+    await shot('02-learn');
+    await page.getByRole('button',{name:/继续看/}).click();
+    await page.getByRole('button',{name:/继续看/}).click();
+    await page.getByRole('button',{name:/去认字/}).click();
+    assert.equal(await scene(),'know');
+    await page.getByRole('button',{name:'眉目',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'播放 眉目 的读音'}).count(),1);
+    await shot('03-know');
+    await page.getByRole('button',{name:/去读一读/}).click();
+    await page.getByRole('button',{name:'播放示范读音'}).click();
+    assert.equal(await scene(),'read');
+    await shot('04-read');
+    await page.getByRole('button',{name:/读下一个/}).click();
+    await page.getByRole('button',{name:/读下一个/}).click();
+    await page.getByRole('button',{name:/去码头练习/}).click();
+    assert.equal(await scene(),'quiz');
+    await shot('05-quiz');
+    await page.getByRole('button',{name:'火',exact:true}).click();
+    await page.getByText('再听一听，试试另一张。').waitFor();
+    for(const i of [1,2,3]){
+      await page.getByText(new RegExp('码头挑战 · '+i+' / 3')).waitFor();
+      await page.getByRole('button',{name:'目',exact:true}).click();
+      await page.getByText('答对啦！伙伴上船。').waitFor();
+    }
+    await page.locator('#trace').waitFor();
+    assert.equal(await scene(),'write');
+    await shot('06-write');
+    const paths=[
+      [[100,64],[102,126],[101,187],[99,248]],
+      [[103,65],[153,64],[202,64],[252,64],[253,125],[253,187],[253,250]],
+      [[105,124],[153,124],[202,123],[250,123]],
+      [[106,183],[153,184],[202,184],[249,183]],
+      [[106,243],[153,241],[202,241],[249,242]]
+    ];
+    const svg=page.locator('#trace');
+    const draw = async(points)=>{
+      const ps=await svg.evaluate((s,points)=>points.map(([x,y])=>{
+        const p=s.createSVGPoint();p.x=x;p.y=y; const o=p.matrixTransform(s.getScreenCTM());return [o.x,o.y];
+      }),points);
+      await page.mouse.move(...ps[0]);await page.mouse.down();
+      for(const p of ps.slice(1))await page.mouse.move(...p,{steps:8});
+      await page.mouse.up();
+    };
+    await draw(paths[0].slice().reverse());
+    assert.equal(await page.locator('.outline.ink').count(),0);
+    await draw(paths[0].slice(0,2));
+    assert.equal(await page.locator('.outline.ink').count(),0);
+    await draw([[100,64],[165,77],[160,162],[99,248]]);
+    assert.equal(await page.locator('.outline.ink').count(),0);
+    for(let i=0;i<paths.length;i++){
+      await draw(paths[i]);
+      if(i<4)assert.equal(await page.locator('.outline.ink').count(),i+1);
+    }
+    await page.getByRole('heading',{name:'胜利过关'}).waitFor();
+    assert.equal(await scene(),'win');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('wordharbor.finished')),'true');
+    await shot('07-win');
+    await page.getByRole('button',{name:'回到字卡地图'}).click();
+    assert.equal(await scene(),'map');
+    await page.reload();
+    await page.getByRole('button',{name:'再玩一次'}).waitFor();
+    const assets=await page.evaluate(()=>window.voiceEvents.length);
+    assert(Number.isInteger(assets));
+    const unexpected=failures.filter(([url,reason])=>!url.startsWith('file:')||reason!=='net::ERR_ABORTED');
+    assert.deepEqual(unexpected,[]);
+    assert.deepEqual(exceptions,[]);
+    for(const viewport of [{width:813,height:375},{width:1024,height:768},{width:640,height:360}]){
+      await page.setViewportSize(viewport);
+      const card=await page.getByRole('button',{name:'再玩一次'}).boundingBox();
+      assert(card.x>=0&&card.y>=0&&card.x+card.width<=viewport.width&&card.y+card.height<=viewport.height);
+    }
+    console.log('PASS: all five stages, offline audio, three questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
