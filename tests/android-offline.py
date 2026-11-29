@@ -54,8 +54,21 @@ def dump():
 def find(label, match='exact', seconds=35):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
-        tree = dump()
-        for node in tree.iter('node'):
+        try:
+            tree = dump()
+        except (RuntimeError, ET.ParseError):
+            time.sleep(.7)
+            continue
+        nodes = list(tree.iter('node'))
+        # With CPU emulation the Android shell UI can itself be briefly slow.
+        # Never dismiss an ANR in the game under test.
+        if any("System UI isn't responding" == n.get('text') for n in nodes):
+            wait = next((n for n in nodes if n.get('text') == 'Wait'), None)
+            if wait is not None:
+                x, y, u, v = bounds(wait)
+                shell('input', 'tap', str((x+u)//2), str((y+v)//2))
+                continue
+        for node in nodes:
             if node.get('package') != APP:
                 continue
             for value in (node.get('text', ''), node.get('content-desc', '')):
@@ -125,11 +138,12 @@ print(next((line.strip() for line in shell('dumpsys', 'webviewupdate').splitline
             if 'Current WebView package' in line), 'WebView version not reported'), flush=True)
 offline()
 print('Offline: Wi-Fi off, mobile data off, no active default network', flush=True)
-adb('install', '-r', str(APK))
+print(adb('install', '-r', str(APK)).strip() + ' (' + APK.name + ')', flush=True)
 shell('pm', 'clear', APP)
 shell('input', 'keyevent', 'KEYCODE_WAKEUP')
 shell('input', 'keyevent', '82')  # Unlock a test AVD without a PIN.
 launch()
+print('Launcher activity started', flush=True)
 if ARGS.expect_blank:
     time.sleep(4)
     capture('01-map')
