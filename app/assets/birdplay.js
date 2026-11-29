@@ -68,9 +68,10 @@ const BirdPlay=(()=>{
         if(opts.hidden()){advance(phase);return;}
         const result=model.settle();render();
         if(result==='between')advance(result);
-        else if(result==='done'){opts.celebrate();timer=setTimeout(()=>{if(!stopped)opts.next();},950);}
+        else if(result==='done'){opts.celebrate();finish();}
       },delays[phase]||650);
     }
+    function finish(){timer=setTimeout(()=>{if(stopped)return;if(opts.hidden())finish();else opts.next();},950);}
     render();
     return ()=>{stopped=true;clearTimeout(timer);};
   }

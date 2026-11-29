@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-content:center;background:#334a65;font:700 20px sans-serif}
+main{position:relative;width:min(100vw,177.778vh);height:min(56.25vw,100vh);overflow:hidden;background:#bea4c9}
+.bird-picture{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.bird-target{position:absolute;width:9%;height:16%;transform:translate(-50%,-50%);border:3px solid #fff0a6;border-radius:50%;background:#fff7aa58;cursor:pointer;touch-action:manipulation;animation:target-pulse .88s ease-in-out infinite}
+.bird-target:focus-visible{outline:4px solid #5445b0}.bird-guide,.bird-count{position:absolute;background:#fff7db;color:#664858;border-radius:1em;padding:.42em .86em;margin:0}
+.bird-guide{left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,2.2vw,20px)}.bird-count{right:4%;top:4%}
+.bird-body-motion{transform-origin:0 36px}.bird-pecking{animation:peck .39s ease-out both}.bird-flapping{animation:flap .62s ease-in-out both}
+.bird-wing{transform-origin:20px 6px}.bird-flapping .bird-wing{animation:wing .21s ease-in-out 3}
+.bird-worm{animation:worm .34s ease-out both}.bird-chips{animation:flick .5s ease-out both}
+@keyframes target-pulse{50%{box-shadow:0 0 19px 5px #ffed75}}
+@keyframes peck{45%{transform:translateX(-15px) rotate(-9deg)}}
+@keyframes flap{0%{opacity:.3;transform:translateY(20px)}50%{transform:translateY(-19px)}100%{opacity:1}}
+@keyframes wing{50%{transform:rotate(24deg)}}
+@keyframes worm{from{transform:translateY(18px);opacity:0}}
+@keyframes flick{to{transform:translateY(23px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
