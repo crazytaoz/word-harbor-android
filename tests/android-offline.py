@@ -16,6 +16,7 @@ PARSER = argparse.ArgumentParser(description=__doc__)
 PARSER.add_argument('apk', type=Path)
 PARSER.add_argument('screens', type=Path)
 PARSER.add_argument('--start-only', action='store_true')
+PARSER.add_argument('--expect-blank', action='store_true', help='Reproduce the old launch failure')
 PARSER.add_argument('--gesture-dex', type=Path, default=Path('build/android-gesture.dex'))
 ARGS = PARSER.parse_args()
 APK = ARGS.apk.resolve()
@@ -80,12 +81,21 @@ def launch():
 
 
 def offline():
-    shell('svc', 'wifi', 'disable')
-    shell('svc', 'data', 'disable')
-    shell('settings', 'put', 'global', 'airplane_mode_on', '1')
-    shell('am', 'broadcast', '-a', 'android.intent.action.AIRPLANE_MODE', '--ez', 'state', 'true')
-    assert shell('settings', 'get', 'global', 'airplane_mode_on') == '1'
-    assert shell('settings', 'get', 'global', 'wifi_on') == '0'
+    for setting, transport in [('wifi_on', 'wifi'), ('mobile_data', 'data')]:
+        if shell('settings', 'get', 'global', setting) != '0':
+            shell('svc', transport, 'disable')
+        assert shell('settings', 'get', 'global', setting) == '0', setting
+    # Wait for Android to remove its default route. Airplane-mode broadcasts
+    # require a system permission on some versions, so disable transports directly.
+    for _ in range(10):
+        connectivity = shell('dumpsys', 'connectivity')
+        active = re.search(r'(?im)^\s*Active default network:\s*(.+)$', connectivity)
+        if active and active.group(1).strip().lower() in ('none', 'null', '-1'):
+            return
+        if not active and not re.search(r'(?im)^\s*\*?NetworkAgentInfo', connectivity):
+            return
+        time.sleep(.4)
+    raise AssertionError('Emulator still reports an active network')
 
 
 def outline_bbox():
@@ -119,6 +129,13 @@ shell('pm', 'clear', APP)
 shell('input', 'keyevent', 'KEYCODE_WAKEUP')
 shell('input', 'keyevent', '82')  # Unlock a test AVD without a PIN.
 launch()
+if ARGS.expect_blank:
+    time.sleep(4)
+    capture('01-map')
+    assert not any(n.get('text') == '出发认字' or n.get('content-desc') == '出发认字'
+                   for n in dump().iter('node')), 'The old APK unexpectedly showed the start button'
+    print('Old APK: start button absent after launch', flush=True)
+    raise SystemExit(0)
 try:
     find('出发认字')
 finally:
