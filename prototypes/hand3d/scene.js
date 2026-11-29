@@ -146,7 +146,7 @@ const HandScene=(()=>{
       const b=new T.Vector3(x*2-1,1-y*2,1).unproject(camera);
       return a.lerp(b,(z-a.z)/(b.z-a.z));
     }
-    let lastW=0,lastH=0;
+    let lastW=0,lastH=0,checkedPixels=false;
     function resize(){
       const w=host.clientWidth,h=host.clientHeight;
       if(w===lastW&&h===lastH||w<=0||h<=0)return;
@@ -187,6 +187,14 @@ const HandScene=(()=>{
         n.material=noteMats[c.idx];text.material=labels[c.idx];
       });
       renderer.render(stage,camera);
+      if(!checkedPixels&&lastW>0&&lastH>0){
+        checkedPixels=true;
+        // Some drivers create a context but no frame; sample the solid floor.
+        const gl=renderer.getContext(),rgba=new Uint8Array(4);
+        gl.readPixels(Math.floor(gl.drawingBufferWidth*.50),Math.floor(gl.drawingBufferHeight*.13),1,1,
+          gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+        if(!rgba[3])throw new Error('Blank first WebGL frame');
+      }
     }
     host.appendChild(renderer.domElement);
     function dispose(){renderer.dispose();renderer.domElement.remove();}

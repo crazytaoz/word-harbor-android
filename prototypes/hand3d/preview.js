@@ -29,7 +29,12 @@
     host.classList.add('fallback');
     fallbackPose=null;host.innerHTML=HandArt.stage(null);
   }
+  const webViewChrome=/Chrome\/(\d+)/.exec(navigator.userAgent);
+  const legacyAndroid=/Android/.test(navigator.userAgent)&&webViewChrome&&Number(webViewChrome[1])<80;
   try{
+    // The stock legacy Android WebView accepted the GL context but composited a
+    // blank canvas during emulator QA. Don't ship a missing actor to that path.
+    if(legacyAndroid)throw new Error('Legacy Android WebView uses the SVG scene');
     rendering=HandScene.create(host,faces);
     rendering.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();});
     setMode('3d');
