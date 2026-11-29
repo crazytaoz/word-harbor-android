@@ -34,3 +34,11 @@ export ANDROID_SDK_ROOT=/你的/Android/sdk
 ## 验证范围
 
 本地 Chromium 自动化走通完整游戏、离线音频播放、三轮题、错题重试、逆向/断笔/偏离拒绝、五笔完成、重开和横屏尺寸适配。APK 已完成构建、签名及资源检查。尚未在安卓真机验证；预览截图来自同一套随 APK 打包的界面资源。
+
+要复测 APK 本身而不是桌面浏览器，请先启动一个专用于测试的安卓模拟器，再用 ADB 安装并验证。脚本会断开模拟器的移动数据、Wi-Fi，并清除这个应用的进度；不会运行在真机上。
+
+```bash
+./tests/build-android-gesture.sh
+ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
+  out/WordHarbor-0.1.1-preview.apk /tmp/wordharbor-emulator-shots
+```
