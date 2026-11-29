@@ -100,6 +100,8 @@ const fs=require('node:fs');
   await p.getByRole('heading',{name:'胜利过关'}).waitFor();
   await shot('08-win');
   await tap('回到字卡地图');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.18')).done),true);
+  if(!(await p.locator('#map-status-18').count()))await tap('看后面的汉字');
   assert.match(await p.locator('#map-status-18').textContent(),/已学/);
   const voice=await p.evaluate(()=>birdMedia);
   assert.deepEqual(voice.filter(([type,s])=>type==='ended'&&s==='know').map(([, ,name])=>name),['niao.mp3','xiaoniao.mp3','niaodan.mp3','bird-sentence.mp3']);
