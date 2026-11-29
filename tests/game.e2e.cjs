@@ -15,10 +15,18 @@ const {pathToFileURL} = require('node:url');
     page.on('requestfailed',req=>failures.push([req.url(),req.failure()?.errorText]));
     await page.addInitScript(()=>{
        window.voiceEvents=[];
+       window.voiceEnds=[];
+       const seen=new WeakSet();
        document.addEventListener('playing', e=>{if(e.target instanceof HTMLMediaElement)window.voiceEvents.push(e.target.currentSrc);},true);
        const play=HTMLMediaElement.prototype.play;
        HTMLMediaElement.prototype.play=function(){
          this.addEventListener('playing',()=>window.voiceEvents.push(this.currentSrc),{once:true});
+         if(!seen.has(this)){
+           seen.add(this);
+           this.addEventListener('ended',()=>window.voiceEnds.push({
+             url:this.currentSrc,scene:document.getElementById('stage').dataset.scene
+           }),{capture:true});
+         }
          return play.call(this);
        };
     });
@@ -69,6 +77,10 @@ const {pathToFileURL} = require('node:url');
     }
     await page.locator('#trace').waitFor();
     assert.equal(await scene(),'write');
+    const correctEnds=await page.evaluate(()=>window.voiceEnds.filter(e=>e.url.endsWith('/correct.mp3')));
+    assert.deepEqual(correctEnds.map(e=>e.scene),['quiz','quiz','quiz'],
+      'All boarding narration must finish before advancing, including the last round');
+    await page.waitForFunction(()=>window.voiceEnds.some(e=>e.url.endsWith('/stroke.mp3')&&e.scene==='write'));
     await shot('06-write');
     const handStart=await page.locator('#hintHand').getAttribute('transform');
     await page.getByRole('button',{name:'看这一笔'}).click();
@@ -102,6 +114,7 @@ const {pathToFileURL} = require('node:url');
     }
     await page.getByRole('heading',{name:'胜利过关'}).waitFor();
     assert.equal(await scene(),'win');
+    await page.waitForFunction(()=>window.voiceEnds.some(e=>e.url.endsWith('/win.mp3')&&e.scene==='win'));
     assert.equal(await page.evaluate(()=>localStorage.getItem('wordharbor.finished')),'true');
     await shot('07-win');
     await page.getByRole('button',{name:'回到字卡地图'}).click();
@@ -120,6 +133,26 @@ const {pathToFileURL} = require('node:url');
     }
     await page.getByRole('button',{name:'打开目字关卡'}).click();
     assert.equal(await scene(),'learn');
-    console.log('PASS: all five stages, offline audio, three questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
+    for(const interruption of ['muted','rejected','stalled']){
+      const fallback=await browser.newPage({viewport:{width:960,height:540},reducedMotion:'reduce'});
+      await fallback.addInitScript(mode=>{
+        localStorage.setItem('wordharbor.progress','3');
+        localStorage.setItem('wordharbor.muted',String(mode==='muted'));
+        const play=HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play=function(){
+          if(this.src.endsWith('/correct.mp3')){
+            if(mode==='rejected')return Promise.reject(new Error('QA decoder rejected audio'));
+            if(mode==='stalled')return new Promise(()=>{});
+          }
+          return play.call(this);
+        };
+      },interruption);
+      await fallback.goto(pathToFileURL(path.join(__dirname,'../app/assets/index.html')).href);
+      await fallback.getByRole('button',{name:'继续学习'}).click();
+      await fallback.getByRole('button',{name:'目',exact:true}).click();
+      await fallback.getByText('码头挑战 · 2 / 3').waitFor({timeout:7000});
+      await fallback.close();
+    }
+    console.log('PASS: all five stages, offline audio completion, mute/error/stall recovery, three questions, incorrect answer, reversed/partial/off-path strokes, five correct strokes, persisted win, landscape layouts');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

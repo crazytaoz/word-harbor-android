@@ -29,29 +29,43 @@
   let highest=Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0));
   let finished=load('wordharbor.finished',false)===true, muted=load('wordharbor.muted',false)===true;
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
-  let currentAudio=null, gfx=0;
+  let currentVoice=null, pendingBoarding=null, gfx=0;
   const wordsSound=['mu','muguang','meimu','learn1','learn2','learn3','read','correct','again','win','stroke','intro'];
   const voice=new Map();
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
-  function stopAudio(){
+  function settleVoice(run){
+    if(!run||currentVoice!==run)return;
+    currentVoice=null;
     shell.classList.remove('speaking');
-    if(currentAudio){currentAudio.pause(); currentAudio=null;}
+    if(run.done)run.done();
   }
-  function say(k){
-    if(muted||wordsSound.indexOf(k)<0)return;
+  function stopAudio(){
+    const run=currentVoice;
+    if(run){run.audio.pause();settleVoice(run);}
+  }
+  function say(k,done){
+    if(muted||wordsSound.indexOf(k)<0){if(done)done();return;}
     stopAudio();
     let a=voice.get(k);
     if(!a){
       a=new Audio('audio/'+k+'.mp3');
-      const stopExpression=()=>{if(currentAudio===a)shell.classList.remove('speaking');};
-      a.addEventListener('playing',()=>{if(currentAudio===a)shell.classList.add('speaking');});
-      a.addEventListener('ended',stopExpression);
-      a.addEventListener('error',stopExpression);
+      a.addEventListener('playing',()=>{
+        if(currentVoice&&currentVoice.audio===a&&!a.paused)shell.classList.add('speaking');
+      });
+      a.addEventListener('ended',()=>{
+        if(currentVoice&&currentVoice.audio===a&&a.ended)settleVoice(currentVoice);
+      });
+      a.addEventListener('error',()=>{
+        if(currentVoice&&currentVoice.audio===a)settleVoice(currentVoice);
+      });
       voice.set(k,a);
     }
     if(a.readyState>0)a.currentTime=0;
-    currentAudio=a;
-    const result=a.play();if(result&&result.catch)result.catch(()=>{});
+    const run={audio:a,done};
+    currentVoice=run;
+    try{
+      const result=a.play();if(result&&result.catch)result.catch(()=>settleVoice(run));
+    }catch(err){settleVoice(run);}
   }
   function jingle(good){
     if(muted)return; const a=audioContext(); if(!a)return;
@@ -64,8 +78,8 @@
       gain.gain.exponentialRampToValueAtTime(.001,start+.17);osc.start(start);osc.stop(start+.19);
     });
   }
-  const later=(fn,ms)=>autoTimers.push(setTimeout(fn,ms));
-  const clear=()=>{autoTimers.forEach(clearTimeout);autoTimers=[];};
+  const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
+  const clear=()=>{pendingBoarding=null;autoTimers.forEach(clearTimeout);autoTimers=[];};
   const speaker='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h9l12-9v28l-12-9H7z" fill="currentColor"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   const mic='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 22v2a11 11 0 0 0 22 0v-2m-11 13v7m-7 0h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   function chrome(){
@@ -165,13 +179,31 @@
     if(round<2){round++;correct=false;render();if(round===0)say('mu');}
     else sceneTo('write','stroke');
   }
+  function celebrateCorrect(){
+    correct=true;render();jingle(true);
+    let animationDone=false, voiceDone=false;
+    const advance=()=>{
+      if(pendingBoarding!==advance||!animationDone||!voiceDone)return;
+      pendingBoarding=null;
+      clearTimeout(deadline);
+      afterCorrect();
+    };
+    pendingBoarding=advance;
+    later(()=>{animationDone=true;advance();},1300);
+    const deadline=later(()=>{
+      // On a stalled decoder, leave the quiz playable instead of waiting forever.
+      if(pendingBoarding===advance)stopAudio();
+      voiceDone=true;advance();
+    },4000);
+    say('correct',()=>{voiceDone=true;advance();});
+  }
   shell.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted)stopAudio();b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
     if(b.id==='start'||b.id==='lesson-marker'){sceneTo(finished?'learn':stages[highest]);return;}
     if(b.dataset.stage!==undefined){sceneTo(stages[Number(b.dataset.stage)]);return;}
-    if(b.dataset.say){say(b.dataset.say);return;}
+    if(b.dataset.say){if(scene!=='quiz'||!correct)say(b.dataset.say);return;}
     if(b.dataset.word!==undefined){flash=Number(b.dataset.word);render();say(words[flash].sound);return;}
     if(b.id==='next'){
       if(scene==='learn'){if(story<2){story++;render();say('learn'+(story+1));}else sceneTo('know');}
@@ -180,7 +212,7 @@
       return;
     }
     if(b.dataset.answer&&scene==='quiz'&&!correct){
-      if(b.dataset.answer==='目'){correct=true;render();jingle(true);say('correct');later(afterCorrect,1300);}
+      if(b.dataset.answer==='目'){celebrateCorrect();}
       else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');by('feedback').textContent='再听一听，试试另一张。';jingle(false);say('again');}
     }
   });

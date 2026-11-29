@@ -115,7 +115,9 @@ public final class MainActivity extends Activity {
         config.setAllowFileAccess(false);
         config.setBlockNetworkLoads(true);
         config.setSupportMultipleWindows(false);
-        config.setMediaPlaybackRequiresUserGesture(true);
+        // This WebView loads only bundled game content. Timed scene transitions
+        // still need to play their local prompts after the initiating tap.
+        config.setMediaPlaybackRequiresUserGesture(false);
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
