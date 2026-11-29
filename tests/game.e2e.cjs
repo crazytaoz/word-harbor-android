@@ -165,7 +165,7 @@ const {pathToFileURL} = require('node:url');
     await page.getByRole('button',{name:'回到地图'}).tap();
     await page.getByRole('button',{name:'看前面的汉字'}).tap();
     await page.getByRole('button',{name:'看前面的汉字'}).tap();
-    assert.deepEqual(await page.locator('.maptrack span').allTextContents(),['口','云','山','水','火','…','风']);
+    assert.deepEqual(await page.locator('.maptrack span').evaluateAll(items=>items.map(i=>i.firstChild.textContent)),['口','云','山','水','火','…','风']);
     await page.getByRole('button',{name:'看后面的汉字'}).tap();
     await page.getByRole('button',{name:'看后面的汉字'}).tap();
     assert.equal(await page.locator('.map-gem.passed').count(),1);
