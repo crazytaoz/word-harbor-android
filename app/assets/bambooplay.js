@@ -38,7 +38,7 @@ const BambooGuard=(()=>{
   const buttons=new Map();
   root.classList.add('bamboo-guard');
   root.innerHTML=o.art.stage()+
-    '<div class="bamboo-hud"><span data-bamboo-hearts></span><progress aria-label="守护倒计时" max="'+length+'" value="'+length+'"></progress></div>'+
+    '<div class="bamboo-hud"><span data-bamboo-hearts></span><progress aria-label="守护倒计时" max="'+length+'" value="'+length+'"></progress><svg class="bamboo-time-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" stroke="#e6d9ac"/><circle cx="28" cy="28" r="22" class="bamboo-arc" stroke="#76ade0" stroke-dasharray="138.23"/><path d="M28 15v13h9" fill="none" stroke="#fbf4d0" stroke-width="4" stroke-linecap="round"/></svg></div>'+
     '<div class="bamboo-targets"></div><div class="bamboo-result" hidden><p role="status"></p><button type="button" data-bamboo-retry hidden>再守一次</button></div>'+
     '<p class="bamboo-instructions">点虫子，帮两只熊猫守住竹子！</p>';
   const layer=root.querySelector('.bamboo-targets'), result=root.querySelector('.bamboo-result');
@@ -46,8 +46,12 @@ const BambooGuard=(()=>{
   const actors=Array.from(root.querySelectorAll('[data-bamboo-panda]'));
   const shots=Array.from(root.querySelectorAll('[data-bamboo-shot]'));
   const heartLabel=root.querySelector('[data-bamboo-hearts]'), clock=root.querySelector('progress');
+  const ring=root.querySelector('.bamboo-arc');
   function draw(){
    clock.value=length-s.time;
+   const elapsed=s.time/length;
+   ring.style.strokeDashoffset=String(138.23*elapsed);
+   ring.style.stroke=elapsed>0.72?'#d57f69':elapsed>.35?'#e7aa65':'#79afd8';
    if(s.hearts!==lastHearts){lastHearts=s.hearts;heartLabel.textContent='♥'.repeat(s.hearts)+'♡'.repeat(maxHearts-s.hearts);heartLabel.setAttribute('aria-label','还剩 '+s.hearts+' 颗爱心');}
    const on=visible(s);
    buttons.forEach((b,id)=>{if(!on.some(v=>v.id===id)){b.remove();buttons.delete(id);}});
@@ -55,6 +59,7 @@ const BambooGuard=(()=>{
     let b=buttons.get(v.id);
     if(!b){b=root.ownerDocument.createElement('button');b.type='button';b.className='bamboo-insect';b.dataset.bambooPick=v.id;
      b.setAttribute('aria-label',kinds[v.kind]);b.dataset.bambooKind=v.kind;b.innerHTML=o.art.target(v.kind);
+     if(v.id===0)b.insertAdjacentHTML('beforeend','<span class="bamboo-tap" aria-hidden="true">☝</span>');
      buttons.set(v.id,b);layer.appendChild(b);}
     const xy=position(v,s.time);b.style.left=percent(xy[0],1000);b.style.top=percent(xy[1],500);
    });
