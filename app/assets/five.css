@@ -28,7 +28,7 @@
 .five-hearts{visibility:hidden}
 .five-firework{transform-origin:53% 40%;animation:fiveBurst 1.8s ease-out both}
 #stage[data-lesson="34"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
-#stage[data-lesson="34"] .dockcrew.dock-away{transform:none}
+#stage[data-lesson="34"] .dockcrew.dock-away{transform:none;animation:none}
 .five-robot-in{animation:fiveRobotIn .85s ease-out both}
 .five-robot-float{animation:fiveHop 1.8s ease-in-out infinite alternate}
 .five-robot-away{animation:fiveRobotOut 1.3s ease-in both}
