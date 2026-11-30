@@ -13,7 +13,7 @@ const FiveWheel=(()=>{
  // no-move bomb, and a final capped landing, not a claim about the original RNG.
  const sequence=Object.freeze([5,3,4,4,0,3,2,4]);
  const shellIndex=18, end=route.length-1;
- const initial=()=>({at:0,turn:0,result:0,phase:'ready',time:0,left:0,lit:1,gift:false});
+ const initial=()=>({at:-1,turn:0,result:0,phase:'ready',time:0,left:0,lit:1,gift:false});
  function spin(s){
   if(s.phase!=='ready')return s;
   const result=sequence[s.turn%sequence.length];
@@ -59,7 +59,7 @@ const FiveWheel=(()=>{
    hints.textContent=s.phase==='ready'?'点转盘中央，帮小螃蟹沿着「五」走。':
     s.phase==='bomb'?'这次留在原地，下一轮再转。':s.phase==='gift'?'看，贝壳边有个小礼物！':
     s.phase==='win'?'「五」字石路全都点亮啦！':'';
-   const [x,y]=route[s.at];
+   const [x,y]=route[Math.max(0,s.at)];
    crab.setAttribute('transform','translate('+x+' '+(y-21)+')');
    crab.innerHTML=FiveArt.crab(s.gift,s.phase==='bomb',s.phase==='hop'||s.phase==='win');
    stones.forEach((p,i)=>p.classList.toggle('five-lit',Boolean(s.lit&(1<<i))));
