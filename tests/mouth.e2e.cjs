@@ -68,7 +68,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    assert.equal(await p.locator('.mouth-train-state').getAttribute('data-cars'),String(i+1));
    await shot('5-rail-'+i);
   }
-  const trace=p.locator('#trace');await trace.waitFor(); 
+  const trace=p.locator('#trace');await trace.waitFor();
   for(const [i,name] of ['竖','横折','横'].entries()){
    assert.equal(await p.locator('#trace-status').textContent(),'这一笔：'+name);
    const points=await trace.evaluate((svg,i)=>{
