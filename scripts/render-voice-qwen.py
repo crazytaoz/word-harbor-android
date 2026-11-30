@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -340,3 +340,13 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
     if args.lesson in ('car','car-tail'):
         torch.manual_seed(39127)
         render_group(tmp,('car-sentence','car-guide','car-win'),[default]*3,tokens=270)
+
+    if args.lesson in ('tooth','tooth-main'):
+        torch.manual_seed(31024)
+        render_group(tmp,('tooth-ya',),[default+'“牙”念第二声，中间自然停顿。'],tokens=178,temperature=.51,min_seconds=2.1)
+    if args.lesson in ('tooth','tooth-words'):
+        torch.manual_seed(24051)
+        render_group(tmp,('yagao','shuaya','yashua'),[default]*3,tokens=211,temperature=.52)
+    if args.lesson in ('tooth','tooth-tail'):
+        torch.manual_seed(39127)
+        render_group(tmp,('tooth-sentence','tooth-guide','tooth-win'),[default]*3,tokens=256)

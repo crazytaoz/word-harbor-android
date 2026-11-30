@@ -49,6 +49,9 @@ expected = {
     "car": "car-che shangche zuoche chelun jingche car-sentence car-guide car-win",
     "car-main": "car-che", "car-words": "shangche zuoche chelun jingche",
     "car-tail": "car-sentence car-guide car-win",
+    "tooth": "tooth-ya yagao shuaya yashua tooth-sentence tooth-guide tooth-win",
+    "tooth-main": "tooth-ya", "tooth-words": "yagao shuaya yashua",
+    "tooth-tail": "tooth-sentence tooth-guide tooth-win",
 }
 for course, clip_names in expected.items():
     clips = batches.get(course)

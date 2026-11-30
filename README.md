@@ -14,7 +14,7 @@
 
 「耳」依次玩听唱片、学耳朵和悦耳、跟读、机器人玩具机和六笔描红。「下」先帮两只小虫沿藤下来，再看松鼠学「下面」「下去」，跟读「下」「下面」「下来」，用果汁机做四道题，最后写三笔。「手」包括手势节奏、学手字和洗手、机器人跟读、果汁机四题和四笔描红。「鸟」先帮啄木鸟找到五只虫，接着看小鸟破壳、跟三只鹦鹉读词、给火车接四节车厢，最后用金色笔迹描五笔。「日」点绿钮追太阳，拨云看日出、开生日礼盒，和太阳一起跟读，接果汁答四题，再描紫色四笔。「大」接字球让大力士长大救伙伴，再看机械爪送棉团让玩偶长大，给四位乘客答题登船，最后用浅绿色描三笔。「花」在温室浇水、点开花苞，再认花生和花环、跟读看三盆花轮流绽放，答题后描七笔。「气」帮两辆汽修车依次打圆后胎和前胎，给热气球打气，跟读时把城堡鼓起来，再用青蓝色描四笔。「一」帮三位顾客找货物，打开笔盒、认识「一根」「一串」，在传送带开三只礼包，答机器人四题，再用金色描一笔。「天」转轮选石补天，跟小蚂蚁看天气，和天气机器人读词、帮同伴接果汁，再描四笔。「虫」帮四只毛毛虫转圈戴冠，打开叶子认虫子、瓢虫和例句，跟读后看蓝毛毛虫表演、完成机器人四题，在仙人掌旁描六笔。「二」推短横和长横做双色甜筒，开箱认识二月和二胡，给四位客人配筷子、答果汁机题，最后描两横，坐小飞机看通关。「三」跳过三组草阶，开礼盒、和伙伴修弹簧机器人，数三根蜡烛，变换三种队形，答机器人四题，最后描三横。「牛」帮金色小牛加力，认识牛角，跟读后陪孩子送牛奶、帮四位乘客登船，再描四笔。「四」沿四字形铁路收送四只木箱，认识四边和四节车厢，帮小怪物拆蓝框并给四个朋友送礼，再描五笔。「马」适时跳过糖果路的障碍，认识骑马与马车，跟练时陪小马踩石过河，再帮小猴摘四种果子并描三笔。「足」把足球踢进球门，认识足球和满足，送兔、鹅、猪、奶牛上红拖拉机，再描七笔。「刀」拖虚拟扫描仪找道具，认识菜刀和小刀，跟读后帮小怪物选书搭台阶，最后描两笔。「土」现有原片缺后半段，暂未开放。地图按集数翻页，字卡显示已学、学习中、未学或未开放，小狗走到推荐继续的字；覆盖安装保留旧进度，每字单独记录。
 
-[「目」分镜](docs/reference-ep14.md) · [「耳」分镜](docs/reference-ep15.md) · [「下」分镜](docs/reference-ep16.md) · [「手」分镜](docs/reference-ep17.md) · [「鸟」分镜](docs/reference-ep18.md) · [「日」分镜](docs/reference-ep19.md) · [「大」分镜](docs/reference-ep20.md) · [「花」分镜](docs/reference-ep21.md) · [「气」分镜](docs/reference-ep22.md) · [「一」分镜](docs/reference-ep23.md) · [「天」分镜](docs/reference-ep24.md) · [「虫」分镜](docs/reference-ep25.md) · [「二」分镜](docs/reference-ep26.md) · [「三」分镜](docs/reference-ep27.md) · [「牛」分镜](docs/reference-ep29.md) · [「四」分镜](docs/reference-ep30.md) · [「马」分镜](docs/reference-ep31.md) · [「足」分镜](docs/reference-ep32.md) · [「刀」分镜](docs/reference-ep33.md) · [「五」分镜](docs/reference-ep34.md) · [「力」分镜](docs/reference-ep35.md) · [「女」分镜](docs/reference-ep36.md) · [「车」分镜](docs/reference-ep37.md) · [课程进度](docs/curriculum-status.md)。人物和场景为分层二维重绘，不是原游戏的 3D 素材或逐像素复制。没有提取、打包参考录像或公开角色素材包。
+[「目」分镜](docs/reference-ep14.md) · [「耳」分镜](docs/reference-ep15.md) · [「下」分镜](docs/reference-ep16.md) · [「手」分镜](docs/reference-ep17.md) · [「鸟」分镜](docs/reference-ep18.md) · [「日」分镜](docs/reference-ep19.md) · [「大」分镜](docs/reference-ep20.md) · [「花」分镜](docs/reference-ep21.md) · [「气」分镜](docs/reference-ep22.md) · [「一」分镜](docs/reference-ep23.md) · [「天」分镜](docs/reference-ep24.md) · [「虫」分镜](docs/reference-ep25.md) · [「二」分镜](docs/reference-ep26.md) · [「三」分镜](docs/reference-ep27.md) · [「牛」分镜](docs/reference-ep29.md) · [「四」分镜](docs/reference-ep30.md) · [「马」分镜](docs/reference-ep31.md) · [「足」分镜](docs/reference-ep32.md) · [「刀」分镜](docs/reference-ep33.md) · [「五」分镜](docs/reference-ep34.md) · [「力」分镜](docs/reference-ep35.md) · [「女」分镜](docs/reference-ep36.md) · [「车」分镜](docs/reference-ep37.md) · [「牙」分镜](docs/reference-ep38.md) · [课程进度](docs/curriculum-status.md)。人物和场景为分层二维重绘，不是原游戏的 3D 素材或逐像素复制。没有提取、打包参考录像或公开角色素材包。
 
 普通话旁白和字词共 147 段，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字范读带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
 
@@ -40,5 +40,5 @@ v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，�
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.25.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.26.0-preview.apk /tmp/wordharbor-emulator-shots
 ```
