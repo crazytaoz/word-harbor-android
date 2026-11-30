@@ -34,7 +34,7 @@ const SkyRepair=(()=>{
     return {...s,phase:'done',time:budget};
   }
   function mount(root,opts){
-    let state=initial(),frame=0,last=0,alive=true,key='',pointer=null,x0=0,y0=0,delta=0,didDrag=false,noClick=false;
+    let state=initial(),frame=0,last=0,alive=true,key='',pointer=null,x0=0,y0=0,delta=0,didDrag=false,noClick=false,gemPointer=null;
     const stones=['折角石','扁梯形石','椭圆石','半圆石','多面圆石'];
     root.innerHTML=SkyArt.learn()+'<div class="sky-repair-controls">'+
       '<button class="sky-wheel-control" aria-label="点击或滑动换下一种颜色"><span aria-hidden="true">↻</span></button>'+
@@ -112,25 +112,41 @@ const SkyRepair=(()=>{
       if(event.pointerId!==pointer)return;
       if(event.type==='pointerup'){
         if(didDrag&&!delta&&Math.abs(event.clientY-y0)>12)applyStep(y0>event.clientY?1:-1);
-        noClick=didDrag;
-      }else noClick=true;
-      pointer=null;
+        if(!didDrag)applyStep(1);
+      }
+      noClick=true;pointer=null;
+    }
+    function pick(gem){
+      if(gem.disabled||opts.hidden())return;
+      const next=place(state,Number(gem.dataset.gem));
+      if(next!==state){state=next;paint();if(state.phase==='hand')opts.placed();}
+    }
+    function gemStart(event){
+      const b=event.target.closest('[data-gem]');
+      if(!b||b.disabled||opts.hidden()||event.pointerType==='mouse'||gemPointer||pointer!==null)return;
+      gemPointer={id:event.pointerId,b,x:event.clientX,y:event.clientY};
+    }
+    function gemStop(event){
+      if(!gemPointer||gemPointer.id!==event.pointerId)return;
+      const {b,x,y}=gemPointer;gemPointer=null;
+      if(event.type==='pointerup'&&event.target.closest('[data-gem]')===b&&Math.hypot(event.clientX-x,event.clientY-y)<20)pick(b);
     }
     function click(event){
       const gem=event.target.closest('[data-gem]');
-      if(gem&&!gem.disabled&&!opts.hidden()){
-        const next=place(state,Number(gem.dataset.gem));
-        if(next!==state){state=next;paint();if(state.phase==='hand')opts.placed();}
-      }else if(event.target.closest('.sky-wheel-control')&&!spin.disabled&&!opts.hidden()){
-        if(!noClick)applyStep(1);
+      if(gem){pick(gem);return;}
+      if(event.target.closest('.sky-wheel-control')&&!spin.disabled&&!opts.hidden()){
+        if(!noClick||event.detail===0)applyStep(1);
         noClick=false;
       }
     }
     root.addEventListener('click',click);
+    root.addEventListener('pointerdown',gemStart);
+    root.addEventListener('pointerup',gemStop);root.addEventListener('pointercancel',gemStop);
     spin.addEventListener('pointerdown',start);spin.addEventListener('pointermove',move);
     spin.addEventListener('pointerup',stop);spin.addEventListener('pointercancel',stop);
     paint();frame=requestAnimationFrame(run);
     return ()=>{alive=false;cancelAnimationFrame(frame);root.removeEventListener('click',click);
+      root.removeEventListener('pointerdown',gemStart);root.removeEventListener('pointerup',gemStop);root.removeEventListener('pointercancel',gemStop);
       spin.removeEventListener('pointerdown',start);spin.removeEventListener('pointermove',move);
       spin.removeEventListener('pointerup',stop);spin.removeEventListener('pointercancel',stop);};
   }

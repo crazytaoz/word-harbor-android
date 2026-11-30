@@ -40,3 +40,17 @@
 @keyframes sky-arm-left{40%{transform:rotate(37deg)}}
 @keyframes sky-arm-right{40%{transform:rotate(-37deg)}}
 @media(prefers-reduced-motion:reduce){.sky-picture *{animation:none!important}}
+#stage[data-lesson="24"] .sky-cards button{background:#f7fcfa;color:#4c788c;box-shadow:0 .14em #9ac6d9}
+.sky-know-target{position:absolute;top:28%;left:58%;width:36%;height:35%;border-radius:40%;z-index:3}
+.sky-know-2,.sky-know-3{top:20%;left:63%;width:25%;height:32%}
+.sky-know-target span{position:absolute;right:3%;bottom:0;color:#ffefbd;text-shadow:0 .07em #96718c;font-size:calc(var(--u)*6);pointer-events:none}
+.sky-know-target:disabled span{opacity:.3}
+#stage[data-lesson="24"] .hearts,#stage[data-lesson="24"] .writecard{z-index:2}
+#stage[data-lesson="24"] .read-finished{left:6%;top:72%;min-width:18%;font-size:calc(var(--u)*2.15)}
+#stage[data-lesson="24"] .dockcrew{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="24"] .quizhead,#stage[data-lesson="24"] .help{z-index:3}
+#stage[data-lesson="24"] .trace .ink{stroke:#f08c68}
+#stage[data-lesson="24"][data-scene="quiz"]{background:linear-gradient(#a2deee,#e4f3e0 74%,#a6c877)}
+.sky-wheel-control:not([disabled]):active,.sky-gem:not([disabled]):active{transform:none}
+.sky-know-1{top:48%;left:58%;width:30%;height:34%}
+.sky-know-1 span{right:2%;bottom:7%}
