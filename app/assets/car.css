@@ -10,7 +10,7 @@
 .car-assembly-hint{bottom:2%;left:50%;white-space:nowrap;transform:translateX(-50%)}
 .car-piece-snap{filter:drop-shadow(0 0 7px #fff2cd)}
 .car-moving{filter:drop-shadow(0 5px 5px #9c827b90)}
-.car-know-target{left:65%;top:59%}
+.car-know-target{left:65%;top:59%;z-index:3;touch-action:manipulation}
 .car-taxi-bob{animation:carBob 1s ease-in-out infinite alternate}
 .car-taxi-wiggle,.car-giraffe-dizzy{animation:carWiggle .78s ease-in-out infinite alternate}
 .car-arm-lower{animation:carArm .86s ease-in-out both}

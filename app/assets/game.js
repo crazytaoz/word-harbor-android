@@ -1039,7 +1039,7 @@
   function carKnow(){
     const n=carKnowPhase, cues=['点出租车，认识「车」。','点长颈鹿，帮它上车。','点车，看看长颈鹿坐车。','点长颈鹿，听一听句子。'];
     const card=(sound,txt)=>`<button data-car-say="${sound}" ${carKnowBusy?'disabled':''}>${txt}</button>`;
-    return CarArt.recognize(n)+`<section class="sun-word-cards five-cards car-cards" aria-label="识字卡">${n?card('car-che','车'):''}
+    return CarArt.recognize(n)+`<section data-car-know-step="${n}" class="sun-word-cards five-cards car-cards" aria-label="识字卡">${n?card('car-che','车'):''}
       ${n>=2?card('shangche','上车'):''}${n>=3?card('zuoche','坐车'):''}${n>=4?card('car-sentence',lesson.sentence):''}</section>
       ${n<4?`<button class="five-know-target car-know-target" aria-label="${cues[n]}" data-car-know ${carKnowBusy?'disabled':''}>☞</button>`:''}
       <p class="sun-race-hint sun-recognize-hint" role="status">${carKnowBusy?'先听一听。':(cues[n]||'')}</p>`;
@@ -1293,6 +1293,13 @@
     correct=true;render();jingle(true);
     afterVoice(usesRobot()||usesJuice()||isBird()?'match':'correct',isBird()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
   }
+  // Preserve the first single-finger tap when leaving the tray's drag-capture scene.
+  // Keyboard and assistive button activation still use the normal click handler.
+  shell.addEventListener('pointerup',e=>{
+    if(e.pointerType!=='touch'||!e.isPrimary||!isCar()||scene!=='know')return;
+    const b=e.target.closest('[data-car-know]');
+    if(b&&!b.disabled){e.preventDefault();nextCarKnow();}
+  });
   shell.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted){stopAudio();stopNotes();}b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}

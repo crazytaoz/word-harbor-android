@@ -47,7 +47,9 @@ const A=require('node:assert/strict'),path=require('node:path'),fs=require('node
   }
   await shot('03-full-vehicle');
   for(const [i,key] of ['car-che','shangche','zuoche','car-sentence'].entries()){
-   await p.locator('[data-car-know]').tap();await audio('ended:know:'+key+'.mp3');
+   await p.locator('[data-car-know]').tap();
+   await p.locator('[data-car-know-step="'+(i+1)+'"]').waitFor({state:'attached'});
+   await audio('ended:know:'+key+'.mp3');
    if(i===2)await shot('05-recognition');
   }
   for(const [i,[word,key]] of [['车','car-che'],['车轮','chelun'],['警车','jingche']].entries()){
