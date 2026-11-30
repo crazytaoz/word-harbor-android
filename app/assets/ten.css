@@ -1,0 +1,23 @@
+.ten-art,.ten-board-wrap,#ten-traffic{position:absolute;inset:0;width:100%;height:100%}
+.ten-art{pointer-events:none}
+.ten-car{position:absolute;border:0;border-radius:12px;background:transparent;padding:0;touch-action:none}
+.ten-car:focus-visible{outline:3px dashed #ffe9a9}
+.ten-tip,.ten-indicator{position:absolute;background:#fff4df;color:#675d6d;border-radius:16px;padding:.35em .85em;font-weight:bold;white-space:nowrap;margin:0;pointer-events:none}
+.ten-tip{left:50%;bottom:3%;transform:translateX(-50%)}
+.ten-indicator{right:12%;top:5%}
+.ten-exit-h{animation:ten-exit-h .52s ease-in both}
+.ten-exit-v{animation:ten-exit-v .52s ease-in both}
+.ten-blocked{animation:ten-blocked .32s ease-in-out 2}
+.ten-smoke,.ten-reveal{animation:ten-reveal .66s ease-out both}
+.ten-reveal{text-shadow:0 0 15px #d7e5a0}
+.ten-board-pan{animation:ten-board-pan 1.24s ease-in both}
+.ten-crossing{animation:ten-pass-h 3s linear infinite}
+.ten-pass-h{animation:ten-exit-h 1.65s ease-in both}
+.ten-pass-v{animation:ten-exit-v 1.65s ease-in both}
+@keyframes ten-exit-h{to{transform:translateX(1080px)}}
+@keyframes ten-exit-v{to{transform:translateY(540px)}}
+@keyframes ten-blocked{25%,75%{transform:translateX(3px)}50%{transform:translateX(-3px)}}
+@keyframes ten-board-pan{to{transform:translateY(-43%);opacity:.1}}
+@keyframes ten-reveal{from{opacity:.1}}
+@keyframes ten-pass-h{to{transform:translateX(300px)}}
+@media(prefers-reduced-motion:reduce){.ten-exit-h,.ten-exit-v,.ten-blocked,.ten-smoke,.ten-reveal,.ten-board-pan,.ten-crossing,.ten-pass-h,.ten-pass-v{animation:none}}
