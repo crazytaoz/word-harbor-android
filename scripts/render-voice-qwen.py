@@ -262,7 +262,7 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('four-si',),[default+'“四”读第四声，中间留一个停顿。'],tokens=185,temperature=.52,min_seconds=2.1)
         torch.manual_seed(24051)
         render_group(tmp,('sige','sibian','sijie'),[default]*3,tokens=228)
-    if args.lesson in ('four','four-tail','horse','horse-main','horse-words','horse-tail'):
+    if args.lesson in ('four','four-tail'):
         torch.manual_seed(39127)
         render_group(tmp,('four-sentence','four-guide','four-win'),[default]*3,tokens=300)
 
