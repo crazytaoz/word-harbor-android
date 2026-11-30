@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower','flower-guide','qi','qi-guide','one','sky','bug','bug-win','two','three','ox'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower','flower-guide','qi','qi-guide','one','sky','bug','bug-win','two','three','ox','ox-retake'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -252,3 +252,7 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('niujiao','douniu','nainiu','niunai'),[default]*4,tokens=226)
         torch.manual_seed(39127)
         render_group(tmp,('ox-sentence','ox-guide','ox-win'),[default]*3,tokens=330)
+
+    if args.lesson=='ox-retake':
+        torch.manual_seed(60221)
+        render_group(tmp,('douniu','nainiu','ox-guide','ox-win'),[default]*4,tokens=225,temperature=.48)
