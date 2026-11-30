@@ -44,7 +44,7 @@ find build/classes -name '*.class' -print > build/d8-input-list
 cp build/base.apk build/unsigned.apk
 (cd build/dex && zip -q -0 ../unsigned.apk classes.dex)
 "$tools/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.22.0-preview.apk}
+apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.23.0-preview.apk}
 "$tools/apksigner" sign --ks "$key" --ks-key-alias androiddebugkey \
   --ks-pass pass:android --key-pass pass:android --out "$apk" build/aligned.apk
 "$tools/zipalign" -c -p 4 "$apk"
