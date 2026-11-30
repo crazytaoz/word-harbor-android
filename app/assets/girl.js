@@ -65,5 +65,50 @@ const GirlArt=(()=>{
   return svg('chorus',scene+persons+amps);
  }
  const micro=()=>l('M34 8l12-24','#9e90b9',6)+e(46,-17,6,5,'#bdaaCE');
- return {svg,intro,gate,track,runner,flash,kid,recognize};
+ function reading(i,ok,repeat){
+  const idx=Math.min(3,i+(ok?1:0)), garments=['pyjama','rabbit','fairy','queen'];
+  const wallpaper=rep(64,j=>a((j*71+22)%1000,75+(j*41)%280,.25+j%4*.075,star('#d4ddeb')));
+  const mirror=a(155,239,1,l('M-35 62-49 140m79-77 19 80','#bc9a83',10)+
+   rep(12,j=>e(Math.sin(j*Math.PI/6)*57,Math.cos(j*Math.PI/6)*76,14,14,'#ecc18c'))+
+   e(0,0,59,82,'#efd3a4')+e(0,0,47,69,'#bacddd')+l('M-29-10 15-45m-19 49 32-30','#dbebea',4)+
+   r(-55,117,104,30,8,'#ddb992')+r(-49,142,13,30,6,'#c7a383')+r(30,142,13,30,6,'#c7a383'));
+  const cabinet=a(448,301,1,r(-63,-63,125,111,10,'#d9ad82')+rep(3,j=>r(-59,-56+j*31,118,27,5,'#e8bf93')+
+   e(0,-43+j*31,6,6,'#9eaec9')+e(-3,-50+j*31,2,4,'#9eaec9')+e(3,-50+j*31,2,4,'#9eaec9'))+
+   e(-12,-68,23,8,'#b39fc6')+r(-25,-78,26,13,7,'#a58bb6'));
+  const rack=a(785,296,1,l('M-115 98V-78q0-20 17-20H85q20 0 20 21V99M-125 99h20m185 0h25','#c9ac89',9)+
+   ['#dbaaC7','#e5b48d','#b2c9e2','#d9c09d'].map((c,j)=>a(-75+j*48,-42,.8,l('M0-67v14l-33 25h66L0-53','#b49c8d',2.8)+
+    (j===3?'':p('M-26-33-49-3-31 8-19-1-21 58H22L20-1 30 8 49-3 26-33 11-34 8-14-8-14-11-34Z',c)))).join(''));
+  const rug=e(536,405,177,58,'#e4ae88')+e(536,403,148,45,'#ebc0a0')+e(536,402,112,29,'#e2ac91');
+  return svg('dressing',r(0,0,1000,500,0,'#bdd2e2')+wallpaper+p('M0 356h1000v144H0Z','#e2c4ac')+
+   l('M0 356h1000M0 465h1000','#d7b2a0',4)+mirror+cabinet+rack+rug+
+   a(569,333,1.18,'<g data-girl-costume="'+garments[idx]+'" class="'+(ok?'girl-dress-pop':'')+'">'+kid(garments[idx])+'</g>')+
+   (ok?a(430,291,1.3,star('#ffedba'))+a(677,260,.8,star('#f8e4a9')):'')+
+   rep(3,j=>'<text x="'+(832+j*36)+'" y="111" fill="'+(repeat&&j===2?'#c1bccd':'#e4a1bd')+'" font-size="25">♥</text>'));
+ }
+ function monster(ok){
+  return p('M-44-50-53-78q-5-15 8-16 16-3 29 26m37 4q14-33 28-28 11 4 2 23l-11 20Z','#b79b83')+
+   e(-6,1,51,56,'#adc38d')+e(1,-44,48,47,'#a5be89')+e(11,-34,40,35,'#bdce9c')+
+   e(-43,44,17,11,'#91ac87')+e(28,48,19,11,'#91ac87')+e(8,23,29,34,'#cfd4a9')+
+   (ok?l('M-11-41q6-7 13 0m18 0q5-7 12 0','#647e74',3):e(-4,-43,4,5,'#667a71')+e(25,-43,4,5,'#667a71'))+
+   l('M-6-26q12 15 27 0','#6f8577',3)+e(-35,-25,5,3,'#bfd09d')+e(-38,-11,4,3,'#8da884')+
+   l('M25 9q18 4 31-8','#a2b78b',11)+a(55,-4,.8,r(-13,-23,30,46,7,'#bfd9e0')+r(-10,ok?-18:-6,24,ok?35:22,5,'#e9b485'));
+ }
+ function quiz(round,ok,leaving){
+  const fruit=rep(14,i=>a(825+(i%5)*24,360+Math.floor(i/5)*17,.74,e(0,0,12,11,['#d99ea1','#aaaacf','#c8cb92'][i%3])+l('M-4-9 1-13 5-9','#9bb989',2)));
+  const truck=a(175,311,1,r(-169,-117,344,223,22,'#e2ad9e')+r(-167,-135,343,74,17,'#eab19f')+
+   rep(9,i=>r(-167+i*38,-136,40,58,8,i%2?'#e0a399':'#f0d5b7'))+
+   r(-86,-75,231,115,18,'#e9cabc')+r(-64,-57,194,73,15,'#adc5d0')+e(-98,97,38,33,'#97a0b9')+e(116,97,38,33,'#97a0b9'));
+  const lights=rep(7,j=>e(-88+j*29,82,7,7,ok?'#bad590':'#efd69a'));
+  const machine=a(618,258,1,p('M-49-104h98l39 50v95H-84v-84Z','#c4d8e2')+r(-75,-45,151,107,16,'#dfc3d8')+
+   r(-54,-27,108,82,12,'#bedaE4')+r(-48,-4,96,51,13,'#ecb983')+
+   r(-106,61,213,71,22,'#d9adca')+lights+r(-73,97,142,54,13,'#bc9fca')+
+   e(-51,121,10,10,'#eec788')+e(-23,121,10,10,'#b0ca9b')+e(7,121,8,8,'#e9dacb')+
+   l('M-47 27q-15-37-69-15l-26 22h-34','#d297ba',9)+l('M-176 34v25','#d29abf',10)+
+   (ok?l('M-176 58q-9 27-4 51','#edb380',8):''));
+  return svg('juice',r(0,0,1000,500,0,'#bddde8')+p('M0 285q121-96 288-24 161-72 381-22 180-80 331 2v259H0Z','#b6ccaa')+
+   truck+machine+p('M798 354q22-34 53-15l-13 34Z','#d898a3')+l('M799 355q18 18 39 19','#9db583',6)+fruit+
+   a(380,362,1.14,'<g class="'+(ok?'girl-sip':'')+'">'+monster(ok)+'</g>','data-girl-cups="'+(round+Number(ok))+'"')+
+   (leaving?TwoArt.confetti():''));
+ }
+ return {svg,intro,gate,track,runner,flash,kid,recognize,reading,quiz};
 })();
