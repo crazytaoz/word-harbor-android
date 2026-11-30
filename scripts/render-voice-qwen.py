@@ -8,6 +8,7 @@ import tempfile
 import time
 os.environ['HF_HUB_OFFLINE']='1'
 os.environ['TRANSFORMERS_OFFLINE']='1'
+os.environ['ORT_DISABLE_TELEMETRY']='1'
 os.environ['TOKENIZERS_PARALLELISM']='false'
 import numpy as np
 import torch
