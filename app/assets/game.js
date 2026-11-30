@@ -4,7 +4,7 @@
   const stages=['learn','know','read','quiz','write'];
   const names=['学','认','读','练','写'];
   const stageLabel=(l,i)=>[l.id===15?'听唱片':l.id===14?'看照片找人':l.activity,
-    '认识「'+l.han+'」','开口读一读',({14:'码头找字',15:'机器人找字',18:'小火车找字',20:'码头找字'})[l.id]||'果汁机找字','动手写一写'][i];
+    '认识「'+l.han+'」','开口读一读',({14:'码头找字',15:'机器人找字',18:'小火车找字',20:'码头找字',22:'机器人找字'})[l.id]||'果汁机找字','动手写一写'][i];
   let words=[
     {word:'目',pinyin:'mù',sound:'mu',meaning:'「目」就是眼睛。'},
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
@@ -123,7 +123,18 @@
       [[124,169],[124,203],[123,240],[122,270]],[[250,140],[231,163],[210,181],[190,195]],
       [[191,132],[188,171],[185,218],[188,249],[205,261],[244,262],[264,253],[274,230]]],
     strokeNames:['横','竖','竖','撇','竖','撇','竖弯钩']};
-  const lessons={14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson};
+  const qiWords=[{word:'气',pinyin:'qì',sound:'qi'},{word:'打气',pinyin:'dǎ qì',sound:'daqi'},
+    {word:'生气',pinyin:'shēng qì',sound:'shengqi'}];
+  const qiLesson={han:'气',id:22,sound:'qi',guide:'qi-guide',win:'qi-win',activity:'给汽车轮胎打气',words:qiWords,
+    readWords:[qiWords[0],{word:'充气',pinyin:'chōng qì',sound:'chongqi'},{word:'气球',pinyin:'qì qiú',sound:'qiqiu'}],
+    knowSounds:['qi','daqi','shengqi','qi-sentence'],sentence:'热气球飞上天了。',
+    quiz:[{prompt:'♫',sound:'qi',choices:['气','耳','手','个']},{prompt:'♫',sound:'qi',choices:['个','日','下','气']},
+      {prompt:'生？',sound:'shengqi',choices:['花','气','鸟','手']},{prompt:'打？',sound:'daqi',choices:['日','耳','手','气']}],
+    strokes:[[[139,45],[120,68],[100,89],[79,106]],
+      [[127,63],[165,61],[208,59],[263,56]],[[115,109],[150,106],[188,101],[237,98]],
+      [[82,156],[133,151],[183,145],[238,139],[239,167],[240,204],[253,241],[273,265],[291,257],[303,237]]],
+    strokeNames:['撇','横','横','横斜钩']};
+  const lessons={14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson};
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>a-b);
   const following=id=>lessons[lessonIds.find(x=>x>id)];
   const nextMapLesson=()=>lessons[lessonIds.find(id=>!readProgress(id).done)||lessonIds[0]];
@@ -138,10 +149,12 @@
   const isHand=()=>lesson===handLesson;
   const isSun=()=>lesson===sunLesson;
   const isFlower=()=>lesson===flowerLesson;
+  const isQi=()=>lesson===qiLesson;
+  const usesRobot=()=>isEar()||isQi();
   const usesJuice=()=>isDown()||isHand()||isSun()||isFlower();
   const isBird=()=>lesson===birdLesson;
   const isBig=()=>lesson===bigLesson;
-  let handPlayer=null,birdCleanup=null,sunCleanup=null,bigCleanup=null,flowerCleanup=null,sunKnowPhase=0,sunKnowBusy=false;
+  let handPlayer=null,birdCleanup=null,sunCleanup=null,bigCleanup=null,flowerCleanup=null,qiCleanup=null,qiKnowPhase=0,qiKnowBusy=false,sunKnowPhase=0,sunKnowBusy=false;
   let vineRunner=0,vineStep=0,vineBusy=false,vineFound=false,squirrelStarted=false;
   const vinePlaces=[[290,120],[438,103],[630,102],[522,190],[532,346],[673,449]];
   const vineFood=[[0,1,2,3],[2,3,1,0]];
@@ -246,7 +259,7 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();if(handPlayer){handPlayer.destroy();handPlayer=null;}if(birdCleanup){birdCleanup();birdCleanup=null;}if(sunCleanup){sunCleanup();sunCleanup=null;}if(bigCleanup){bigCleanup();bigCleanup=null;}if(flowerCleanup){flowerCleanup();flowerCleanup=null;}};
+  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();if(handPlayer){handPlayer.destroy();handPlayer=null;}if(birdCleanup){birdCleanup();birdCleanup=null;}if(sunCleanup){sunCleanup();sunCleanup=null;}if(bigCleanup){bigCleanup();bigCleanup=null;}if(flowerCleanup){flowerCleanup();flowerCleanup=null;}if(qiCleanup){qiCleanup();qiCleanup=null;}};
   function scheduleNote(osc,gain,start,end){
     function release(){
       osc.onended=null;
@@ -385,7 +398,7 @@
     const index=stages.indexOf(s);
     if(index>=0||s==='intro'){started=true;highest=Math.max(highest,index);persist();}
     if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
-    if(s==='know'){flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;}
+    if(s==='know'){flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;}
     if(s==='read'){read=0;readBusy=false;readSuccess=false;readPrompt=true;}
     if(s==='quiz'){round=0;correct=false;departing=false;}
     if(s==='write')stroke=0;
@@ -393,9 +406,10 @@
     if(s==='intro')afterVoice(lesson.sound,1750,7000,()=>sceneTo('learn',null));
     else if(sound)say(sound);
     else if(s==='learn')say(lesson.guide);
+    else if(s==='know'&&isQi())say('qi');
     else if(s==='know'&&!isDown()&&!isSun())runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
-    else if(s==='quiz'&&(isEar()||usesJuice()||isBird()||isBig()))say(quiz[0].sound);
+    else if(s==='quiz'&&(usesRobot()||usesJuice()||isBird()||isBig()))say(quiz[0].sound);
   }
   function map(){
     const mapOffset=mapPages[mapPage];
@@ -535,6 +549,7 @@
     if(isSun())return '<div id="sun-chase"></div>';
     if(isBig())return '<div id="big-catch"></div>';
     if(isFlower())return '<div id="flower-grow"></div>';
+    if(isQi())return '<div id="qi-pump"></div>';
     const target=wanted[story];
     return `<button class="wanted-board" data-poster aria-label="放大左侧通缉照片" ${catching||caughtAll?'disabled':''}>${wantedCard(target,false)}</button>
       <div class="learntoys">${street.map(([name,label])=>wanted.indexOf(name)>=0&&(wanted.indexOf(name)<story||catching&&name===target)?'':
@@ -591,8 +606,33 @@
       if(n===5)sceneTo('read');else render();
     });
   }
+  function qiKnow(){
+    const n=qiKnowPhase,button=n===0?['点粉色气筒','点粉色气筒，给气球打气。','pump']:
+      n===1?['点热气球的脸','看看气球。点点它的脸。','balloon']:null;
+    const label=n===2?'气球皱起眉头，生气啦。':lesson.sentence;
+    const card=(sound,text)=>'<button data-qi-say="'+sound+'" '+(qiKnowBusy?'disabled':'')+'>'+text+'</button>';
+    return QiArt.know(n)+'<section class="sun-word-cards" aria-label="识字卡">'+card('qi','气')+
+      (n>=1?card('daqi','打气'):'')+(n>=2?card('shengqi','生气'):'')+
+      (n===3?'<p class="sun-written-sentence">'+lesson.sentence+'</p>':'')+'</section>'+
+      (button?'<button class="qi-know-target '+button[2]+'" data-qi-know aria-label="'+button[0]+'" '+(qiKnowBusy?'disabled':'')+
+        '><span aria-hidden="true">☞</span></button>':'')+
+      '<p class="sun-race-hint sun-recognize-hint qi-know-hint" role="status">'+(button?button[1]:label)+'</p>';
+  }
+  function nextQiKnow(){
+    if(qiKnowBusy||inBackground()||qiKnowPhase>=2)return;
+    qiKnowPhase++;qiKnowBusy=true;render();
+    if(qiKnowPhase===1){
+      afterVoice('daqi',1000,6500,()=>{qiKnowBusy=false;render();});
+    }else{
+      afterVoice('shengqi',1800,6500,()=>{
+        qiKnowPhase=3;render();
+        afterVoice('qi-sentence',2000,7400,()=>sceneTo('read'));
+      });
+    }
+  }
   function know(){
     if(isSun())return sunKnow();
+    if(isQi())return qiKnow();
     if(isHand()&&shown===0)return HandArt.know(0)+'<button class="pill hand-show-word" data-word="0" aria-label="重听手的读音">手 · 听一听</button>';
     if(isDown()&&!squirrelStarted)return DownArt.recognize(0)+'<button class="down-vine-reveal" data-down-vine aria-label="点藤蔓认识下">☞</button>';
     return `<section class="recognize-cards" aria-label="识字卡">
@@ -617,7 +657,7 @@
   function readPage(){
     const a=readWords[read];
     return `<div class="hearts" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
-      ${isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?'<div class="read-spark read-finished" role="status">练习结束<small>不判断发音</small></div>':`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
       <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
@@ -649,7 +689,7 @@
       later(()=>{
         if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
         else sceneTo('quiz',lesson.sound);
-      },isBig()||isFlower()?2100:isSun()&&read===2?1780:1100);
+      },isBig()||isFlower()||isQi()?2100:isSun()&&read===2?1780:1100);
     };
     readFrame=requestAnimationFrame(tick);
   }
@@ -658,9 +698,9 @@
     return `${departing?'':`<section class="quizhead reference-cue">
       <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:q.prompt}</button>
       </section><div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c===lesson.han?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>`}
-      <div class="dockcrew ${departing?'dock-away':''}">${isBird()?BirdArt.train(round,correct,departing):usesJuice()?DownArt.juice(correct,round):isEar()?EarArt.machine(correct,round):passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
+      <div class="dockcrew ${departing?'dock-away':''}">${isBird()?BirdArt.train(round,correct,departing):usesJuice()?DownArt.juice(correct,round):usesRobot()?EarArt.machine(correct,round,isQi()?QiArt.plaything(round):null):passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
       ${departing?petals():''}
-      <p class="feedback" id="feedback" role="status">${departing?'':isBird()?correct?'答对啦！小火车去接车厢。':'找一找「鸟」，帮火车接车厢。':usesJuice()?correct?'答对啦！果汁来啦。':'选一选，帮小伙伴接果汁。':isEar()?correct?'答对啦！机器人送出玩具。':'听一听，帮机器人找字。':correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
+      <p class="feedback" id="feedback" role="status">${departing?'':isBird()?correct?'答对啦！小火车去接车厢。':'找一找「鸟」，帮火车接车厢。':usesJuice()?correct?'答对啦！果汁来啦。':'选一选，帮小伙伴接果汁。':usesRobot()?correct?'答对啦！机器人送出玩具。':'听一听，帮机器人找字。':correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
@@ -675,7 +715,7 @@
        </g>
       </svg>
       <p id="trace-status" role="status">${stroke<strokes.length?'这一笔：'+strokeNames[stroke]:'写好啦！'}</p></section>
-      ${(isBird()||isBig())?BirdArt.paper():isSun()?SunArt.paper():isFlower()?FlowerArt.paper():isHand()?HandArt.paper():isDown()?DownArt.water():isEar()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
+      ${(isBird()||isBig()||isQi())?BirdArt.paper():isSun()?SunArt.paper():isFlower()?FlowerArt.paper():isHand()?HandArt.paper():isDown()?DownArt.water():isEar()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
   }
   function win(){
     const after=following(lesson.id);
@@ -694,9 +734,9 @@
       Array.from({length:25},(_,i)=>'<span class="big-candy" style="--candy-x:'+(i*19%100)+'%;--candy-wait:'+(i%8*.10)+'s;--candy-color:'+['#f795c7','#e2d77a','#9fce85','#ec9b73'][i%4]+'" aria-hidden="true">'+['●','◼','☾','◆'][i%4]+'</span>').join('')+
       '<div class="down-finish-actions"><p role="status">你会写「大」啦！</p><button class="pill" id="replay">回到字卡地图</button>'+
       (after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':'')+'</div>';
-    const finalArt=(isBird()||isSun()||isFlower())?(isBird()?BirdArt.paper():isSun()?SunArt.paper():FlowerArt.paper())+Art.mascot('radio','hand-final red')+Art.mascot('builder','hand-final green')+Art.mascot('dog','hand-final blue')+Art.mascot('monocle','hand-final gold'):isEar()?Art.mascot('radio','ear-final-red')+Art.mascot('builder','ear-final-green')+Art.mascot('dog','ear-final-blue')+Art.mascot('monocle','ear-final-gold'):'';
+    const finalArt=(isBird()||isSun()||isFlower()||isQi())?((isBird()||isQi())?BirdArt.paper():isSun()?SunArt.paper():FlowerArt.paper())+Art.mascot('radio','hand-final red')+Art.mascot('builder','hand-final green')+Art.mascot('dog','hand-final blue')+Art.mascot('monocle','hand-final gold'):isEar()?Art.mascot('radio','ear-final-red')+Art.mascot('builder','ear-final-green')+Art.mascot('dog','ear-final-blue')+Art.mascot('monocle','ear-final-gold'):'';
     return `${finalArt}<div class="veil"></div>${petals()}${isFlower()?Array.from({length:22},(_,i)=>'<span class="big-candy" style="--candy-x:'+(i*23%100)+'%;--candy-wait:'+(i%8*.10)+'s;--candy-color:'+['#f395c7','#eacc79','#9fd198','#d49acf'][i%4]+'" aria-hidden="true">'+['●','◼','☾','◆'][i%4]+'</span>').join(''):''}
-      <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun()||isFlower())?'radio':'dog','wintoy')}${(isBird()||isSun()||isFlower())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
+      <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun()||isFlower()||isQi())?'radio':'dog','wintoy')}${(isBird()||isSun()||isFlower()||isQi())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
   const screens={map,intro:()=>isBig()?BigArt.warmup()+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
@@ -705,7 +745,7 @@
     shell.dataset.lesson=lesson.id;
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
-    shell.innerHTML=(scene!=='map'&&(usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
+    shell.innerHTML=(isQi()&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isQi()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
     if(scene==='write')attachTrace();
     if(isDown()&&scene==='learn')attachVine();
@@ -748,11 +788,18 @@
         celebrate:()=>shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals())
       });
     }
+    if(isQi()&&scene==='learn'){
+      if(qiCleanup)qiCleanup();
+      qiCleanup=QiPump.mount(by('qi-pump'),{
+        hidden:inBackground,next:()=>sceneTo('know'),start:()=>{},filled:()=>jingle(true),
+        celebrate:()=>shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals())
+      });
+    }
     shell.classList.toggle('ship-departing',scene==='quiz'&&departing);
   }
   function afterCorrect(){
     if(round<quiz.length-1){
-      round++;correct=false;render();if(isEar()||usesJuice()||isBird()||isBig()||quiz[round].prompt==='♫')say(quiz[round].sound);
+      round++;correct=false;render();if(usesRobot()||usesJuice()||isBird()||isBig()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
       later(()=>sceneTo('write','stroke'),1750);
@@ -760,7 +807,7 @@
   }
   function celebrateCorrect(){
     correct=true;render();jingle(true);
-    afterVoice(isEar()||usesJuice()||isBird()?'match':'correct',isBird()?2350:isEar()||usesJuice()?1950:1300,5200,afterCorrect);
+    afterVoice(usesRobot()||usesJuice()||isBird()?'match':'correct',isBird()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
   }
   shell.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -779,6 +826,8 @@
     if(b.dataset.person&&scene==='learn'){choosePerson(b.dataset.person,b);return;}
     if(isSun()&&scene==='know'&&b.hasAttribute('data-sun-know')){nextSunKnow();return;}
     if(isSun()&&scene==='know'&&b.dataset.sunSay){if(!sunKnowBusy)say(b.dataset.sunSay);return;}
+    if(isQi()&&scene==='know'&&b.hasAttribute('data-qi-know')){nextQiKnow();return;}
+    if(isQi()&&scene==='know'&&b.dataset.qiSay){if(!qiKnowBusy)say(b.dataset.qiSay);return;}
     if(b.hasAttribute('data-mic')&&scene==='read'){readTurn();return;}
     if(b.dataset.word!==undefined&&scene==='know'){cancelStageTask();runKnow(Number(b.dataset.word));return;}
     if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy&&!readPrompt))say(b.dataset.say);return;}
