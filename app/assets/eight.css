@@ -1,0 +1,18 @@
+/* Re-created EP42 stage. Shapes and motion are bundled; no remote assets. */
+.eight-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#eight-dress{position:absolute;inset:0}
+.eight-rail{position:absolute;right:7%;top:15%;width:16%;height:66%;padding:1%;display:flex;flex-direction:column;align-items:stretch;gap:3%;background:#dfedbb;border:3px solid #8bb884;border-radius:16px}
+.eight-rail button{flex:0 1 22%;height:22%;display:flex;align-items:center;justify-content:center;background:#e9f1cd;border:2px solid #bdd39f;border-radius:11px;touch-action:manipulation}
+.eight-rail button:active{transform:scale(.94)}
+.eight-rail svg{display:block;width:85%;height:100%;max-height:100%}
+.eight-tabs{position:absolute;left:100%;top:3%;height:84%;width:35%;display:flex;flex-direction:column;gap:2%}
+.eight-tabs span{flex:1;min-height:0;background:#ebdfad;border-radius:0 9px 9px 0}
+.eight-tabs .on{background:#aad391}
+.eight-tip{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);padding:.5em 1.15em;border-radius:1.2em;background:#fff2df;color:#684067;margin:0;white-space:nowrap;font-weight:bold}
+.eight-wave{transform-box:fill-box;transform-origin:50% 90%;animation:eight-wave .42s ease-in-out infinite alternate}
+.eight-flying{animation:eight-fly .65s ease-out both}
+.eight-photo{animation:eight-photo .42s ease-out both;transform-origin:48% 50%}
+@keyframes eight-wave{from{transform:rotate(-25deg)}to{transform:rotate(20deg)}}
+@keyframes eight-fly{to{transform:translate(-350px,90px) scale(.95);opacity:0}}
+@keyframes eight-photo{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.eight-wave,.eight-flying,.eight-photo{animation:none}}
