@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -458,3 +458,19 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('bamboo-zhukuang','bamboo-zhusun','bamboo-guide'),[
             default+'筐是第一声，两个“竹筐”都读清晰。',default+'笋是第三声，开头和结尾都要完整念清楚“竹笋”。',
             default+'慢一点，尤其要读清“虫子”两个字，虫是翘舌声母 ch、第二声。'],tokens=240,temperature=.45,min_seconds=1.6)
+
+    if args.lesson in ('paint','paint-main'):
+        torch.manual_seed(31024)
+        render_group(tmp,('paint-hua',),[default+'“画”的第四声清楚落下。三次“画”不要黏在一起。'],tokens=185,temperature=.51,min_seconds=2.1)
+    if args.lesson in ('paint','paint-words'):
+        torch.manual_seed(24051)
+        render_group(tmp,('paint-huajia','paint-huahua','paint-huatu','paint-huihua'),[
+            default+'画和家都说清。',default+'画画是两个第四声，念成一个自然的词。',default+'图是第二声。',default+'绘和画都是第四声。'],tokens=220,temperature=.51)
+    if args.lesson in ('paint','paint-tail'):
+        torch.manual_seed(39127)
+        render_group(tmp,('paint-sentence','paint-guide','paint-win'),[default]*3,tokens=255)
+
+    if args.lesson=='paint-win-retake':
+        torch.manual_seed(60221)
+        render_group(tmp,('paint-win',),[
+            default+'画家、画画都读第四声，念成自然的句子，开心地夸小朋友。'],tokens=240,temperature=.45,min_seconds=1.6)

@@ -14,3 +14,26 @@
 @keyframes paint-bird-out{0%{transform:translate(-158px,15px)}60%{opacity:1}100%{transform:translate(283px,-149px);opacity:0}}
 @keyframes paint-sprite-out{0%{transform:translate(-178px,-29px)}90%{opacity:.5}100%{transform:translate(200px,-67px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.paint-intro-star,.paint-scarecrow-out,.paint-bird-out,.paint-sprite-out{animation:none}.paint-bird-out,.paint-sprite-out{display:none}}
+.paint-reveal{animation:paint-reveal .9s ease-out both}
+.paint-brush-move{animation:paint-brush-move .85s ease-in-out both}
+.paint-depart{animation:paint-depart 1.5s ease-in both}
+@keyframes paint-reveal{0%{opacity:0;transform:scale(.88)}100%{opacity:1;transform:none}}
+@keyframes paint-brush-move{0%,100%{transform:none}40%{transform:translate(-155px,-48px) rotate(25deg)}}
+@keyframes paint-depart{to{transform:translateX(900px)}}
+@media(prefers-reduced-motion:reduce){.paint-reveal,.paint-brush-move,.paint-depart{animation:none}}
+.paint-know-hit{left:52%;top:37%;width:32%;height:34%}
+.paint-know-hit-0{left:33%;top:31%;width:36%;height:35%}
+#stage[data-lesson="49"] .quizhead{z-index:2;top:23%;left:10%}
+#stage[data-lesson="49"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;transform:none;animation:none}
+#stage[data-lesson="49"] .hearts{z-index:2}
+#stage[data-lesson="49"] .trace .ink{stroke:#65bebc}
+#stage[data-lesson="49"] .trace{background:#fffaf6}
+#stage[data-lesson="49"] .writecard{background:#fff5ee}
+#stage[data-lesson="49"] .answer.right{animation:paint-answer .74s ease-out both}
+@keyframes paint-answer{0%{transform:none}38%{transform:translateY(-13px) rotate(-17deg)}to{opacity:0;transform:translateY(-27px) rotate(-5deg)}}
+#stage[data-lesson="49"] .paint-recognize-cards{width:30%;top:23%;left:10%;gap:.55em}
+#stage[data-lesson="49"] .paint-recognize-cards button{color:#637052;background:#fdf9ec;box-shadow:0 .16em #83906f32}
+#stage[data-lesson="49"] .paint-recognize-cards button:first-child{grid-column:1/3;justify-self:center;min-width:36%;font-size:1.75em}
+#stage[data-lesson="49"] .paint-recognize-cards button:last-child:nth-child(4){font-size:1.12em}
+.paint-color .paint-confirm{font-size:30px;font-size:clamp(20px,3vw,39px)}
+@media(prefers-reduced-motion:reduce){#stage[data-lesson="49"] .answer.right{animation:none}}
