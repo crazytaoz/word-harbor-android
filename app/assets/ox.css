@@ -1,0 +1,37 @@
+.ox-picture,.ox-controls{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.ox-controls{z-index:2}
+.ox-push{position:absolute;left:83%;top:68%;width:11%;height:21%;pointer-events:auto;touch-action:none;border-radius:50%;background:#987dbc;color:#fff4e1;box-shadow:0 .2em #715d97,inset 0 0 0 .13em #c2a6d3;font-size:calc(var(--u)*5.8)}
+.ox-push:not([disabled]):active{transform:scale(.956)}
+.ox-push:disabled{opacity:.45;pointer-events:none}
+.ox-meter{position:absolute;top:17%;right:7%;width:27%;height:8%;display:flex;align-items:center;border-radius:200px;background:#f9e6ab;padding:.22em .45em;box-shadow:0 .12em #bd9e85}
+.ox-meter span{width:17%;margin-right:3%;text-align:center;border-radius:50%;background:#dbad76;color:#815a68;font-size:calc(var(--u)*2.2);font-weight:800}
+.ox-meter progress{width:77%;height:46%;appearance:none;-webkit-appearance:none;border:none;border-radius:80px;overflow:hidden;background:#e7c58c}
+.ox-meter progress::-webkit-progress-bar{background:#e8c994;border-radius:80px}
+.ox-meter progress::-webkit-progress-value{background:#a3c086;border-radius:80px}
+.ox-count,.ox-hint{position:absolute;color:#6b5562;background:#fff3d9eb;padding:.45em .72em;border-radius:1em;text-align:center;font-size:calc(var(--u)*1.9);font-weight:850}
+.ox-count{top:17%;left:7%;min-width:7%}
+.ox-hint{bottom:3%;left:23%;right:23%}
+.ox-cheering .ox-audience{animation:ox-hop .46s ease-in-out infinite alternate}
+.ox-know-target{position:absolute;z-index:3;left:59%;top:36%;width:31%;height:43%;border-radius:25%;font-size:calc(var(--u)*6);color:#fff1b5;text-shadow:0 .07em #7ca3a7}
+.ox-know-target span{position:absolute;bottom:-2%;right:5%;pointer-events:none}
+.ox-know-target:disabled{opacity:.39}
+.ox-cape{animation:ox-ripple .65s ease-in-out infinite alternate}
+.ox-know-lunge{animation:ox-lunge 1.04s ease-in-out both}
+.ox-cow-enter{animation:ox-enter .88s ease-out both}
+.ox-kid-step{animation:ox-step .74s ease-out both}
+.ox-board{animation:ox-board .71s ease-in-out both}
+.ox-ship-leave{animation:ox-ship 1.45s ease-in both}
+#stage[data-lesson="29"] .ox-cards button{color:#4d7686;background:#fbffff;box-shadow:0 .14em #a1c3cc}
+#stage[data-lesson="29"] .hearts,#stage[data-lesson="29"] .writecard{z-index:2}
+#stage[data-lesson="29"] .quizhead,#stage[data-lesson="29"] .help{z-index:3}
+#stage[data-lesson="29"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="29"] .trace .ink{stroke:#ec9074}
+#stage[data-lesson="29"] .read-finished{left:7%;top:71%;min-width:18%;font-size:calc(var(--u)*2.1)}
+@keyframes ox-hop{to{transform:translateY(-12px)}}
+@keyframes ox-ripple{to{transform:skewY(10deg)}}
+@keyframes ox-lunge{from{transform:translateX(172px)}80%{transform:translateX(-117px)}}
+@keyframes ox-enter{from{transform:translateX(-363px)}}
+@keyframes ox-step{from{transform:translateX(145px)}}
+@keyframes ox-board{from{transform:translate(var(--ox-board-offset),47px);opacity:.6}60%{transform:translate(-108px,12px)}}
+@keyframes ox-ship{to{transform:translateX(1110px)}}
+@media(prefers-reduced-motion:reduce){.ox-picture *{animation:none!important}}
