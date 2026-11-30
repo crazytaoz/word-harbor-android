@@ -67,7 +67,7 @@ const FourArt=(()=>{
     a(169,361,.92,e(0,6,56,12,'#c4889d')+l('M0 0v-81','#c98ea3',9)+p('M-54-80q11-66 53-65 50 3 51 62Z','#c592b9')+e(-16,-113,10,9,'#e8bed8'));
    let dolls='';
    if(i===0)dolls=a(486,327,1.1,'<g class="'+(ok?'four-out':'')+'">'+monster(4,true)+'</g>','data-four-dolls="big"');
-   else dolls='<g class="'+(i===1&&ok?'four-out':'')+'" data-four-dolls="little">'+rep(4,j=>a((i===2?291:405)+j*51,334-(j%2)*13,.9,monster(j)))+'</g>';
+   else dolls='<g class="'+(i===2&&ok?'four-carry':i===1&&ok?'four-out':'')+'" data-four-dolls="little">'+rep(4,j=>a((i===2?291:405)+j*51,334-(j%2)*13,.9,monster(j)))+'</g>';
    const changed=i>0||ok,off=i===2&&ok;
    let bars=l('M337 181h326v178h-326Z','#637fac',12);
    bars+=changed?l('M443 184q6 108-42 143m143-143v131q5 13 43 12','#6883ab',10):
