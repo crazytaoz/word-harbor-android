@@ -1,6 +1,7 @@
 /* EP37: pointer-capture puzzle engine; scene provides ten source/target positions. */
 const CarAssembly=(()=>{
  'use strict';
+ const TRAY=[262,381,500,619,738],trayY=428;
  const count=10,complete=(1<<count)-1,placed=(s,i)=>Boolean(s.mask&(1<<i));
  const initial=()=>({mask:0,phase:'build',time:0});
  function fit(s,i,x,y,pieces){
@@ -34,11 +35,26 @@ const CarAssembly=(()=>{
     output.textContent=n+' / '+count;
     hint.textContent=s.phase==='cheer'?'十个零件都装好啦！':selected>=0?'选中「'+pieces[selected].label+'」，点它在车上的轮廓。':'拖动零件，把它们放进合适的轮廓。';
     drops.forEach((b,i)=>{b.hidden=selected!==i||s.phase!=='build';});
-    grabs.forEach((b,i)=>{b.hidden=placed(s,i)||s.phase!=='build';b.setAttribute('aria-pressed',String(selected===i));});
+    const tray=pieces.map((q,i)=>i).filter(i=>!placed(s,i)).slice(0,TRAY.length);
+    grabs.forEach((b,i)=>{
+     const idx=tray.indexOf(i);b.hidden=idx<0||s.phase!=='build';
+     if(idx>=0){b.style.left=TRAY[idx]/10+'%';b.style.top=trayY/5+'%';}
+     b.setAttribute('aria-pressed',String(selected===i));
+    });
+    const carGlyph=root.querySelector('[data-car-glyph-fill]');
+    if(carGlyph)carGlyph.setAttribute('height',String(n*10));
+    if(carGlyph)carGlyph.setAttribute('y',String(349-n*10));
     fx.innerHTML=s.phase==='cheer'?TwoArt.confetti():'';
    }
+   const tray=pieces.map((q,i)=>i).filter(i=>!placed(s,i)).slice(0,TRAY.length);
    pieces.forEach((q,i)=>{
-    const v=drag&&drag.i===i?drag:placed(s,i)?{x:q.tx,y:q.ty}:q;
+    const slot=tray.indexOf(i),dropped=placed(s,i);
+    const v=drag&&drag.i===i?drag:dropped?{x:q.tx,y:q.ty}:{x:TRAY[Math.max(slot,0)],y:trayY};
+    parts[i].style.display=slot<0&&!dropped?'none':'';
+    parts[i].classList.toggle('car-affixed',dropped);
+    parts[i].classList.toggle('car-moving',Boolean(drag&&drag.i===i));
+    const ghost=root.querySelector('[data-car-outline="'+i+'"]');
+    if(ghost)ghost.style.display=!dropped&&(selected===i||drag&&drag.i===i)?'':'none';
     parts[i].setAttribute('transform','translate('+v.x+' '+v.y+')');
     parts[i].classList.toggle('car-piece-snap',snap===i);
    });
@@ -52,8 +68,11 @@ const CarAssembly=(()=>{
   function down(ev){
    const b=ev.target.closest('[data-car-grab]');
    if(!b||drag||o.hidden()||s.phase!=='build'||ev.pointerType==='mouse'&&ev.button!==0)return;
-   const i=Number(b.dataset.carGrab),q=pieces[i],[x,y]=xy(ev);
-   drag={i,id:ev.pointerId,b,x:q.x,y:q.y,ox:x,oy:y,dx:x-q.x,dy:y-q.y,moved:false};
+   const i=Number(b.dataset.carGrab),[x,y]=xy(ev);
+   const tray=pieces.map((q,j)=>j).filter(j=>!placed(s,j)).slice(0,TRAY.length),slot=tray.indexOf(i);
+   if(slot<0)return;
+   const of=TRAY[slot];
+   drag={i,id:ev.pointerId,b,x:of,y:trayY,ox:x,oy:y,dx:x-of,dy:y-trayY,moved:false};
    try{b.setPointerCapture(ev.pointerId);}catch(_){}
   }
   function move(ev){
