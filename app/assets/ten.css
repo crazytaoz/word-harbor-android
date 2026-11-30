@@ -21,3 +21,6 @@
 @keyframes ten-reveal{from{opacity:.1}}
 @keyframes ten-pass-h{to{transform:translateX(300px)}}
 @media(prefers-reduced-motion:reduce){.ten-exit-h,.ten-exit-v,.ten-blocked,.ten-smoke,.ten-reveal,.ten-board-pan,.ten-crossing,.ten-pass-h,.ten-pass-v{animation:none}}
+.ten-know-hit{left:51%;right:11%;top:21%;bottom:16%}
+[data-lesson="45"] .writecard .ink{stroke:#a06bc5}
+[data-lesson="45"] .writecard .hintDot{fill:#d1a7f0}

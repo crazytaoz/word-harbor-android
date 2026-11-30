@@ -85,5 +85,20 @@ const TenArt=(()=>{
    const cars=ok?paths[n].map(([kind,x,y,axis])=>a(x,y,1,'<g class="ten-pass ten-pass-'+axis+'"><g transform="rotate('+(axis==='v'?90:0)+')">'+car(kind)+'</g></g>')).join(''):'';
    return wrap('reading',road(0,'green')+cars+(ok?'<text x="504" y="214" fill="#fff1e0" text-anchor="middle" font-size="68">👍</text>':''));
  }
- return Object.freeze({wrap,traffic,intro,recognize,reading});
+ function quiz(n,ok,end){
+   const count=end?4:n+(ok?1:0);
+   return '<div data-ten-scoops="'+count+'" data-ten-topped="'+Boolean(end)+'">'+PowerArt.quiz(n,ok,end)+'</div>';
+ }
+ function cactus(x,y,k,flower){
+   return a(x,y,k,l('M0 19v-102m0 58q-30-4-33-34m33 43q32-9 32-38','#91ad78',19)+
+    l('M1 9v-73','#abc48c',2)+
+    (flower?e(-1,-86,14,7,'#f6ecd8')+e(0,-91,6,14,'#f8eddb')+e(0,-88,5,5,'#e9bb78'):''));
+ }
+ function writing(){
+   return wrap('writing',r(0,0,1000,500,0,'#efc582')+
+      p('M0 355q109-43 220 14 230 49 416-12 124-39 364 11v132H0Z','#e4ae76')+
+      cactus(124,435,1.52,true)+cactus(218,388,.61,false)+cactus(837,426,1.2,false)+cactus(922,367,.69,false)+
+      rep(12,i=>e((i*89+38)%998,451+(i%3)*15,11,3,'#ecc991')));
+ }
+ return Object.freeze({wrap,traffic,intro,recognize,reading,quiz,writing});
 })();
