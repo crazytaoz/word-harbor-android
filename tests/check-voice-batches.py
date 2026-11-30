@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Check the scoped CPU resume batches without importing or loading Qwen."""
+import ast
+from pathlib import Path
+
+tree = ast.parse(Path("scripts/render-voice-qwen.py").read_text())
+rows = [line.split("\t", 1)[0] for line in Path("scripts/voice-lines.tsv").read_text().splitlines()]
+assert len(rows) == len(set(rows)), "duplicate voice key"
+batches = {}
+for node in ast.walk(tree):
+    if not isinstance(node, ast.If) or not isinstance(node.test, ast.Compare):
+        continue
+    cond = node.test
+    if ast.unparse(cond.left) != "args.lesson" or len(cond.ops) != 1:
+        continue
+    choices = ast.literal_eval(cond.comparators[0])
+    if isinstance(choices, str):
+        choices = (choices,)
+    for expr in node.body:
+        if not isinstance(expr, ast.Expr) or not isinstance(expr.value, ast.Call):
+            continue
+        if getattr(expr.value.func, "id", None) != "render_group":
+            continue
+        clips = ast.literal_eval(expr.value.args[1])
+        for choice in choices:
+            batches.setdefault(choice, []).extend(clips)
+expected = {
+    "four": "four-si sige sibian sijie four-sentence four-guide four-win",
+    "four-tail": "four-sentence four-guide four-win",
+    "horse": "horse-ma qima mache xiaoma baima horse-sentence horse-guide horse-win",
+    "horse-main": "horse-ma", "horse-words": "qima mache xiaoma baima",
+    "horse-tail": "horse-sentence horse-guide horse-win",
+    "foot": "foot-zu zuqiu manzu foot-sentence foot-guide foot-win",
+    "foot-main": "foot-zu", "foot-words": "zuqiu manzu",
+    "foot-tail": "foot-sentence foot-guide foot-win",
+}
+for course, clip_names in expected.items():
+    clips = batches.get(course)
+    assert clips == clip_names.split(), (course, clips)
+    assert set(clips) <= set(rows), (course, "missing voice row")
+print("PASS: each scoped narration batch selects exactly its own clips")
