@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -370,3 +370,15 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
     if args.lesson in ('mouth','mouth-tail'):
         torch.manual_seed(39127)
         render_group(tmp,('mouth-sentence','mouth-guide','mouth-win'),[default]*3,tokens=258)
+
+    if args.lesson=='mouth-retake':
+        torch.manual_seed(60221)
+        rows.update({
+            'mouth-kou':'口。开口的口。现在来读一遍，口。',
+            'koushao':'听一听，口哨。吹口哨的口哨。',
+            'mouth-win':'过关啦！你会写口字啦。'
+        })
+        focus=[default+'清清楚楚念“口”，第三声，不读成“考”。每处示范都念完整。',
+          default+'“口哨”两个字连起来念，哨是第四声，不能吞音。',
+          default+'完整读完这句，不添加其它字。']
+        render_group(tmp,('mouth-kou','koushao','mouth-win'),focus,tokens=270,temperature=.48)
