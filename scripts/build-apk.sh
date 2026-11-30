@@ -8,6 +8,21 @@ manifest=${WORDHARBOR_BUILD_MANIFEST:-app/AndroidManifest.xml}
 assets=${WORDHARBOR_BUILD_ASSETS:-app/assets}
 [[ -r "$jar" && -x "$tools/aapt2" ]] || { echo "需要 Android SDK platform 35 与 build-tools 35.0.0。" >&2; exit 1; }
 key=${WORDHARBOR_KEYSTORE:-"$PWD/.local/development.keystore"}
+alias=${WORDHARBOR_KEY_ALIAS:-androiddebugkey}
+kspass=pass:android
+keypass=pass:android
+if [[ -n "${WORDHARBOR_KEY_PASSWORD_FILE:-}" ]]; then
+    [[ -n "${WORDHARBOR_KEYSTORE:-}" && -n "${WORDHARBOR_KEY_ALIAS:-}" && -r "$WORDHARBOR_KEY_PASSWORD_FILE" ]] || {
+        echo '正式签名需要明确提供密钥库、别名及可读的密码文件。' >&2; exit 1;
+    }
+    kspass="file:$WORDHARBOR_KEY_PASSWORD_FILE"
+    keypass="$kspass"
+fi
+if [[ -n "${WORDHARBOR_EXPECT_SIGNER_SHA256:-}" ]]; then
+    [[ "$WORDHARBOR_EXPECT_SIGNER_SHA256" =~ ^[a-f0-9]{64}$ && -n "${WORDHARBOR_KEY_PASSWORD_FILE:-}" ]] || {
+        echo '正式签名必须提供 SHA-256 证书指纹和安全密码文件。' >&2; exit 1;
+    }
+fi
 if [[ -n "${WORDHARBOR_UPGRADE_FROM:-}" ]]; then
     [[ -n "${WORDHARBOR_KEYSTORE:-}" && -r "$key" && -f "$key" ]] || {
         echo '构建覆盖升级包必须明确指定已有的签名文件；不会自动创建新签名。' >&2; exit 1;
@@ -44,9 +59,17 @@ find build/classes -name '*.class' -print > build/d8-input-list
 cp build/base.apk build/unsigned.apk
 (cd build/dex && zip -q -0 ../unsigned.apk classes.dex)
 "$tools/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.27.0-preview.apk}
-"$tools/apksigner" sign --ks "$key" --ks-key-alias androiddebugkey \
-  --ks-pass pass:android --key-pass pass:android --out "$apk" build/aligned.apk
+apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.28.0-preview.apk}
+tmp_apk="$apk.signing-$$"
+trap 'rm -f -- "$tmp_apk" "$tmp_apk.idsig"' EXIT
+"$tools/apksigner" sign --ks "$key" --ks-key-alias "$alias" \
+  --ks-pass "$kspass" --key-pass "$keypass" --out "$tmp_apk" build/aligned.apk
+if [[ -n "${WORDHARBOR_EXPECT_SIGNER_SHA256:-}" ]]; then
+    cert=$("$tools/apksigner" verify --print-certs "$tmp_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+    [[ "$cert" == "$WORDHARBOR_EXPECT_SIGNER_SHA256" ]] || { echo '签名证书不匹配，拒绝写入安装包。' >&2; exit 1; }
+fi
+mv -f -- "$tmp_apk" "$apk"
+if [[ -f "$tmp_apk.idsig" ]]; then mv -f -- "$tmp_apk.idsig" "$apk.idsig"; fi
 "$tools/zipalign" -c -p 4 "$apk"
 "$tools/apksigner" verify --verbose "$apk"
 if [[ -n "${WORDHARBOR_UPGRADE_FROM:-}" ]]; then
