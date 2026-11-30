@@ -94,5 +94,72 @@ const SkyArt=(()=>{
       '<g data-sky-tray>'+tray+'<g data-sky-gems></g>'+wheel()+'</g>'+
       '<g data-sky-flying></g>');
   }
-  return Object.freeze({palette,deeper,pale,chunks,svg,p,e,r,a,st,repeat,cloud,learn,gem,skyParts,atWheel,star});
+  function sun(){
+    return e(0,0,48,48,'#f6cb62')+e(-8,-8,37,37,'#ffe891')+repeat(12,i=>'<g transform="rotate('+(30*i)+')">'+st('M56 0h14','#f8d46c',7)+'</g>');
+  }
+  function ant(leaf){
+    const legs=st('M6 20-19 50-29 44m43-19 24 24 13-3M32 17l20 22 17-8M-11 13-36 1-43-15m32 30 20 7 2 17','#664658',4);
+    return legs+e(22,7,29,16,'#cd765d')+e(-15,0,20,21,'#d58866')+
+      st('M-21-15q-2-18-19-28-16-7-9 4m22 24q9-22-8-31','#6b4956',3)+e(-25,-4,5,8,'#57434e')+
+      e(-9,-5,5,8,'#57434e')+st('M-21 9q7 6 12 0','#7a4f58',2.5)+e(26,1,17,3,'#eead83')+
+      (leaf?st('M-34 6-20-36 13-69','#538d6c',4)+p('M-45-36q8-41 66-50-7 41-66 50Z','#7cbd72')+st('M-37-43 13-77','#bfdf93',3):'');
+  }
+  function weather(n,front=false){
+    const grays=['#fbfcf4','#aeb2d0','#a7bad2','#d6e2e7'];
+    const color=grays[n];
+    const clouds=a(584,183,.86,cloud(color),'class="sky-weather-cloud"')+
+      a(760,160,1.13,cloud(color),'class="sky-weather-cloud"')+
+      a(932,224,.85,cloud(color),'class="sky-weather-cloud"');
+    const wet=n===2?repeat(30,j=>{
+      const x=(front?400:520)+(j*41)%565,y=178+(j*31)%241;
+      return '<g class="sky-rain-drop" style="animation-delay:'+(-.031*j)+'s">'+st(`M${x} ${y}l-10 31`,'#d9f5ff',3)+'</g>';
+    }):n===3?repeat(37,j=>{
+      const x=347+(j*53)%643,y=120+(j*61)%348;
+      return '<g class="sky-flake" style="animation-delay:'+(-.17*j)+'s">'+e(x,y,2.7+j%4*.66,2.6+j%4*.66,'#fffdf7')+'</g>';
+    }):'';
+    return (n===0?a(748,162,.93,sun(),'class="sky-sun"'):'')+clouds+wet;
+  }
+  function recognize(n){
+    const crystal=a(n===0?378:468,n===0?79:155,n===0?1.04:.75,skyParts(10,true),'class="sky-crystal"');
+    return svg('sky-recognize',r(0,0,1000,500,0,'#b7e4f1')+e(771,248,329,254,'#d3edf1')+
+      (n<=1?crystal:weather(n===2?0:n===3?1:2)+a(779,366,.95,ant(n>=5),'class="'+(n>=5?'sky-ant-walk':'sky-ant')+'"'))+
+      (n>=5?repeat(18,j=>a(316+(j*71)%680,126+(j*97)%278,.43,
+        star(['#f1d381','#efa9bc','#8dd0ad','#a5cbea'][j%4]),'class="sky-flake"')):''));
+  }
+  function bot(boost){
+    const arms='<g class="sky-bot-arm left">'+st('M-37-15h-57','#d97569',21)+e(-103,-15,16,17,'#e69173')+e(-108,-16,7,9,'#87d9d3')+'</g>'+
+      '<g class="sky-bot-arm right">'+st('M32-15h57','#d97569',21)+e(101,-15,16,17,'#e69173')+e(107,-16,7,9,'#87d9d3')+'</g>';
+    return arms+r(-40,-41,80,69,22,'#e78a6c')+r(-30,-34,61,52,18,'#e79b78')+
+      e(0,-9,17,16,'#80bcbd')+e(1,-9,10,9,'#629eb0')+
+      r(-71,-111,142,59,28,'#d87571')+r(-56,-102,111,41,19,'#5c596f')+
+      e(-20,-81,8,10,'#8addd5')+e(20,-81,8,10,'#8addd5')+e(-58,-82,12,18,'#e59080')+e(61,-82,10,17,'#e58f7e')+
+      st('M-10-68q10 5 19-1','#a8ebe4',3)+r(-29,20,23,30,9,'#cf766e')+
+      r(7,20,23,30,9,'#cf766e')+
+      '<g class="sky-exhaust">'+p('M-28 49h21l-11 34Zm36 0h21L18 82Z','#8ce4ed')+
+      p('M-23 49h11l-5 22Zm35 0h11l-6 21Z','#e1fff1')+'</g>'+
+      (boost?a(-111,-38,.7,star('#fff7b4'))+a(106,-45,.95,star('#fff7b4'))+a(78,-105,1.1,star('#ffefad')):'');
+  }
+  function town(){
+    const hill=p('M0 331q88-34 218 7 96 26 201-21 186-73 332 12 92 25 249-11v182H0Z','#8bc79e')+
+      p('M0 423q160-97 382 6 147 71 379-55 89-48 239 6v120H0Z','#a9d697')+
+      p('M418 500q30-53 84-71 119-32 28-89-40-23 11-47l26 3q-61 23 5 52 128 51-8 104-43 15-50 48Z','#f1c8c2');
+    const cones=repeat(6,j=>a(84+j*87,343+(j*29)%93,.73,
+      p('M0-56-31 20h62Z','#6cab8c')+p('M0-56 5 20h26Z','#76b895')+r(-4,17,8,16,2,'#85a58b')));
+    const bg=repeat(7,j=>a(336+j*54,327-(j%3)*15,.55,
+      r(-26,-48,52,54,8,['#baa7ce','#94c5d0','#edb5ad','#dbce94'][j%4])+
+      r(-20,-36,40,16,7,'#f0e9df')+e(0,-50,20,9,'#ceeaf2')));
+    const dome=a(817,365,1.05,e(0,30,121,32,'#8dbcda')+e(2,19,118,24,'#b0dee7')+
+      p('M-88 19a88 82 0 1 1 177 0Z','#9690c6')+p('M-74 17a72 69 0 1 1 146 0Z','#afa8d7')+
+      e(0,-29,79,20,'#77bdd899')+st('M-80-28q79 34 163 0','#9fe3e6',5)+e(2,-67,32,23,'#6aaed4')+
+      a(3,-26,.85,star('#fce696'))+e(0,14,19,8,'#795fa1'));
+    return hill+bg+cones+dome;
+  }
+  function reading(i,turnEnded){
+    const n=turnEnded?Math.min(3,i+1):i;
+    return svg('sky-reading',r(0,0,1000,500,0,['#a5e0ed','#bbcadf','#adcce2','#c9e1ec'][n])+town()+
+      a(169,142,.86,cloud(n?'#c3cadc':'#f6f8f0'))+weather(n,true)+
+      a(579,301,1.05,'<g class="sky-robot '+(turnEnded?'sky-robot-jump':'')+'">'+bot(turnEnded)+'</g>')+
+      (turnEnded?a(709,246,.8,star('#fff0a6'),'class="sky-flake"')+a(465,160,.77,star('#ffdca1'),'class="sky-flake"'):''));
+  }
+  return Object.freeze({palette,deeper,pale,chunks,svg,p,e,r,a,st,repeat,cloud,learn,gem,skyParts,atWheel,star,recognize,reading});
 })();
