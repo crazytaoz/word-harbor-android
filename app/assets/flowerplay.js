@@ -49,7 +49,7 @@ const FlowerGrow=(()=>{
       '<div class="flower-hotspots"></div></div><p class="flower-instruction" role="status"></p></div>';
     const q=sel=>host.querySelector(sel), art=q('.flower-drawing'), area=q('.flower-grow-pad');
     const hotspots=q('.flower-hotspots'), status=q('.flower-instruction'), meter=q('.flower-round');
-    let model=initial(), shown=null, layout='', raf=0, origin=null, pointer=null, destroyed=false, started=false;
+    let model=initial(), shown=null, layout='', raf=0, origin=null, pointer=null, dryTimer=0, destroyed=false, started=false;
     const show=()=>{
       if(shown===model)return;
       art.innerHTML=FlowerArt.greenhouse(model);shown=model;
@@ -83,6 +83,7 @@ const FlowerGrow=(()=>{
       if(options.hidden()||destroyed)return;
       const phase=model.phase, prior=model.opened;
       if(phase==='water'){
+        clearTimeout(dryTimer);
         if(!started){started=true;options.start();}
         model=water(model,x,y);
       }else if(phase==='blossom'&&!fromDrag)model=open(model,x,y);
@@ -91,7 +92,8 @@ const FlowerGrow=(()=>{
       queue();
     };
     const point=(e,move)=>{const b=area.getBoundingClientRect();interact((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,move);};
-    const release=id=>{if(pointer===id){pointer=null;model=stop(model);queue();}};
+    const dry=()=>{clearTimeout(dryTimer);dryTimer=setTimeout(()=>{if(pointer===null){model=stop(model);queue();}},240);};
+    const release=id=>{if(pointer===id){pointer=null;dry();}};
     if(window.PointerEvent){
       area.onpointerdown=e=>{
         if(pointer!==null||options.hidden()||e.button>0)return;
@@ -107,16 +109,16 @@ const FlowerGrow=(()=>{
       area.addEventListener('touchmove',e=>{e.preventDefault();Array.from(e.changedTouches).forEach(t=>{if(pointer===t.identifier)point(t,true);});},{passive:false});
       const end=e=>Array.from(e.changedTouches).forEach(t=>release(t.identifier));
       area.addEventListener('touchend',end);area.addEventListener('touchcancel',end);
-      area.onmousedown=e=>{point(e,false);model=stop(model);queue();};
+      area.onmousedown=e=>{point(e,false);dry();};
     }
     area.onclick=e=>{
       const b=e.target.closest('button[data-flower-spot]');
       if(!b||e.detail!==0)return;
       const bloom=model.phase==='blossom', list=bloom?blooms:patches, p=list[Number(b.getAttribute('data-flower-spot'))];
-      interact(p.x,p.y,false);model=stop(model);queue();
+      interact(p.x,p.y,false);dry();
     };
     show();
-    return ()=>{destroyed=true;cancelAnimationFrame(raf);};
+    return ()=>{destroyed=true;cancelAnimationFrame(raf);clearTimeout(dryTimer);};
   }
   return Object.freeze({initial,tick,water,open,stop,mount,patches:Object.freeze(patches),blooms:Object.freeze(blooms),tint:Object.freeze(tint)});
 })();
