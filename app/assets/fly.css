@@ -7,3 +7,26 @@
 .fly-bird:not(.fly-in-motion) .fly-wing{animation:none}
 @keyframes fly-wing{0%{transform:rotate(27deg) scaleY(.66)}100%{transform:rotate(-25deg) scaleY(1.05)}}
 @media (prefers-reduced-motion:reduce){.fly-wing{animation:none}}
+.fly-know-hit{position:absolute;left:40%;top:30%;width:20%;height:44%;border:0;background:transparent!important;box-shadow:none!important;color:#fff4ea;text-shadow:0 2px 6px #4ba1b7;font-size:clamp(23px,5vw,62px);text-align:right;padding-bottom:0}
+.fly-vocabulary{position:absolute;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:1.55fr .96fr .86fr;gap:8%;top:21%;bottom:22%;left:12%;width:29%;font-weight:600;z-index:2}
+.fly-vocabulary button{background:#fffafa;color:#315d67;border-radius:12px;padding:2px 7px;font-size:clamp(14px,3vw,31px);border:0;box-shadow:0 3px 4px #a5bcbc}
+.fly-vocabulary button[disabled]{opacity:1}
+.fly-vocabulary button:first-child{grid-column:span 2;justify-self:center;aspect-ratio:1/1;min-width:36%;font-size:clamp(24px,6vw,72px);line-height:1}
+.fly-vocabulary button:nth-child(4){grid-column:span 2;white-space:nowrap;font-size:clamp(12px,2.4vw,27px)}
+.fly-reveal-glyph{animation:fly-shadow 1.55s ease-out both}
+@keyframes fly-shadow{0%,82%{opacity:.94}100%{opacity:0}}
+.fly-plane{animation:fly-in-plane 2.8s ease-in-out both}
+@keyframes fly-in-plane{from{transform:translateX(580px)}to{transform:translateX(-1040px)}}
+.fly-monster-hop{animation:fly-mon-hop .65s ease-out alternate 2}
+@keyframes fly-mon-hop{to{translate:0 -36px}}
+.fly-quiz{position:absolute;inset:0;z-index:4;pointer-events:none}
+.fly-quiz button{pointer-events:auto}
+.fly-quiz .fly-cue{position:absolute;top:48%;left:5%;min-width:9%;font-size:clamp(15px,3.8vw,42px);background:#d9f7fe;color:#387ba7;margin:0;}
+.fly-quiz .fly-books{position:absolute;inset:auto 24% 4%;display:flex;justify-content:center;align-items:flex-end;gap:7%;height:22%;padding:0;margin:0;}
+.fly-quiz .answer{width:20%;min-width:0;height:91%;border-radius:3px;color:#fffaf0;border:4px solid var(--fly-book);border-top-color:#fcf1d8;box-shadow:1px 3px 3px #66394766;background:repeating-linear-gradient(0deg,#ffffff15 0 3px,transparent 3px 11px),var(--fly-book);font-size:clamp(16px,4vw,46px);padding:0;}
+.fly-quiz .answer.right{animation:fly-book-rise .7s ease-out both;}
+@keyframes fly-book-rise{to{transform:translate(50%,-145%) rotate(35deg) scale(.7);opacity:0}}
+.fly-quiz .feedback{top:11%;bottom:auto;}
+[data-lesson="50"][data-scene="write"] .outline{stroke:#8b8991}
+[data-lesson="50"][data-scene="write"] .ink,[data-lesson="50"][data-scene="write"] .outline.ink{stroke:#f79b60}
+@media (prefers-reduced-motion:reduce){.fly-plane,.fly-monster-hop,.fly-reveal-glyph,.fly-quiz .answer.right{animation:none}}
