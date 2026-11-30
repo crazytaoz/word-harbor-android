@@ -22,5 +22,47 @@ const QiPump=(()=>{
    return {...s,phase:'done',age:target};
  }
  const view=s=>({car:s.car,tire:s.tire,pressure:s.pumps/PUSHES,filled:s.filled.slice(),transition:s.age/({shift:SHIFT,depart:EXIT,finish:END}[s.phase]||1)});
- return Object.freeze({initial,push,tick,view});
+ function mount(host,options){
+   host.innerHTML=QiArt.garage()+'<div class="qi-controls">'+
+     '<button class="qi-push" aria-label="按蓝色气筒给车胎打气"><span aria-hidden="true">按一按</span></button>'+
+     '<p class="qi-hint" role="status"></p><div class="qi-pressure-label" aria-label="车胎压力"></div></div>';
+   const q=selector=>host.querySelector(selector),drawArt=QiArt.attachGarage(q('.qi-garage'));
+   const hint=q('.qi-hint'),control=q('.qi-push'),gauge=q('.qi-pressure-label');
+   let state=initial(),cpu=0,flash=0,raf=0,alive=true,started=false,shown='';
+   function paint(now){
+     const pushed=flash>now;
+     drawArt(state,pushed);
+     const ready=state.phase==='pump';
+     const nextText=ready?(state.car===0?'小卡车':'公交车')+'的'+(state.tire===0?'后轮':'前轮')+'：按蓝色气筒，把轮胎打圆。':
+       state.phase==='shift'?'后轮打圆啦，换到前轮。':state.phase==='depart'?'两个轮胎都打圆啦！':'两辆车都修好啦！';
+     const key=state.phase+':'+state.car+':'+state.tire+':'+state.pumps;
+     if(key!==shown){
+       shown=key;control.disabled=!ready;hint.textContent=nextText;
+       gauge.textContent=['0','1','2','3'][state.pumps]+' / 3';
+     }
+   }
+   function loop(now){
+     raf=0;if(!alive)return;
+     if(options.hidden()){cpu=0;flash=0;}
+     else if(cpu&&state.phase!=='pump'){
+       let remaining=Math.min(150,Math.max(0,now-cpu));
+       while(remaining>0){const advance=Math.min(remaining,48);state=tick(state,advance);remaining-=advance;}
+     }
+     cpu=options.hidden()?0:now;paint(now);
+     if(state.phase==='done'){options.next();return;}
+     if(state.phase!=='pump'||flash>now)raf=requestAnimationFrame(loop);else cpu=0;
+   }
+   control.onclick=()=>{
+     if(options.hidden()||!alive||state.phase!=='pump')return;
+     if(!started){started=true;options.start();}
+     state=push(state);flash=performance.now()+185;
+     if(state.phase==='shift'||state.phase==='depart')options.filled();
+     if(state.phase==='depart'&&state.car===1)options.celebrate();
+     paint(performance.now());
+     if(!raf)raf=requestAnimationFrame(loop);
+   };
+   paint(0);
+   return ()=>{alive=false;cancelAnimationFrame(raf);control.onclick=null;};
+ }
+ return Object.freeze({initial,push,tick,view,mount});
 })();

@@ -30,9 +30,9 @@ const QiArt=(()=>{
      a(516,251,.75,p('M-27-24h55l-8 30h-37Z','#c89277')+
         e(-14,-36,15,25,'#88a97d')+e(13,-38,17,25,'#89b88d')+r(-31,-26,61,8,4,'#ddb49b'));
  };
- const tire=(x,y,full)=>a(x,y,1,full?e(0,0,39,42,'#4c4a62')+e(0,0,25,26,'#77788b')+e(0,0,15,15,'#c5cbd1'):
+ const tire=(x,y,full,tag)=>a(x,y,1,full?e(0,0,39,42,'#4c4a62')+e(0,0,25,26,'#77788b')+e(0,0,15,15,'#c5cbd1'):
    p('M-38 26q-10-15 2-41 15-29 40-25 28 2 35 29 6 20 0 38-22 11-77-1Z','#4c4a62')+
-   e(0,-7,24,24,'#77788b')+e(0,-7,13,14,'#c5cbd1'));
+   e(0,-7,24,24,'#77788b')+e(0,-7,13,14,'#c5cbd1'),tag);
  function driver(bus,smile){
    const hair=bus?'#9a6353':'#6c91be';
    return e(0,26,33,26,bus?'#5b8ebf':'#f2e5d9')+e(3,-3,26,24,'#efb799')+
@@ -41,34 +41,79 @@ const QiArt=(()=>{
      e(-7,-6,4,5,'#594657')+e(14,-6,4,5,'#594657')+
      l(smile?'M-4 10q11 9 21-1':'M1 14q7-7 16-4','#794b58',3);
  }
- function vehicle(bus,filled){
+ function vehicle(bus){
    const shape=bus?p('M-235 41v-139q0-30 39-30h343q56 3 81 47l35 61v69Z','#5394cb')+
     r(-222,-114,431,74,14,'#bce5ea')+p('M187-112q26 10 47 72h-49Z','#8fc2d9')+
     r(-236,-30,482,15,3,'#d3e9ea')+r(-67,-110,119,150,6,'#70add0')+
     l('M-11-98v128m-216-71h449m-371-51v47m306-47v48','#457eb2',6)+
-    a(160,-74,.82,driver(true,filled===3)):
+    a(160,-74,.82,driver(true,false),'data-driver-frown')+a(160,-74,.82,driver(true,true),'data-driver-smile'):
     p('M-235 25v-46h122v-36q7-43 47-53H67q35 16 67 77l99 12q34 8 40 55v23h-511Z','#79bd80')+
     p('M-96-50q4-26 28-40H57l58 54H-96Z','#b2dbd3')+
     r(-220,-9,166,13,4,'#9bd28d')+r(-235,7,494,14,4,'#e7cf76')+
-    a(17,-59,.89,driver(false,filled===3))+l('M-104-34h229m-229 12v58m229-62v62','#70ad76',5);
+    a(17,-59,.89,driver(false,false),'data-driver-frown')+a(17,-59,.89,driver(false,true),'data-driver-smile')+l('M-104-34h229m-229 12v58m229-62v62','#70ad76',5);
    return shape+r(-242,42,513,12,5,'#7894aa')+e(259,21,13,12,'#ffe1a0')+
-     tire(-150,51,Boolean(filled&1))+tire(161,51,Boolean(filled&2));
+     [-150,161].map((x,i)=>'<g data-qi-wheel="'+i+'">'+tire(x,51,false,'data-tire-flat')+
+       tire(x,51,true,'data-tire-round')+'</g>').join('');
  }
- function garage(state){
-   const bit=state.filled[state.car], pressure=state.pumps/3, leaving=state.phase==='depart',
-     noCar=state.phase==='finish'||state.phase==='done', shift=state.phase==='shift';
-   const x=713+(leaving?Math.min(1,state.age/900)*450:0),y=382-(bit===3?9:bit?4:0);
-   const target=x+(state.tire===0?-150:161)*.89,hose=noCar||leaving?
-      l('M186 421q81 65 92 20l-17-32','#56485f',10)+r(249,400,25,14,6,'#78a8c9'):
-      l('M186 421Q246 479 360 464T'+target+' '+(y+45),'#514a67',10)+r(target-12,y+39,26,14,6,'#6d9cce')+
-      (shift?e(target,y+45,18,8,'#e8f4cf'):'');
+ function garage(){
    const gauge=a(158,294,1,e(0,0,49,49,'#f7d489')+e(0,0,38,38,'#fff3db')+
      l('M-24 7a26 26 0 1 1 48 0','#b2dfdc',8)+
-     '<g transform="rotate('+(-116+226*pressure)+')">'+l('M0 12V-28','#dc8e60',5)+'</g>'+e(0,0,5,5,'#9690a8'));
-   return svg('garage',backdrop()+(!noCar?a(x,y,.89,vehicle(Boolean(state.car),bit)):'')+
-     r(68,440,257,38,12,'#d3a26e')+r(58,433,277,18,9,'#edc77c')+hose+
-     a(190,391,1.03,pump('#5a9fd1','#a8e2ee','#7093c4'),'class="qi-garage-pump"')+
-     gauge+(noCar?word(226,435,164,'#f2fcff'):''));
+     '<g data-qi-gauge>'+l('M0 12V-28','#dc8e60',5)+'</g>'+e(0,0,5,5,'#9690a8'));
+   return svg('garage',backdrop()+
+     [0,1].map(i=>'<g data-qi-car="'+i+'">'+vehicle(Boolean(i))+'</g>').join('')+
+     r(68,440,257,38,12,'#d3a26e')+r(58,433,277,18,9,'#edc77c')+
+     '<path data-qi-hose fill="none" stroke="#514a67" stroke-width="10" stroke-linecap="round"/>'+
+     '<rect data-qi-nozzle width="26" height="14" rx="6" fill="#6d9cce"/>'+
+     a(190,391,1.03,'<g data-qi-pump-head>'+pump('#5a9fd1','#a8e2ee','#7093c4')+'</g>')+
+     gauge+'<g data-qi-finish-mark>'+word(226,435,164,'#f2fcff')+'</g>');
  }
- return Object.freeze({garage,svg,pump,driver,e,p,r,l,a,word});
+ function attachGarage(svg){
+   const get=selector=>svg.querySelector(selector);
+   const gauge=get('[data-qi-gauge]'),handle=get('[data-qi-pump-head]'),hose=get('[data-qi-hose]');
+   const nozzle=get('[data-qi-nozzle]'),mark=get('[data-qi-finish-mark]');
+   const cars=Array.from(svg.querySelectorAll('[data-qi-car]'),el=>({
+     el,wheels:Array.from(el.querySelectorAll('[data-qi-wheel]'),w=>[w.querySelector('[data-tire-flat]'),w.querySelector('[data-tire-round]')]),
+     frown:el.querySelector('[data-driver-frown]'),smile:el.querySelector('[data-driver-smile]'),shown:null
+   }));
+   let lastBit=-1,lastCar=-1,lastPressure=-1,lastPhase='',lastWhole=null,lastAge=-1;
+   const on=(node,visible)=>node.setAttribute('visibility',visible?'visible':'hidden');
+   return (state,pumping=false)=>{
+     const bit=state.filled[state.car], leaving=state.phase==='depart', noCar=state.phase==='finish'||state.phase==='done';
+     const shift=state.phase==='shift', pressure=state.pumps/3;
+     const x=713+(leaving?Math.min(1,state.age/900)*450:0),y=382-(bit===3?9:bit?4:0);
+     const tire=state.tire, active=cars[state.car];
+     if(lastPhase!==state.phase||lastCar!==state.car){
+       cars.forEach((c,i)=>on(c.el,!noCar&&state.car===i));
+       on(mark,noCar);svg.dataset.phase=state.phase;svg.dataset.car=state.car;svg.dataset.tire=tire;
+     }
+     if(lastCar!==state.car||lastBit!==bit){
+       active.wheels.forEach(([flat,round],i)=>{
+         const full=Boolean(bit&(1<<i));on(flat,!full);on(round,full);
+       });
+       on(active.frown,bit!==3);on(active.smile,bit===3);
+       svg.dataset.filled=bit;
+     }
+     if(lastCar!==state.car||lastBit!==bit||lastPhase!==state.phase||leaving&&state.age!==lastAge){
+       active.el.setAttribute('transform','translate('+x+' '+y+') scale(.89)');
+       const movement=shift?Math.min(1,state.age/650):0;
+       const target=713+(-150+((tire===1?1:movement)*311))*.89;
+       const contact=noCar||leaving?false:true;
+       hose.setAttribute('d',contact?'M186 421Q246 479 360 464T'+target+' '+(y+45):'M186 421q81 65 92 20l-17-32');
+       nozzle.setAttribute('x',contact?target-12:249);
+       nozzle.setAttribute('y',contact?y+39:400);
+     }else if(shift&&state.age!==lastAge){
+       const target=713+(-150+Math.min(1,state.age/650)*311)*.89;
+       hose.setAttribute('d','M186 421Q246 479 360 464T'+target+' '+(y+45));nozzle.setAttribute('x',target-12);
+     }
+     if(pressure!==lastPressure){
+       gauge.setAttribute('transform','rotate('+(-116+226*pressure)+')');
+       svg.dataset.pressure=state.pumps;
+     }
+     if(lastWhole!==pumping){
+       lastWhole=pumping;handle.setAttribute('transform',pumping?'translate(0 11)':'translate(0 0)');
+     }
+     lastBit=bit;lastCar=state.car;lastPressure=pressure;lastPhase=state.phase;lastAge=state.age;
+   };
+ }
+ return Object.freeze({garage,attachGarage,svg,pump,driver,e,p,r,l,a,word});
 })();
