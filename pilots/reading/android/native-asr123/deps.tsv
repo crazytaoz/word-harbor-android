@@ -1,0 +1,9 @@
+# FetchContent key | pinned upstream SHA-256 | official GitHub codeload
+kaldi_native_fbank	9176cc66fc7ce1edf85cf355b06e320c57db6297df74277f575183468893cf61	https://codeload.github.com/csukuangfj/kaldi-native-fbank/tar.gz/refs/tags/v1.22.3
+kaldi_decoder	85ca462535592541eb5ba6d21843009cf34738f51b28b71f84882a3694b528bf	https://codeload.github.com/k2-fsa/kaldi-decoder/tar.gz/refs/tags/v0.2.11
+kaldifst	c4b701a23a400bda8032586b02c7e0d5e813a765832df60c23e6df9e62b010f4	https://codeload.github.com/k2-fsa/kaldifst/tar.gz/refs/tags/v1.7.17
+openfst	5c98e82cc509c5618502dde4860b8ea04d843850ed57e6d6b590b644b268853d	https://codeload.github.com/csukuangfj/openfst/tar.gz/refs/tags/sherpa-onnx-2024-06-19
+simple-sentencepiece	1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af	https://codeload.github.com/pkufool/simple-sentencepiece/tar.gz/refs/tags/v0.7
+json	4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187	https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0
+eigen	b93c667d1b69265cdb4d9f30ec21f8facbbe8b307cf34c0b9942834c6d4fdbe2	https://gitlab.com/libeigen/eigen/-/archive/3.4.1/eigen-3.4.1.tar.gz
+kissfft	497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd	https://codeload.github.com/mborgerding/kissfft/zip/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec
