@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -152,3 +152,18 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
             rows[key]=line
             torch.manual_seed(seed)
             render_group(tmp,(key,),[default+focus],tokens=200,temperature=.48,min_seconds=2.4)
+
+    if args.lesson=='big':
+        torch.manual_seed(31024)
+        render_group(tmp,('da',),[default+'念清楚“大”。第四声，停一下再读一遍。不要增减字。'],
+                     tokens=200,temperature=.52,min_seconds=2.5)
+        torch.manual_seed(24051)
+        render_group(tmp,('dashu',),[default],tokens=190)
+        torch.manual_seed(39127)
+        render_group(tmp,('big-sentence','big-guide','big-win'),[default]*3,tokens=215)
+
+    if args.lesson in ('big','big-focus'):
+        for key,seed in (('bianda',60221),('juda',39127)):
+            torch.manual_seed(seed)
+            render_group(tmp,(key,),[default+'念清每个字，留一点自然停顿，两个词都完整读。'],
+                         tokens=210,temperature=.48,min_seconds=2.2)
