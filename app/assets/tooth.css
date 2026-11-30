@@ -1,0 +1,30 @@
+.tooth-picture,#tooth-clinic,.tooth-care-ui{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.tooth-care-ui{pointer-events:none}
+.tooth-tool,.tooth-zone{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:8.5%;height:13%;touch-action:none;border-radius:26%;border:0}
+.tooth-tool{z-index:3;cursor:grab;color:#fff4be;font-size:calc(var(--u)*3.75);text-shadow:0 .08em #887e92}
+.tooth-tool span{position:absolute;right:-12%;bottom:-10%}
+.tooth-tool[hidden],.tooth-zone[hidden]{display:none}
+.tooth-tool:not([disabled]):active,.tooth-zone:not([disabled]):active{transform:translate(-50%,-50%)}
+.tooth-zone:focus-visible,.tooth-tool:focus-visible{outline:.16em dashed #fff4be}
+.tooth-care-hint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#fff1ce;color:#7d6270;font-size:calc(var(--u)*1.95);padding:.35em .76em;border-radius:99px;white-space:nowrap}
+.tooth-tool-fx{opacity:0}
+.tooth-tool-active .tooth-tool-fx{opacity:1;animation:toothBubble .35s ease-in-out infinite alternate}
+.tooth-bug{transition:opacity .22s ease-out}
+.tooth-know-target{left:67%;top:57%;z-index:3;touch-action:manipulation}
+.tooth-know-target-1{left:81%}
+.tooth-brush-sway{animation:toothBrush .48s ease-in-out infinite alternate}
+.tooth-survivor{animation:toothBubble 1s ease-out infinite alternate}
+.tooth-foe-away{animation:toothFoe 1.6s ease-in both}
+.tooth-ship-away{animation:toothSail 1.68s ease-in both}
+#stage[data-lesson="38"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#stage[data-lesson="38"] .dockcrew.dock-away{transform:none;animation:none}
+#stage[data-lesson="38"] .quizhead{left:18%;right:auto}
+#stage[data-lesson="38"] .answers .answer{background:#c8dfe0;color:#537a81;border:2px solid #e1eeeb}
+#stage[data-lesson="38"] .trace .ink{stroke:#88c8c1}
+#stage[data-lesson="38"] .trace .hintDot{fill:#9dd9cc}
+#stage[data-lesson="38"] .read-finished{left:7%;top:75%;min-width:16%;font-size:calc(var(--u)*2.03)}
+@keyframes toothBrush{from{transform:rotate(-12deg) translateX(-8px)}to{transform:rotate(12deg) translateX(7px)}}
+@keyframes toothBubble{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes toothFoe{0%,34%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translate(-104px,-48px)}}
+@keyframes toothSail{0%,31%{transform:translateX(0)}100%{transform:translateX(890px)}}
+@media(prefers-reduced-motion:reduce){.tooth-tool-active .tooth-tool-fx,.tooth-brush-sway,.tooth-survivor,.tooth-foe-away,.tooth-ship-away{animation:none}}
