@@ -55,3 +55,73 @@ const CloudMagic=(()=>{
  const insideHat=(x,y)=>x>=8&&x<=31&&y>=44&&y<=88;
  return Object.freeze({rounds,rewards,initial,choose,tick,insideHat});
 })();
+
+const CloudMagicView=(()=>{
+ 'use strict';
+ function mount(root,o){
+  root.classList.add('cloud-magic');
+  let state=CloudMagic.initial(),drag=null,lastUp=0,raf=0,previous=null,alive=true,tip;
+  function show(){
+   root.dataset.cloudRound=state.round;
+   root.dataset.cloudPhase=state.phase;
+   root.dataset.cloudCount=state.collected.length;
+   const targets=state.phase==='pick'?CloudMagic.rounds[state.round].filter(v=>!state.collected.includes(v.id)):[];
+   root.innerHTML=o.art(state)+targets.map(v=>'<button type="button" class="cloud-pick" data-cloud-pick="'+v.id+'" style="left:'+v.x+'%;top:'+v.y+'%" aria-label="'+(v.shape?'云字形云朵':'普通团云')+'">'+
+     '<span class="'+(v.shape?'cloud-shaped':'cloud-fluffy')+'" aria-hidden="true">'+(v.shape?'云':'')+'</span></button>').join('')+
+    '<p class="cloud-tip" role="status">'+(state.phase==='pick'?'把「云」字形的云朵送进魔术帽。':state.phase==='magic'?'看，云朵变身了！':'★ +1')+'</p>';
+   tip=root.querySelector('.cloud-tip');
+  }
+  function choose(node){
+   if(!node||o.hidden()||!root.contains(node))return;
+   const id=node.getAttribute('data-cloud-pick'),next=CloudMagic.choose(state,id);
+   if(next===state)return;
+   if(next.misses!==state.misses){state=next;o.retry();tip.textContent='这朵不是「云」字形，找找看哪朵像「云」。';return;}
+   state=next;o.pickup();show();
+  }
+  const lookup=e=>e.target.closest('[data-cloud-pick]');
+  const down=e=>{
+   const node=lookup(e);
+   if(!node||drag||o.hidden()||(e.pointerType==='mouse'&&e.button!==0))return;
+   drag={node,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+   node.setPointerCapture(e.pointerId);
+  };
+  const move=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   drag.moved=drag.moved||Math.hypot(dx,dy)>9;
+   if(drag.moved)drag.node.style.transform='translate(-50%,-50%) translate('+dx+'px,'+dy+'px)';
+  };
+  const cancel=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   drag.node.style.transform='';drag=null;
+  };
+  const up=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const d=drag;cancel(e);
+   const rect=root.getBoundingClientRect();
+   const x=(e.clientX-rect.x)*100/rect.width,y=(e.clientY-rect.y)*100/rect.height;
+   lastUp=performance.now();
+   if(!d.moved||CloudMagic.insideHat(x,y))choose(d.node);
+   else tip.textContent='把云朵拖到左边紫色帽子的帽口。';
+  };
+  const click=e=>{if(e.detail===0||performance.now()-lastUp>350)choose(lookup(e));};
+  function frame(t){
+   if(!alive)return;
+   const dt=previous===null?0:t-previous;previous=t;
+   if(!o.hidden()){
+    const n=CloudMagic.tick(state,dt);
+    if(n.phase==='done'){dispose();o.next();return;}
+    const changed=n.phase!==state.phase;state=n;
+    if(changed){show();if(state.phase==='reward')o.finish();}
+   }
+   raf=requestAnimationFrame(frame);
+  }
+  function dispose(){
+   alive=false;cancelAnimationFrame(raf);
+   for(const [type,fn] of [['click',click],['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel]])root.removeEventListener(type,fn);
+  }
+  for(const [type,fn] of [['click',click],['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel]])root.addEventListener(type,fn);
+  show();raf=requestAnimationFrame(frame);return dispose;
+ }
+ return Object.freeze({mount});
+})();
