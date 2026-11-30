@@ -62,7 +62,7 @@ const FlowerGrow=(()=>{
           const spots=bloom?blooms:patches, bits=bloom?m.opened:m.mask;
           hotspots.innerHTML=spots.map((p,i)=>{
             if(bits&(1<<i))return '';
-            return '<button class="flower-hot '+(bloom?'bloom':'water')+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%" data-flower-spot="'+i+'" aria-label="'+(bloom?'点开花苞':'给藤蔓浇水')+' '+(i+1)+'"><span aria-hidden="true"></span></button>';
+            return '<button class="flower-hot '+(bloom?'bloom-target':'spray-target')+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%" data-flower-spot="'+i+'" aria-label="'+(bloom?'点开花苞':'给藤蔓浇水')+' '+(i+1)+'"><span aria-hidden="true"></span></button>';
           }).join('');
         }else hotspots.innerHTML='';
         status.textContent=waterHere?['把喷头移到藤蔓上，给小花浇浇水。','再浇一遍，看绿叶变多。','再浇一遍，看看花苞从哪里长出来。'][m.round]:

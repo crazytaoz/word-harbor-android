@@ -7,7 +7,7 @@
 .flower-hot{position:absolute;width:11%;height:17%;border-radius:50%;transform:translate(-50%,-50%);background:transparent}
 button.flower-hot:not([disabled]):active{transform:translate(-50%,-50%) scale(.97)}
 .flower-hot span{display:block;width:64%;height:70%;margin:auto;border-radius:50%;border:.22em solid #fff2b4;box-shadow:0 0 1em #effa9f;pointer-events:none;opacity:.71;animation:flower-halo 1.25s ease-in-out infinite alternate}
-.flower-hot.water span{border-color:#e1fff3;box-shadow:0 0 .79em #d7f5ff;opacity:.57}
+.flower-hot.spray-target span{border-color:#e1fff3;box-shadow:0 0 .79em #d7f5ff;opacity:.57}
 @keyframes flower-halo{to{opacity:.95;transform:scale(.92)}}
 .flower-opened{filter:drop-shadow(0 0 6px #fff2a3)}
 .flower-butterfly{animation:flower-bug 1.38s ease-in-out infinite alternate}
