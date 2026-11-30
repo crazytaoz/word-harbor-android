@@ -69,7 +69,6 @@ const FlyFlight=(()=>{
 const FlyLearnView=(()=>{
  'use strict';
  function mount(root,o){
-  const ns='http://www.w3.org/2000/svg';
   root.classList.add('fly-learn');
   root.innerHTML=o.art.learn()+
    '<button type="button" class="fly-flap" data-fly-flap aria-label="扇动翅膀"></button>'+
@@ -81,7 +80,7 @@ const FlyLearnView=(()=>{
    tip=root.querySelector('[data-fly-tip]');
   let state=FlyFlight.initial(),raf=0,previous=null,alive=true;
   const nodes=FlyFlight.course.map(v=>{
-   const g=document.createElementNS(ns,'g');
+   const g=document.createElementNS(holder.namespaceURI,'g');
    g.innerHTML=o.art.token(v.kind==='bomb');
    holder.appendChild(g);
    return g;
