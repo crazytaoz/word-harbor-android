@@ -13,7 +13,7 @@
 .bug-hoop.hoop-target .bug-guide-finger{display:block;animation:bug-crown-glow .95s ease-in-out infinite alternate}
 .bug-hoop:focus-visible{outline:solid .2em #725280}
 .bug-hint,.bug-counter{position:absolute;top:15%;border-radius:1em;padding:.44em .72em;background:#fff5dded;color:#625353;font-weight:850;text-align:center;font-size:calc(var(--u)*1.92)}
-.bug-hint{left:29%;right:29%}.bug-counter{right:7%;min-width:7%}
+.bug-hint{top:auto;bottom:3%;left:25%;right:25%}.bug-counter{right:7%;min-width:7%}
 [data-bug-phase="cheer"] .bug-paper>rect{animation:bug-paper .94s ease-out both;animation-delay:inherit}
 @keyframes bug-paper{0%{opacity:0;transform:translateY(-63px)}33%{opacity:1}100%{opacity:0;transform:translateY(50px)}}
 @keyframes bug-crown-glow{to{opacity:.51}}

@@ -115,11 +115,11 @@ const BugArt=(()=>{
   }
   function reading(idx,success,final){
     const hue=final?2:[3,4,5][idx],col=pal[hue];
-    const loop=p('M-84 15q-1-61 79-68 55-5 92 18L56-8l31 17Q44 67-41 49Z',col[3])+
-      l('M-54 29q55-39 97-46m-43 26 34 16m-9-30-5-23',col[4],4);
+    const loop=p('M-84 15q-1-61 79-68 55-5 92 18L56-8l31 17Q44 67-41 49Z',col[0])+
+      l('M-54 29q55-39 97-46m-43 26 34 16m-9-30-5-23',col[1],4);
     const long=rep(7,i=>a((i-5)*13,5-i*1.47,.54+i*.073,
       e(0,0,25,20,col[0])+e(-4,-8,17,12,col[1])+e(2,8,15,7,col[2])));
-    const actor=a(529,327,1.62,'<g class="bug-reader '+(success?'bug-reader-delight':'bug-active')+'">'+
+    const actor=a(529,327,1.62,'<g class="bug-reader '+(success?'bug-reader-delight':'bug-active')+(final?' bug-reader-final':'')+'">'+
       a(0,3,1,loop,'class="bug-big-loop behind"')+long+upper(hue)+a(0,3,1,loop,'class="bug-big-loop near"')+
       a(-94,13,.22,leaf(1,col[1],col[2]))+'</g>');
     return svg('reading',garden()+actor+(success?rep(16,i=>a(240+(i*81)%620,94+(i*131)%341,.55,
