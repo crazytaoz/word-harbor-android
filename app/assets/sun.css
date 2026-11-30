@@ -1,5 +1,5 @@
 /* Sun chase: the runner, sky, rocks and flames move independently. */
-.sun-picture{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sun-picture{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
 .sun-runner-body{transform-box:fill-box;transform-origin:50% 88%}
 .sun-runner-stride,.sun-runner-arm{transform-box:fill-box;transform-origin:32% 9%}
 .sun-runner-arm{transform-origin:44% 47%}
@@ -10,7 +10,7 @@
 .sun-canyon[data-action=finish] .sun-runner-body,
 .sun-canyon[data-action=done] .sun-runner-body{transform:translateY(calc(var(--sun-fall,0)*22px)) rotate(calc(var(--sun-fall,0)*73deg))}
 @keyframes sun-stride{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
-.sun-race-ui{position:absolute;inset:0;pointer-events:none;z-index:2}
+.sun-race-ui{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:2}
 .sun-race-track{position:absolute;left:38%;right:23%;height:4%;top:7%;border:.24em solid #e7ad53;background:#65bc99;border-radius:2em;box-shadow:0 .19em #af8254}
 .sun-race-filled{display:block;height:100%;border-radius:2em;background:#d3e284}
 .sun-race-badge{position:absolute;top:50%;width:10%;height:210%;border-radius:50%;transform:translate(-50%,-50%);background:#ffe490;box-shadow:0 .1em .25em #9c763f99}
@@ -24,3 +24,36 @@
 .sun-pointing[hidden]{display:none}
 .sun-race-hint{position:absolute;bottom:5%;left:20%;right:20%;text-align:center;font-size:calc(var(--u)*1.9);font-weight:800;color:#58332e}
 @keyframes sun-point{to{transform:translateX(12%)}}
+#stage[data-lesson="19"][data-scene="learn"]{background:#a4e1e7}
+#stage[data-lesson="19"][data-scene="know"]{background:#f9d8df}
+#stage[data-lesson="19"][data-scene="read"]{background:#ffd698}
+#stage[data-lesson="19"] .hearts,#stage[data-lesson="19"] .writecard{z-index:2}
+#stage[data-lesson="19"] .help,#stage[data-lesson="19"] .quizhead{z-index:3}
+#stage[data-lesson="19"][data-scene="quiz"]{background:#b2e3e9}
+#stage[data-lesson="19"] .dockcrew{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="19"] .answer{width:22%;height:calc(var(--u)*8.2)}
+#stage[data-lesson="19"][data-scene="write"],#stage[data-lesson="19"][data-scene="win"]{background:#ffc4b1}
+#stage[data-lesson="19"] .writecard{background:#fff8fc}
+#stage[data-lesson="19"] .trace .ink{stroke:#ad86d0}
+.sun-word-cards{position:absolute;z-index:2;left:12%;top:20%;width:27%;display:grid;grid-template-columns:1fr 1fr;gap:.4em;color:#80568c}
+.sun-word-cards button,.sun-written-sentence{background:#fff8fa;border-radius:.44em;box-shadow:0 .14em #e7b2c7;font-family:serif}
+.sun-word-cards button{min-height:2.12em;font-size:calc(var(--u)*3.3)}
+.sun-word-cards button:first-child{grid-column:1 / span 2;justify-self:center;width:60%;font-size:calc(var(--u)*4.25)}
+.sun-written-sentence{grid-column:1 / span 2;padding:.4em;margin:0;font-size:calc(var(--u)*2.6);line-height:1.36;font-weight:800}
+.sun-know-target{position:absolute;z-index:3;left:48%;top:29%;width:26%;height:39%;border-radius:45%}
+.sun-know-target.ocean{left:53%;top:28%}
+.sun-know-target.rise{left:56%;top:26%;height:37%}
+.sun-know-target.box,.sun-know-target.cake{left:56%;top:47%;height:34%}
+.sun-know-target span{display:block;pointer-events:none;position:absolute;right:0;bottom:0;font-size:calc(var(--u)*6);color:#fffbef;text-shadow:0 .07em #965f91;animation:sun-point 1.1s ease-in-out infinite alternate}
+.sun-know-target:disabled span{opacity:.32;animation:none}
+.sun-recognize-hint{z-index:2;background:#fff8ebd9;left:25%;right:25%;border-radius:1em;padding:.4em .6em}
+.sun-part-cloud.cloud-east{animation:sun-east 1.1s ease-out both}
+.sun-part-cloud.cloud-west{animation:sun-west 1.1s ease-out both}
+@keyframes sun-east{to{transform:translateX(137px);opacity:.19}}
+@keyframes sun-west{to{transform:translateX(-137px);opacity:.19}}
+.sun-rise{animation:sun-rise 1.25s ease-out both}
+@keyframes sun-rise{from{transform:translateY(74px);opacity:.7}}
+.sun-pink-cloud{animation:sun-east 17s ease-in-out infinite alternate}
+.sun-brush{animation:sun-brush .22s ease-in-out infinite alternate}
+.sun-candle{animation:sun-brush .34s ease-in-out infinite alternate}
+@keyframes sun-brush{to{transform:translateX(7px) rotate(4deg)}}

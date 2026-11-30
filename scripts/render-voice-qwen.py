@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -29,6 +29,8 @@ if args.lesson in ('hand','hand-polish'):
     rows.update(l.split('\t',1) for l in Path('scripts/hand-voice-lines.tsv').read_text().splitlines())
 if args.lesson=='bird':
     rows.update(l.split('\t',1) for l in Path('scripts/bird-voice-lines.tsv').read_text().splitlines())
+if args.lesson in ('sun','sun-focus'):
+    rows.update(l.split('\t',1) for l in Path('scripts/sun-voice-lines.tsv').read_text().splitlines())
 styles={
  'mu':'清楚读完整句子，第一声与第二遍之间自然停顿，字音清晰，语速稍慢，避免重复稿子以外的内容。',
  'match':'亮一些，像夸孩子找对了，非常短，笑意自然。',
@@ -133,3 +135,20 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('xiaoniao','niaodan','niaowo'),[default]*3,tokens=160)
         torch.manual_seed(39127)
         render_group(tmp,('bird-sentence','bird-learn','bird-win'),[default]*3,tokens=200)
+
+    if args.lesson=='sun':
+        torch.manual_seed(31024)
+        render_group(tmp,('ri',),[default+'“日”是第四声。“日出”的“日”，字与字留一点间隔。'],
+                     tokens=200,temperature=.52,min_seconds=2.5)
+        torch.manual_seed(24051)
+        render_group(tmp,('richu','shengri','riguang'),[default]*3,tokens=160)
+        torch.manual_seed(39127)
+        render_group(tmp,('sun-sentence','sun-guide','sun-win'),[default]*3,tokens=210)
+
+    if args.lesson in ('sun','sun-focus'):
+        for key,line,seed,focus in (
+            ('richu','日出，太阳升起来了。日出。',60221,'两个“日出”都念清楚。“日”是第四声，“出”是第一声。'),
+            ('riguang','日光，太阳照出来的光。日光。',39127,'分开念清楚两个“日光”。“日”读第四声，保留卷舌，不能念成“绿”。')):
+            rows[key]=line
+            torch.manual_seed(seed)
+            render_group(tmp,(key,),[default+focus],tokens=200,temperature=.48,min_seconds=2.4)

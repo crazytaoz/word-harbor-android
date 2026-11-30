@@ -103,5 +103,79 @@ const SunArt=(()=>{
     alpha('sun-smile',ending?0:1);
     alpha('sun-laugh',ending?1:0);
   }
-  return Object.freeze({canyon,drawCanyon,face,runner,frame,ellipse,path,line,at});
+  function friend(c,eye){
+    return ellipse(0,10,44,36,c)+ellipse(-25,41,15,10,c)+ellipse(26,41,15,10,c)+
+      (eye?ellipse(0,-3,19,21,'#fff9e9')+ellipse(4,-2,8,12,'#544a75'):
+        ellipse(-15,-3,8,11,'#fff8da')+ellipse(15,-3,8,11,'#fff8da')+
+        ellipse(-13,-3,4,6,'#714152')+ellipse(17,-3,4,6,'#714152'))+line('M-11 21q12 8 25-2','#914460',3);
+  }
+  function gift(){
+    return '<rect x="-91" y="-56" width="182" height="118" rx="12" fill="#8668b8"/>'+
+      path('M-58-55h25V62h-25Zm50 0h26V62H-8Zm50 0h26V62H42Z','#fff2ed')+
+      '<rect x="-100" y="-74" width="200" height="38" rx="9" fill="#a788d0"/>'+
+      path('M0-137l12 25 28 3-20 20 5 28L0-74l-24 13 5-28-20-20 27-3Z','#ffe89d')+
+      line('M-49-59h98','#c496de',6);
+  }
+  function cake(full){
+    const tier=(y,w,h,c)=>'<rect x="'+(-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="18" fill="'+c+'"/>'+
+      ellipse(0,y+10,w*.5,16,'#fff1d3')+line('M'+(-w/2+8)+' '+(y+h-12)+'q'+(w/2-8)+' 13 '+(w-16)+' 0','#e799ad',5);
+    return ellipse(0,79,137,17,'#db8ca5')+tier(2,234,70,'#ef97ae')+tier(-44,176,66,'#ffd19a')+
+      (full?tier(-82,107,56,'#ed9fb1'):'')+
+      [-40,0,40].map((x,i)=>at(x,(full?-93:-54)-i%2*8,1,
+        '<rect x="-4" y="-37" width="8" height="42" rx="3" fill="'+['#8dbbea','#d889cd','#88cfc6'][i]+'"/>'+
+        '<g class="sun-candle">'+path('M0-62q19 22 0 25-17-1 0-25Z','#f9ad4f')+ellipse(0,-44,4,7,'#fff1ac')+'</g>')).join('');
+  }
+  function recognize(phase){
+    const clear=ellipse(0,0,102,88,'#ffe0a8','opacity=".46"')+face('smile');
+    const sky=path('M0 0H1000V500H0Z','#f9d8df');
+    if(phase<=1)return frame('sun-recognize',sky+at(phase?673:598,252,1.55,clear)+
+      [[-75,24,.98],[58,-28,1.16],[-32,-37,.85],[47,36,1.03]].map(([x,y,q],i)=>
+        '<g class="sun-part-cloud '+(phase?(i%2?'cloud-east':'cloud-west'):'')+'">'+at((phase?673:598)+x,245+y,q,cloud())+'</g>').join('')+
+      (phase?'<text x="674" y="287" text-anchor="middle" fill="#80568c" font-size="117" font-family="serif" font-weight="900">日</text>':''));
+    const beach=sky+path('M0 260H1000V500H0Z','#a3e1e7')+path('M0 365q197-39 439 10 175 36 561-18v143H0Z','#ffe1ab')+
+      path('M0 359q218-48 454 9 176 37 546-29v17q-377 41-542 16-244-46-458 3Z','#f6f4e4')+
+      path('M369 278q53-75 111-18l33-20 44 38Zm485 1 67-67 61 67Z','#d0b9d7')+
+      at(861,129,.7,cloud())+at(528,107,.83,cloud())+
+      line('M480 317q21-7 48 0m314 9q42-6 80 2m-229 15q30-6 62 1','#e1f8f4',5)+
+      at(418,446,.8,path('M0-33l10 19 25 3-17 15 1 23L0 14l-20 13 2-24-16-14 22-2Z','#f79d70'))+
+      at(886,449,.85,path('M-28 5q-8-24 14-33Q19-34 30 4L0 19Z','#fff6e4')+line('M0 12l-12-30m13 30 8-27m-9 28 17-12','#e4ad97',4))+
+      at(939,393,1,path('M-22-24H23L16 22H-13Z','#af84c5')+ellipse(0,-24,25,7,'#d8b0e9'));
+    const solar=at(699,phase===2?196:133,.76,clear);
+    const extras=phase===2?'<g class="sun-rise">'+solar+'</g>':solar+
+      (phase===3?at(694,355,1.1,gift())+at(534,362,.92,friend('#79b8dc',true))+at(861,372,.86,friend('#eda55d',false)):
+        at(689,353,phase===5?1.18:1.06,cake(phase===5))+
+        [[502,219],[544,179],[631,154],[762,158],[864,217]].map(([x,y],i)=>line('M'+x+' '+y+'l12 80','#ae7f9e',2)+ellipse(x,y,24,33,['#fbb27b','#f49ac0','#b58ade','#81cfe6','#f6de79'][i])).join('')+
+        '<text x="688" y="227" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="41" fill="#a34d58">生日快乐</text>');
+    return frame('sun-recognize',beach+extras);
+  }
+  function reading(turn,done){
+    const brushing=turn===2&&done;
+    const yard='<defs><linearGradient id="sun-read-sky" x2="0" y2="1"><stop stop-color="#ef9c87"/><stop offset="1" stop-color="#ffe8a3"/></linearGradient></defs>'+
+      path('M0 0H1000V500H0Z','url(#sun-read-sky)')+
+      path('M428 438q87-273 279-249 112 11 224 153l69 109v49H0v-13Z','#d3d36e')+
+      path('M0 422q170-241 375-129 137 69 226 102l17 105H0Z','#e4a19c')+
+      path('M0 441q162-45 402-15 238 40 598-24v98H0Z','#9cc995')+
+      at(730,415,.85,path('M-67-53h126V3H-67Z','#73bcb4')+path('M-83-50-13-115 76-55Z','#db855f')+
+        path('M-15 3V-44q6-12 20-11 18 1 18 11V4Z','#efb769')+path('M-53-41h23v25h-23Z','#fff0ba'))+
+      at(872,443,.81,pine())+at(925,418,.72,pine())+at(58,469,.84,pine())+
+      ellipse(564,450,34,41,'#6fa99c')+line('M566 475v-36','#61907e',8);
+    const sunX=[321,452,578][turn], sunY=[300,206,160][turn];
+    const bath=brushing?line('M-69 33l-34 14m177-12 38 12','#f9b452',12)+
+      '<g class="sun-brush">'+line('M-95 42l112-11','#74c8ce',9)+line('M-3 29l17-5m-14 1 10-7','#f7fff0',4)+'</g>'+
+      path('M94 26h42l-8 38h-23Z','#6daed4')+ellipse(115,26,21,6,'#b3eff1')+
+      [[-14,34,11],[6,34,14],[-6,25,9],[16,41,10],[21,29,6]].map(([x,y,r])=>ellipse(x,y,r,r,'#fff8e7')).join(''):'';
+    return frame('sun-reading',yard+'<g class="'+(done?'sun-rise':'')+'">'+at(sunX,sunY-(done?28:0),1.05,face('smile')+bath)+'</g>'+
+      '<g class="sun-pink-cloud">'+at(181,151,.7,cloud())+at(738,108,.83,cloud())+at(909,176,.66,cloud())+'</g>'+
+      (turn===1&&!done?at(443,217,.85,cloud()):''));
+  }
+  function paper(){
+    const coral=(x,y,s)=>at(x,y,s,line('M0 12q1-65-29-91m28 57q18-25 40-38M-4-35q-37-11-47-39m40 20q2-35-2-50m16 77q32 2 49-17','#ec787d',13));
+    return frame('sun-paper',path('M0 0H1000V500H0Z','#ffc4b1')+
+      path('M0 434q154-49 438-19 274 24 562-13v98H0Z','#edaa9d')+
+      ellipse(841,450,148,48,'#a7d4bd')+ellipse(863,424,106,34,'#b8ddbb')+
+      [[801,424,9],[880,420,7],[927,453,13],[779,462,8]].map(([x,y,r],i)=>ellipse(x,y,r*1.3,r,['#81b5c8','#a58bca'][i%2])).join('')+
+      coral(112,449,1.15)+coral(57,465,.62)+ellipse(189,449,44,20,'#e39066')+
+      ellipse(62,481,36,14,'#ae8bb4')+ellipse(218,478,27,11,'#b78ab7')+line('M785 467l-17-30m21 25 14-22m100 44 4-46m-4 31 19-20','#72ac72',8));
+  }
+  return Object.freeze({canyon,drawCanyon,face,runner,recognize,reading,paper,frame,ellipse,path,line,at});
 })();
