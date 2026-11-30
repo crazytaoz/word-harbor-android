@@ -32,6 +32,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await tap('继续学「贝」');await expectAudio('intro','shell-bei');
   const play=p.locator('#shell-hide');
   const objects=['blue','green','pink-heart','yellow-heart','red','violet'];
+  await expectAudio('learn','shell-guide');
   await play.waitFor();await shot('01-ocean');
   for(const [i,id] of objects.entries()){
     await play.locator('[data-shell-pick="'+id+'"]').tap();
