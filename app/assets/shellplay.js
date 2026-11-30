@@ -47,3 +47,32 @@ const ShellHide=(()=>{
  }
  return Object.freeze({shells,initial,choose,tick,mount});
 })();
+
+/* Shared data for the later stages: preserve the observed word/card order, quiz
+ * choices and each complete writing gesture. Do not infer a pronunciation score
+ * from the preview's unscored timer. */
+const ShellLesson=(()=>{
+ 'use strict';
+ const word=(word,pinyin,sound)=>Object.freeze({word,pinyin,sound});
+ const words=Object.freeze([word('贝','bèi','shell-bei'),word('贝壳','bèi ké','shell-beike'),word('扇贝','shàn bèi','shell-shanbei')]);
+ const sentence='沙滩上有很多贝壳。';
+ const quiz=Object.freeze([
+  ['♫','shell-bei','八','小','贝','七'],
+  ['♫','shell-bei','车','十','八','贝'],
+  ['扇？','shell-shanbei','贝','九','八','车'],
+  ['？壳','shell-beike','十','牙','贝','七']
+ ].map(([prompt,sound,...choices])=>Object.freeze({prompt,sound,choices:Object.freeze(choices)})));
+ // The shoreline positions go from the right foreground to the water at left.
+ const digs=Object.freeze([{x:798,y:414,kind:'striped'},{x:583,y:384,kind:'spirals'},{x:309,y:445,kind:'pearl'}].map(Object.freeze));
+ const strokes=Object.freeze([
+  [[101,77],[100,122],[99,167],[98,215]],
+  [[101,77],[153,74],[209,72],[258,70],[257,116],[255,164],[253,213]],
+  [[179,109],[177,157],[164,199],[137,235],[97,269],[75,279]],
+  [[195,210],[219,226],[241,243],[264,265]]
+ ].map(points=>Object.freeze(points.map(Object.freeze))));
+ const strokeNames=Object.freeze(['竖','横折','撇','点']);
+ const stages=Object.freeze(['learn','know','read','quiz','write']);
+ const data=Object.freeze({han:'贝',id:46,sound:'shell-bei',guide:'shell-guide',win:'shell-win',activity:'找出藏起来的六只贝',
+   words,readWords:words,sentence,knowSounds:Object.freeze(words.map(w=>w.sound).concat('shell-sentence')),quiz,strokes,strokeNames});
+ return Object.freeze({data,digs,stages});
+})();
