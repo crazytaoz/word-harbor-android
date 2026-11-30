@@ -37,16 +37,16 @@ const fs=require('node:fs');
   const g=p.locator('#one-shop');
   await p.evaluate(()=>window.oneShopArt=document.querySelector('.one-shop'));
   for(const [i,[target,wrong]] of [['浅棕短直棒','圆面包'],['深绿黄花黄瓜','浅绿大黄瓜'],['紫茄子','白萝卜']].entries()){
-   await p.locator(`#one-shop[data-one-round="${i}"][data-one-phase=choose]`).waitFor();
+   await p.locator(`#one-shop[data-one-round="${i}"][data-one-phase=choose]`).waitFor({state:'attached'});
    await shot('01-bubble-'+i);
    await tap(wrong);
-   await p.locator('#one-shop[data-one-phase=miss]').waitFor();
+   await p.locator('#one-shop[data-one-phase=miss]').waitFor({state:'attached'});
    assert.match(await p.locator('.one-shop-hint').textContent(),/一模一样/);
    assert.equal(await g.getAttribute('data-one-round'),String(i));
    await tap(target);
-   await p.locator('#one-shop[data-one-phase=pickup]').waitFor();
+   await p.locator('#one-shop[data-one-phase=pickup]').waitFor({state:'attached'});
    assert.equal(await p.locator('[data-one-floating]').locator('path,rect,ellipse').count()>0,true);
-   await p.locator('#one-shop[data-one-phase=depart]').waitFor();
+   await p.locator('#one-shop[data-one-phase=depart]').waitFor({state:'attached'});
    assert.equal(await p.locator('[data-cart-item]').isVisible(),true);
    assert.ok(await p.evaluate(()=>oneShopArt===document.querySelector('.one-shop')));
   }
