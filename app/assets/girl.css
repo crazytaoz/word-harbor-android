@@ -1,0 +1,30 @@
+.girl-picture,#girl-track,.girl-run-ui{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.girl-run-ui{pointer-events:none}
+.girl-run-btn{position:absolute;pointer-events:auto;left:88%;top:78%;transform:translate(-50%,-50%);width:calc(var(--u)*10);height:calc(var(--u)*10);min-width:44px;min-height:44px;border-radius:50%;background:#a7c487;border:3px solid #dbe6ab;color:#fff5d7;font-size:calc(var(--u)*4.7);font-weight:bold;box-shadow:0 .14em #7c9e7d;touch-action:manipulation}
+.girl-run-btn.girl-run-ready{background:#9bbd73;box-shadow:0 0 .3em #fff3b2,0 .14em #7c9e7d}
+.girl-run-btn[hidden]{display:none}
+.girl-run-btn:not([disabled]):active{transform:translate(-50%,-50%) scale(.91)}
+.girl-run-hint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);color:#79725e;background:#fff1cf;padding:.35em .85em;white-space:nowrap;border-radius:99px;font-size:calc(var(--u)*1.95)}
+.girl-health{position:absolute;right:11%;top:9%;height:12%;display:flex;align-items:center;color:#e6a5b5;font-size:calc(var(--u)*2.65);font-weight:bold}
+.girl-health svg{width:calc(var(--u)*5.7);height:calc(var(--u)*5.7);margin-left:.4em;transform:rotate(-90deg)}
+.girl-health circle{fill:none;stroke:#e6d8af;stroke-width:5}
+.girl-health circle[data-girl-ring]{stroke:#a1cdd7;stroke-dasharray:106.8;stroke-linecap:round}
+.girl-health circle.girl-time-red{stroke:#db9190}
+.girl-health b{position:absolute;right:11%;top:85%;color:#d98585;text-shadow:0 .1em #ffe7be}
+.girl-gate-flash{transform-origin:50% 62%;animation:girlFlash .45s ease-out both}
+.girl-know-target{left:61%;top:58%}
+.girl-twirl{animation:girlTwirl 1.2s ease-in-out infinite alternate}
+.girl-sing{animation:girlSing .8s ease-in-out infinite alternate}
+.girl-dress-pop{animation:girlFlash .6s ease-out both;transform-origin:50% 55%}
+.girl-sip{animation:girlTwirl .72s ease-in-out both}
+#stage[data-lesson="36"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#stage[data-lesson="36"] .dockcrew.dock-away{transform:none;animation:none}
+#stage[data-lesson="36"] .quizhead{left:18%;right:auto}
+#stage[data-lesson="36"] .answers .answer{background:#c1ddd9;color:#4d7581;border:2px solid #dcece7}
+#stage[data-lesson="36"] .trace .ink{stroke:#a7c97f}
+#stage[data-lesson="36"] .trace .hintDot{fill:#b6d187}
+.girl-repeat{position:absolute;right:11%;top:71%;z-index:3;border-radius:99px;padding:.35em .85em;color:#785e79;background:#f7e5d0;font-size:calc(var(--u)*2)}
+@keyframes girlFlash{from{opacity:.2;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@keyframes girlTwirl{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes girlSing{from{transform:translateY(-2px) rotate(-5deg)}to{transform:translateY(3px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.girl-gate-flash,.girl-twirl,.girl-sing,.girl-dress-pop,.girl-sip{animation:none}}
