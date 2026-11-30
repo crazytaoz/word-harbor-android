@@ -15,7 +15,10 @@ for(const [step,opt] of [3,1,2,0].entries()){
  s=run(s,10);
 }
 assert.deepEqual(Array.from(s.selected),[3,1,2,0]);
+assert.equal(s.phase,'shutter');
+assert.equal(run(s,100),s);
+s=d.shutter(s);
 assert.equal(s.phase,'pose');
 s=run(s,14);assert.equal(s.phase,'photo');
 s=run(s,26);assert.equal(s.phase,'done');
-console.log('PASS EP42 four categories, no invalid skips or extra touch, automatic pose and photo.');
+console.log('PASS EP42 four categories, no invalid skips or extra touch, one shutter tap, then pose and photo.');

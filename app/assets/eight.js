@@ -43,17 +43,18 @@ const EightArt=(()=>{
     r(381,193,236,161,22,'#f6db9e')+'<text x="499" y="315" text-anchor="middle" font-size="122" font-weight="bold" fill="#885e8c">八</text>');
  }
  function dress(s,items,name){
-   const wave=s.phase==='pose'||s.phase==='photo';
+   const wave=s.phase==='pose'||s.phase==='photo',ready=s.phase==='shutter';
    const photo=s.phase==='photo'?
       '<g class="eight-photo" transform="rotate(-6 484 236)">'+r(351,89,283,327,17,'#f8f2e6')+
       r(368,108,250,268,7,'#dba1c8')+a(492,239,.91,boy(s.selected,true))+
       l('M581 109v-23q0-21 15-18t11 15v37q-2 11-12 8','#b68aa1',5)+'</g>':'';
    const fit=s.phase==='fit'?'<g class="eight-flying">'+a(822,161+s.selected[s.step]*67,.9,dressPart(s.step,s.selected[s.step]))+'</g>':'';
    return wrap('dress',stage()+a(470,260,1.64,boy(s.selected,wave))+fit+photo)+
-     (wave?'':'<div class="eight-rail" aria-label="'+name+'">'+items.map((item,i)=>
+     (ready?'<button class="eight-shutter" data-eight-shutter aria-label="拍照"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff3e7" d="M12 20h9l4-8h14l5 8h8q6 0 6 6v21q0 6-6 6H12q-6 0-6-6V26q0-6 6-6Z"/><circle cx="32" cy="35" r="11" fill="#9366bb"/><circle cx="32" cy="35" r="6" fill="#cda4de"/></svg></button>':'')+
+     (wave||ready?'':'<div class="eight-rail" aria-label="'+name+'">'+items.map((item,i)=>
        '<button data-eight-item="'+i+'" '+(s.phase!=='pick'?'disabled':'')+' aria-label="'+item+'"><svg viewBox="-52 -46 104 92" aria-hidden="true">'+dressPart(s.step,i)+'</svg></button>').join('')+
        '<div class="eight-tabs" aria-hidden="true">'+[0,1,2,3].map(i=>'<span class="'+(i===s.step?'on':'')+'"><svg viewBox="-52 -46 104 92">'+dressPart(i,0)+'</svg></span>').join('')+'</div></div>')+
-     '<p class="eight-tip" role="status">'+(s.phase==='photo'?'照片拍好啦！':wave?'来摆个姿势！':'给小朋友选'+name+'。')+'</p>';
+     '<p class="eight-tip" role="status">'+(s.phase==='photo'?'照片拍好啦！':ready?'点一下相机。':wave?'来摆个姿势！':'给小朋友选'+name+'。')+'</p>';
  }
  function pig(){
    return e(0,51,75,34,'#a6bf85')+e(0,9,51,58,'#f5e9dc')+

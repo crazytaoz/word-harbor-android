@@ -30,6 +30,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    await panel.waitFor();
    await panel.getByRole('button',{name}).tap();await shot('01-fit-'+i);
   }
+  const shutter=p.getByRole('button',{name:'拍照',exact:true});await shutter.waitFor();
+  await p.waitForTimeout(300);assert.equal(await p.locator('.eight-photo').count(),0);
+  await shot('02-shutter');await shutter.tap();
   await p.locator('#eight-dress[data-eight-phase=pose]').waitFor();
   await p.locator('#eight-dress[data-eight-phase=photo] .eight-photo').waitFor();await shot('02-photo');
   for(const [i,key] of ['eight-ba','bajie','bage','eight-sentence'].entries()){
@@ -66,6 +69,6 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   assert.equal(await p.locator('.two-win-banner b').textContent(),'★ +2');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.42')).done),true);
   assert.deepEqual(network,[]);assert.deepEqual(err,[]);
-  console.log('PASS Eight: dress/pose/photo, distinct recognize/read sets, four animal boardings, two strokes and +2');
+  console.log('PASS Eight: dress/shutter/pose/photo, distinct recognize/read sets, four animal boardings, two strokes and +2');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
