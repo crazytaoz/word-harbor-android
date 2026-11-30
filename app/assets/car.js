@@ -1,0 +1,52 @@
+/* EP37: an original layered toy workshop, with ten fitting areas. */
+const CarArt=(()=>{
+ 'use strict';
+ const {a,e,r,p,l,rep,star,svg:old,blueDog,cloud}=TwoArt;
+ const svg=(name,inside)=>old('car-'+name,inside).replace('class="two-picture ','class="car-picture ');
+ const fit=Object.freeze([
+  ['红车门','door',558,271,44],['近前轮','wheel',427,311,42],['远前轮','wheel',394,263,41],['远后轮','wheel',620,224,40],['近后轮','wheel',658,290,42],
+  ['前排座椅','seat',508,225,38],['后排座椅','seat',569,208,40],['发动机','engine',453,240,42],['红车壳','body',553,211,56],['挡风玻璃车头','hood',449,232,48]
+ ].map(([label,type,tx,ty,radius],i)=>Object.freeze({label,type,x:262+(i%5)*119,y:428,tx,ty,radius})));
+ function intro(){
+  return svg('intro',r(0,0,1000,500,0,'#97c8ce')+e(502,363,220,28,'#80abbf')+
+   a(503,197,1.1,'<g class="two-dog-peek">'+blueDog()+'</g>')+r(351,175,304,188,27,'#d9ad89')+r(343,168,309,182,24,'#ffe0ad')+
+   '<rect x="363" y="186" width="268" height="146" rx="12" fill="none" stroke="#dcb58b" stroke-width="3" stroke-dasharray="8 6"/>'+
+   '<text x="501" y="302" text-anchor="middle" font-size="116" fill="#49646c">车</text>');
+ }
+ function part(key,ghost=false){
+  const outline={door:'M-54-17-37-43 22-45 54-17 42 35h-89Z',wheel:'M-26 0a26 25 0 1 0 52 0a26 25 0 1 0-52 0Z',
+   seat:'M-23 27q-7 0-7-8l1-24q0-8 12-8l2-36h30l2 32 10 3 4 35q0 7-9 7Z',engine:'M-34-18h66l11 27-16 15h-54L-44 9Z',
+   body:'M-119 27-99-16-51-57l69-3 48 21 41 8 15 52-30 14H-86Z',hood:'M-62 30-53 2-29-37 38-40 71-7 62 36Z'};
+  if(ghost)return '<path d="'+outline[key]+'" fill="#fff6d53a" stroke="#fffbeb" stroke-width="4" stroke-dasharray="7 6"/>';
+  if(key==='door')return p(outline.door,'#d77f7f')+p('M-39-21-28-37 18-39 35-21Z','#a4cad3')+r(22,-11,15,4,2,'#f0c2ae')+l('M-42 24h74','#bd7979',3);
+  if(key==='wheel')return e(0,0,26,25,'#727483')+e(0,0,17,17,'#a8a5a8')+e(0,0,7,7,'#cbc3be')+rep(5,i=>e(Math.cos(i*1.256)*10,Math.sin(i*1.256)*10,2.5,2.5,'#8c8794'));
+  if(key==='seat')return p(outline.seat,'#b08a74')+r(-16,-43,33,15,6,'#c6a086')+r(-18,-23,34,35,11,'#c09b83')+e(0,13,21,8,'#d0aa8b');
+  if(key==='engine')return p(outline.engine,'#ce966d')+p('M-33-17h63L19 8h-48Z','#e8ba8b')+rep(4,k=>e(-22+k*13,-7,4,4,'#f4dbac')+l('M'+(-17+k*11)+' 0q-3 14-7 17','#bdc0bc',3));
+  if(key==='body')return p(outline.body,'#d6807e')+p('M-89-16-46-52l64-2 32 15-43 12-38 4Z','#9fc6d1')+
+   p('M-22-23 48-39l37 13 12 23H-22Z','#a7cad2')+l('M-112 22q60 16 227-2','#efaa96',5)+e(97,11,8,6,'#ede0be');
+  return p(outline.hood,'#dc8882')+p('M-44 0-25-32 35-35 58-6Z','#a8d2de')+
+   p('M-59 23Q0 40 63 21v13q-60 18-111 1Z','#bd7e82')+e(-31,22,13,7,'#ffe3a4')+e(40,22,13,7,'#ffe3a4')+e(-53,-5,7,7,'#827786')+e(64,-9,7,7,'#827786');
+ }
+ function board(pieces){
+  const glyph='<defs><clipPath id="car-glyph"><rect x="795" y="349" width="125" height="0" data-car-glyph-fill/></clipPath></defs>'+
+    '<text x="854" y="334" text-anchor="middle" font-size="105" font-weight="bold" fill="#e3bd94" stroke="#9ebfcb" stroke-width="3" paint-order="stroke">车</text>'+
+    '<text x="854" y="334" text-anchor="middle" font-size="105" font-weight="bold" fill="#d68b8c" clip-path="url(#car-glyph)">车</text>';
+  const floor=r(0,0,1000,500,0,'#e8c4ac')+p('M0 222h1000v278H0Z','#e8c6a5')+
+   rep(7,j=>l('M0 '+(228+j*43)+'H1000','#e0b398',3))+rep(11,j=>l('M'+(j*103)+' 223l'+(j-5)*73+' 277','#e2b79b',3.5));
+  const chassis='<g data-car-base>'+p('M353 260q5-15 24-29l65-24 171-24 56 27 21 61-75 22-183 42-63-37Z','#d7966c')+
+   p('M378 247 633 195l36 28-251 65Z','#efb786')+p('M421 265l63-12 11-25-64 14Z','#b38370')+
+   e(507,229,12,7,'#b38573')+e(571,214,12,7,'#b38573')+p('M617 198l15-13 39 24-19 13Z','#c98e6f')+
+   l('M405 309l32 9m199-24 37 6m-282-42-18 5m239-39 19-6','#b48476',8)+'</g>';
+  const toy=a(166,265,1.18,e(1,1,45,40,'#c8a183')+e(31,-25,29,28,'#dfaf96')+e(18,-22,21,23,'#e9b7b1')+
+   l('M55-18v28q0 17 13 7','#cb9e9b',11)+e(40,-29,4,5,'#867581')+e(-20,31,19,17,'#93afca')+e(31,28,19,17,'#93afca'));
+  const pig=a(884,169,.85,e(0,11,57,30,'#dbadb4')+e(-39,-8,33,29,'#dfadb6')+p('M-66-20-69-50-48-32m14 0 17-24 4 28Z','#daa4b0')+e(-67,1,18,13,'#e9bcc2')+e(-45,-10,3,4,'#8e7581')+
+   l('M48 2q29-19 22-33-5-10-17 3','#ce9bae',4));
+  const tray=r(181,390,639,78,23,'#dfab75')+r(178,381,645,80,23,'#f5d49a')+r(207,393,588,54,14,'#ebbc87');
+  return svg('workshop',floor+e(519,312,324,105,'#dfaaae')+e(519,309,301,91,'#ecc2c0')+e(519,309,249,72,'none')+
+    '<ellipse cx="519" cy="309" rx="253" ry="70" fill="none" stroke="#f5dbce" stroke-width="7"/>'+e(521,308,79,24,'#f4d9c9')+
+    l('M215 211v-100h137v100','#d59a8b',13)+rep(8,i=>l('M'+(222+i*17)+' 107v8','#ecd0b5',9))+toy+pig+a(730,152,1.1,star('#cda8c4'))+tray+glyph+
+    '<g data-car-build-car>'+chassis+pieces.map((q,i)=>a(q.tx,q.ty,1,part(q.type,true),'data-car-outline="'+i+'" style="display:none"')).join('')+
+    pieces.map((q,i)=>a(q.x,q.y,1,part(q.type),'data-car-part="'+i+'"')).join('')+'</g><g data-car-assembly-fx></g>');
+ }
+ return {svg,fit,intro,part,board};
+})();
