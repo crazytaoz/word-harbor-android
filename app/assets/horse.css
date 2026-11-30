@@ -33,6 +33,6 @@
 @keyframes horse-two-jumps{0%{transform:translateX(var(--horse-dx))}25%{transform:translate(calc(var(--horse-dx)*.74),-57px)}50%{transform:translateX(var(--horse-second))}75%{transform:translate(64px,-49px)}}
 @keyframes horse-tractor{from{transform:translateX(-64px)}}
 @keyframes horse-drive{to{transform:translateX(223px)}}
-@keyframes horse-fruit{to{transform:translate(-2px,155px);opacity:0}}
+@keyframes horse-fruit{to{transform:translate(-2px,124px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.horse-picture *{animation:none!important}}
 .horse-know-window{left:77%;width:19%;top:39%;height:31%}

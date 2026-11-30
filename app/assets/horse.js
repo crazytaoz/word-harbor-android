@@ -93,8 +93,8 @@ const HorseArt=(()=>{
      a(878,446,.88,e(0,8,45,20,'#82b99d')+e(0,-4,18,12,'#8ac093')+e(-11,-15,9,8,'#8ac093')+e(9,-15,9,8,'#8ac093'));
  }
  function read(i,ok){
-   const from=[816,646,489][i],to=ok?[646,489,193][i]:from;
-   return svg('read',river()+a(to,367,i===2?.91:1,
+   const from=[816,646,489][i],to=ok?[646,489,193][i]:from,sc=i===2?.91:1;
+   return svg('read',river()+a(to,367,sc,
      '<g class="'+(ok?(i===2?'horse-double-cross':'horse-cross'):'')+'" style="--horse-dx:'+(from-to)+'px;--horse-second:143px">'+whiteHorse(ok?'jump':'rest')+'</g>',
      'data-horse-crossing="'+(i+(ok?1:0))+'"')+(i===2&&ok?TwoArt.confetti():''));
  }
@@ -126,7 +126,7 @@ const HorseArt=(()=>{
  }
  function quiz(i,ok,end){
    const n=ok?i+1:i;
-   return svg('quiz',orchard(i)+a(650,367,1.12,tractor(n,end),'class="'+(end?'horse-tractor-end':'horse-tractor-arrive')+'"')+
+   return svg('quiz',orchard(i)+a(650,339,1.12,tractor(n,end),'class="'+(end?'horse-tractor-end':'horse-tractor-arrive')+'"')+
      (ok?a(512,197,.92,'<g class="horse-fruit-drop">'+fruit(i)+'</g>'):'')+(end?TwoArt.confetti():''));
  }
  return Object.freeze({a,e,intro,track,stageObject,whiteHorse,glyph,know,read,quiz});
