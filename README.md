@@ -1,6 +1,6 @@
 # 字趣港湾
 
-离线安卓横屏识字游戏。v0.28.0 预览包含 30 个可玩的字：口、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
+离线安卓横屏识字游戏。v0.29.0 预览包含 31 个可玩的字：口、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
 
 ## 安装与玩法
 
@@ -44,5 +44,5 @@ v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，�
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.28.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.29.0-preview.apk /tmp/wordharbor-emulator-shots
 ```
