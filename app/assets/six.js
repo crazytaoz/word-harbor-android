@@ -73,5 +73,52 @@ const SixArt=(()=>{
  function intro(){return svg('intro',r(0,0,1000,500,0,'#b1dfd6')+a(493,266,.85,TwoArt.blueDog())+
    r(347,178,304,190,26,'#f0dc9f')+r(362,190,274,161,18,'#fbebb8')+
    '<text x="494" y="317" text-anchor="middle" font-size="128" font-weight="bold" fill="#756775">六</text>');}
- return Object.freeze({intro,scenery,obstacle,fx:effects,party,berry,friend,svg});
+ function recognize(n){
+  const flags=n>=2?l('M634 251V169m94 82v-82','#a4878e',5)+p('M633 172h72v43h-72Zm94 0h65v43h-65Z','#d38a9d')+
+   '<text x="663" y="204" fill="#ffedac" font-size="32" font-weight="800">六</text><text x="748" y="204" fill="#ffedac" font-size="32" font-weight="800">一</text>':'';
+  const crowd=n>=3?rep(6,i=>a(456+i*84,379+(i%2)*22,.72,'<g class="six-happy">'+friend(i)+'</g>')):n>=2?a(774,381,.7,friend(1))+a(884,390,.76,friend(2)):a(738,377,1,berry());
+  const ball=n===2||n===3?a(691,318,n===2?.72:1,e(0,-34,61,50,'#bda8ce')+rep(7,i=>a(-40+i*13,-49+(i%4)*15,.48,star(['#eecc88','#edd0ab','#baa1bf'][i%3])))):
+    n>=4?rep(6,i=>a(469+i*84,370-(i%2)*12,.65,r(-22,-38,47,37,8,['#d0a2c7','#96bcce','#e8bc88','#a9c8ae','#d7b0ba','#d8c898'][i])+a(0,-19,.62,star('#f5e1ad')))):'';
+  return svg('know',r(0,0,1000,500,0,'#acddd5')+e(675,419,310,45,'#9cc6b8')+
+    (n>=2?p('M447 122h506v67q-104-39-258 0-88-37-248 7Z','#c48199')+
+      l('M462 153q241 75 489 1','#cf9aac',3)+rep(9,i=>p('M'+(484+i*49)+' '+(168+Math.sin(i*.4)*30)+'l34 6-21 28Z',['#eada9b','#cfafc9','#8cbbce','#b0c7a4'][i%4])):a(688,373,1,berry(n?1.04:1.39,true)))+
+    (n>=1?a(n===1?692:670,287,.92,'<text fill="#62918d" font-size="95" text-anchor="middle" font-weight="850">六</text>'):'')+
+    (n>=2?flags+crowd+ball:''));
+ }
+ function mouse(col,bow){
+  return e(-39,-61,26,24,col)+e(38,-60,26,24,col)+
+    e(-39,-61,15,14,'#eed5d9')+e(38,-60,15,14,'#eed5d9')+e(0,15,39,46,col)+
+    e(0,-29,42,39,col)+e(0,-13,26,20,'#f0d8cc')+eye(-14,-37,.43)+eye(15,-37,.43)+e(0,-10,7,5,'#9e7690')+
+    l('M-27-10h-17m72 0h16','#a884a0',2.7)+p('M0 19q-31-31-24-16-1 23 24 22 34 3 28-15 1-12-27 9Z',bow)+e(0,19,7,7,bow);
+ }
+ function shelf(n){
+  const depth='#b88d79',line='#ddbd9d';
+  const slots=l('M-30-111 34-83m-150 70h247M-30 41l-61 67m130-67 59 62',depth,25)+
+    l('M-31-114 32-86m-150 69h247M-31 39l-61 67m132-69 59 62',line,7);
+  const fruit=n>=1?rep(5,i=>a(-24+i*12,-130+i*6,.7,e(0,0,8,7,'#879cc6')+
+    p('M-4-5 0-11 5-5 1-3Z','#7488b0'))):'';
+  const cheese=n>=2?rep(6,i=>a(-101+i*40,-31,.86,p('M-18 0v-17L3-32l18 16V0Z','#e3c275')+
+      e(-6,-9,3.3,3.3,'#c2a366')+e(8,-16,3.1,3.1,'#cba86c'))):'';
+  const sweets=n>=3?a(-66,51,.87,l('M-14 43 39-16','#b4a3c5',9)+rep(3,i=>a(i*16-11,32-i*18,.8,p('M-15-8-9-15-4-7q14-5 17 10l8 5-8 7-6-6q-12 12-22-4Z',i%2?'#a9a7ce':'#d0a4be'))))+
+    a(76,63,.89,'<g transform="rotate(43)">'+r(-37,-11,75,24,12,'#e5bc94')+l('M-23-10l8 15m7-14 8 15m7-13 8 14','#f1d19f',3)+'</g>'):'';
+  return slots+fruit+cheese+sweets;
+ }
+ function reading(n,success){
+  const count=n+(success?1:0);
+  return '<div data-six-gifts="'+count+'">'+svg('reading',r(0,0,1000,311,0,'#f0d5ac')+
+   rep(15,i=>r(i*69,0,31,313,0,'#ebcda6'))+r(0,300,1000,200,0,'#e7be9d')+
+   rep(5,i=>l('M0 '+(327+i*38)+'h1000','#d9ad94',3))+
+   r(72,281,133,111,22,'#abc8b2')+r(90,239,89,120,21,'#bed5ae')+p('M135 305q-33-30-1-45 17-7 24 8 16-14 27 2 2 16-27 34Z','#e2aeba')+
+   l('M233 357V179','#baa3ad',7)+e(230,171,45,29,'#d89eb9')+e(204,146,17,16,'#e6aec3')+e(255,148,17,16,'#e6aec3')+
+   r(758,122,154,86,9,'#fde7c7')+p('M769 195l55-52 35 35 22-24 21 39Z','#a8b9a7')+
+   a(547,265,1.18,shelf(count))+a(411,413,.87,'<g class="six-happy">'+mouse('#dba6bd','#95bdd0')+'</g>')+
+   a(683,411,.89,'<g class="six-happy">'+mouse('#95b8ce','#dca5bd')+'</g>'))+'</div>';
+ }
+ function writing(){
+  return svg('writing',r(0,0,1000,500,0,'#edb29c')+e(109,449,205,61,'#ddb19c')+e(939,458,191,81,'#b7c6a5')+
+    rep(6,i=>a(58+i*33,421+(i%3)*18,.55,e(0,0,25,15,['#dc9e98','#bea9c2','#a6abc4'][i%3])))+
+    a(123,370,1.05,p('M0 33q-41-37-40-75 17-1 32 22 12-28 35-61 16 26-9 57 30-20 40 1Q43 18 0 33Z','#e3a8ba'))+
+    a(844,399,.72,p('M-35-19h70l-8 45h-54Z','#d3ab8d')+l('M0-23v-57','#93b6a0',6)+p('M0-50q-33-21-28-33 22 0 29 25 14-28 34-25-6 21-35 33Z','#96c0a4')));
+ }
+ return Object.freeze({intro,scenery,obstacle,fx:effects,party,berry,friend,svg,recognize,reading,writing});
 })();
