@@ -63,5 +63,61 @@ const ToothArt=(()=>{
   return svg('recognize',r(0,0,1000,500,0,'#e9c7ae')+e(670,384,298,56,'#dcb6a4')+main+
    (n>=2?a(833,295,1.13,paste()):'')+bubbles);
  }
- return {svg,intro,bigGlyph,tool,bug,clinic,mascot,toothbrush,paste,recognize};
+ function hero(i,ok){
+  const body=p('M-50-42q-8-46 23-51l27 10 27-9q31 10 22 50l-6 7h-87Z','#f5eddb')+
+   p('M-34 5-85 56l39 5 24-20 47 17 8-61Z','#dd9eac')+r(-33,-13,66,68,18,'#f5eee0')+
+   p('M-32 36h64v10h-64Z','#dca6ae')+e(0,-34,30,29,'#e8baa6')+
+   p('M-28-50q10-20 31-16 12 3 13 14-14 13-29 2Z','#8da9c7')+
+   e(-9,-36,4,6,'#7c718a')+e(9,-36,4,6,'#7c718a')+
+   (ok?e(1,-20,9,7,'#ac778e'):l('M-6-22q6 6 12 0','#a67c8d',2))+
+   l('M-19 47l-6 26m49-26 9 26','#e9e5dc',13)+a(0,13,.47,star('#9eb9d0'));
+  const held=i===1?a(-75,27,1.2,'<g transform="rotate(-44)">'+toothbrush()+'</g>'):
+   i===2?a(-57,13,.8,r(-45,-16,52,38,12,'#a3bed3')+p('M-40-15-70-22-70 16-41 22Z','#90aeca')+e(-69,-2,8,12,'#b8d5e1')):'';
+  return body+held;
+ }
+ function reading(i,ok){
+  const bubble=rep(8,j=>'<circle cx="'+(55+j*132)+'" cy="'+(132+j%3*61)+'" r="'+(29+j%3*14)+'" fill="none" stroke="#bbdadd" stroke-width="8" opacity=".66"/>');
+  const cute=[0,1,2].slice(0,i+Number(ok)).map((v)=>a(806+v%2*77,334+v*36,.48,'<g class="tooth-survivor">'+mascot(true)+'</g>')).join('');
+  const monster=a(262,325,1.34,'<g class="'+(ok?'tooth-foe-away':'')+'">'+bug([3,0,2][i])+
+    (i===2&&ok?e(0,-6,66,57,'#b8d8e38c')+e(-26,-28,16,9,'#eff4e4'):'')+
+    (i<2&&ok?a(31,-30,.75,star('#f8e0a1')):'')+'</g>');
+  return svg('hero',r(0,0,1000,500,0,'#e5d8ee')+bubble+
+   p('M0 311q154-102 321-17 155-101 316-14 206-92 363 28v192H0Z','#b4d5d3')+
+   a(93,360,.95,r(-34,-26,68,59,16,'#abb0d2')+e(0,-23,38,14,'#ded7e3')+r(-14,-88,26,64,9,'#9fc1c4'))+
+   a(930,365,.96,r(-30,-55,60,93,16,'#e9b396')+e(0,-58,31,13,'#e5c2a7'))+
+   monster+a(ok&&i===1?511:602,326,1.46,hero(i,ok))+cute+
+   rep(3,j=>'<text x="'+(831+j*36)+'" y="111" fill="#e4a0bd" font-size="24">♥</text>'));
+ }
+ function passenger(i){
+  const col=['#dba0bc','#a6c4d9','#dda88d','#a5be98'][i];
+  const shape=i===0?p('M-31 21q-12-23 1-49 12-31 50-43-12 20-2 37 20 23 15 52Z',col):
+   i===1?r(-19,-61,38,87,19,col)+e(0,-70,8,8,'#91b3d1'):
+   i===2?e(0,0,34,30,col)+l('M-26 13-39 28m59-15 17 16','#cb9c8b',7):
+   e(0,0,36,32,col)+p('M-28-15-35-42-19-27m38 0 15-15-4 27Z','#eddfc6');
+  return shape+e(0,-6,i===2?13:20,17,'#eee6dc')+(i===2?e(0,-8,4,6,'#8a7c8b'):e(-6,-7,3,5,'#7b788e')+e(9,-7,3,5,'#7b788e'))+
+   l('M-4 4q6 6 12 0','#9b8291',2);
+ }
+ function quiz(round,ok,leaving){
+  const dock=r(0,0,1000,500,0,'#edccc2')+p('M0 269h1000v231H0Z','#aacdd3')+p('M0 410h1000v90H0Z','#dcb2a6')+
+   a(258,148,.71,cloud('#edc7cc'))+a(723,119,.84,cloud('#efd2ce'))+
+   rep(8,j=>r(25+j*33,213-j%3*5,24,45,5,'#dca99f')+p('M'+(22+j*33)+' '+(214-j%3*5)+'l16-24 16 24Z','#d29899'))+
+   a(895,309,.78,p('M-68 37q-41-38-64-30 28-38 51 2l21-7q60-48 107 0 25 20 27 30Z','#9bb8d4')+e(42,6,4,5,'#747e9c'))+
+   rep(8,j=>r(21+j*146,393,12,56,6,'#ac92af'))+l('M25 408q66 36 144 0 66 38 148 0 65 38 147 0 65 38 147 0 66 38 148 0 65 38 147 0','#877e98',3);
+  let hull=p('M225 337q-48-31-74-105 42 36 83 49l475 6 134-52q-21 101-150 137H351Z','#bd897e')+
+   p('M253 322q203 37 528-34-25 54-101 75H349Z','#d2a288')+
+   l('M223 308q163 71 525 4','#e3b599',6)+r(462,292,63,63,23,'#a47685')+
+   rep(3,j=>l('M'+(323+j*151)+' 291V'+(113+j%2*18),'#ac8491',8)+l('M'+(324+j*151)+' 130l-58 161m58-162 51 155','#caa4a8',3));
+  if(leaving)hull+=rep(3,j=>p('M'+(326+j*151)+' 139q57 32 70 99-31 10-71 1Z','#f7eddc'));
+  const boarded=Math.min(4,round+Number(ok)),positions=[[685,267],[591,266],[450,262],[367,264]];
+  const aboard=positions.slice(0,boarded).map(([x,y],i)=>a(x,y-.2,.79,passenger(i),'data-tooth-boarded="'+i+'"')).join('');
+  const waiting=positions.slice(boarded).map((q,k)=>a(685+(boarded+k)*59,385,.56,passenger(boarded+k))).join('');
+  return svg('ship',dock+'<g class="'+(leaving?'tooth-ship-away':'')+'">'+hull+aboard+'</g>'+waiting);
+ }
+ function writing(){
+  const cactus=(x,s)=>a(x,430,s,l('M0 19V-100m-3 69q-44 14-45-45m48 62q40-3 43-51','#a0bd9b',17)+
+   l('M-4 15V-94m-46 22q1 42 43 39m12 15q29-4 36-48','#b9cb9f',3)+a(-4,-110,.76,star('#f1e4ca')));
+  return svg('write',r(0,0,1000,500,0,'#e9b99a')+p('M0 353q125-47 274 57 154-46 312 5 170-85 414-74v159H0Z','#e3ab91')+
+   cactus(117,1.21)+cactus(878,.91)+e(204,445,31,14,'#b5c29b')+e(793,457,37,15,'#bac49e'));
+ }
+ return {svg,intro,bigGlyph,tool,bug,clinic,mascot,toothbrush,paste,recognize,reading,quiz,writing};
 })();
