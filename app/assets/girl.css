@@ -28,3 +28,5 @@
 @keyframes girlTwirl{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes girlSing{from{transform:translateY(-2px) rotate(-5deg)}to{transform:translateY(3px) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.girl-gate-flash,.girl-twirl,.girl-sing,.girl-dress-pop,.girl-sip{animation:none}}
+
+#stage[data-lesson="36"] .read-finished{left:8%;top:75%;min-width:17%;font-size:calc(var(--u)*2.04)}
