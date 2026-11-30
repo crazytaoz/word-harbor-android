@@ -36,5 +36,63 @@ const HorseRun=(()=>{
    const phase=hearts===0?'retry':progress>=FINISH?'finish':'run';
    return {...s,phase,distance:phase==='finish'?FINISH:progress,hearts,jump:jt,wait:freeze,flash:glow,points,next,time:0,hit};
  }
- return Object.freeze({obstacle,SPEED,FINISH,JUMP,initial,act,tick,height});
+ function mount(root,o){
+   let state=initial(),last=0,frame=0,live=true,key='',oldMode='';
+   root.innerHTML=HorseArt.track()+'<div class="horse-controls"><div class="horse-lives" aria-label="爱心"></div>'+
+     '<button class="horse-jump" data-horse-jump aria-label="开始跑马">开始</button><p class="horse-hint" role="status"></p></div>';
+   const get=n=>root.querySelector('[data-horse-'+n+']'),ob=get('obstacles'),ground=get('terrain'),
+     shadow=get('shadow'),runner=get('runner'),effect=get('effect'),button=get('jump'),
+     lives=root.querySelector('.horse-lives'),hint=root.querySelector('.horse-hint');
+   const set=[...obstacle,{d:FINISH,kind:'finish'}];
+   ob.innerHTML=set.map((v,i)=>HorseArt.a(0,398,1,HorseArt.stageObject(v.kind),'data-horse-ob="'+i+'"')).join('');
+   shadow.innerHTML=HorseArt.e(0,0,75,14,'#a1807859');
+   const nodes=Array.from(ob.querySelectorAll('[data-horse-ob]'));
+   function paint(){
+     const {phase,distance,hearts,jump,wait,flash,next,hit,points,time}=state,current=obstacle[next],remaining=current?current.d-distance:FINISH-distance;
+     const alt=height(jump),mode=phase==='run'&&!wait?(jump?'jump':'run'):'rest',
+       k=phase+':'+hearts+':'+(wait>0)+':'+(flash>0)+':'+(remaining<150)+':'+(current&&current.kind);
+     if(mode!==oldMode){oldMode=mode;runner.innerHTML=HorseArt.whiteHorse(mode);}
+     if(k!==key){
+       key=k;root.dataset.horsePhase=phase;root.dataset.horseHearts=hearts;root.dataset.horseHits=hit;
+       lives.textContent='♥'.repeat(hearts)+'♡'.repeat(5-hearts);
+       lives.setAttribute('aria-label','还剩 '+hearts+' 颗爱心');
+       button.hidden=phase==='finish'||phase==='done';
+       button.textContent=phase==='idle'?'开始':phase==='retry'?'再试一次':'跳';
+       button.setAttribute('aria-label',phase==='idle'?'开始跑马':phase==='retry'?'重新跑马':'让小马跳');
+       hint.textContent=phase==='idle'?'准备好了吗？开始后，看到障碍就让小马跳。':phase==='retry'?'我们再跑一次，慢慢看准再跳。':
+         phase==='finish'?'小马到终点啦！':wait?'没关系，下一道再试试看。':remaining<150?'准备跳！':'留意从左边来的障碍。';
+       effect.innerHTML=phase==='finish'?(TwoArt.confetti()+HorseArt.a(569,253,1.1,HorseArt.glyph())):flash>0?HorseArt.a(738,270,1.12,HorseArt.glyph()):'';
+     }
+     const x=phase==='finish'?730-Math.min(1,time/950)*210:735;
+     const bounce=mode==='run'?Math.sin(distance*.22)*2:0;
+     runner.setAttribute('transform','translate('+x+' '+(379-alt+bounce)+') scale(1.14)');
+     shadow.setAttribute('transform','translate('+x+' 409) scale('+(1-alt/230)+')');
+     ground.setAttribute('transform','translate('+((distance*.61)%1062)+' 0)');
+     nodes.forEach((el,i)=>{
+       const ox=735+distance-set[i].d;
+       el.setAttribute('transform','translate('+ox+' 398)');
+       el.setAttribute('visibility',ox>-91&&ox<1100&&!(set[i].kind==='letter'&&points>0)?'visible':'hidden');
+     });
+     root.dataset.horseDistance=distance.toFixed(1);root.dataset.horseNext=next;root.dataset.horseGap=remaining.toFixed(1);
+   }
+   function jump(){
+     if(o.hidden())return;
+     const next=act(state);if(next===state)return;
+     state=next;paint();if(state.jump)o.jump();
+   }
+   function run(now){
+     if(!live)return;
+     if(last&&!o.hidden()&&(state.phase==='run'||state.phase==='finish')){
+       const previous=state.hit;
+       state=tick(state,now-last);paint();
+       if(previous!==state.hit)o.bump();
+       if(state.phase==='done'){o.next();return;}
+     }
+     last=now;frame=requestAnimationFrame(run);
+   }
+   button.addEventListener('click',jump);
+   paint();frame=requestAnimationFrame(run);
+   return ()=>{live=false;button.removeEventListener('click',jump);cancelAnimationFrame(frame);};
+ }
+ return Object.freeze({obstacle,SPEED,FINISH,JUMP,initial,act,tick,height,mount});
 })();

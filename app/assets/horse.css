@@ -1,0 +1,37 @@
+.horse-picture,.horse-controls{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.horse-controls{z-index:2}
+.horse-jump{position:absolute;left:83%;top:67%;width:12%;height:20%;border-radius:45%;pointer-events:auto;color:#775877;background:#fce0a3;box-shadow:0 .2em #c99880,inset 0 0 0 .12em #fff3c2;font-size:calc(var(--u)*3.15)}
+.horse-jump[hidden]{display:none}
+.horse-lives,.horse-hint{position:absolute;border-radius:1em;padding:.42em .72em;text-align:center;font-weight:850;background:#fff2dce8}
+.horse-lives{top:16%;right:7%;color:#dc8396;letter-spacing:.14em;font-size:calc(var(--u)*2.3)}
+.horse-hint{left:19%;right:20%;bottom:3%;color:#655466;font-size:calc(var(--u)*1.9)}
+.horse-running-0,.horse-running-1{transform-origin:0 0;animation:horse-trot .28s ease-in-out infinite alternate}
+.horse-running-1{animation-direction:alternate-reverse}
+.horse-running{animation:horse-body .24s ease-in-out infinite alternate}
+.horse-jump-body{transform:rotate(-5deg)}
+.horse-know-target{position:absolute;z-index:3;left:62%;top:40%;width:27%;height:36%;color:#fff0a1;text-shadow:0 .08em #7ca0aa;font-size:calc(var(--u)*5.2);border-radius:30%}
+.horse-know-target span{position:absolute;right:1%;bottom:0;pointer-events:none}
+.horse-know-target:disabled{opacity:.4}
+.horse-cart-roll{animation:horse-roll 1.78s ease-in-out both}
+.horse-wheel{animation:horse-spin .85s linear infinite}
+.horse-cross{animation:horse-cross .78s ease-out both}
+.horse-double-cross{animation:horse-two-jumps 1.42s ease-in-out both}
+.horse-tractor-arrive>*{animation:horse-tractor .62s ease-out both}
+.horse-tractor-end>*{animation:horse-drive 1.28s ease-out both}
+.horse-fruit-drop{animation:horse-fruit .7s ease-in both}
+#stage[data-lesson="31"] .horse-cards button{color:#4d7587;background:#f8fff6;box-shadow:0 .14em #a7cad4}
+#stage[data-lesson="31"] .hearts,#stage[data-lesson="31"] .writecard{z-index:2}
+#stage[data-lesson="31"] .quizhead,#stage[data-lesson="31"] .help{z-index:3}
+#stage[data-lesson="31"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="31"] .trace .ink{stroke:#eec55f}
+#stage[data-lesson="31"] .read-finished{left:7%;top:74%;min-width:18%;font-size:calc(var(--u)*2.13)}
+@keyframes horse-trot{from{transform:rotate(-19deg)}to{transform:rotate(18deg)}}
+@keyframes horse-body{to{transform:translateY(-2.4px)}}
+@keyframes horse-spin{to{transform:rotate(360deg)}}
+@keyframes horse-roll{to{transform:translateX(-92px)}}
+@keyframes horse-cross{from{transform:translateX(var(--horse-dx))}50%{transform:translate(calc(var(--horse-dx)*.46),-48px)}}
+@keyframes horse-two-jumps{0%{transform:translateX(var(--horse-dx))}25%{transform:translate(calc(var(--horse-dx)*.74),-57px)}50%{transform:translateX(var(--horse-second))}75%{transform:translate(64px,-49px)}}
+@keyframes horse-tractor{from{transform:translateX(-64px)}}
+@keyframes horse-drive{to{transform:translateX(223px)}}
+@keyframes horse-fruit{to{transform:translate(-2px,155px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.horse-picture *{animation:none!important}}
