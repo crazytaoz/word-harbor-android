@@ -61,7 +61,7 @@ const FiveWheel=(()=>{
     s.phase==='win'?'「五」字石路全都点亮啦！':'';
    const [x,y]=route[Math.max(0,s.at)];
    crab.setAttribute('transform','translate('+x+' '+(y-21)+')');
-   crab.innerHTML=FiveArt.crab(s.gift,s.phase==='bomb',s.phase==='hop'||s.phase==='win');
+   crab.innerHTML=FiveArt.crab(s.gift&&s.at<=shellIndex+3,s.phase==='bomb',s.phase==='hop'||s.phase==='win');
    stones.forEach((p,i)=>p.classList.toggle('five-lit',Boolean(s.lit&(1<<i))));
    fx.innerHTML=s.phase==='gift'?FiveArt.gift(x,y-72):s.phase==='bomb'?FiveArt.smoke(x,y-60):s.phase==='win'?TwoArt.confetti():'';
   }

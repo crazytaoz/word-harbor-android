@@ -49,7 +49,7 @@ const FiveArt=(()=>{
  }
  function know(n){
   const trees=rep(8,i=>a(229+i*78,153+(i%3)*92,.7,l('M0 1v34','#a68a6a',6)+e(0,0,22,19,i%2?'#9fbd84':'#b5c28a')));
-  const road=shapes.map((d,i)=>l(d,'#ab825d',43)+l(d,n>=3?colors[i===2?3:i]: '#dcb48a',37)).join('')+
+  const road=shapes.map((d,i)=>l(d,'#ab825d',43)+l(d,n>=3?colors[[0,1,3,4][i]]: '#dcb48a',37)).join('')+
    (n>=3?l('M384 215H666',colors[2],36):'');
   const dpos=[[458,107],[516,107],[569,212],[571,401],[639,401]];
   const ducks=n>=2?dpos.map(([x,y],i)=>a(x,y,.84,'<g class="'+(n>=4?'five-duck-walk five-duck-'+i:'')+'">'+duck(i)+'</g>')).join(''):'';
