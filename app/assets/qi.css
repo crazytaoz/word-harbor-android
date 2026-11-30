@@ -10,7 +10,7 @@ button.qi-push:not([disabled]):active{transform:none}
 #stage[data-lesson="22"] .recognize-cards button{color:#286f81}
 #stage[data-lesson="22"] .hearts,#stage[data-lesson="22"] .writecard{z-index:2}
 #stage[data-lesson="22"] .help,#stage[data-lesson="22"] .quizhead{z-index:3}
-#stage[data-lesson="22"] .read-finished{left:9%;top:72%;min-width:19%;font-size:calc(var(--u)*2.15)}
+#stage[data-lesson="22"] .read-finished{left:8%;top:54%;min-width:19%;font-size:calc(var(--u)*2.15)}
 #stage[data-lesson="22"] .trace .ink{stroke:#73b8d4}
 #stage[data-lesson="22"] .ear-reward{z-index:4}
 .qi-know-target{position:absolute;left:46%;top:56%;width:16%;height:31%;z-index:3;border-radius:45%}

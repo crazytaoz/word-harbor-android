@@ -73,7 +73,7 @@ const fs=require('node:fs');
    await tap('气');assert.match(await p.locator('#feedback').textContent(),/机器人/);
    if(i>=2)assert.equal(await p.locator('.cue').textContent(),i===2?'生气':'打气');
    prize.push(await p.locator('.ear-reward').innerHTML());
-   if(i===3)await shot('05-robot');
+   if(i===3){await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.ear-reward')).opacity)>.6);await shot('05-robot');}
   }
   assert.equal(prize[1],prize[3]);assert.notEqual(prize[0],prize[1]);assert.notEqual(prize[1],prize[2]);
   const board=p.locator('#trace');await board.waitFor();
