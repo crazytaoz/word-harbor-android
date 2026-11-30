@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower','flower-guide','qi','qi-guide','one','sky','bug','bug-win','two'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower','flower-guide','qi','qi-guide','one','sky','bug','bug-win','two','three'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -234,3 +234,12 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('eryue','erhu','dier'),[default]*3,tokens=220)
         torch.manual_seed(39127)
         render_group(tmp,('two-sentence','two-guide','two-win'),[default]*3,tokens=310)
+
+    if args.lesson=='three':
+        torch.manual_seed(31024)
+        render_group(tmp,('three-san',),[default+'“三”是第一声，读清楚，中间自然停顿。'],
+                     tokens=210,temperature=.52,min_seconds=2.5)
+        torch.manual_seed(24051)
+        render_group(tmp,('sanci','sangen','sanjiao','sange','sanji'),[default]*5,tokens=220)
+        torch.manual_seed(39127)
+        render_group(tmp,('three-sentence','three-guide','three-win'),[default]*3,tokens=270)
