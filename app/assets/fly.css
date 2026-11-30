@@ -1,0 +1,9 @@
+.fly-learn,.fly-art{position:absolute;inset:0;width:100%;height:100%}
+.fly-art{pointer-events:none}
+.fly-flap{position:absolute;inset:0;width:100%;height:100%;background:transparent!important;box-shadow:none!important;border:0;touch-action:manipulation;cursor:pointer}
+.fly-flap:focus-visible{outline:2px solid #fff4bb;outline-offset:-4px}
+.fly-tip{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);margin:0;padding:.48em .92em;color:#3d5267;background:#fff2ccec;border-radius:20px;white-space:nowrap;pointer-events:none}
+.fly-wing{transform-origin:12px 9px;animation:fly-wing .37s ease-in-out infinite alternate}
+.fly-bird:not(.fly-in-motion) .fly-wing{animation:none}
+@keyframes fly-wing{0%{transform:rotate(27deg) scaleY(.66)}100%{transform:rotate(-25deg) scaleY(1.05)}}
+@media (prefers-reduced-motion:reduce){.fly-wing{animation:none}}

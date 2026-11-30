@@ -65,3 +65,76 @@ const FlyFlight=(()=>{
  }
  return Object.freeze({course,initial,flap,position,tick});
 })();
+
+const FlyLearnView=(()=>{
+ 'use strict';
+ function mount(root,o){
+  const ns='http://www.w3.org/2000/svg';
+  root.classList.add('fly-learn');
+  root.innerHTML=o.art.learn()+
+   '<button type="button" class="fly-flap" data-fly-flap aria-label="扇动翅膀"></button>'+
+   '<p class="fly-tip" data-fly-tip role="status">轻点屏幕扇翅膀，接住「飞」气泡，避开炸弹。</p>';
+  const flight=root.querySelector('[data-fly-eagle]'), cliff=root.querySelector('[data-fly-cliff]'),
+   clouds=root.querySelector('[data-fly-clouds]'), low=root.querySelector('[data-fly-low]'),
+   holder=root.querySelector('[data-fly-entities]'), reunion=root.querySelector('[data-fly-reunion]'),
+   ledge=root.querySelector('[data-fly-ledge]'), flapButton=root.querySelector('[data-fly-flap]'),
+   tip=root.querySelector('[data-fly-tip]');
+  let state=FlyFlight.initial(),raf=0,previous=null,alive=true;
+  const nodes=FlyFlight.course.map(v=>{
+   const g=document.createElementNS(ns,'g');
+   g.innerHTML=o.art.token(v.kind==='bomb');
+   holder.appendChild(g);
+   return g;
+  });
+  const visibility=(n,yes)=>n.setAttribute('visibility',yes?'visible':'hidden');
+  const move=(n,x,y)=>n.setAttribute('transform','translate('+[x,y].join(' ')+')');
+  function draw(){
+   const flying=state.phase==='flight',meet=state.phase==='reunion';
+   root.dataset.flyPhase=state.phase;
+   root.dataset.flyCaught=state.caught;
+   root.dataset.flyHits=state.hits;
+   root.dataset.flyHeight=Math.round(state.y);
+   const shift=Math.min(355,state.at/42);
+   move(low,0,shift);
+   move(clouds,0,(shift*.24));
+   move(cliff,0,meet?510:0);
+   visibility(ledge,meet);
+   visibility(reunion,meet&&state.reward>500);
+   if(meet){
+    const t=Math.max(0,state.reward-950)/2250;
+    move(reunion,-t*790,-t*65);
+   }
+   move(flight,meet?470-state.reward*.17:470,meet?state.y*5+(199-state.y*5)*Math.min(1,state.reward/600):state.y*5);
+   flight.setAttribute('opacity',state.safe>0&&Math.floor(state.safe/95)%2===0?'.48':'1');
+   nodes.forEach((g,i)=>{
+    const v=FlyFlight.course[i],xy=FlyFlight.position(v,state.at);
+    const show=flying&&v.at<=state.at&&xy.x>=-9&&xy.x<=109&&!state.off.includes(v.id);
+    visibility(g,show);
+    if(show)move(g,xy.x*10,xy.y*5);
+   });
+   flapButton.disabled=meet;
+   tip.hidden=state.phase!=='ready'&&(!meet||state.reward>850);
+   if(meet)tip.textContent='小鹰找到大鹰啦！';
+  }
+  function onTap(){
+   if(o.hidden())return;
+   state=FlyFlight.flap(state);draw();
+  }
+  function animate(t){
+   if(!alive)return;
+   const dt=previous===null?0:t-previous;previous=t;
+   if(!o.hidden()){
+    const n=FlyFlight.tick(state,dt);
+    if(n.phase==='done'){dispose();o.next();return;}
+    if(n.caught>state.caught)o.pickup();
+    if(n.hits>state.hits)o.bump();
+    if(n.phase==='reunion'&&state.phase!=='reunion')o.finish();
+    if(n!==state){state=n;draw();}
+   }
+   raf=requestAnimationFrame(animate);
+  }
+  function dispose(){alive=false;cancelAnimationFrame(raf);flapButton.removeEventListener('click',onTap);}
+  flapButton.addEventListener('click',onTap);draw();raf=requestAnimationFrame(animate);return dispose;
+ }
+ return Object.freeze({mount});
+})();
