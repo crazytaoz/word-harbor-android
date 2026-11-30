@@ -9,7 +9,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   p.on('pageerror',e=>err.push(e.message));
   p.on('console',m=>{if(m.type()==='error')err.push(m.text());});
   await p.addInitScript(m=>{
-   for(const id of [1,...Array.from({length:36},(_,i)=>14+i)])localStorage.setItem('wordharbor.lesson.'+id,'{"high":4,"done":true,"started":true}');
+   for(const id of [1])localStorage.setItem('wordharbor.lesson.'+id,'{"high":4,"done":true,"started":true}');
    if(m)localStorage.setItem('wordharbor.muted','true');
    window.cloudAudio=[];window.cloudStars=[];
    new MutationObserver(changes=>changes.forEach(change=>Array.from(change.addedNodes).forEach(node=>{
@@ -29,7 +29,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   const expectAudio=(scene,clip)=>muted?Promise.resolve():p.waitForFunction(x=>cloudAudio.includes(x),'ended:'+scene+':'+clip+'.mp3');
   const tap=n=>p.getByRole('button',{name:n,exact:true}).tap();
   const cdp=await context.newCDPSession(p),finger=(kind,q)=>cdp.send('Input.dispatchTouchEvent',{type:kind,touchPoints:q?[q]:[]});
-  await tap('继续学「云」');await expectAudio('intro','cloud-yun');
+  await tap('打开云字关卡');await expectAudio('intro','cloud-yun');
   const play=p.locator('#cloud-magic');await play.waitFor();await expectAudio('learn','cloud-guide');await shot('01-magic-hat');
   await p.locator('[data-cloud-pick="drift"]').tap();
   assert.equal(await play.getAttribute('data-cloud-count'),'0');
