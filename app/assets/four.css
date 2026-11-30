@@ -1,0 +1,38 @@
+.four-picture,.four-controls{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.four-controls{z-index:2}
+.four-pick,.four-deposit{position:absolute;pointer-events:auto}
+.four-pick{width:10%;height:17%;transform:translate(-50%,-50%);border-radius:40%}
+.four-pick:not([disabled]):active{transform:translate(-50%,-50%)}
+.four-guided{box-shadow:inset 0 0 0 .14em #fff0aaab;animation:four-glow .82s ease-in-out infinite alternate}
+.four-deposit{left:62%;top:73%;width:13%;height:13%;color:#675575;background:#fff1bd;border-radius:25%;font-size:calc(var(--u)*1.45)}
+.four-deposit:disabled,.four-pick:disabled{pointer-events:none}
+.four-count,.four-hint{position:absolute;background:#fff5deed;color:#645469;border-radius:1em;text-align:center;padding:.45em .75em;font-size:calc(var(--u)*1.9);font-weight:850}
+.four-count{top:16%;right:7%;min-width:7%}.four-hint{bottom:3%;left:20%;right:20%}
+.four-know-target{position:absolute;left:54%;top:32%;width:33%;height:31%;z-index:2;color:#fff1a9;text-shadow:0 .08em #7ba2af;font-size:calc(var(--u)*5.2);border-radius:22%}
+.four-know-target span{position:absolute;right:1%;bottom:1%;pointer-events:none}
+.four-know-target:disabled{opacity:.38}
+#stage[data-lesson="30"] .four-cards button{color:#497483;background:#fff8ed;box-shadow:0 .14em #a9c7d6}
+#stage[data-lesson="30"] .hearts{display:none}
+#stage[data-lesson="30"] .writecard{z-index:2}
+#stage[data-lesson="30"] .trace .ink{stroke:#a183cb}
+#stage[data-lesson="30"] .help,#stage[data-lesson="30"] .quizhead{z-index:3}
+#stage[data-lesson="30"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="30"] .answers{top:20%;bottom:auto;left:23%;right:12%;gap:3%;z-index:3}
+#stage[data-lesson="30"] .answer{position:relative;width:22%;min-width:0;margin-top:1.1em;border-radius:18%;background:#aad1e6;border:.13em solid #c7e4eb;color:#4d7187;box-shadow:inset 0 -.1em #91bddc,0 .13em #7388a36b}
+#stage[data-lesson="30"] .answer:before{content:'✧';position:absolute;left:9%;right:9%;top:-43%;height:.65em;color:#ffe9a2;background:#f2faf0;border-radius:100%;font-size:.8em;line-height:.68em;pointer-events:none}
+#stage[data-lesson="30"] .answer.right{background:#fce3a4;color:#6a5874}
+#stage[data-lesson="30"] .quizhead{top:54%;left:7%}
+#stage[data-lesson="30"] .read-finished{left:7%;top:74%;min-width:19%;font-size:calc(var(--u)*2.2)}
+.four-know-train{animation:four-loop 3.5s linear infinite}
+.four-know-car{animation:four-car-show .45s ease-out both;animation-delay:var(--delay)}
+.four-out{animation:four-exit .8s ease-in-out both}
+.four-carry{animation:four-exit 1.2s ease-in-out both}
+.four-wrench-turn{animation:four-wrench .55s ease-in-out 2 alternate}
+.four-gift-arrival{animation:four-celebrate .51s ease-in-out 2 alternate}
+@keyframes four-loop{0%{transform:translateX(0)}22%{transform:translateX(315px)}47%{transform:translate(330px,254px) rotate(90deg)}73%{transform:translate(-181px,255px) rotate(180deg)}93%{transform:translate(-180px,12px) rotate(270deg)}100%{transform:translateX(0) rotate(360deg)}}
+@keyframes four-car-show{from{opacity:0}}
+@keyframes four-glow{to{box-shadow:inset 0 0 .7em .08em #fff4c0}}
+@keyframes four-exit{to{transform:translateX(-460px);opacity:0}}
+@keyframes four-wrench{to{transform:translate(-240px,-36px) rotate(18deg)}}
+@keyframes four-celebrate{to{transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.four-picture *,.four-guided{animation:none!important}}
