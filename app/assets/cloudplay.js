@@ -21,3 +21,37 @@ const CloudLesson=(()=>{
   win:'cloud-win',words,readWords,sentence:'云朵飘在空中。',knowSounds:Object.freeze(words.map(w=>w.sound).concat('cloud-sentence')),quiz,strokes,strokeNames});
  return Object.freeze({data});
 })();
+
+const CloudMagic=(()=>{
+ 'use strict';
+ // The source shows one, two, then several correct shapes; the last initial
+ // count is obscured. Use three locally and keep the ordinary clouds harmless.
+ const item=(id,x,y,shape)=>Object.freeze({id,x,y,shape});
+ const rounds=Object.freeze([
+  [item('first',32,44,true),item('drift',73,49,false)],
+  [item('left',38,35,true),item('mist',59,46,false),item('right',79,30,true)],
+  [item('tiny',39,57,true),item('upper',63,32,true),item('wide',82,51,true),item('cotton',49,24,false)]
+ ].map(Object.freeze));
+ const rewards=Object.freeze(['seahorse','dinosaur','unicorn','cloud-car']);
+ const initial=()=>({round:0,phase:'pick',collected:[],elapsed:0,misses:0});
+ function choose(s,id){
+  if(s.phase!=='pick'||s.collected.includes(id))return s;
+  const obj=rounds[s.round].find(v=>v.id===id);
+  if(!obj)return s;
+  if(!obj.shape)return {...s,misses:s.misses+1};
+  const collected=s.collected.concat(id);
+  const gathered=rounds[s.round].every(v=>!v.shape||collected.includes(v.id));
+  return {...s,collected,phase:gathered?'magic':'pick',elapsed:0};
+ }
+ function tick(s,dt){
+  if((s.phase!=='magic'&&s.phase!=='reward')||!Number.isFinite(dt)||dt<=0)return s;
+  const elapsed=s.elapsed+Math.min(dt,60);
+  if(s.phase==='magic'&&elapsed>=2400)
+   return s.round+1===rounds.length?{...s,phase:'reward',elapsed:0}:
+    {...s,round:s.round+1,phase:'pick',elapsed:0,collected:[]};
+  if(s.phase==='reward'&&elapsed>=1050)return {...s,phase:'done',elapsed:0};
+  return {...s,elapsed};
+ }
+ const insideHat=(x,y)=>x>=8&&x<=31&&y>=44&&y<=88;
+ return Object.freeze({rounds,rewards,initial,choose,tick,insideHat});
+})();
