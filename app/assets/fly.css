@@ -18,7 +18,7 @@
 .fly-plane{animation:fly-in-plane 2.8s ease-in-out both}
 @keyframes fly-in-plane{from{transform:translateX(580px)}to{transform:translateX(-1040px)}}
 .fly-monster-hop{animation:fly-mon-hop .65s ease-out alternate 2}
-@keyframes fly-mon-hop{to{translate:0 -36px}}
+@keyframes fly-mon-hop{to{transform:translateY(-36px)}}
 .fly-quiz{position:absolute;inset:0;z-index:4;pointer-events:none}
 .fly-quiz button{pointer-events:auto}
 .fly-quiz .fly-cue{position:absolute;top:48%;left:5%;min-width:9%;font-size:clamp(15px,3.8vw,42px);background:#d9f7fe;color:#387ba7;margin:0;}
