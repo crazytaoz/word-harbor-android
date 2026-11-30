@@ -1,0 +1,18 @@
+.six-picture,#six-ride{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
+.six-picture{pointer-events:none}
+.six-track-tap{position:absolute;top:29%;left:0;right:0;bottom:1%;width:100%;z-index:1;touch-action:manipulation}
+.six-track-tap:focus-visible{outline-offset:-10px}
+.six-ride-hint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);padding:.34em 1em;white-space:nowrap;border-radius:999px;color:#805d69;background:#fff0d7;font-weight:760;pointer-events:none}
+.six-happy{transform-box:fill-box;transform-origin:center bottom;animation:sixHop .78s ease-in-out infinite alternate}
+@keyframes sixHop{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+#stage[data-lesson="40"] .tab.here{background:#d39d69}
+#stage[data-lesson="40"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#stage[data-lesson="40"] .dockcrew.dock-away{transform:none;animation:none}
+#stage[data-lesson="40"] .quizhead{top:68%;right:auto;left:8%;z-index:2}
+#stage[data-lesson="40"] .answers{z-index:2;left:27%;right:8%;bottom:8%}
+#stage[data-lesson="40"] .answer{min-width:18%;background:#e6f3ed;color:#6584a4}
+#stage[data-lesson="40"] .answer.right{background:#f6d78b}
+#stage[data-lesson="40"] .feedback{left:26%;right:7%;bottom:1%;width:auto}
+#stage[data-lesson="40"] .trace .ink{stroke:#e9a05c}
+#stage[data-lesson="40"] .trace .hintDot{fill:#f4b96e}
+@media(prefers-reduced-motion:reduce){.six-happy{animation:none}}

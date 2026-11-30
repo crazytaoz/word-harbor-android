@@ -290,7 +290,16 @@
     strokes:[[[91,77],[91,124],[92,178],[93,231]],
       [[91,77],[147,76],[207,74],[261,73],[259,125],[257,178],[256,231]],
       [[93,231],[145,230],[205,229],[256,231]]],strokeNames:['竖','横折','横']};
-  const lessons={1:mouthLesson,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson};
+  const sixCore={word:'六',pinyin:'liù',sound:'six-liu'};
+  const sixWords=[sixCore,{word:'六一',pinyin:'liù yī',sound:'liuyi'},{word:'六个',pinyin:'liù ge',sound:'liuge'}];
+  const sixLesson={han:'六',id:40,sound:'six-liu',guide:'six-guide',win:'six-win',activity:'帮草莓坐滑板穿过水果城',
+    words:sixWords,readWords:[sixCore,sixWords[2],{word:'六块',pinyin:'liù kuài',sound:'liukuai'}],
+    sentence:'这里有六个礼物。',knowSounds:['six-liu','liuyi','liuge','six-sentence'],
+    quiz:[{prompt:'♫',sound:'six-liu',choices:['马','六','女','力']},{prompt:'♫',sound:'six-liu',choices:['车','六','五','牛']},
+      {prompt:'？个',sound:'liuge',choices:['五','足','六','马']},{prompt:'？一',sound:'liuyi',choices:['六','马','女','足']}],
+    strokes:[[[174,51],[190,64],[204,79]],[[69,134],[120,131],[175,128],[232,127],[287,125]],
+      [[142,174],[127,204],[104,232],[77,253]],[[220,179],[241,201],[266,228],[284,251]]],strokeNames:['点','横','撇','点']};
+  const lessons={1:mouthLesson,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson};
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>a-b);
   const following=id=>lessons[lessonIds.find(x=>x>id)];
   const nextMapLesson=()=>{
@@ -326,6 +335,9 @@
   const isTooth=()=>lesson===toothLesson;
   const isSeven=()=>lesson===sevenLesson;
   const isMouth=()=>lesson===mouthLesson;
+  const isSix=()=>lesson===sixLesson;
+  const usesEarlyTrain=()=>isMouth()||isSix();
+  let sixCleanup=null,sixKnowPhase=0,sixKnowBusy=false;
   let mouthCleanup=null,mouthKnowPhase=0,mouthKnowBusy=false;
   const usesRobot=()=>isEar()||isQi()||isOne()||isBug()||isThree();
   const isSky=()=>lesson===skyLesson;
@@ -351,7 +363,7 @@
   }
   function entryScene(target,progress){
     if(!progress.done&&progress.started)return stages[progress.high];
-    return (target===earLesson||target===bigLesson||target===oneLesson||target===skyLesson||target===bugLesson||target===twoLesson||target===threeLesson||target===oxLesson||target===fourLesson||target===horseLesson||target===footLesson||target===knifeLesson||target===fiveLesson||target===powerLesson||target===girlLesson||target===carLesson||target===toothLesson||target===sevenLesson||target===mouthLesson)?'intro':'learn';
+    return (target===earLesson||target===bigLesson||target===oneLesson||target===skyLesson||target===bugLesson||target===twoLesson||target===threeLesson||target===oxLesson||target===fourLesson||target===horseLesson||target===footLesson||target===knifeLesson||target===fiveLesson||target===powerLesson||target===girlLesson||target===carLesson||target===toothLesson||target===sevenLesson||target===mouthLesson||target===sixLesson)?'intro':'learn';
   }
   function openLesson(target){
     const startScene=entryScene(target,readProgress(target.id));
@@ -438,7 +450,7 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();if(handPlayer){handPlayer.destroy();handPlayer=null;}if(birdCleanup){birdCleanup();birdCleanup=null;}if(sunCleanup){sunCleanup();sunCleanup=null;}if(bigCleanup){bigCleanup();bigCleanup=null;}if(flowerCleanup){flowerCleanup();flowerCleanup=null;}if(qiCleanup){qiCleanup();qiCleanup=null;}if(oneCleanup){oneCleanup();oneCleanup=null;}if(skyCleanup){skyCleanup();skyCleanup=null;}if(bugCleanup){bugCleanup();bugCleanup=null;}if(twoCleanup){twoCleanup();twoCleanup=null;}if(threeCleanup){threeCleanup();threeCleanup=null;}if(oxCleanup){oxCleanup();oxCleanup=null;}if(fourCleanup){fourCleanup();fourCleanup=null;}if(horseCleanup){horseCleanup();horseCleanup=null;}if(footCleanup){footCleanup();footCleanup=null;}if(knifeCleanup){knifeCleanup();knifeCleanup=null;}if(fiveCleanup){fiveCleanup();fiveCleanup=null;}if(powerCleanup){powerCleanup();powerCleanup=null;}if(girlCleanup){girlCleanup();girlCleanup=null;}if(carCleanup){carCleanup();carCleanup=null;}if(toothCleanup){toothCleanup();toothCleanup=null;}if(sevenCleanup){sevenCleanup();sevenCleanup=null;}if(mouthCleanup){mouthCleanup();mouthCleanup=null;}};
+  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();if(handPlayer){handPlayer.destroy();handPlayer=null;}if(birdCleanup){birdCleanup();birdCleanup=null;}if(sunCleanup){sunCleanup();sunCleanup=null;}if(bigCleanup){bigCleanup();bigCleanup=null;}if(flowerCleanup){flowerCleanup();flowerCleanup=null;}if(qiCleanup){qiCleanup();qiCleanup=null;}if(oneCleanup){oneCleanup();oneCleanup=null;}if(skyCleanup){skyCleanup();skyCleanup=null;}if(bugCleanup){bugCleanup();bugCleanup=null;}if(twoCleanup){twoCleanup();twoCleanup=null;}if(threeCleanup){threeCleanup();threeCleanup=null;}if(oxCleanup){oxCleanup();oxCleanup=null;}if(fourCleanup){fourCleanup();fourCleanup=null;}if(horseCleanup){horseCleanup();horseCleanup=null;}if(footCleanup){footCleanup();footCleanup=null;}if(knifeCleanup){knifeCleanup();knifeCleanup=null;}if(fiveCleanup){fiveCleanup();fiveCleanup=null;}if(powerCleanup){powerCleanup();powerCleanup=null;}if(girlCleanup){girlCleanup();girlCleanup=null;}if(carCleanup){carCleanup();carCleanup=null;}if(toothCleanup){toothCleanup();toothCleanup=null;}if(sevenCleanup){sevenCleanup();sevenCleanup=null;}if(mouthCleanup){mouthCleanup();mouthCleanup=null;}if(sixCleanup){sixCleanup();sixCleanup=null;}};
   function scheduleNote(osc,gain,start,end){
     function release(){
       osc.onended=null;
@@ -577,7 +589,7 @@
     const index=stages.indexOf(s);
     if(index>=0||s==='intro'){started=true;highest=Math.max(highest,index);persist();}
     if(s==='learn'){story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
-    if(s==='know'){mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
+    if(s==='know'){sixKnowPhase=0;sixKnowBusy=false;mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
     if(s==='read'){girlRepeatOffer=false;read=0;readBusy=false;readSuccess=false;readPrompt=true;bugBlue=false;girlRetry=false;}
     if(s==='quiz'){round=0;correct=false;departing=false;bugMisses.clear();}
     if(s==='write')stroke=0;
@@ -590,9 +602,9 @@
       skyKnowBusy=true;render();
       afterVoice('tian',1300,7400,()=>{skyKnowPhase=1;skyKnowBusy=false;render();});
     }
-    else if(s==='know'&&!isDown()&&!isSun()&&!isOne()&&!isBug()&&!isTwo()&&!isThree()&&!isOx()&&!isFour()&&!isHorse()&&!isFoot()&&!isKnife()&&!isFive()&&!isPower()&&!isGirl()&&!isCar()&&!isTooth()&&!isSeven()&&!isMouth())runKnow(0);
+    else if(s==='know'&&!isDown()&&!isSun()&&!isOne()&&!isBug()&&!isTwo()&&!isThree()&&!isOx()&&!isFour()&&!isHorse()&&!isFoot()&&!isKnife()&&!isFive()&&!isPower()&&!isGirl()&&!isCar()&&!isTooth()&&!isSeven()&&!usesEarlyTrain())runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
-    else if(s==='quiz'&&(usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||isMouth()))say(quiz[0].sound);
+    else if(s==='quiz'&&(usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()))say(quiz[0].sound);
   }
   function map(){
     const mapOffset=mapPages[mapPage];
@@ -748,6 +760,7 @@
     if(isGirl())return '<div id="girl-track"></div>';
     if(isCar())return '<div id="car-assembly"></div>';
     if(isTooth())return '<div id="tooth-clinic"></div>';
+    if(isSix())return '<div id="six-ride"></div>';
     if(isMouth())return '<div id="mouth-feed"></div>';
     if(isSeven())return '<div id="seven-puzzle"></div>';
     const target=wanted[story];
@@ -1021,6 +1034,7 @@
     if(isGirl())return girlKnow();
     if(isCar())return carKnow();
     if(isTooth())return toothKnow();
+    if(isSix())return sixKnow();
     if(isMouth())return mouthKnow();
     if(isSeven())return sevenKnow();
     if(isHand()&&shown===0)return HandArt.know(0)+'<button class="pill hand-show-word" data-word="0" aria-label="重听手的读音">手 · 听一听</button>';
@@ -1111,6 +1125,21 @@
       if(toothKnowPhase===4){sceneTo('read');return;}toothKnowBusy=false;render();
     });
   }
+  function sixKnow(){
+    const n=sixKnowPhase, texts=['六','六一','六个',lesson.sentence];
+    const cues=['点草莓滑板，认识「六」。','点红旗，看看六一派对。','点星球，数一数朋友。','再点一下，让礼物飞出来。'];
+    return SixArt.recognize(n)+`<section data-six-know-stage="${n}" class="mouth-word-cards" aria-label="识字卡">${texts.slice(0,n).map((word,i)=>
+      '<button data-six-say="'+lesson.knowSounds[i]+'" '+(sixKnowBusy?'disabled':'')+'>'+word+'</button>').join('')}</section>
+      ${n<4?'<button class="mouth-know-hit" data-six-know aria-label="'+cues[n]+'" '+(sixKnowBusy?'disabled':'')+'><span aria-hidden="true"></span></button>':''}
+      <p class="six-ride-hint" role="status">${sixKnowBusy?'先听一听。':cues[n]||''}</p>`;
+  }
+  function nextSixKnow(){
+    if(sixKnowBusy||inBackground()||sixKnowPhase>=4)return;
+    sixKnowPhase++;sixKnowBusy=true;render();
+    afterVoice(lesson.knowSounds[sixKnowPhase-1],sixKnowPhase===4?2390:1250,8000,()=>{
+      if(sixKnowPhase===4){sceneTo('read');return;}sixKnowBusy=false;render();
+    });
+  }
   function mouthKnow(){
     const n=mouthKnowPhase;
     const labels=['点小怪兽的大嘴，认识「口」。','点小鸟旁的小怪兽，听听口哨。','点小怪兽的嘴，看看它开口。','再点一下，听听完整的句子。'];
@@ -1154,7 +1183,7 @@
   function readPage(){
     const a=readWords[read];
     return `<div class="hearts ${isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()?'five-hearts':''}" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
-      ${isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${isSix()?SixArt.reading(read,readSuccess):isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?('<div class="read-spark read-finished" role="status">练习结束<small>不判断发音</small></div>'+(isGirl()&&girlRepeatOffer?'<button class="girl-repeat" data-girl-repeat>再练一次</button>':'')):`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
       <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
@@ -1199,22 +1228,22 @@
       later(()=>{
         if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
         else sceneTo('quiz',lesson.sound);
-      },isBig()||isFlower()||isQi()||isOne()||isSky()||isBug()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||isMouth()?2100:isSun()&&read===2?1780:1100);
+      },isBig()||isFlower()||isQi()||isOne()||isSky()||isBug()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()?2100:isSun()&&read===2?1780:1100);
     };
     readFrame=requestAnimationFrame(tick);
   }
   function quizPage(){
     const q=quiz[round];
     return `${departing?'':`<section class="quizhead reference-cue">
-      <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:(isQi()||isOne()||isSky()||isBug()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||isMouth())&&correct?q.prompt.replace('？',lesson.han):q.prompt}</button>
+      <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:(isQi()||isOne()||isSky()||isBug()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain())&&correct?q.prompt.replace('？',lesson.han):q.prompt}</button>
       </section><div class="answers ${isKnife()?'knife-books knife-books-'+round:isSeven()?'seven-gift-choices':isFive()||isPower()||isGirl()||isCar()||isTooth()?'five-quiz-choices':''}">${q.choices.map(c=>`<button class="answer ${correct&&c===lesson.han?'right':''} ${isBug()&&bugMisses.has(c)?'bug-hidden':''}" data-answer="${c}" ${isSeven()?'aria-label="'+c+'"':''} ${correct||isBug()&&bugMisses.has(c)?'disabled':''}>${c}</button>`).join('')}</div>`}
-      <div class="dockcrew ${departing?'dock-away':''}">${isMouth()?MouthArt.train(round,correct,departing):isBird()?BirdArt.train(round,correct,departing):isOx()?OxArt.dock(round,correct,departing):isFour()?FourArt.quiz(round,correct,departing):isHorse()?HorseArt.quiz(round,correct,departing):isFoot()?FootArt.farm(round,correct,departing):isKnife()?KnifeArt.quiz(round,correct,departing):isFive()?FiveArt.quiz(round,correct,departing):isPower()?PowerArt.quiz(round,correct,departing):isGirl()?GirlArt.quiz(round,correct,departing):isCar()?CarArt.quiz(round,correct,departing):isTooth()?ToothArt.quiz(round,correct,departing):isSeven()?SevenArt.quiz(round,correct,departing):usesJuice()?DownArt.juice(correct,round):usesRobot()?EarArt.machine(correct,round,isQi()?QiArt.plaything(round):isOne()?OneArt.reward(round):isBug()?BugArt.prize(round):isThree()?ThreeArt.prize(round):null):passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
+      <div class="dockcrew ${departing?'dock-away':''}">${usesEarlyTrain()?MouthArt.train(round,correct,departing):isBird()?BirdArt.train(round,correct,departing):isOx()?OxArt.dock(round,correct,departing):isFour()?FourArt.quiz(round,correct,departing):isHorse()?HorseArt.quiz(round,correct,departing):isFoot()?FootArt.farm(round,correct,departing):isKnife()?KnifeArt.quiz(round,correct,departing):isFive()?FiveArt.quiz(round,correct,departing):isPower()?PowerArt.quiz(round,correct,departing):isGirl()?GirlArt.quiz(round,correct,departing):isCar()?CarArt.quiz(round,correct,departing):isTooth()?ToothArt.quiz(round,correct,departing):isSeven()?SevenArt.quiz(round,correct,departing):usesJuice()?DownArt.juice(correct,round):usesRobot()?EarArt.machine(correct,round,isQi()?QiArt.plaything(round):isOne()?OneArt.reward(round):isBug()?BugArt.prize(round):isThree()?ThreeArt.prize(round):null):passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
       ${departing?petals():''}
-      <p class="feedback" id="feedback" role="status">${departing?'':isMouth()?(correct?'小火车接到一辆车厢啦。':'选出「口」，帮小火车接车厢。'):isBird()?correct?'答对啦！小火车去接车厢。':'找一找「鸟」，帮火车接车厢。':usesJuice()?correct?'答对啦！果汁来啦。':'选一选，帮小伙伴接果汁。':usesRobot()?correct?'答对啦！机器人送出玩具。':'听一听，帮机器人找字。':isFour()?(correct?'答对啦！朋友收到了礼物。':'听一听，选飞来的礼物。'):isHorse()?(correct?'果子落进了小猴的车斗。':'听一听，帮小猴摘果子。'):isFoot()?(correct?'小动物坐上拖拉机啦。':'帮小动物找到上车的字。'):isKnife()?(correct?'一本书变成了台阶。':'听一听，选一本书搭台阶。'):isFive()?(correct?'机器人出舱啦！':'找出「五」，启动机器人。'):isPower()?(correct?'粉兔添好一个冰淇淋球啦！':'找出「力」，帮粉兔做冰淇淋。'):isGirl()?(correct?'小怪喝到橙汁啦！':'找一找「女」，帮小怪接橙汁。'):isCar()?(correct?'机器人送出玩具啦！':'找一找「车」，帮机器人送玩具。'):isTooth()?(correct?'小伙伴登船啦！':'找出「牙」，送小伙伴上船。'):isSeven()?(correct?'小伙伴收到礼物啦！':'找一找「七」，送小伙伴一份礼物。'):correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
+      <p class="feedback" id="feedback" role="status">${departing?'':usesEarlyTrain()?(correct?'小火车接到一辆车厢啦。':'选出「'+lesson.han+'」，帮小火车接车厢。'):isBird()?correct?'答对啦！小火车去接车厢。':'找一找「鸟」，帮火车接车厢。':usesJuice()?correct?'答对啦！果汁来啦。':'选一选，帮小伙伴接果汁。':usesRobot()?correct?'答对啦！机器人送出玩具。':'听一听，帮机器人找字。':isFour()?(correct?'答对啦！朋友收到了礼物。':'听一听，选飞来的礼物。'):isHorse()?(correct?'果子落进了小猴的车斗。':'听一听，帮小猴摘果子。'):isFoot()?(correct?'小动物坐上拖拉机啦。':'帮小动物找到上车的字。'):isKnife()?(correct?'一本书变成了台阶。':'听一听，选一本书搭台阶。'):isFive()?(correct?'机器人出舱啦！':'找出「五」，启动机器人。'):isPower()?(correct?'粉兔添好一个冰淇淋球啦！':'找出「力」，帮粉兔做冰淇淋。'):isGirl()?(correct?'小怪喝到橙汁啦！':'找一找「女」，帮小怪接橙汁。'):isCar()?(correct?'机器人送出玩具啦！':'找一找「车」，帮机器人送玩具。'):isTooth()?(correct?'小伙伴登船啦！':'找出「牙」，送小伙伴上船。'):isSeven()?(correct?'小伙伴收到礼物啦！':'找一找「七」，送小伙伴一份礼物。'):correct?'答对啦！伙伴上船。':'帮伙伴找到登船的字。'}</p>`;
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
-    return (isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
+    return (isSix()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
       <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${lesson.han}字描红田字格">
        <path d="M175 0V310M0 155H350" stroke="#f0b6aa" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
        ${strokes.map((p,i)=>`<path class="outline ${i<stroke?'ink':''}" d="${path(p)}"/>`).join('')}
@@ -1231,7 +1260,7 @@
     const after=following(lesson.id);
     if(isMouth())return MouthArt.win()+petals()+`<section class="mouth-win-controls" aria-label="胜利过关">
       <h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
-    if(isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven())return TwoArt.win()+`<div class="two-win-banner"><h1>胜利过关</h1>${isOx()?'':'<b aria-label="奖励星星">★ +'+(isKnife()?4:(isFour()||isHorse()||isFoot()||isFive()||isPower()||isSeven())?5:(isThree()||isCar())?2:3)+'</b>'}</div>
+    if(isSix()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven())return TwoArt.win()+`<div class="two-win-banner"><h1>胜利过关</h1>${isOx()?'':'<b aria-label="奖励星星">★ +'+(isKnife()?4:(isFour()||isHorse()||isFoot()||isFive()||isPower()||isSeven())?5:(isThree()||isCar())?2:3)+'</b>'}</div>
       <div class="two-win-links"><button class="pill" id="replay">回到字卡地图</button>
         ${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</div>`;
     if(isHand())return HandArt.paper()+`<svg class="hand-finish-board" viewBox="0 0 350 310" aria-label="写好的手字"><path d="M175 0V310M0 155H350" fill="none" stroke="#edc7bb" stroke-width="2" stroke-dasharray="5 7"/>${strokes.map(p=>'<path class="outline ink" d="'+path(p)+'"/>').join('')}</svg>`+
@@ -1254,13 +1283,13 @@
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun()||isFlower()||isQi()||isOne()||isSky()||isBug())?'radio':'dog','wintoy')}${(isBird()||isSun()||isFlower()||isQi()||isOne()||isSky()||isBug())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
-  const screens={map,intro:()=>isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
+  const screens={map,intro:()=>isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
-    shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
+    shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
     if(scene==='write')attachTrace();
     if(isDown()&&scene==='learn')attachVine();
@@ -1352,6 +1381,11 @@
       if(footCleanup)footCleanup();
       footCleanup=FootKick.mount(by('foot-kicker'),{hidden:inBackground,next:()=>sceneTo('know'),goal:()=>jingle(true)});
     }
+    if(isSix()&&scene==='learn'){
+      if(sixCleanup)sixCleanup();
+      sixCleanup=SixRide.mount(by('six-ride'),{hidden:inBackground,scenery:SixArt.scenery,fx:SixArt.fx,party:SixArt.party,
+        obstacle:SixArt.obstacle,next:()=>sceneTo('know'),hit:()=>jingle(true)});
+    }
     if(isMouth()&&scene==='learn'){
       if(mouthCleanup)mouthCleanup();
       mouthCleanup=MouthFeed.mount(by('mouth-feed'),{hidden:inBackground,art:MouthArt.feeding,next:()=>sceneTo('know'),hit:()=>jingle(true)});
@@ -1388,7 +1422,7 @@
   }
   function afterCorrect(){
     if(round<quiz.length-1){
-      round++;correct=false;bugMisses.clear();render();if(usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||isMouth()||quiz[round].prompt==='♫')say(quiz[round].sound);
+      round++;correct=false;bugMisses.clear();render();if(usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
       later(()=>sceneTo('write','stroke'),1750);
@@ -1396,7 +1430,7 @@
   }
   function celebrateCorrect(){
     correct=true;render();jingle(true);
-    afterVoice(usesRobot()||usesJuice()||isBird()||isMouth()?'match':'correct',isBird()||isMouth()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
+    afterVoice(usesRobot()||usesJuice()||isBird()||usesEarlyTrain()?'match':'correct',isBird()||usesEarlyTrain()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
   }
   // Preserve the first single-finger tap when leaving the tray's drag-capture scene.
   // Keyboard and assistive button activation still use the normal click handler.
@@ -1445,6 +1479,8 @@
     if(isGirl()&&scene==='read'&&b.hasAttribute('data-girl-repeat')&&girlRepeatOffer&&!inBackground()){
       clear();stopAudio();girlRepeatOffer=false;girlRetry=true;readSuccess=false;readBusy=false;playReadPrompt();return;
     }
+    if(isSix()&&scene==='know'&&b.hasAttribute('data-six-know')){nextSixKnow();return;}
+    if(isSix()&&scene==='know'&&b.dataset.sixSay){if(!sixKnowBusy)say(b.dataset.sixSay);return;}
     if(isMouth()&&scene==='know'&&b.hasAttribute('data-mouth-know')){nextMouthKnow();return;}
     if(isMouth()&&scene==='know'&&b.dataset.mouthSay){if(!mouthKnowBusy)say(b.dataset.mouthSay);return;}
     if(isSeven()&&scene==='know'&&b.hasAttribute('data-seven-know')){nextSevenKnow();return;}
