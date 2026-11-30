@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const g=vm.runInNewContext(fs.readFileSync('app/assets/bigplay.js','utf8')+'\nBigCatch');
+let s=g.initial();
+assert.strictEqual(g.tick(s,3000),s);
+assert.strictEqual(g.guide(s,NaN),s);
+const advance=(p,ms,steer)=>{for(let n=0;n<ms;n+=16){if(steer)p=steer(p);p=g.tick(p,16);}return p;};
+const sideline=g.guide(s,-1);
+assert.equal(sideline.want,.24);
+const missed=advance(sideline,4000);
+assert.equal(missed.hits,0);
+assert.equal(missed.phase,'catch');
+assert.ok(missed.balls.some(x=>x.kind==='dark'));
+assert.ok(g.tick(missed,500000).time<=missed.time+64);
+const tracked=advance(g.guide(s,.55),13000,p=>{
+ const ball=p.balls.find(b=>b.kind==='letter'&&b.y<.77-p.hits*.047);
+ return ball?g.guide(p,ball.x):p;
+});
+assert.equal(tracked.hits,5);
+assert.equal(g.view(tracked).goal,5);
+assert.equal(tracked.phase,'done');
+assert.equal(tracked.rock,1);
+assert.ok(g.view(tracked).growth>g.view(s).growth);
+assert.strictEqual(g.guide(tracked,.82),tracked);
+const recovered=advance(g.guide(missed,.37),16000,p=>{
+ const ball=p.balls.find(b=>b.kind==='letter'&&b.y<.77-p.hits*.047);
+ return ball?g.guide(p,ball.x):p;
+});
+assert.equal(recovered.phase,'done');
+console.log('PASS: Big catch supports gentle movement, repeat chances, non-penalizing dark balls, five grows and timed rescue.');
