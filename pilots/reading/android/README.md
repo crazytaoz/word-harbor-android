@@ -22,4 +22,11 @@ APK files and independent test key go only to `.local/reading-android-output`. T
 
 Pure Java tests verify permission gating, explicit session state, cancellation, echo, silence, noise, verdict and scope. Existing JavaScript tests verify the same decision rule. Clipped, pitch/speed-transformed existing synthesized **adult** speech runs through the exact Java signal and echo policy plus the official model on Linux; all three limited positives work, unrelated 手 vs 目 is different, known full and attenuated/clipped demos for all three are retries, and silence/white noise never pass. These examples share the demo generator source and are not independent human utterances. No child recording is used. Linux on one thread measured ~0.79 s model initialization and ~104 MiB peak process RSS; not phone metrics.
 
-After explicit resource coordination, `native-qa/warm-device.sh emulator-NNNN` can install and run separate model fixtures on an already booted disposable x86_64 Android emulator. It does not launch or touch the main game. Inspect actual full user interface and microphone lifecycle separately; a native synthetic inference proof is not evidence of successful microphone capture, Android 10 or child-speech performance.
+After explicit resource coordination, use the **same active shell/network namespace as the already booted disposable x86_64 Android emulator's ADB daemon**, preserving its known working `HOME` (the daemon's ADB key). Set `ANDROID_SDK_ROOT` to the exact restored SDK. For example, from the pilot checkout inside that session:
+
+```sh
+ANDROID_SDK_ROOT="$(realpath ../android-sdk)" HOME="$HOME" \
+  bash pilots/reading/android/native-qa/warm-device.sh emulator-5556
+```
+
+Use the actual emulator serial and `ADB_SERVER_PORT` if it is not 5037. The wrapper checks an existing loopback daemon socket and stops instead of opening a separate ADB server; requires a booted x86_64 QEMU; checks a disconnected guest; uses bounded install and fixture timeouts; never boots an emulator, rewrites a key, re-signs an APK, or touches the main game. `PILOT_NATIVE_NOINSTRUMENT=1` is for UI-only checks if the owner needs less guest CPU. Inspect the microphone permission, actual demo-end and record/cancel lifecycle separately. Synthetic native inference is not evidence of successful microphone capture, Android 10 or child-speech performance.
