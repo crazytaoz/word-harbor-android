@@ -127,8 +127,8 @@ const MouthArt=(()=>{
    e(-21,-42,9,10,'#90b9c8')+e(-19,-45,2,2,'#fff6dd')+r(19,-58,19,32,5,'#8ab3d1')+
    rep(3,i=>e(-29+i*30,7,11,11,'#9675a7')+a(-29+i*30,7,.44,star('#eed282')));
  }
- function train(round,correct,end){
-  const tracks=railY.map((_,i)=>'<path d="'+rail(i)+'" fill="none" stroke="#c8a286" stroke-width="18" stroke-dasharray="8 13"/>'+l(rail(i),'#9a80b5',6)).join('');
+ function train(round,correct,end,cloud=false){
+  const tracks=railY.map((_,i)=>'<path d="'+rail(i)+'" fill="none" stroke="#c8a286" stroke-width="18" stroke-dasharray="8 13"/>'+l(rail(i),cloud?'#885bb4':'#9a80b5',6)).join('');
   const kept=end?4:round;
   const chosen=end?'M190 241H975':rail(round).replace('M-40 241H202','M190 241H202');
   const moving=(end||correct)?'<animateMotion dur="'+(end?'1.65':'2.04')+'s" path="'+chosen+'" fill="freeze"/>':'';
@@ -136,11 +136,11 @@ const MouthArt=(()=>{
    (!end&&correct?'<g transform="translate('+(-67-61*kept)+' 0)" visibility="hidden"><set attributeName="visibility" to="visible" begin=".95s" fill="freeze"/>'+cart(kept)+'</g>':'');
   const ordered=end?'':rep(4,i=>i<round?'':a(564,railY[i]-6,1,cart(i)+
    (correct&&i===round?'<set attributeName="visibility" to="hidden" begin=".95s" fill="freeze"/>':'')));
-  const depot=end?r(806,77,173,181,7,'#dfa3a1')+p('M790 99 891 30 995 99Z','#f3c68c')+
+  const depot=end?r(806,77,173,181,7,cloud?'#e98a58':'#dfa3a1')+p('M790 99 891 30 995 99Z',cloud?'#f7bd4d':'#f3c68c')+
    p('M847 259v-62q0-39 46-39t46 39v62Z','#977bb4')+r(806,116,173,13,4,'#8ab9c5')+
    rep(6,i=>a(833+i*25,123,.26,star('#f8e0a7'))):'';
   const field=r(0,0,1000,500,0,'#aed9e6')+p('M0 219 129 115l129 115 154-105 139 105 201-109 146 106 102-78v244H0Z','#96b8ca')+
-   p('M0 257q245-66 451-9 309 71 549-27v282H0Z','#c5d6a2')+r(0,116,1000,251,27,'#e1b8aa')+
+   p('M0 257q245-66 451-9 309 71 549-27v282H0Z','#c5d6a2')+r(0,116,1000,251,27,cloud?'#ccb7e7':'#e1b8aa')+
    a(87,365,.87,e(0,-19,27,16,'#f1d9a9')+r(-5,-18,10,27,6,'#d0ad93'))+a(894,352,1,p('M0-51-30 4H30Z','#8eb49b'));
   return '<div class="mouth-train-state" data-route="'+(end?'depot':correct?round+1:0)+'" data-cars="'+(end?4:round+(correct?1:0))+'">'+
    svg('train',field+tracks+ordered+((correct||end)?'<g>'+moving+cars+'</g>':a(190,241,1,cars))+depot)+'</div>';
