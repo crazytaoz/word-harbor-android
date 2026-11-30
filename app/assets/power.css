@@ -16,7 +16,7 @@
 .power-fish-drop,.power-scoop-in{animation:powerDrop .75s ease-out both}
 .power-rabbit-scoop{animation:powerCat .55s ease-out both}
 #stage[data-lesson="35"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
-#stage[data-lesson="35"] .dockcrew.dock-away{transform:none}
+#stage[data-lesson="35"] .dockcrew.dock-away{transform:none;animation:none}
 #stage[data-lesson="35"] .quizhead{left:20%;right:auto}
 #stage[data-lesson="35"] .answers .answer{background:#cbe1ea;color:#526985;border:2px solid #dfedf1}
 #stage[data-lesson="35"] .trace .ink{stroke:#edbf57}

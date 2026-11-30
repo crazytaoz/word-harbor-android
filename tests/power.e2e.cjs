@@ -55,7 +55,7 @@ const A=require('node:assert/strict'),path=require('node:path'),fs=require('node
    A.equal(await p.locator('[data-power-scoop]').count(),i);
    if(i>=2)A.equal(await p.locator('.cue').textContent(),i===2?'用？':'弹？');
    await tap('力');A.equal(await p.locator('[data-power-scoop]').count(),i+1);
-   if(i===3){await shot('07-four-flavors');await p.locator('[data-power-garnish]').waitFor({state:'attached'});await shot('07-garnish');}
+   if(i===3){await shot('07-four-flavors');await p.locator('[data-power-garnish]').waitFor({state:'attached'});A.equal(await p.locator('.dockcrew').evaluate(e=>getComputedStyle(e).opacity),'1');await shot('07-garnish');}
   }
   const trace=p.locator('#trace');await trace.waitFor();
   const cdp=await c.newCDPSession(p),finger=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
