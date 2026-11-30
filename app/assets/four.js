@@ -44,8 +44,9 @@ const FourArt=(()=>{
  function know(n){
    let core=routes();
    if(n===0)core+=l('M267 147l2 206 489 7 17-198-22-35-460-2-26 22m175-9q12 77-39 117m182-121q-13 84 32 114h57','#557e8f',7);
-   if(n>0)core+=a(442,127,1,engine(true),'class="four-know-train"');
-   if(n>=2)core+=[2,6,10,13].map((i,k)=>{const [x,y]=FourRail.pts[i];return a(x,y,1,r(-19,-17,38,34,5,'#eaceae')+r(-12,-10,23,20,4,'#f5d897')+e(-13,15,5,5,'#926f8a')+e(13,15,5,5,'#926f8a'),'class="four-know-car" style="--delay:'+k*.24+'s"');}).join('');
+   if(n>0)core+=a(442,127,1,'<g class="four-know-train">'+engine(true)+
+     (n===3?rep(4,j=>a(-51-27*j,0,.58,r(-19,-17,38,34,4,'#e5b37b')+l('M-13-9h27m-28 13h27','#f1d69c',4)+e(-11,13,5,4,'#856b7d')+e(11,13,5,4,'#856b7d'))):'')+'</g>');
+   if(n===2)core+=[2,6,10,13].map((i,k)=>{const [x,y]=FourRail.pts[i];return a(x,y,1,r(-19,-17,38,34,5,'#eaceae')+r(-12,-10,23,20,4,'#f5d897')+e(-13,15,5,5,'#926f8a')+e(13,15,5,5,'#926f8a'),'class="four-know-car" style="--delay:'+k*.24+'s"');}).join('');
    return svg('know',r(0,0,1000,500,0,'#b7dce8')+e(702,303,302,176,'#cbeaf0')+
      a(389,104,.61,core)+(n>=3?TwoArt.confetti():''));
  }

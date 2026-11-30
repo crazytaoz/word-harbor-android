@@ -56,5 +56,63 @@ const FourRail=(()=>{
    }
    return {x,y,angle};
  }
- return Object.freeze({pts,tracks,boxes,target,route,initial,collect,deliver,count,tick,pose});
+ function mount(root,options){
+   let state=initial(),key='',frame=0,last=0,live=true;
+   root.innerHTML=FourArt.learn()+'<div class="four-controls">'+boxes.map((v,i)=>'<button class="four-pick" data-four-pick="'+i+'" style="left:'+v.x/10+'%;top:'+v.y/5+'%" aria-label="收起第 '+(i+1)+' 只木箱"></button>').join('')+
+     '<button class="four-deposit" data-four-deposit aria-label="把四箱送到收货台">送到收货台</button><p class="four-count" role="status"></p><p class="four-hint"></p></div>';
+   const get=n=>root.querySelector('[data-four-'+n+']'),train=get('train'),pad=get('pad'),lift=get('lift'),smoke=get('smoke'),win=get('win'),targetBtn=get('deposit'),
+     hint=root.querySelector('.four-hint'),countEl=root.querySelector('.four-count'),pickBtns=Array.from(root.querySelectorAll('[data-four-pick]')),
+     boxEls=Array.from(root.querySelectorAll('[data-four-box]'));
+   function paint(){
+     const {x,y,angle}=pose(state),{phase,mask,job,time}=state;
+     const n=count(mask),k=phase+':'+mask+':'+(job?job.idx:'');
+     if(k!==key){
+       key=k;root.dataset.fourPhase=phase;root.dataset.fourCargo=n;
+       train.innerHTML=FourArt.engine(false,phase==='finish'?0:n);
+       smoke.innerHTML=phase==='ride'?FourArt.puff():'';
+       lift.innerHTML=phase==='lift'?FourArt.crate():'';
+       win.innerHTML=phase==='finish'?TwoArt.confetti():'';
+       pad.setAttribute('visibility',n===4?'visible':'hidden');
+       targetBtn.hidden=n!==4;targetBtn.disabled=phase!=='deposit';
+       const guided=[0,1,2,3].find(i=>!(mask&(1<<i)));
+       pickBtns.forEach((b,i)=>{
+         b.disabled=phase!=='load'||Boolean(mask&(1<<i));
+         b.classList.toggle('four-guided',phase==='load'&&guided===i);
+         boxEls[i].setAttribute('visibility',(mask&(1<<i))||phase==='lift'&&job.idx===i?'hidden':'visible');
+       });
+       countEl.textContent=n+' / 4';
+       hint.textContent=phase==='load'?'点木箱，让小火车开过去收货。':phase==='deposit'?'四只箱子都收齐了，送到蓝色台子吧！':
+         phase==='finish'?'四只箱子送到了！':'小火车沿着「四」字的轨道开。';
+     }
+     train.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+     const theta=angle*Math.PI/180,drift=22+((time%220)/220)*24;
+     smoke.setAttribute('transform','translate('+(x-drift*Math.cos(theta))+' '+(y-drift*Math.sin(theta)-11)+') scale(.73)');
+     smoke.setAttribute('opacity',.8-(time%220)/330);
+     if(phase==='lift'){
+       const v=boxes[job.idx],f=Math.min(1,time/540);
+       lift.setAttribute('transform','translate('+(v.x+(x-v.x)*f)+' '+(v.y+(y-v.y)*f-25*Math.sin(Math.PI*f))+') scale('+(1-f*.7)+')');
+       lift.setAttribute('opacity',1-f*.65);
+     }
+   }
+   function handle(e){
+     if(options.hidden())return;
+     const b=e.target.closest('button');if(!b||b.disabled)return;
+     if(b.hasAttribute('data-four-pick'))state=collect(state,Number(b.dataset.fourPick));
+     else if(b.hasAttribute('data-four-deposit'))state=deliver(state);
+     paint();
+   }
+   function run(now){
+     if(!live)return;
+     if(last&&!options.hidden()&&['ride','lift','finish'].includes(state.phase)){
+       const before=state.mask;state=tick(state,now-last);paint();
+       if(before!==state.mask)options.picked();
+       if(state.phase==='done'){options.next();return;}
+     }
+     last=now;frame=requestAnimationFrame(run);
+   }
+   root.addEventListener('click',handle);
+   paint();frame=requestAnimationFrame(run);
+   return ()=>{live=false;root.removeEventListener('click',handle);cancelAnimationFrame(frame);};
+ }
+ return Object.freeze({pts,tracks,boxes,target,route,initial,collect,deliver,count,tick,pose,mount});
 })();
