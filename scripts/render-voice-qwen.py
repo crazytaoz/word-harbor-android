@@ -17,7 +17,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(6)
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -167,3 +167,12 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
             torch.manual_seed(seed)
             render_group(tmp,(key,),[default+'念清每个字，留一点自然停顿，两个词都完整读。'],
                          tokens=210,temperature=.48,min_seconds=2.2)
+
+    if args.lesson=='flower':
+        torch.manual_seed(31024)
+        render_group(tmp,('hua',),[default+'“花”读第一声。按照稿子念好每个“花”，留短暂停顿。'],
+                     tokens=200,temperature=.52,min_seconds=2.5)
+        torch.manual_seed(24051)
+        render_group(tmp,('huasheng','huahuan','huaduo','huapen'),[default]*4,tokens=200)
+        torch.manual_seed(39127)
+        render_group(tmp,('flower-sentence','flower-guide','flower-win'),[default]*3,tokens=215)
