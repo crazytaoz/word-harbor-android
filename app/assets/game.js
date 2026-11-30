@@ -1260,7 +1260,7 @@
     const after=following(lesson.id);
     if(isMouth())return MouthArt.win()+petals()+`<section class="mouth-win-controls" aria-label="胜利过关">
       <h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
-    if(isSix()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven())return TwoArt.win()+`<div class="two-win-banner"><h1>胜利过关</h1>${isOx()?'':'<b aria-label="奖励星星">★ +'+(isKnife()?4:(isFour()||isHorse()||isFoot()||isFive()||isPower()||isSeven())?5:(isThree()||isCar())?2:3)+'</b>'}</div>
+    if(isSix()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven())return TwoArt.win()+`<div class="two-win-banner"><h1>胜利过关</h1>${isOx()?'':'<b aria-label="奖励星星">★ +'+(isKnife()?4:(isFour()||isHorse()||isFoot()||isFive()||isPower()||isSeven()||isSix())?5:(isThree()||isCar())?2:3)+'</b>'}</div>
       <div class="two-win-links"><button class="pill" id="replay">回到字卡地图</button>
         ${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</div>`;
     if(isHand())return HandArt.paper()+`<svg class="hand-finish-board" viewBox="0 0 350 310" aria-label="写好的手字"><path d="M175 0V310M0 155H350" fill="none" stroke="#edc7bb" stroke-width="2" stroke-dasharray="5 7"/>${strokes.map(p=>'<path class="outline ink" d="'+path(p)+'"/>').join('')}</svg>`+
