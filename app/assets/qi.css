@@ -22,3 +22,5 @@ button.qi-push:not([disabled]):active{transform:none}
 @keyframes qi-balloon-rise{from{transform:translateY(90px)}}
 .qi-castle-animate{transform-origin:63% 83%;transform-box:view-box;animation:qi-inflate .67s cubic-bezier(.2,.7,.4,1) both}
 @keyframes qi-inflate{from{transform:scaleY(.68)}}
+#stage[data-lesson="22"] .ear-machine{position:absolute;top:11%;left:30%;width:41%;height:78%;pointer-events:none}
+#stage[data-lesson="22"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
