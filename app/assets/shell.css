@@ -24,3 +24,5 @@
 .shell-sip{animation:shell-sip 1.25s ease-in-out both}
 @keyframes shell-sip{0%,100%{transform:rotate(0)}42%,62%{transform:translateY(-5px) rotate(-9deg)}}
 @media(prefers-reduced-motion:reduce){.shell-sip{animation:none}}
+.shell-know-hit{top:43%;left:54%;width:31%;height:34%}
+.shell-know-hit.shell-hit-0{top:39%;left:33%;width:25%;height:33%}
