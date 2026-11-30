@@ -19,7 +19,7 @@
 #stage[data-lesson="30"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
 #stage[data-lesson="30"] .answers{top:20%;bottom:auto;left:23%;right:12%;gap:3%;z-index:3}
 #stage[data-lesson="30"] .answer{position:relative;width:22%;min-width:0;margin-top:1.1em;border-radius:18%;background:#aad1e6;border:.13em solid #c7e4eb;color:#4d7187;box-shadow:inset 0 -.1em #91bddc,0 .13em #7388a36b}
-#stage[data-lesson="30"] .answer:before{content:'✧';position:absolute;left:9%;right:9%;top:-43%;height:.65em;color:#ffe9a2;background:#f2faf0;border-radius:100%;font-size:.8em;line-height:.68em;pointer-events:none}
+#stage[data-lesson="30"] .answer:before{content:'';position:absolute;left:9%;right:9%;top:-43%;height:.65em;color:#ffe9a2;background:radial-gradient(ellipse,#ffe1a3 12%,#f2faf0 35%,#f2faf0 82%);border-radius:100%;font-size:.8em;line-height:.68em;pointer-events:none}
 #stage[data-lesson="30"] .answer.right{background:#fce3a4;color:#6a5874}
 #stage[data-lesson="30"] .quizhead{top:54%;left:7%}
 #stage[data-lesson="30"] .read-finished{left:7%;top:74%;min-width:19%;font-size:calc(var(--u)*2.2)}
