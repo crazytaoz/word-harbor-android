@@ -61,6 +61,9 @@ expected = {
     "six": "six-liu liuyi liuge liukuai six-sentence six-guide six-win",
     "six-main": "six-liu", "six-words": "liuyi liuge liukuai",
     "six-tail": "six-sentence six-guide six-win",
+    "wood": "wood-mu muchai muchuang mucai muma wood-sentence wood-guide wood-win",
+    "wood-main": "wood-mu", "wood-words": "muchai muchuang mucai muma",
+    "wood-tail": "wood-sentence wood-guide wood-win",
 }
 for course, clip_names in expected.items():
     clips = batches.get(course)
