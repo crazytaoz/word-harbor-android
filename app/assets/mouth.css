@@ -16,3 +16,25 @@
 @keyframes mouthChew{from{transform:scale(1)}to{transform:scale(1.07,.96)}}
 @keyframes mouthFire{from{opacity:.45;transform:scale(.69)}to{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.mouth-breathe,.mouth-chew,.mouth-fire{animation:none}}
+#stage[data-lesson="1"] .tab0.here{background:#d7a84c}
+#stage[data-lesson="1"] .tab1.here{background:#d38f56}
+#stage[data-lesson="1"] .tab2.here{background:#a18bbf}
+#stage[data-lesson="1"] .tab3.here{background:#779fbd}
+#stage[data-lesson="1"] .tab4.here{background:#86ac84}
+.mouth-word-cards{position:absolute;left:9%;top:25%;width:42%;display:grid;grid-template-columns:1fr 1fr;gap:.6em;z-index:2}
+.mouth-word-cards button{min-height:2em;padding:.35em .24em;border-radius:.55em;color:#89646c;background:#fff0dc;box-shadow:0 .16em #c3868040;font-size:1.36em}
+.mouth-word-cards button:last-child:nth-child(4){grid-column:1/3;text-align:center}
+.mouth-know-hit{position:absolute;left:52%;top:35%;width:31%;height:37%;z-index:3}
+.mouth-know-hit span{display:block;position:absolute;width:24%;height:31%;left:43%;top:48%;border:3px solid #ffead490;border-radius:30%;animation:mouthHint 1.05s ease-out infinite}
+@keyframes mouthHint{from{opacity:1;transform:scale(.9)}to{opacity:.25;transform:scale(1.2)}}
+#stage[data-lesson="1"] .dockcrew{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#stage[data-lesson="1"] .dockcrew.dock-away{transform:none;animation:none}
+#stage[data-lesson="1"] .quizhead{top:68%;right:auto;left:8%;z-index:2}
+#stage[data-lesson="1"] .answers{z-index:2;left:27%;right:8%;bottom:8%}
+#stage[data-lesson="1"] .answer{min-width:18%;background:#e6f3ed;color:#6584a4}
+#stage[data-lesson="1"] .answer.right{background:#f6d78b}
+#stage[data-lesson="1"] .feedback{left:26%;right:7%;bottom:1%;width:auto}
+#stage[data-lesson="1"] .trace .ink{stroke:#e4b657}
+#stage[data-lesson="1"] .trace .hintDot{fill:#f4ca65}
+.mouth-win-controls{position:absolute;z-index:2;left:32%;right:32%;top:63%;text-align:center}
+.mouth-win-controls h1{background:#efcb79;color:#89576a;border-radius:.35em;padding:.15em .45em;margin:0 0 .55em;font-size:2em;box-shadow:0 .19em #a6777a55}
