@@ -19,3 +19,13 @@
 @keyframes bug-crown-glow{to{opacity:.51}}
 @keyframes bug-sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.bug-picture *,.bug-guide-finger{animation:none!important}}
+.bug-lady-jump>*{animation:bug-lady 1.15s ease-in-out both}
+.bug-sparkle>*{animation:bug-crown-glow .45s ease-out infinite alternate}
+.bug-reader{animation:bug-reader-sway .9s ease-in-out infinite alternate}
+.bug-reader-delight{animation:bug-reader-joy .58s ease-in-out infinite alternate}
+.bug-big-loop.near{clip-path:inset(55% 0 0 0);opacity:.92}
+.bug-leaf-door.left{transform-origin:50% 88%;animation:bug-sway 1.65s ease-in-out infinite alternate}
+.bug-leaf-door.right{transform-origin:68% 88%;animation:bug-sway 1.83s ease-in-out infinite alternate-reverse}
+@keyframes bug-reader-sway{to{transform:rotate(5deg) translateY(-4px)}}
+@keyframes bug-reader-joy{to{transform:rotate(-4deg) translateY(-13px)}}
+@keyframes bug-lady{from{transform:translate(-150px,140px)}40%{transform:translate(-75px,-20px)}}
