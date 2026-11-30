@@ -121,5 +121,11 @@ const CarArt=(()=>{
    [110,198,876,942].map((x,i)=>a(x,427-i%2*9,.86,p('M-24-19h48l-8 43h-33Z','#90aac6')+e(0,-18,23,9,'#a0b7ce')+
     l('M0-20q-3-61-17-75m17 75q19-33 29-45','#9cbda9',7)+a(-18,-87,.53,star('#e4ce8b')))).join(''));
  }
- return {svg,fit,intro,part,board,recognize,reading,quiz,writing};
+ function boardPassenger(){
+  const kid=e(0,2,13,18,'#8aacc3')+e(0,-24,15,16,'#ddae8e')+p('M-15-29-27-48-9-44-4-57 8-44 24-54 27-37 13-26Z','#8cabc9')+
+   r(-13,-30,28,12,5,'#926f7c')+e(-5,-24,4,4,'#edbf8e')+e(7,-24,4,4,'#edbf8e')+
+   l('M-7 14-10 35m17-21 5 22','#a8a3b9',5);
+  return a(716,297,1,'<g class="car-passenger">'+kid+'</g>');
+ }
+ return {svg,fit,intro,part,board,recognize,reading,quiz,writing,boardPassenger};
 })();

@@ -1,0 +1,34 @@
+.car-picture,#car-assembly,.car-assembly-ui{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.car-assembly-ui{pointer-events:none}
+.car-drag,.car-drop{position:absolute;transform:translate(-50%,-50%);min-width:39px;min-height:38px;border:0;width:9%;height:13%;pointer-events:auto;touch-action:none;cursor:grab;border-radius:22%}
+.car-drop{border:2px dashed #fff4cf;background:#fbdda54c;cursor:pointer}
+.car-drop[hidden],.car-drag[hidden]{display:none}
+.car-drag:not([disabled]):active,.car-drop:not([disabled]):active{transform:translate(-50%,-50%)}
+.car-drag[aria-pressed=true],.car-drag:focus-visible,.car-drop:focus-visible{outline:.15em solid #fff1b5}
+.car-assembly-progress,.car-assembly-hint{position:absolute;background:#fff0d4;color:#815e67;border-radius:99px;padding:.28em .8em;font-size:calc(var(--u)*2)}
+.car-assembly-progress{top:15%;right:10%}
+.car-assembly-hint{bottom:2%;left:50%;white-space:nowrap;transform:translateX(-50%)}
+.car-piece-snap{filter:drop-shadow(0 0 7px #fff2cd)}
+.car-moving{filter:drop-shadow(0 5px 5px #9c827b90)}
+.car-know-target{left:65%;top:59%}
+.car-taxi-bob{animation:carBob 1s ease-in-out infinite alternate}
+.car-taxi-wiggle,.car-giraffe-dizzy{animation:carWiggle .78s ease-in-out infinite alternate}
+.car-arm-lower{animation:carArm .86s ease-in-out both}
+.car-light{animation:carFlash .56s ease-in-out infinite alternate}
+.car-toy-reward{animation:carBob .7s ease-in-out infinite alternate}
+.car-drive-off{animation:carDrive 1.33s ease-in both}
+.car-passenger{animation:carPassenger .8s ease-in both}
+#stage[data-lesson="37"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#stage[data-lesson="37"] .dockcrew.dock-away{transform:none;animation:none}
+#stage[data-lesson="37"] .quizhead{left:21%;right:auto}
+#stage[data-lesson="37"] .answers .answer{background:#c2dce1;color:#537985;border:2px solid #deeded}
+#stage[data-lesson="37"] .trace .ink{stroke:#afca82}
+#stage[data-lesson="37"] .trace .hintDot{fill:#bfd496}
+#stage[data-lesson="37"] .read-finished{left:7%;top:76%;min-width:17%;font-size:calc(var(--u)*2.06)}
+@keyframes carBob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+@keyframes carWiggle{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+@keyframes carArm{0%,100%{transform:translateY(0)}45%,65%{transform:translateY(126px)}}
+@keyframes carFlash{0%{opacity:.32}100%{opacity:1}}
+@keyframes carDrive{0%,52%{transform:translateX(0)}100%{transform:translate(-410px,93px)}}
+@keyframes carPassenger{0%{opacity:1;transform:translateX(50px)}65%{opacity:1}100%{opacity:0;transform:translate(-115px,-44px)}}
+@media(prefers-reduced-motion:reduce){.car-taxi-bob,.car-taxi-wiggle,.car-giraffe-dizzy,.car-arm-lower,.car-light,.car-toy-reward,.car-drive-off,.car-passenger{animation:none}}

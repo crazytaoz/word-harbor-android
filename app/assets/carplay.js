@@ -44,7 +44,9 @@ const CarAssembly=(()=>{
     const carGlyph=root.querySelector('[data-car-glyph-fill]');
     if(carGlyph)carGlyph.setAttribute('height',String(n*10));
     if(carGlyph)carGlyph.setAttribute('y',String(349-n*10));
-    fx.innerHTML=s.phase==='cheer'?TwoArt.confetti():'';
+    const vehicle=root.querySelector('[data-car-build-car]');
+    vehicle.classList.toggle('car-drive-off',s.phase==='cheer');
+    fx.innerHTML=s.phase==='cheer'?CarArt.boardPassenger()+TwoArt.confetti():'';
    }
    const tray=pieces.map((q,i)=>i).filter(i=>!placed(s,i)).slice(0,TRAY.length);
    pieces.forEach((q,i)=>{
