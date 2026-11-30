@@ -43,6 +43,9 @@ expected = {
     "power": "power-li tanli liliang yongli power-sentence power-guide power-win",
     "power-main": "power-li", "power-words": "tanli liliang yongli",
     "power-tail": "power-sentence power-guide power-win",
+    "girl": "girl-nv nvhai nvsheng xiannv nvwang girl-sentence girl-guide girl-win",
+    "girl-main": "girl-nv", "girl-words": "nvhai nvsheng xiannv nvwang",
+    "girl-tail": "girl-sentence girl-guide girl-win",
 }
 for course, clip_names in expected.items():
     clips = batches.get(course)
