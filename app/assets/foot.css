@@ -1,0 +1,25 @@
+.foot-picture,.foot-controls{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+.foot-controls{z-index:2}.foot-kick{position:absolute;left:81%;top:67%;width:13%;height:20%;border-radius:49%;pointer-events:auto;color:#fff1d3;background:#a283c4;box-shadow:0 .15em #7c639c,inset 0 0 0 .15em #c8acd9;font-size:calc(var(--u)*5.1)}
+.foot-kick[hidden]{display:none}.foot-ready{box-shadow:0 .15em #7c639c,inset 0 0 0 .15em #f9dda1,0 0 .28em #fff1a2}
+.foot-hint,.foot-score{position:absolute;padding:.4em .74em;border-radius:1em;color:#675267;background:#fff3d9ef;font-weight:850;text-align:center}
+.foot-hint{bottom:3%;left:20%;right:23%;font-size:calc(var(--u)*1.92)}
+.foot-score{top:15%;left:41%;width:18%;font-size:calc(var(--u)*2.9);display:flex;align-items:center;justify-content:center;gap:.36em;background:#f4d78e}
+.foot-score svg{width:1.08em;height:1.08em}.foot-ring-base,.foot-ring{fill:none;stroke-width:5px}.foot-ring-base{stroke:#e2bd87}.foot-ring{stroke:#8eab78;stroke-dasharray:88;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}.foot-ring-red{stroke:#d98289}
+.foot-robot-kick{animation:foot-kick .48s ease-out both}.foot-juggle{animation:foot-juggle .55s ease-in-out 3 alternate}
+.foot-boy-hop{animation:foot-hop .42s ease-in-out 3 alternate}
+.foot-mill{animation:foot-mill 5s linear infinite}.foot-animal-board{animation:foot-board .72s ease-out both}.foot-tractor-end{animation:foot-drive 1.4s ease-out both}
+.foot-know-target{position:absolute;z-index:3;left:61%;top:45%;width:30%;height:40%;color:#fff0a7;text-shadow:0 .08em #95a78a;font-size:calc(var(--u)*5.4);border-radius:26%}
+.foot-know-target span{position:absolute;right:2%;bottom:0;pointer-events:none}.foot-know-target:disabled{opacity:.38}
+#stage[data-lesson="32"] .foot-cards button{color:#557d69;background:#fff8e9;box-shadow:0 .14em #b8cb9f}
+#stage[data-lesson="32"] .hearts,#stage[data-lesson="32"] .writecard{z-index:2}
+#stage[data-lesson="32"] .quizhead,#stage[data-lesson="32"] .help{z-index:3}
+#stage[data-lesson="32"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="32"] .trace .ink{stroke:#a78acf}
+#stage[data-lesson="32"] .read-finished{left:7%;top:74%;min-width:18%;font-size:calc(var(--u)*2.1)}
+@keyframes foot-kick{35%{transform:rotate(-58deg)}}
+@keyframes foot-juggle{to{transform:translateY(-86px) rotate(55deg)}}
+@keyframes foot-hop{to{transform:translate(16px,-25px)}}
+@keyframes foot-mill{to{transform:rotate(360deg)}}
+@keyframes foot-board{from{transform:translate(-235px,88px)}60%{transform:translate(-67px,-41px)}}
+@keyframes foot-drive{to{transform:translateX(210px)}}
+@media(prefers-reduced-motion:reduce){.foot-picture *{animation:none!important}}
