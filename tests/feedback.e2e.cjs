@@ -43,6 +43,8 @@ async function shot(p,name){
     assert.equal(await p.locator('.map-walker').isVisible(),false);
     await p.getByRole('button',{name:'看后面的汉字'}).tap();
     await p.getByRole('button',{name:'打开耳字关卡'}).tap();
+    assert.equal(await p.locator('#stage').getAttribute('data-scene'),'read');
+    await p.getByRole('button',{name:'听唱片'}).tap();
     await p.getByText('点右边任意一张唱片，听听是什么声音。').waitFor();
     const next=p.getByRole('button',{name:'进入认字'});
     assert.equal(await next.isDisabled(),true);
