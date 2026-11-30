@@ -141,7 +141,7 @@ button.wing-mic:not([disabled]):active{transform:none}
 .waiting,.passenger.board,.deck{width:12%;top:57%;z-index:2}
 .passenger-0{left:52%}.passenger-1{left:63%}.passenger-2{left:73%}.passenger-3{left:82%}
 .deck{top:40%;transform:scale(.9)}.deck.passenger-0{left:57%}.deck.passenger-1{left:49%}.deck.passenger-2{left:38%}.deck.passenger-3{left:31%}
-.ship-departing .ship,.dock-away{animation:depart-harbor 1.7s ease-in both}.dock-away{position:absolute;inset:0;pointer-events:none}
+.ship-departing .ship,.dock-away{animation:depart-harbor 1.7s ease-in both}.dock-away{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
 @keyframes depart-harbor{to{transform:translateX(65%);opacity:0}}
 @keyframes wiggle-person{25%{transform:translateX(-.36em)}75%{transform:translateX(.36em)}}
 @keyframes expanded-poster{from{transform:translateY(22%) rotate(-8deg);opacity:0}to{transform:translateY(0) rotate(2deg);opacity:1}}

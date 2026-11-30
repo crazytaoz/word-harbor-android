@@ -27,7 +27,7 @@
 .mouth-know-hit{position:absolute;left:52%;top:35%;width:31%;height:37%;z-index:3}
 .mouth-know-hit span{display:block;position:absolute;width:24%;height:31%;left:43%;top:48%;border:3px solid #ffead490;border-radius:30%;animation:mouthHint 1.05s ease-out infinite}
 @keyframes mouthHint{from{opacity:1;transform:scale(.9)}to{opacity:.25;transform:scale(1.2)}}
-#stage[data-lesson="1"] .dockcrew{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#stage[data-lesson="1"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #stage[data-lesson="1"] .dockcrew.dock-away{transform:none;animation:none}
 #stage[data-lesson="1"] .quizhead{top:68%;right:auto;left:8%;z-index:2}
 #stage[data-lesson="1"] .answers{z-index:2;left:27%;right:8%;bottom:8%}

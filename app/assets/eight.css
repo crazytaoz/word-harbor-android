@@ -1,6 +1,6 @@
 /* Re-created EP42 stage. Shapes and motion are bundled; no remote assets. */
-.eight-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#eight-dress{position:absolute;inset:0}
+.eight-art{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+#eight-dress{position:absolute;top:0;right:0;bottom:0;left:0}
 .eight-rail{position:absolute;right:7%;top:15%;width:16%;height:66%;padding:1%;display:flex;flex-direction:column;align-items:stretch;gap:3%;background:#dfedbb;border:3px solid #8bb884;border-radius:16px}
 .eight-rail button{flex:0 1 22%;height:22%;display:flex;align-items:center;justify-content:center;background:#e9f1cd;border:2px solid #bdd39f;border-radius:11px;touch-action:manipulation}
 .eight-rail button:active{transform:scale(.94)}
@@ -36,7 +36,7 @@
 @keyframes eight-board{from{transform:translate(-136px,23px)}55%{transform:translate(-42px,-66px)}}
 @keyframes eight-leave{from{transform:translateX(-155px)}}
 @media(prefers-reduced-motion:reduce){.eight-mustache,.eight-pig,.eight-snack,.eight-fish,.eight-bubble,.eight-mill,.eight-board,.eight-leave{animation:none}}
-.eight-reward{position:absolute;z-index:2;inset:32% 0 auto;text-align:center;font-size:clamp(30px,8vw,100px);color:#f8c95f;font-weight:950;margin:0;pointer-events:none;text-shadow:0 3px #b8835a;animation:eight-photo .35s both}
+.eight-reward{position:absolute;z-index:2;top:32%;right:0;bottom:auto;left:0;text-align:center;font-size:8vw;font-size:clamp(30px,8vw,100px);color:#f8c95f;font-weight:950;margin:0;pointer-events:none;text-shadow:0 3px #b8835a;animation:eight-photo .35s both}
 .eight-shutter{position:absolute;left:68%;top:78%;width:8%;height:14.5%;border:3px solid #f0d7f1;border-radius:50%;background:#9769bf;box-shadow:0 5px 0 #704890;color:white;display:grid;place-items:center;touch-action:manipulation;padding:13px;animation:eight-shutter 1.2s ease-in-out infinite}
 .eight-shutter svg{width:95%;height:95%;pointer-events:none}
 .eight-shutter:active{transform:translateY(3px);box-shadow:none}
