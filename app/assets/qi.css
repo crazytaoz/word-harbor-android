@@ -6,3 +6,19 @@ button.qi-push:not([disabled]):active{transform:none}
 .qi-push:disabled span{visibility:hidden}
 .qi-pressure-label{position:absolute;top:48%;left:12.35%;width:7%;text-align:center;color:#65505c;font-size:calc(var(--u)*1.72);font-weight:800}
 .qi-hint{position:absolute;bottom:3%;left:31%;right:10%;border-radius:1em;background:#fff7dfde;text-align:center;color:#695258;padding:.46em .52em;font-weight:850;font-size:calc(var(--u)*2)}
+#stage[data-lesson="22"][data-scene="know"]{background:#aee6ec}
+#stage[data-lesson="22"] .recognize-cards button{color:#286f81}
+#stage[data-lesson="22"] .hearts,#stage[data-lesson="22"] .writecard{z-index:2}
+#stage[data-lesson="22"] .help,#stage[data-lesson="22"] .quizhead{z-index:3}
+#stage[data-lesson="22"] .read-finished{left:9%;top:72%;min-width:19%;font-size:calc(var(--u)*2.15)}
+#stage[data-lesson="22"] .trace .ink{stroke:#73b8d4}
+#stage[data-lesson="22"] .ear-reward{z-index:4}
+.qi-know-target{position:absolute;left:46%;top:56%;width:16%;height:31%;z-index:3;border-radius:45%}
+.qi-know-target.balloon{left:65%;top:29%;width:21%;height:37%}
+.qi-know-target span{position:absolute;bottom:2%;right:4%;font-size:calc(var(--u)*6);color:#fff8e1;text-shadow:0 .07em #a6698b;pointer-events:none}
+.qi-know-target:disabled span{opacity:.3}
+.qi-know-hint{z-index:2;left:23%;right:23%}
+.qi-balloon-rise{animation:qi-balloon-rise 1.25s ease-out both}
+@keyframes qi-balloon-rise{from{transform:translateY(90px)}}
+.qi-castle-animate{transform-origin:63% 83%;transform-box:view-box;animation:qi-inflate .67s cubic-bezier(.2,.7,.4,1) both}
+@keyframes qi-inflate{from{transform:scaleY(.68)}}
