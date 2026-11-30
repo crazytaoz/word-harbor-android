@@ -49,18 +49,12 @@ const BambooArt=(()=>{
    return a(0,12,.85,worm)+cords+
     (kind==='cluster'?e(-20,-48,19,24,'#80b3cc')+e(20,-58,17,27,'#edc784'):'')+e(1,-49,19,27,'#d994aa');
  }
- function learn(state){
-   const glow=!!state.last&&state.time-state.last.at<630;
-   const hit=glow?state.last:null;
+ const target=kind=>'<svg viewBox="-47 -88 94 122" aria-hidden="true">'+bug(kind)+'</svg>';
+ function stage(){
    return wrap(grove()+a(410,485,1,rail())+a(588,485,1,rail())+
-     [0,1].map(i=>a(i?610:432,188-(hit&&(hit.spark||hit.side===i)?17:0),.81,panda(Boolean(i),true))).join('')+
-     (hit?a(hit.side?592:413,264+.21*(state.time-hit.at),1,'<g class="bamboo-thrown">'+shoot()+'</g>'):'')+
-     (hit&&hit.spark?'<text x="498" y="338" text-anchor="middle" fill="#f3c477" font-size="144">竹</text>':'')+
-     BambooGuard.visible(state).map(o=>{
-       const k=(state.time-o.at)/BambooGuard.travel;
-       const x=(o.side?623:381)+(o.kind==='wing'?105*(2*k-1):o.kind==='climb'?0:38*Math.sin(k*4));
-       return a(x,467-k*208,.82,bug(o.kind));
-     }).join(''));
+     [0,1].map(i=>a(i?610:432,188,.81,'<g data-bamboo-panda="'+i+'">'+panda(Boolean(i),true)+'</g>')).join('')+
+     [0,1].map(i=>a(i?592:413,264,.85,'<g data-bamboo-shot="'+i+'">'+shoot()+'</g>')).join('')+
+     '<text class="bamboo-glow" x="498" y="338" text-anchor="middle" fill="#f3c477" font-size="144">竹</text>');
  }
- return Object.freeze({wrap,palette,grove,rail,panda,shoot,bug,learn});
+ return Object.freeze({wrap,palette,grove,rail,panda,shoot,bug,stage,target});
 })();

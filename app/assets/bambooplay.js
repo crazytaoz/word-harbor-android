@@ -26,7 +26,77 @@ const BambooGuard=(()=>{
   const hit=s.hit.concat(id);
   return {...s,hit,last:{side:found.side,at:s.time,spark:hit.length%4===0}};
  }
- return Object.freeze({length,travel,maxHearts,rounds,initial,step,visible,touch});
+ // Both the sprite and its touch hitbox use the same normalized position.
+ function position(o,time){
+  const k=Math.max(0,Math.min(1,(time-o.at)/travel));
+  return [(o.side?623:381)+(o.kind==='wing'?105*(2*k-1):o.kind==='climb'?0:38*Math.sin(k*4)),467-k*208];
+ }
+ function mount(root,o){
+  const kinds={climb:'爬上来的虫子',balloon:'坐气球的虫子',wing:'振翅的虫子',cluster:'坐彩色气球的虫子'};
+  const percent=(n,max)=>(100*n/max)+'%';
+  let s=initial(),raf=0,previous=null,alive=true,displayPhase='',lastHearts=-1,winTime=0;
+  const buttons=new Map();
+  root.classList.add('bamboo-guard');
+  root.innerHTML=o.art.stage()+
+    '<div class="bamboo-hud"><span data-bamboo-hearts></span><progress aria-label="守护倒计时" max="'+length+'" value="'+length+'"></progress></div>'+
+    '<div class="bamboo-targets"></div><div class="bamboo-result" hidden><p role="status"></p><button type="button" data-bamboo-retry hidden>再守一次</button></div>'+
+    '<p class="bamboo-instructions">点虫子，帮两只熊猫守住竹子！</p>';
+  const layer=root.querySelector('.bamboo-targets'), result=root.querySelector('.bamboo-result');
+  const status=result.querySelector('p'), retry=result.querySelector('button');
+  const actors=Array.from(root.querySelectorAll('[data-bamboo-panda]'));
+  const shots=Array.from(root.querySelectorAll('[data-bamboo-shot]'));
+  const heartLabel=root.querySelector('[data-bamboo-hearts]'), clock=root.querySelector('progress');
+  function draw(){
+   clock.value=length-s.time;
+   if(s.hearts!==lastHearts){lastHearts=s.hearts;heartLabel.textContent='♥'.repeat(s.hearts)+'♡'.repeat(maxHearts-s.hearts);heartLabel.setAttribute('aria-label','还剩 '+s.hearts+' 颗爱心');}
+   const on=visible(s);
+   buttons.forEach((b,id)=>{if(!on.some(v=>v.id===id)){b.remove();buttons.delete(id);}});
+   on.forEach(v=>{
+    let b=buttons.get(v.id);
+    if(!b){b=root.ownerDocument.createElement('button');b.type='button';b.className='bamboo-insect';b.dataset.bambooPick=v.id;
+     b.setAttribute('aria-label',kinds[v.kind]);b.dataset.bambooKind=v.kind;b.innerHTML=o.art.target(v.kind);
+     buttons.set(v.id,b);layer.appendChild(b);}
+    const xy=position(v,s.time);b.style.left=percent(xy[0],1000);b.style.top=percent(xy[1],500);
+   });
+   const age=s.last?s.time-s.last.at:0;
+   [0,1].forEach(i=>{
+    const actor=actors[i];
+    actor.classList.toggle('bamboo-panda-hit',!!s.last&&age<360&&(s.last.spark||s.last.side===i));
+    const shot=shots[i];
+    shot.classList.toggle('bamboo-shot-live',!!s.last&&age<580&&(s.last.spark||s.last.side===i));
+    shot.style.transform='translateY('+Math.round(age*.24)+'px)';
+   });
+   root.classList.toggle('bamboo-special',!!s.last&&s.last.spark&&age<600);
+   if(s.phase!==displayPhase){
+    displayPhase=s.phase;root.dataset.bambooPhase=s.phase;
+    result.hidden=s.phase==='defend';retry.hidden=s.phase!=='retry';
+    status.textContent=s.phase==='retry'?'虫子又爬上来了，再守一次吧！':s.phase==='win'?'守住竹子啦！':'';
+   }
+  }
+  function frame(t){
+   if(!alive)return;
+   const dt=previous===null?0:Math.min(85,t-previous);previous=t;
+   if(!o.hidden()){
+    if(s.phase==='win'){winTime+=dt;if(winTime>=1500){dispose();o.next();return;}}
+    else {const before=s.phase;s=step(s,dt);if(before==='defend'&&s.phase==='win')o.finish();}
+    draw();
+   }
+   raf=requestAnimationFrame(frame);
+  }
+  function click(e){
+   if(o.hidden())return;
+   const b=e.target.closest('button');
+   if(!b||!root.contains(b))return;
+   if(b===retry&&s.phase==='retry'){s=initial();previous=null;winTime=0;draw();return;}
+   if(!b.hasAttribute('data-bamboo-pick'))return;
+   const next=touch(s,Number(b.dataset.bambooPick));
+   if(next!==s){s=next;o.hit(s.last.spark);draw();}
+  }
+  function dispose(){alive=false;cancelAnimationFrame(raf);root.removeEventListener('click',click);}
+  root.addEventListener('click',click);draw();raf=requestAnimationFrame(frame);
+  return dispose;
+ }
+ return Object.freeze({length,travel,maxHearts,rounds,initial,step,visible,touch,position,mount});
 })();
 
 const BambooLesson=(()=>{
