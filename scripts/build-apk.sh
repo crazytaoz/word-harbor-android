@@ -10,13 +10,15 @@ assets=${WORDHARBOR_BUILD_ASSETS:-app/assets}
 key=${WORDHARBOR_KEYSTORE:-"$PWD/.local/development.keystore"}
 alias=${WORDHARBOR_KEY_ALIAS:-androiddebugkey}
 kspass=pass:android
-keypass=pass:android
+keypass_args=(--key-pass pass:android)
 if [[ -n "${WORDHARBOR_KEY_PASSWORD_FILE:-}" ]]; then
     [[ -n "${WORDHARBOR_KEYSTORE:-}" && -n "${WORDHARBOR_KEY_ALIAS:-}" && -r "$WORDHARBOR_KEY_PASSWORD_FILE" ]] || {
         echo '正式签名需要明确提供密钥库、别名及可读的密码文件。' >&2; exit 1;
     }
     kspass="file:$WORDHARBOR_KEY_PASSWORD_FILE"
-    keypass="$kspass"
+    # apksigner reuses the PKCS12 store pass for the key when omitted.
+    # Specifying the same file twice would consume two lines.
+    keypass_args=()
 fi
 if [[ -n "${WORDHARBOR_EXPECT_SIGNER_SHA256:-}" ]]; then
     [[ "$WORDHARBOR_EXPECT_SIGNER_SHA256" =~ ^[a-f0-9]{64}$ && -n "${WORDHARBOR_KEY_PASSWORD_FILE:-}" ]] || {
@@ -63,7 +65,7 @@ apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.28.0-preview.apk}
 tmp_apk="$apk.signing-$$"
 trap 'rm -f -- "$tmp_apk" "$tmp_apk.idsig"' EXIT
 "$tools/apksigner" sign --ks "$key" --ks-key-alias "$alias" \
-  --ks-pass "$kspass" --key-pass "$keypass" --out "$tmp_apk" build/aligned.apk
+  --ks-pass "$kspass" "${keypass_args[@]}" --out "$tmp_apk" build/aligned.apk </dev/null
 if [[ -n "${WORDHARBOR_EXPECT_SIGNER_SHA256:-}" ]]; then
     cert=$("$tools/apksigner" verify --print-certs "$tmp_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
     [[ "$cert" == "$WORDHARBOR_EXPECT_SIGNER_SHA256" ]] || { echo '签名证书不匹配，拒绝写入安装包。' >&2; exit 1; }
