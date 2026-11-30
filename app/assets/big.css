@@ -1,0 +1,33 @@
+.big-picture,.big-play-ui{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+.big-play-ui{z-index:2}
+.big-catch-floor{position:absolute;top:12%;bottom:12%;left:0;right:0;pointer-events:auto;touch-action:none;cursor:grab}
+.big-catch-floor:active{cursor:grabbing}
+.big-catch-hint{position:absolute;bottom:4%;left:25%;right:25%;text-align:center;font-size:calc(var(--u)*1.95);font-weight:850;color:#604438;background:#fff8dfed;padding:.32em .5em;border-radius:1em}
+.big-count{position:absolute;top:6%;right:10%;padding:.3em .53em;background:#fff2cc;color:#684959;border-radius:.75em;box-shadow:0 .13em #ad775252;font-size:calc(var(--u)*2.25)}
+.big-count span{color:#c16264;font-weight:900;margin-right:.35em}
+.big-quarry[data-action=catch] .big-hero-body,.big-quarry[data-action=ready] .big-hero-body{animation:big-bob .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 94%}
+.big-friend{transform-box:fill-box}
+@keyframes big-bob{to{transform:translateY(-6px) rotate(1.4deg)}}
+.big-intro-dog{position:absolute;width:25%;height:auto;left:12%;top:48%}
+.big-lil-car{animation:big-roll .78s ease-out both}
+@keyframes big-roll{from{transform:translateX(128px)}}
+.big-giant-glow{animation:big-giant-glow 1.2s ease-out both}
+.big-giant-rise{animation:big-giant-rise .6s ease-out both;transform-box:fill-box;transform-origin:50% 95%}
+@keyframes big-giant-glow{0%,100%{opacity:0}32%{opacity:.74}}
+@keyframes big-giant-rise{from{transform:scale(.78)}}
+.big-factory-fluffs{animation:big-belt 3.4s linear infinite}
+@keyframes big-belt{to{transform:translateX(-117px)}}
+.big-claw.delivering{animation:big-delivery 1.65s ease-in-out both}
+@keyframes big-delivery{0%{transform:translate(0,-126px)}24%{transform:translate(0,92px)}62%{transform:translate(399px,150px)}81%{transform:translate(399px,114px)}100%{transform:translate(399px,-150px)}}
+.big-fluff-delivered{animation:big-arrive 1.45s linear both}
+@keyframes big-arrive{0%,71%{opacity:0}82%,100%{opacity:1}}
+.big-toy-growing{animation:big-toy-grow 1.57s linear both;transform-box:fill-box;transform-origin:50% 94%}
+@keyframes big-toy-grow{0%,66%{transform:scale(.81)}100%{transform:scale(1)}}
+#stage[data-lesson="20"][data-scene="know"]{background:#b7ebed}
+#stage[data-lesson="20"] .recognize-cards button{color:#316a80;background:#fffdfa}
+#stage[data-lesson="20"] .hearts,#stage[data-lesson="20"] .writecard{z-index:2}
+#stage[data-lesson="20"] .help{z-index:3}
+#stage[data-lesson="20"][data-scene="write"],#stage[data-lesson="20"][data-scene="win"]{background:#bfabd9}
+#stage[data-lesson="20"] .trace .ink{stroke:#afd263}
+.big-candy{position:absolute;top:-9%;left:var(--candy-x);font-size:calc(var(--u)*3.2);line-height:1;color:var(--candy-color);z-index:4;pointer-events:none;animation:big-candy-fall 1.6s var(--candy-wait) ease-in both}
+@keyframes big-candy-fall{to{transform:translateY(calc(var(--u)*60)) rotate(340deg);opacity:0}}
