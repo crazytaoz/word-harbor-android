@@ -119,6 +119,13 @@ const FlyLearnView=(()=>{
    if(o.hidden())return;
    state=FlyFlight.flap(state);draw();
   }
+  // Older Android WebViews do not always synthesize a click on a transparent
+  // animated playfield. Handle the original touch, keeping click for mouse/keys.
+  function onTouch(event){
+   if(event.changedTouches.length!==1||event.touches.length!==0)return;
+   if(event.cancelable)event.preventDefault();
+   onTap();
+  }
   function animate(t){
    if(!alive)return;
    const dt=previous===null?0:t-previous;previous=t;
@@ -132,8 +139,13 @@ const FlyLearnView=(()=>{
    }
    raf=requestAnimationFrame(animate);
   }
-  function dispose(){alive=false;cancelAnimationFrame(raf);flapButton.removeEventListener('click',onTap);}
-  flapButton.addEventListener('click',onTap);draw();raf=requestAnimationFrame(animate);return dispose;
+  function dispose(){
+   alive=false;cancelAnimationFrame(raf);
+   flapButton.removeEventListener('click',onTap);
+   flapButton.removeEventListener('touchend',onTouch);
+  }
+  flapButton.addEventListener('click',onTap);flapButton.addEventListener('touchend',onTouch,{passive:false});
+  draw();raf=requestAnimationFrame(animate);return dispose;
  }
  return Object.freeze({mount});
 })();
