@@ -30,9 +30,7 @@ const MouthFeed=(()=>{
   function move(e){
    if(!drag||drag.id!==e.pointerId)return;
    if(o.hidden()){clear();return;}
-   const b=root.getBoundingClientRect();
-   if(!b.width||!b.height)return;
-   drag.node.style.transform='translate('+((e.clientX-drag.x)*1000/b.width)+'px,'+((e.clientY-drag.y)*500/b.height)+'px)';
+   drag.node.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';
   }
   function up(e){
    if(!drag||drag.id!==e.pointerId)return;
