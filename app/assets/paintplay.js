@@ -41,7 +41,59 @@ const PaintColor=(()=>{
   const found=crayons.find(o=>o.id===s.ink[id]);
   return found?found.color:'#fff9ef';
  }
- return Object.freeze({crayons,regions,subjects,initial,select,fill,ready,confirm,tick,pigment});
+ function mount(root,o){
+  let s=initial(),raf=0,previous=null,alive=true,display='';
+  root.classList.add('paint-color');
+  function draw(focus){
+   const key=s.phase+':'+s.active+':'+JSON.stringify(s.ink);
+   if(key===display)return;
+   display=key;root.dataset.paintPhase=s.phase;
+   const complete=subjects.filter(g=>regions.some(r=>r.group===g&&s.ink[r.id])).length;
+   root.dataset.paintSubjects=complete;
+   const selected=crayons.find(c=>c.id===s.active);
+   const intro=!selected?'先点右边的一支蜡笔。':complete<3?'用'+selected.label+'点画上的小伙伴。':'可以继续上色，画好后点绿色勾。';
+   root.innerHTML=o.art(s)+(s.phase==='paint'?'<p class="paint-color-hint" role="status">'+intro+'</p>':'')+
+    (ready(s)?'<button type="button" class="paint-confirm" data-paint-confirm aria-label="完成这一幅画">✓</button>':'')+
+    (s.phase==='reward'?'<p class="eight-reward" data-stage-star="learn" role="status">★ +1</p>':'');
+   if(focus){const elem=root.querySelector(focus);if(elem)elem.focus();}
+  }
+  function frame(t){
+   if(!alive)return;
+   const dt=previous===null?0:t-previous;previous=t;
+   if(!o.hidden()){
+    const n=tick(s,dt);
+    if(n.phase==='done'){dispose();o.next();return;}
+    s=n;draw();
+   }
+   if(s.phase!=='paint')raf=requestAnimationFrame(frame);
+   else previous=null;
+  }
+  function interact(el,keyboard){
+   if(!el||o.hidden()||!root.contains(el))return;
+   const crayon=el.getAttribute('data-paint-crayon'), region=el.getAttribute('data-paint-region');
+   if(crayon){s=select(s,crayon);draw(keyboard?'[data-paint-crayon="'+crayon+'"]':null);return;}
+   if(region){
+    const changed=fill(s,region);
+    if(changed!==s){s=changed;o.stroke();draw(keyboard?'[data-paint-region="'+region+'"]':null);}
+    return;
+   }
+   if(el.hasAttribute('data-paint-confirm')){
+    const next=confirm(s);
+    if(next!==s){s=next;o.finish();draw();raf=requestAnimationFrame(frame);}
+   }
+  }
+  const lookup=e=>e.target.closest('[data-paint-region],[data-paint-crayon],[data-paint-confirm]');
+  const click=e=>interact(lookup(e),e.detail===0);
+  const key=e=>{
+   if(e.key!=='Enter'&&e.key!==' ')return;
+   const el=lookup(e);
+   if(el&&!el.hasAttribute('data-paint-confirm')){e.preventDefault();interact(el,true);}
+  };
+  function dispose(){alive=false;cancelAnimationFrame(raf);root.removeEventListener('click',click);root.removeEventListener('keydown',key);}
+  root.addEventListener('click',click);root.addEventListener('keydown',key);draw();
+  return dispose;
+ }
+ return Object.freeze({crayons,regions,subjects,initial,select,fill,ready,confirm,tick,pigment,mount});
 })();
 const PaintLesson=(()=>{
  'use strict';

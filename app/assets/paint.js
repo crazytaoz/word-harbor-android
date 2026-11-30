@@ -2,7 +2,7 @@
 const PaintArt=(()=>{
  'use strict';
  const {p,r,e,a,l,rep}=TwoArt;
- const wrap=(inner,cls='')=>'<svg class="paint-art '+cls+'" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">'+inner+'</svg>';
+ const wrap=(inner,cls='',active=false)=>'<svg class="paint-art '+cls+'" viewBox="0 0 1000 500" preserveAspectRatio="none" '+(active?'role="group" aria-label="涂色画纸和蜡笔"':'aria-hidden="true"')+'>'+inner+'</svg>';
  const defs='<defs><linearGradient id="paint-brick" x2="0" y2="100%"><stop stop-color="#f8ccbd"/><stop offset="1" stop-color="#dc9da5"/></linearGradient>'+
   '<linearGradient id="paint-violet" x2="0" y2="100%"><stop stop-color="#bca8db"/><stop offset="1" stop-color="#9286c9"/></linearGradient>'+
   '<linearGradient id="paint-wood" x2="0" y2="100%"><stop stop-color="#f7d396"/><stop offset="1" stop-color="#edac71"/></linearGradient>'+
@@ -38,7 +38,9 @@ const PaintArt=(()=>{
  }
  const shape=(d,fill)=>'<path d="'+d+'" fill="'+fill+'" stroke="#61535c" stroke-width="1.5" stroke-linejoin="round"/>';
  function part(s,id,d){
-  return '<path data-paint-region="'+id+'" d="'+d+'" fill="'+PaintColor.pigment(s,id)+
+  const region=PaintColor.regions.find(x=>x.id===id);
+  const control=s.phase==='paint'?' role="button" tabindex="0" aria-label="'+region.label+'"':'';
+  return '<path data-paint-region="'+id+'"'+control+' d="'+d+'" fill="'+PaintColor.pigment(s,id)+
    '" stroke="#675760" stroke-width="1.25" stroke-linejoin="round"/>';
  }
  function scarecrow(s){
@@ -82,13 +84,13 @@ const PaintArt=(()=>{
    const body=p('M-48-13q-27 4-27 13 0 8 27 13Z',row.color)+
     r(-52,-16,88,32,12,row.color)+r(-45,-15,66,30,7,'#f6dda0')+
     l('M9-12q-6 4 0 8t0 8t0 8','#be9471',2)+e(-2,-6,9,3,'#fff4c0');
-   return a(selected?806:837,yy,1,body,'data-paint-crayon="'+row.id+'"');
+   return a(selected?806:837,yy,1,body,'data-paint-crayon="'+row.id+'" role="button" tabindex="0" aria-label="'+row.label+'" aria-pressed="'+selected+'"');
  }
  function coloring(s){
    const paint=s.phase==='paint';
    return wrap(wall()+easel(true)+paper(s,paint)+
     (paint?PaintColor.crayons.map((c,i)=>crayon(c,i,c.id===s.active)).join(''):castAway(s))+
-    (s.phase==='reward'?a(480,240,1.6,star('#ffda75')):''));
+    (s.phase==='reward'?a(480,240,1.6,star('#ffda75')):''),'paint-color-art',paint);
  }
  return Object.freeze({wrap,defs,star,intro,easel,wall,scarecrow,bird,sprite,paper,coloring});
 })();

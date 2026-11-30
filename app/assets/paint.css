@@ -1,0 +1,16 @@
+.paint-color,.paint-art {position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.paint-art {pointer-events:none}
+.paint-color [data-paint-region][role],.paint-color [data-paint-crayon]{pointer-events:visiblePainted;cursor:pointer;touch-action:manipulation}
+.paint-color [data-paint-region]:focus,.paint-color [data-paint-crayon]:focus{outline:2px solid #735b9f;outline-offset:3px}
+.paint-color-hint{position:absolute;bottom:2.4%;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;padding:.4em .8em;border-radius:1.2em;background:#fff2cf;color:#514961;pointer-events:none}
+.paint-color .paint-confirm{position:absolute;left:70%;top:70%;width:7.5%;height:14%;background:#a9cb72;color:#fff4d9;border:0;border-radius:50%;font-size:clamp(20px,3vw,39px);font-weight:bold;box-shadow:0 6px 0 #7da461;touch-action:manipulation}
+.paint-entry-dog{left:44%;top:13%;width:14%;z-index:0}
+.paint-intro-star{animation:paint-intro-star 1.5s ease-in-out infinite alternate}
+.paint-scarecrow-out{animation:paint-scarecrow-out 1.2s ease-out both}
+.paint-bird-out{animation:paint-bird-out 2.9s ease-out both}
+.paint-sprite-out{animation:paint-sprite-out 2.5s ease-out both}
+@keyframes paint-intro-star{to{transform:translateY(-21px) rotate(25deg);opacity:.4}}
+@keyframes paint-scarecrow-out{0%{transform:translate(-394px,-107px) scale(.71)}50%{transform:translate(-118px,-135px)}100%{transform:none}}
+@keyframes paint-bird-out{0%{transform:translate(-158px,15px)}60%{opacity:1}100%{transform:translate(283px,-149px);opacity:0}}
+@keyframes paint-sprite-out{0%{transform:translate(-178px,-29px)}90%{opacity:.5}100%{transform:translate(200px,-67px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.paint-intro-star,.paint-scarecrow-out,.paint-bird-out,.paint-sprite-out{animation:none}.paint-bird-out,.paint-sprite-out{display:none}}
