@@ -695,7 +695,7 @@
       '<div class="down-finish-actions"><p role="status">你会写「大」啦！</p><button class="pill" id="replay">回到字卡地图</button>'+
       (after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':'')+'</div>';
     const finalArt=(isBird()||isSun()||isFlower())?(isBird()?BirdArt.paper():isSun()?SunArt.paper():FlowerArt.paper())+Art.mascot('radio','hand-final red')+Art.mascot('builder','hand-final green')+Art.mascot('dog','hand-final blue')+Art.mascot('monocle','hand-final gold'):isEar()?Art.mascot('radio','ear-final-red')+Art.mascot('builder','ear-final-green')+Art.mascot('dog','ear-final-blue')+Art.mascot('monocle','ear-final-gold'):'';
-    return `${finalArt}<div class="veil"></div>${petals()}
+    return `${finalArt}<div class="veil"></div>${petals()}${isFlower()?Array.from({length:22},(_,i)=>'<span class="big-candy" style="--candy-x:'+(i*23%100)+'%;--candy-wait:'+(i%8*.10)+'s;--candy-color:'+['#f395c7','#eacc79','#9fd198','#d49acf'][i%4]+'" aria-hidden="true">'+['●','◼','☾','◆'][i%4]+'</span>').join(''):''}
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun()||isFlower())?'radio':'dog','wintoy')}${(isBird()||isSun()||isFlower())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }

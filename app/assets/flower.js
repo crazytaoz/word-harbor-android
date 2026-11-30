@@ -106,16 +106,22 @@ const FlowerArt=(()=>{
    const can=a(857,386,1.04,p('M-55-57H53v59H-55Z','#edc269')+e(0,-56,55,10,'#ffdc78')+
      l('M48-44q55-29 43 15-13 19-39 19M-53-31-96-57l-20 3','#dba859',10)+a(5,-30,.47,blossom('#fff6d3'))+
      r(-11,-77,23,18,5,'#dabb6c'));
+   const seed=a(920,437,.75,p('M-38 37q-8-47 6-85l-2-14 69-2-4 16q13 44 10 85Z','#c99865')+
+     r(-24,-41,49,62,9,'#edd6a9')+l('M0 14v-22','#7aaa75',3)+e(-7,-7,7,5,'#a8bb74')+e(8,-13,9,6,'#93ae69'));
    const trolley=a(509,394,1.0,r(-124,-14,248,22,6,'#ad8466')+r(-124,-17,248,7,4,'#c49e75')+
      e(-83,12,20,20,'#776b71')+e(84,12,20,20,'#776b71')+e(-83,12,8,8,'#cfab92')+e(84,12,8,8,'#cfab92'));
-   return page('read',r(0,0,1000,500,0,'#bbdfe7')+bricks+bench+tools+left+sprig(867,260,1.2,'#77af80',6)+can+
+   return page('read',r(0,0,1000,500,0,'#bbdfe7')+bricks+bench+tools+left+sprig(867,260,1.2,'#77af80',6)+can+seed+
      (done&&turn<2?'<g class="flower-trolley leaving">':'<g class="flower-trolley">')+
      trolley+a(510,363,1,plants+pot,done?'class="flower-pot-open"':'')+'</g>');
  }
  function paper(){
-   return page('paper',r(0,0,1000,500,0,'#b9d8a4')+p('M0 390q183-68 349-13 173 50 342-10 209-65 309 28v105H0Z','#a4c793')+
-    pots(147,440,1.26,'#d0ad91',sprig(0,-70,.95,'#80ba80',-22)+a(-19,-110,.58,blossom('#eed476')))+
-    pots(853,451,1.15,'#8db1b1',sprig(0,-71,.85,'#89b98b',21)+a(14,-111,.69,blossom('#ef9ad0'))));
+   const turf=p('M0 410q137-86 261-28 98 43 215 29 169-18 306-12 117 5 218-26v127H0Z','#98baa0');
+   const coral=l('M138 450q-9-86-56-128m57 91q35-70 80-79m-71 72q-41-33-80-29m75 25q-11-44 10-90','#68a49a',14);
+   const little=a(123,457,.82,p('M-35 15a35 39 0 0 1 70 0Z','#eeca71')+e(-10,-2,3,6,'#795b68')+e(10,-2,3,6,'#795b68')+l('M-4 6q4 4 9-1','#b57f67',2));
+   const hill=e(849,454,154,66,'#b9a8cd')+e(897,488,139,37,'#ab9bbf')+
+     [[787,436],[852,411],[883,447],[933,451],[824,478]].map(([x,y],i)=>e(x,y,8+i%3*3,6,'#eccd95')).join('');
+   return page('paper',r(0,0,1000,500,0,'#b5d6b5')+turf+coral+little+hill+
+     sprig(763,468,.67,'#82ac8b',-14)+sprig(973,467,.72,'#8ab594',16));
  }
  return Object.freeze({greenhouse,know,practice,paper});
 })();
