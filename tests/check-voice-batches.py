@@ -46,6 +46,9 @@ expected = {
     "girl": "girl-nv nvhai nvsheng xiannv nvwang girl-sentence girl-guide girl-win",
     "girl-main": "girl-nv", "girl-words": "nvhai nvsheng xiannv nvwang",
     "girl-tail": "girl-sentence girl-guide girl-win",
+    "car": "car-che shangche zuoche chelun jingche car-sentence car-guide car-win",
+    "car-main": "car-che", "car-words": "shangche zuoche chelun jingche",
+    "car-tail": "car-sentence car-guide car-win",
 }
 for course, clip_names in expected.items():
     clips = batches.get(course)

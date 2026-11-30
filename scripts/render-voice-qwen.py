@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -330,3 +330,13 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
     if args.lesson in ('girl','girl-tail'):
         torch.manual_seed(39127)
         render_group(tmp,('girl-sentence','girl-guide','girl-win'),[default]*3,tokens=278)
+
+    if args.lesson in ('car','car-main'):
+        torch.manual_seed(31024)
+        render_group(tmp,('car-che',),[default+'“车”念第一声，中间自然停顿。'],tokens=185,temperature=.51,min_seconds=2.1)
+    if args.lesson in ('car','car-words'):
+        torch.manual_seed(24051)
+        render_group(tmp,('shangche','zuoche','chelun','jingche'),[default]*4,tokens=220,temperature=.52)
+    if args.lesson in ('car','car-tail'):
+        torch.manual_seed(39127)
+        render_group(tmp,('car-sentence','car-guide','car-win'),[default]*3,tokens=270)
