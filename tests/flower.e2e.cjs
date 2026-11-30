@@ -62,6 +62,10 @@ const fs=require('node:fs');
   await p.locator('.recognize-sentence').waitFor();
   assert.deepEqual(await p.locator('.recognize-words button').allTextContents(),['花生','花环']);
   assert.equal(await p.locator('.recognize-sentence').textContent(),'我的花环真好看。');
+  const mole=p.locator('.flower-mole');
+  const frame=await mole.boundingBox();
+  assert.ok(frame.x>490,'Mole animation should keep its scene anchor on the right');
+  await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.flower-mole')).opacity)>.9);
   await shot('06-wreath');
   await got('ended:know:flower-sentence.mp3');
   for(const [i,[word,sound]] of [['花','hua'],['花朵','huaduo'],['花盆','huapen']].entries()){

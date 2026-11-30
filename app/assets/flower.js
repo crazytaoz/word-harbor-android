@@ -83,7 +83,7 @@ const FlowerArt=(()=>{
      e(413,345,15,6,'#c0bba3')+e(838,378,24,7,'#c9bea7');
    const form=phase===0?a(661,128,.41,l(stem,'#71a876',27)+
      [[311,142],[359,164],[412,144],[501,149],[557,151],[617,146],[663,145],[386,96],[575,100],[383,201],[568,197],[431,221],[408,254],[370,291],[381,345],[529,282],[534,349],[570,374],[627,367],[642,280]].map(([x,y],i)=>a(x,y,1.03,blossom(swatch[i%5]))).join(''))+word(675,327,149,'#46647b'):
-     a(693,322,phase===3?1.44:1.21,mole(phase>=2,phase===1,phase>=3),'class="flower-mole"');
+     a(693,322,phase===3?1.44:1.21,'<g class="flower-mole">'+mole(phase>=2,phase===1,phase>=3)+'</g>');
    return page('know',r(0,0,1000,500,0,'#f9dbb7')+island+form);
  }
  function practice(turn,done){
