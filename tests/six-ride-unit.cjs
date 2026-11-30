@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const six=vm.runInNewContext(fs.readFileSync('app/assets/sixplay.js','utf8')+'\nSixRide');
+let state=six.initial();
+const advance=t=>{while(state.time<t&&state.phase!=='done')state=six.tick(state,Math.min(70,t-state.time));};
+assert.deepEqual(Object.keys(six.model(state)).sort(),['done','flame','glow','hearts','jumped','lift']);
+const next=six.obstacles[0][0];advance(next-380);state=six.tap(state);
+assert.equal(six.tap(state),state);
+advance(next-100);assert(six.model(state).lift>80);advance(next);
+assert.equal(six.model(state).jumped,1);assert.equal(six.model(state).glow,true);
+advance(six.obstacles[1][0]);assert.equal(six.model(state).hearts,5);assert.equal(six.model(state).jumped,1);
+advance(six.duration);assert.equal(state.phase,'party');
+advance(six.duration+2600);assert.equal(state.phase,'done');assert.equal(six.tap(state),state);
+console.log('PASS Six: timing-window hops, tracked obstacles, gentle no-loss progress, automatic fruit celebration');
