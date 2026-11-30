@@ -35,3 +35,4 @@
 @keyframes horse-drive{to{transform:translateX(223px)}}
 @keyframes horse-fruit{to{transform:translate(-2px,155px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.horse-picture *{animation:none!important}}
+.horse-know-window{left:77%;width:19%;top:39%;height:31%}
