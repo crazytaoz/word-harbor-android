@@ -742,7 +742,7 @@
   function twoKnow(){
     const n=twoKnowPhase,labels=['打开宝箱','再开宝箱看月历','打开宝箱找二胡'],prompts=['点宝箱上的心形锁。','再开一次，看看跳出来的是谁。','再开箱，听一听乐器。'];
     const card=(a,b)=>`<button data-two-say="${a}" ${twoKnowBusy?'disabled':''}>${b}</button>`;
-    return TwoArt.know(n)+(n>0?`<section class="sun-word-cards two-cards" aria-label="识字卡">${card('two-er','二')}${n>=2?card('eryue','二月'):''}
+    return TwoArt.know(n,twoKnowBusy)+(n>0?`<section class="sun-word-cards two-cards" aria-label="识字卡">${card('two-er','二')}${n>=2?card('eryue','二月'):''}
         ${n>=3?card('erhu','二胡'):''}${n>=4?'<button class="sun-written-sentence" disabled>二胡的声音真好听。</button>':''}</section>`:'')+
       (n<3?`<button class="two-chest-target ${n?'corner':''}" aria-label="${labels[n]}" data-two-know ${twoKnowBusy?'disabled':''}><span aria-hidden="true">☞</span></button>`:'')+
       `<p class="sun-race-hint sun-recognize-hint" role="status">${twoKnowBusy?'先听一听。':prompts[n]||'听听二胡的声音。'}</p>`;

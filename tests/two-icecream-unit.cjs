@@ -14,7 +14,7 @@ for(const [i,color] of ['green','grape','strawberry'].entries()){
   s=next(s);assert.equal(s.phase,'pour');assert.strictEqual(g.take(s),s);
   s=next(s);assert.ok(g.view(s).hasCone);
   if(i===2&&!attempt){assert.equal(s.phase,'steal');assert.strictEqual(g.take(s),s);s=next(s);assert.equal(s.phase,'short');}
-  else{assert.equal(s.phase,'serve');s=g.take(s);assert.equal(s.phase,'depart');s=next(s);if(i<2){assert.equal(s.phase,'arrive');s=next(s);}}
+  else{assert.equal(s.phase,'serve');s=g.take(s);assert.equal(s.phase,'handoff');s=next(s);assert.equal(s.phase,'depart');s=next(s);if(i<2){assert.equal(s.phase,'arrive');s=next(s);}}
  }
 }
 assert.equal(s.phase,'finish');assert.equal(next(s).phase,'done');

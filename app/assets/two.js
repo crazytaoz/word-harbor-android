@@ -128,9 +128,9 @@ const TwoArt=(()=>{
       e(0,-31,9,7,'#ab7c7a')+l('M-20 0h40m-39 14h40m-55-8-28 19m98-16 24-21','#a6d7bf',7)+
       e(-28,55,19,12,'#dba080')+e(26,56,19,12,'#dba080')+'</g>';
   }
-  function know(n){
+  function know(n,busy){
     return svg('know',r(0,0,1000,500,0,'#bae7e8')+e(704,265,279,228,'#d0eee3')+
-      a(n===0?546:735,n===0?285:350,.99,chest(n===1||n===2||n===3))+
+      a(n===0?546:735,n===0?285:350,.99,chest(busy&&n>=1&&n<=3))+
       (n===1?a(702,170,1,sticks()):n===2?a(726,154,1.04,calendar(),'class="two-popup"'):
       n>=3?a(687,196,.86,animal())+a(820,197,.85,erhu()):'')+(n>=4?confetti():''));
   }
@@ -152,7 +152,7 @@ const TwoArt=(()=>{
     const plate=xs.map((x,j)=>a(x,323,1,e(0,6,70,25,['#f3dd9c','#dac1dd','#efb5a0','#b3dbe4'][j])+
       e(0,3,53,15,'#f8ece4')+e(4,1,23,7,'#d9ad83')+e(-20,-2,13,5,'#90be88')+r(63,-25,19,27,6,
       ['#e7c878','#b08cc9','#e19984','#9acbdb'][j])+
-      (j<n?a(0,36,.87,'<g class="'+(done&&j>=latest?'two-chop-flight':'')+'">'+chop()+'</g>','data-two-pair="'+j+'"'):'')
+      (j<n?a(0,36,.87,'<g class="'+(done&&j>=latest?'two-chop-flight':'')+'" style="--pair-launch:'+Math.round(492-x)+'px">'+chop()+'</g>','data-two-pair="'+j+'"'):'')
     )).join('');
     const cart=a(492,433,1.07,e(0,14,127,28,'#d5ad87')+r(-94,-48,188,62,13,'#db8190')+r(-82,-35,165,28,12,'#f3b8b3')+
       p('M-65-47q9-82 66-81 54 2 64 81Z','#add0dfb0')+e(-57,11,19,19,'#746175')+e(57,11,19,19,'#746175')+

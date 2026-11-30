@@ -34,6 +34,6 @@
 @keyframes two-flicker{to{opacity:.25}}
 @keyframes two-bow{to{transform:translateX(25px)}}
 @keyframes two-rock{to{transform:rotate(7deg) translateY(-4px)}}
-@keyframes two-chop{from{transform:translate(128px,78px) rotate(-36deg);opacity:.24}}
+@keyframes two-chop{from{transform:translate(var(--pair-launch),62px) rotate(-28deg);opacity:.24}}
 @keyframes two-air{to{transform:translateY(-9px)}}
 @media(prefers-reduced-motion:reduce){.two-picture *,.two-controls button{animation:none!important}}

@@ -6,14 +6,14 @@ const TwoCream=(()=>{
     Object.freeze({guest:'purple',flavor:'grape'}),
     Object.freeze({guest:'orange',flavor:'strawberry'})
   ]);
-  const ms=Object.freeze({upper:430,lower:470,pour:870,steal:1510,depart:930,arrive:620,finish:1510});
+  const ms=Object.freeze({upper:430,lower:470,pour:870,steal:1510,handoff:370,depart:930,arrive:620,finish:1510});
   const initial=()=>({guest:0,phase:'short',stolen:false,time:0});
   function push(s,bar){
     if(s.phase==='short'&&bar==='short')return {...s,phase:'upper',time:0};
     if(s.phase==='long'&&bar==='long')return {...s,phase:'lower',time:0};
     return s;
   }
-  function take(s){return s.phase==='serve'?{...s,phase:'depart',time:0}:s;}
+  function take(s){return s.phase==='serve'?{...s,phase:'handoff',time:0}:s;}
   function tick(s,elapsed){
     if(!ms[s.phase]||!Number.isFinite(elapsed)||elapsed<=0)return s;
     const time=s.time+Math.min(75,elapsed);
@@ -22,12 +22,13 @@ const TwoCream=(()=>{
     if(s.phase==='lower')return {...s,phase:'pour',time:0};
     if(s.phase==='pour')return {...s,phase:s.guest===2&&!s.stolen?'steal':'serve',time:0};
     if(s.phase==='steal')return {...s,phase:'short',stolen:true,time:0};
+    if(s.phase==='handoff')return {...s,phase:'depart',time:0};
     if(s.phase==='depart')return s.guest<2?{...s,guest:s.guest+1,phase:'arrive',time:0}:{...s,phase:'finish',time:0};
     if(s.phase==='arrive')return {...s,phase:'short',time:0};
     return {...s,phase:'done',time:ms.finish};
   }
   const view=s=>({order:orders[s.guest],amount:ms[s.phase]?s.time/ms[s.phase]:0,
-    hasCone:s.phase==='serve'||s.phase==='steal'||s.phase==='depart',
+    hasCone:s.phase==='serve'||s.phase==='steal'||s.phase==='handoff',
     hasShort:!['short','arrive'].includes(s.phase),hasLong:!['short','upper','long','arrive'].includes(s.phase)});
   function mount(root,options){
     let state=initial(),key='',last=0,frame=0,live=true,pointer=null,wrongUntil=0;
@@ -55,7 +56,7 @@ const TwoCream=(()=>{
       }
       const txt=phase==='short'?(stolen?'飞碟飞走了，再做一份吧！':'点或向右推上面的短横。'):
         phase==='long'?'接着点或向右推下面的长横。':phase==='serve'?'点甜筒，送给客人。':
-        phase==='steal'?'飞碟把甜筒吸走了！':phase==='finish'?'三位客人都拿到甜筒啦！':'看，机器正在做甜筒。';
+        phase==='handoff'?'客人拿到甜筒啦！':phase==='steal'?'飞碟把甜筒吸走了！':phase==='finish'?'三位客人都拿到甜筒啦！':'看，机器正在做甜筒。';
       const status=wrongUntil>now&&phase==='short'?'先推上面的短横。':txt;
       if(hint.textContent!==status)hint.textContent=status;
       upper.setAttribute('transform','translate('+(phase==='upper'?p*117:v.hasShort?117:0)+' 0)');
@@ -64,10 +65,11 @@ const TwoCream=(()=>{
       lower.setAttribute('opacity',v.hasLong&&phase!=='lower'?'0':'1');
       const x=phase==='arrive'?690+350*(1-p):phase==='depart'?690+(guest===2?-800:360)*p:690;
       customer.setAttribute('transform','translate('+x+' 388)');
-      let cy=69,scale=.69;
+      let cx=250,cy=69,scale=.69;
+      if(phase==='handoff'){cx+=200*p;cy-=52*Math.sin(Math.PI*p)+59*p;scale-=.14*p;}
       if(phase==='pour'){scale=.46+.23*p;cy=86-p*17;}
       if(phase==='steal'&&p>.28){cy-=Math.min(1,(p-.28)/.49)*131;scale*=1-Math.max(0,(p-.61)/.39)*.97;}
-      cone.setAttribute('transform','translate(250 '+cy+') scale('+scale+')');
+      cone.setAttribute('transform','translate('+cx+' '+cy+') scale('+scale+')');
       ufo.setAttribute('transform','translate('+(phase==='steal'?567+395*(p<.23?1-p/.23:p>.77?(p-.77)/.23:0):568)+' 183)');
     }
     function act(a){
