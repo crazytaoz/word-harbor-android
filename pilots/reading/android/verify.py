@@ -24,6 +24,11 @@ with zipfile.ZipFile(apk) as z:
             'ThirdPartyNotices':'e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc'
         }.items():
             assert hashlib.sha256(z.read(f'assets/notices/Microsoft-ONNX-Runtime-{name}-1.23.2.txt')).hexdigest()==expected_hash
+        for filename, expected_hash in {
+            'kissfft-LICENSE-BSD-3-Clause.txt':'4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed',
+            'Android-NDK-r27c-NOTICE.txt':'4d5224d1c0b54ffa88b0dc0088191638fdbb7227835095dfb98f7f66b416a323',
+        }.items():
+            assert hashlib.sha256(z.read(f'assets/notices/{filename}')).hexdigest()==expected_hash
     assert libs=={x for x in n if x.startswith('lib/')}
     expected={
       'assets/reading/model.int8.onnx':'68c9c943840f7d9cf3e8a4970ba50f404feb5277f611fa82b7e72267786fa84a',

@@ -42,9 +42,13 @@ grep -F "location_onnxruntime_lib: $SHERPA_ONNXRUNTIME_LIB_DIR/libonnxruntime.so
 grep -Eq '^SHERPA_ONNX_ENABLE_TTS:BOOL=OFF$' "$out/CMakeCache.txt"
 if grep -Ei 'piper-phonemize|espeak-ng|offline-tts\.cc' "$out/compile_commands.json"; then exit 2; fi
 "$cmake" --build "$out" --target sherpa-onnx-jni --parallel 1 | tee "$work/build-$abi.log"
-so="$out/sherpa-onnx/jni/libsherpa-onnx-jni.so"
-bash "$p/verify-jni.sh" "$abi" "$so"
+so="$out/lib/libsherpa-onnx-jni.so"
+[[ -f "$so" ]] || { echo 'Expected CMake library output missing.' >&2; exit 2; }
 mkdir -p "$work/package/$abi"
-cp "$so" "$SHERPA_ONNXRUNTIME_LIB_DIR/libonnxruntime.so" "$work/package/$abi/"
+strip="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+"$strip" --strip-unneeded -o "$work/package/$abi/libsherpa-onnx-jni.so" "$so"
+bash "$p/verify-jni.sh" "$abi" "$work/package/$abi/libsherpa-onnx-jni.so"
+cp "$SHERPA_ONNXRUNTIME_LIB_DIR/libonnxruntime.so" "$work/package/$abi/"
 cp "$ndk/NOTICE" "$work/package/$abi/Android-NDK-r27c-NOTICE.txt"
+sha256sum "$so" "$work/package/$abi/"*.so > "$work/package/$abi/SHA256SUMS"
 printf 'ASR-only staged, not signed. Inspect full linkage/notices, then make APK.\n'

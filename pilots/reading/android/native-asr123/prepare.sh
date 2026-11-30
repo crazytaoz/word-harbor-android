@@ -65,6 +65,11 @@ while IFS=$'\t' read -r project sha url; do
     found=1
   done
   [[ $found -eq 1 ]] || { echo "Missing upstream license for $project" >&2; exit 2; }
+  if [[ $project == kissfft ]]; then
+    # The top-level notice has the copyright and points to this exact full license.
+    cp "$dest/LICENSES/BSD-3-Clause" "$work/notices/kissfft-LICENSE-BSD-3-Clause.txt"
+    check 4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed "$work/notices/kissfft-LICENSE-BSD-3-Clause.txt"
+  fi
 done <"$p/deps.tsv"
 (cd "$work/notices"; sha256sum *.txt > SHA256SUMS)
 echo 'Prepared exact source/headers/runtime/notices; no configure, compile, APK or native validation performed.'
