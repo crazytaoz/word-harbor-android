@@ -69,5 +69,58 @@ const SevenArt=(()=>{
    (n<2?initial:n===2?'<g class="seven-pieces-dance">'+group(fit,scattered,true)+'</g>':
      '<g class="seven-rainbow-in">'+rainbow()+(n===4?character:'')+'</g>'));
  }
- return {svg,intro,fit,frames,piece,board,group,shape,recognize,rainbow,completeOnce};
+ function rabbit(){
+  return e(0,2,30,26,'#e4bbc7')+e(-13,-37,10,25,'#e8c1ce')+e(12,-36,10,26,'#e5bbc9')+
+   e(-13,-42,4,17,'#d8a6bf')+e(12,-41,4,17,'#d8a6bf')+e(-9,-1,3,5,'#80748c')+e(10,-1,3,5,'#80748c')+
+   e(0,8,8,6,'#efd6ce')+l('M-3 8q4 5 8 0','#a5879a',2);
+ }
+ function reading(i,ok){
+  const forms=[
+   [[-127,-27,0,.53],[-37,4,-69,.66],[-151,-47,-4,.57],[-61,63,70,.57],[22,5,101,.64],[50,27,-12,.61],[86,-9,70,.58]],
+   [[-119,15,-5,.51],[-17,7,-48,.66],[16,-87,134,.52],[63,-81,14,.51],[52,14,-47,.66],[-111,38,-19,.59],[106,-33,8,.55]],
+   [[-140,-1,0,.61],[-21,4,-41,.64],[-52,65,-38,.61],[48,65,133,.56],[22,8,52,.64],[-103,6,14,.6],[106,36,-3,.57]]
+  ];
+  const fixed=a(365,175,.45,group(fit,shape()));
+  const form=ok?a(515,324,1.28,'<g class="seven-shape-change" data-seven-change="'+i+'">'+group(fit,forms[i],i!==1)+'</g>'):fixed;
+  const rainbowWall=rep(3,j=>'<path d="M'+(73+j*21)+' 267a'+(128-j*21)+' '+(94-j*13)+' 0 0 1 '+(256-j*42)+' 0" fill="none" stroke="'+bands[j+2]+'" stroke-width="17"/>');
+  const spring=a(846,316,.88,e(0,84,46,15,'#b79d91')+l('M0 78q-27-10 0-20 25-11 0-20-25-10 0-20 24-10 0-20','#8cafb3',8)+
+   '<g class="seven-rabbit-spring">'+rabbit()+'</g>');
+  return svg('playroom',r(0,0,1000,500,0,'#bad0d6')+e(515,178,164,108,'#c7d5d7')+e(459,103,28,53,'#c7d5d7')+e(559,100,26,55,'#c7d5d7')+
+   rainbowWall+a(191,119,.68,cloud('#e9ebe1'))+a(703,116,.60,cloud('#e9eadd'))+l('M734 0v105','#a8b5ce',3)+a(734,104,.81,star('#a5b8d5'))+
+   p('M0 347q25-56 74-17 32-52 72-16 51-41 111 20 37-33 74 4 79-25 117 1 102-44 139 2 95-41 147-4 140-47 266 13v150H0Z','#a9c2a2')+
+   e(502,410,483,85,'#dfba9f')+e(520,394,197,25,'#ccaa94')+spring+form+
+   rep(3,j=>'<text x="'+(828+j*36)+'" y="107" fill="#e4a0b8" font-size="24">♥</text>'));
+ }
+ function friend(i,hasGift=false){
+  const face=['#e5c5d1','#d89b88','#e0b67e','#e4b784'][i],cloth=['#d9a4b9','#a5bcd7','#a8c297','#c5a9d5'][i];
+  const legs=l('M-17 25v43m32-40v40','#bda3ab',9)+e(-18,67,13,7,'#b09fb6')+e(17,67,13,7,'#b09fb6');
+  const torso=r(-27,-8,56,52,16,cloth)+l('M-19 0-39 19m57-19 22 18',face,11);
+  const head=i===0?a(0,-42,.98,rabbit()):
+    i===1?p('M-31-41-46-81-16-61m36 0 18-23-1 48Z',face)+e(0,-40,37,30,face)+p('M-36-48Q0-33 36-49 20-11 0-5-25-15-36-48Z','#e8d4c3')+
+      e(-10,-42,4,5,'#7f7587')+e(10,-42,4,5,'#7f7587')+e(0,-32,5,4,'#9e788b')+
+      l('M-28 33q-52 11-64-18','#d7998a',14)+l('M-86 21l-10-6','#f1e2d2',13):
+     i===2?e(-25,-66,13,15,face)+e(24,-66,14,15,face)+e(0,-44,38,32,face)+e(0,-33,18,13,'#edcf9c')+
+      e(-10,-47,4,5,'#877888')+e(10,-47,4,5,'#877888')+e(0,-36,5,3,'#a48a84')+l('M-26-13q26 12 51-3','#d8a5b4',11):
+      l('M0 5v-66',face,35)+e(8,-66,34,25,face)+e(37,-59,22,15,'#ebc596')+
+      l('M-13-83-18-103m25 19 5-22','#b78e82',6)+e(-19,-104,7,6,'#bb9180')+e(12,-106,7,6,'#bb9180')+
+      e(-6,-68,4,5,'#877488')+e(13,-69,4,5,'#877488')+rep(4,j=>e(j%2?8:-7,-38+j*11,6,5,'#cda085'));
+  const box=hasGift?a(4,20,.75,r(-26,-20,52,40,7,'#9ebed5')+r(-27,-20,55,11,4,'#bad1d9')+
+   r(-4,-15,8,35,2,'#e8c99e')+l('M1-16q-27-18-26-9-3 12 25 9 17-22 24-10 2 10-25 10Z','#d9ba98',3)):'';
+  return legs+torso+head+box;
+ }
+ function quiz(round,ok,leaving){
+  const street=r(0,0,1000,500,0,'#bcdce7')+a(670,115,.69,cloud('#eef3e9'))+
+    r(0,350,1000,150,0,'#dcc7b4')+p('M0 446q295-90 599-12l401 56v10H0Z','#d1c2b7')+
+    r(56,212,217,143,14,'#e3bf9b')+r(69,217,196,48,10,'#abc8b2')+
+    rep(8,j=>r(70+j*24,219,12,44,4,'#ebead4'))+a(155,192,.83,r(-26,-21,53,49,9,'#a6bfbe')+
+     l('M17-17l7-36','#acb08f',5)+e(1,-19,26,7,'#e1d3b7'))+
+    r(293,218,122,138,14,'#c3b1cc')+e(336,252,16,20,'#dcd3d6')+r(436,193,152,164,17,'#e4c193')+
+    r(662,197,243,162,23,'#dfbf99')+rep(12,j=>a(682+(j%5)*47,219+Math.floor(j/5)*32,1,e(0,0,15+(j%3)*3,10,'#c49f8b')))+
+    r(742,260,96,100,38,'#c3abc1')+l('M547 295v81','#a59381',12)+
+    a(546,238,1,e(0,-3,71,57,'#acc6a0')+e(-36,-11,32,34,'#b9cda7')+e(34,-21,43,39,'#b5caa3'));
+  const count=Math.min(4,round+Number(ok));
+  return svg('gift-street',street+rep(4,j=>a(265+j*176,365,.97,'<g class="'+(ok&&j===round?'seven-gift-arrive':'')+'" data-seven-friend="'+j+'" data-seven-gift="'+String(j<count)+'">'+friend(j,j<count)+'</g>'))+
+   (leaving?TwoArt.confetti():''));
+ }
+ return {svg,intro,fit,frames,piece,board,group,shape,recognize,rainbow,completeOnce,reading,quiz};
 })();
