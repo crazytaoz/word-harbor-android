@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -499,3 +499,13 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
           default+'清楚念两次“飞机”，飞和机都是第一声。',
           default+'句末的啊要念完整，轻声但留够气息。'
         ],tokens=210,temperature=.48,min_seconds=1.6)
+
+    if args.lesson in ('cloud','cloud-main'):
+        torch.manual_seed(64922)
+        render_group(tmp,('cloud-yun',),[default+'蓝天白云的云，普通话第二声，“云”的三个读音全念出来。'],tokens=185,temperature=.51,min_seconds=2.1)
+    if args.lesson in ('cloud','cloud-words'):
+        torch.manual_seed(24051)
+        render_group(tmp,('cloud-wuyun','cloud-yunti','cloud-baiyun','cloud-yunduo'),[default]*4,tokens=195)
+    if args.lesson in ('cloud','cloud-tail'):
+        torch.manual_seed(39127)
+        render_group(tmp,('cloud-sentence','cloud-guide','cloud-win'),[default]*3,tokens=255)
