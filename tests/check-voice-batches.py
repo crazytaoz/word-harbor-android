@@ -37,6 +37,9 @@ expected = {
     "knife-main": "knife-dao", "knife-words": "caidao xiaodao",
     "knife-tail": "knife-sentence knife-guide knife-win",
     "knife-sentence": "knife-sentence",
+    "five": "five-wu wuzhi wucai wuxing wuhuan five-sentence five-guide five-win",
+    "five-main": "five-wu", "five-words": "wuzhi wucai wuxing wuhuan",
+    "five-tail": "five-sentence five-guide five-win",
 }
 for course, clip_names in expected.items():
     clips = batches.get(course)

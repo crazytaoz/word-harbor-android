@@ -1,0 +1,48 @@
+.five-picture,.five-controls{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#five-board{position:absolute;top:0;right:0;bottom:0;left:0;isolation:isolate}
+.five-controls{pointer-events:none}
+.five-shade{position:absolute;top:0;right:0;bottom:0;left:0;background:#38354e39}
+.five-spinner{position:absolute;pointer-events:auto;left:50%;top:49%;width:calc(var(--u)*30);height:calc(var(--u)*30);min-width:145px;min-height:145px;max-width:310px;max-height:310px;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 7px 14px #5a46605e);touch-action:manipulation}
+.five-spinner[hidden],.five-shade[hidden]{display:none}
+.five-spinner:disabled{cursor:default}
+.five-spinner-ring,.five-spinner-ring svg{display:block;width:100%;height:100%}
+.five-spinner:disabled .five-spinner-ring{transition:transform 1.16s cubic-bezier(.15,.65,.21,1)}
+.five-spinner-ring text{font-family:inherit;font-weight:bold}
+.five-hub,.five-needle{position:absolute;pointer-events:none}
+.five-hub{left:50%;top:50%;display:flex;align-items:center;justify-content:center;width:19%;height:19%;transform:translate(-50%,-50%);font-size:clamp(16px,3vw,34px);color:#fff1d4;background:#dc8753;border-radius:50%;box-shadow:0 3px 0 #ad6a4e}
+.five-needle{left:50%;top:-3%;width:12%;height:16%;transform:translateX(-50%);background:#cf705e;clip-path:polygon(14% 0,86% 0,50% 100%);filter:drop-shadow(0 2px 2px #845d52)}
+.five-result{position:absolute;left:50%;top:83%;transform:translateX(-50%);border-radius:99px;background:#ffedb9;color:#865e40;padding:.15em .8em;font:bold clamp(13px,2.6vw,24px)/1.2 sans-serif}
+.five-result:empty{display:none}
+.five-board-hint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff0d1;color:#805d4f;padding:.25em .85em;border-radius:999px;font-size:clamp(12px,1.7vw,19px)}
+.five-board-hint:empty{display:none}
+[data-five-stone].five-lit ellipse:nth-child(2){fill:#ffd267}
+[data-five-stone].five-lit ellipse:nth-child(3){fill:#fff0a4}
+.five-crab-hop{animation:fiveHop .21s ease-out both}
+.five-gift,.five-smoke{animation:fivePop .6s ease-out both}
+.five-cards{left:11%;top:28%;width:28%;flex-wrap:wrap;align-content:start}
+.five-cards button:last-child:nth-child(4){flex-basis:100%;font-size:clamp(13px,2.3vw,24px)}
+.five-know-target{position:absolute;left:61%;top:48%;padding:0;border:2px solid #fff5ce;border-radius:50%;width:clamp(30px,4vw,57px);height:clamp(30px,4vw,57px);background:#e5ad68bd;color:white;font-size:clamp(16px,3vw,31px);cursor:pointer;animation:fivePop 1s infinite alternate}
+.five-know-target:disabled{visibility:hidden}
+.five-duck-walk{animation:fiveDuck 2.2s ease-in-out infinite alternate}
+.five-duck-2,.five-duck-3,.five-duck-4{animation-direction:alternate-reverse}
+.five-hearts{visibility:hidden}
+.five-firework{transform-origin:53% 40%;animation:fiveBurst 1.8s ease-out both}
+#stage[data-lesson="34"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#stage[data-lesson="34"] .dockcrew.dock-away{transform:none}
+.five-robot-in{animation:fiveRobotIn .85s ease-out both}
+.five-robot-float{animation:fiveHop 1.8s ease-in-out infinite alternate}
+.five-robot-away{animation:fiveRobotOut 1.3s ease-in both}
+#stage[data-lesson="34"] .answers.five-quiz-choices .answer{background:#94c5dcbf;color:#224e70;border:2px solid #bbebee;box-shadow:inset 0 0 10px #caeaf2,0 2px 4px #304f7366}
+#stage[data-lesson="34"] .answers.five-quiz-choices .right{animation:fiveCard .7s ease-in both}
+#stage[data-lesson="34"] .trace .ink{stroke:#e99958}
+#stage[data-lesson="34"] .trace .hintDot{fill:#f4aa64}
+@keyframes fiveHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-12px)}}
+@keyframes fiveDuck{0%{transform:translate(-10px,0)}50%{transform:translate(0,-4px)}100%{transform:translate(12px,0)}}
+@keyframes fivePop{0%{opacity:.45;transform:scale(.86)}100%{opacity:1;transform:scale(1)}}
+@keyframes fiveBurst{0%{opacity:.15;transform:scale(.28)}45%{opacity:1;transform:scale(1)}100%{opacity:.45;transform:scale(1.09)}}
+@keyframes fiveRobotIn{from{opacity:.35;transform:translate(-140px,14px) scale(.8)}to{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes fiveRobotOut{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(40px,-130px) scale(.28);opacity:0}}
+@keyframes fiveCard{from{transform:translate(0,0) rotateY(0);opacity:1}to{transform:translate(-18vw,-16vh) rotateY(320deg) scale(.24);opacity:.35}}
+@media(prefers-reduced-motion:reduce){.five-crab-hop,.five-gift,.five-smoke,.five-duck-walk,.five-firework,.five-robot-in,.five-robot-float,.five-robot-away,.five-know-target{animation:none}}
+
+.five-spinner:not([disabled]):active{transform:translate(-50%,-50%)}
