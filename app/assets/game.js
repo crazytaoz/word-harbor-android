@@ -696,7 +696,7 @@
   function quizPage(){
     const q=quiz[round];
     return `${departing?'':`<section class="quizhead reference-cue">
-      <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:q.prompt}</button>
+      <button class="cue" data-say="${q.sound}" aria-label="${q.prompt==='♫'?'播放题目读音':'听完整词语'}">${q.prompt==='♫'?speaker:isQi()&&correct?q.prompt.replace('？',lesson.han):q.prompt}</button>
       </section><div class="answers">${q.choices.map(c=>`<button class="answer ${correct&&c===lesson.han?'right':''}" data-answer="${c}" ${correct?'disabled':''}>${c}</button>`).join('')}</div>`}
       <div class="dockcrew ${departing?'dock-away':''}">${isBird()?BirdArt.train(round,correct,departing):usesJuice()?DownArt.juice(correct,round):usesRobot()?EarArt.machine(correct,round,isQi()?QiArt.plaything(round):null):passengers.map((actor,i)=>Art.mascot(actor,(i<round||departing?'deck passenger-':i===round&&correct?'passenger board passenger-':'waiting passenger-')+i)).join('')}</div>
       ${departing?petals():''}
