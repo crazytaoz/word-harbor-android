@@ -33,3 +33,4 @@
 @keyframes big-candy-fall{to{transform:translateY(calc(var(--u)*60)) rotate(340deg);opacity:0}}
 .big-complete-board{position:absolute;left:33%;top:14%;width:34%;height:66%;background:#fff8fb;border-radius:5%;box-shadow:0 .35em .84em #937aaa78}
 .big-complete-ink{fill:none;stroke:#afd263;stroke-linejoin:round;stroke-linecap:round;stroke-width:18}
+#stage[data-lesson="20"] .read-finished{left:7%;top:77%;min-width:19%;font-size:calc(var(--u)*2.25)}
