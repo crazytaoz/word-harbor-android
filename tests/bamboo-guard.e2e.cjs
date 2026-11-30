@@ -26,6 +26,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   const x=await pick(0).elementHandle();
   await advance(300);
   assert.equal(await pick(0).evaluate((b,old)=>b===old,x),true);
+  // Drag off the initial button; only short touches should score.
+  const box=await pick(0).boundingBox(), cdp=await c.newCDPSession(p);
+  const x0=box.x+box.width*.50,y0=box.y+box.height*.55;
+  const finger=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:0}]});
+  await finger('touchStart',x0,y0);await finger('touchMove',x0+60,y0-20);await finger('touchEnd');
+  assert.equal(await scene.getAttribute('data-bamboo-hits'),'0');
   const before=await p.locator('progress').getAttribute('value');
   await p.evaluate(()=>{window.guardHidden=true;});await advance(16000);
   assert.equal(await p.locator('progress').getAttribute('value'),before);

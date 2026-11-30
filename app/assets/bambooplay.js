@@ -34,7 +34,7 @@ const BambooGuard=(()=>{
  function mount(root,o){
   const kinds={climb:'爬上来的虫子',balloon:'坐气球的虫子',wing:'振翅的虫子',cluster:'坐彩色气球的虫子'};
   const percent=(n,max)=>(100*n/max)+'%';
-  let s=initial(),raf=0,previous=null,alive=true,displayPhase='',lastHearts=-1,winTime=0;
+  let s=initial(),raf=0,previous=null,alive=true,displayPhase='',lastHearts=-1,lastHitCount=-1,winTime=0;
   const buttons=new Map();
   root.classList.add('bamboo-guard');
   root.innerHTML=o.art.stage()+
@@ -49,6 +49,7 @@ const BambooGuard=(()=>{
   const ring=root.querySelector('.bamboo-arc');
   function draw(){
    clock.value=length-s.time;
+   if(s.hit.length!==lastHitCount){lastHitCount=s.hit.length;root.dataset.bambooHits=lastHitCount;}
    const elapsed=s.time/length;
    ring.style.strokeDashoffset=String(138.23*elapsed);
    ring.style.stroke=elapsed>0.72?'#d57f69':elapsed>.35?'#e7aa65':'#79afd8';
@@ -88,17 +89,45 @@ const BambooGuard=(()=>{
    }
    raf=requestAnimationFrame(frame);
   }
+  function activate(id){
+   if(o.hidden())return;
+   const next=touch(s,id);
+   if(next!==s){s=next;o.hit(s.last.spark);draw();}
+  }
   function click(e){
    if(o.hidden())return;
    const b=e.target.closest('button');
    if(!b||!root.contains(b))return;
    if(b===retry&&s.phase==='retry'){s=initial();previous=null;winTime=0;draw();return;}
-   if(!b.hasAttribute('data-bamboo-pick'))return;
-   const next=touch(s,Number(b.dataset.bambooPick));
-   if(next!==s){s=next;o.hit(s.last.spark);draw();}
+   if(b.hasAttribute('data-bamboo-pick'))activate(Number(b.dataset.bambooPick));
   }
-  function dispose(){alive=false;cancelAnimationFrame(raf);root.removeEventListener('click',click);}
-  root.addEventListener('click',click);draw();raf=requestAnimationFrame(frame);
+  // With a moving target, a touch release can land outside the newly moved
+  // button. Remember the initial target and take only a single short tap.
+  let pressed=null;
+  function down(e){
+   if(o.hidden()||!e.isPrimary||e.pointerType!=='touch')return;
+   const b=e.target.closest('[data-bamboo-pick]');
+   if(!b)return;
+   pressed={id:Number(b.dataset.bambooPick),pointer:e.pointerId,x:e.clientX,y:e.clientY};
+   try{root.setPointerCapture(e.pointerId);}catch(err){}
+  }
+  function up(e){
+   if(!pressed||e.pointerId!==pressed.pointer)return;
+   const first=pressed;pressed=null;
+   if(Math.hypot(e.clientX-first.x,e.clientY-first.y)<=24){
+    e.preventDefault();activate(first.id);
+   }
+  }
+  function cancel(e){if(pressed&&pressed.pointer===e.pointerId)pressed=null;}
+  function dispose(){
+   alive=false;cancelAnimationFrame(raf);pressed=null;
+   root.removeEventListener('click',click);root.removeEventListener('pointerdown',down);
+   root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',cancel);
+   root.removeEventListener('lostpointercapture',cancel);
+  }
+  root.addEventListener('click',click);root.addEventListener('pointerdown',down);
+  root.addEventListener('pointerup',up);root.addEventListener('pointercancel',cancel);
+  root.addEventListener('lostpointercapture',cancel);draw();raf=requestAnimationFrame(frame);
   return dispose;
  }
  return Object.freeze({length,travel,maxHearts,rounds,initial,step,visible,touch,position,mount});

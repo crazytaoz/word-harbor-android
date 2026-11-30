@@ -46,7 +46,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     }
     return null;
    },sel,{timeout:8500});
-   await finger('touchStart',await handle.jsonValue());await finger('touchEnd');
+   const xy=await handle.jsonValue();
+   await finger('touchStart',xy);await finger('touchEnd');
+   try{
+    await p.waitForFunction(count=>Number(document.getElementById('bamboo-guard').dataset.bambooHits)===count,id+1,{timeout:850});
+   }catch(e){await shot('guard-touch-miss-'+id);throw Error('Target '+id+' tap '+JSON.stringify(xy)+' not scored: '+await play.getAttribute('data-bamboo-hits'),{cause:e});}
    await play.locator(sel).waitFor({state:'detached',timeout:8500});
   }
   await playedGuide;

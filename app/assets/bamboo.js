@@ -140,7 +140,8 @@ const BambooArt=(()=>{
        r(-16,-108,32,49,12,'#8baec1')+e(1,-194,12,11,'#e2af71'))+
      e(775,304,47,63,'#9abd85')+e(827,333,51,33,'#8ab489')+e(225,322,53,24,'#a3bc82');
    const knownToy=round===2?toyWater():round===3?toyAnimal():'';
-   const gift=correct?a(708,282,.86,'<g class="bamboo-toy" data-bamboo-toy="'+(['star','star','water','yellow'][round])+'">'+(knownToy||star('#f6d582'))+'</g>'):'';
+   const wordObject=round===2?a(-35,-46,.85,shoot()):round===3?a(-35,-46,.45,basket()):'';
+   const gift=correct?a(708,282,.86,'<g class="bamboo-toy" data-bamboo-toy="'+(['star','star','water','yellow'][round])+'">'+(knownToy||star('#f6d582'))+wordObject+'</g>'):'';
    return wrap(ground+a(537,268,1.03,robot())+gift);
  }
  function writing(){
