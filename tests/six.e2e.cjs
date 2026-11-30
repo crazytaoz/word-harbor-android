@@ -29,7 +29,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   // Select the actual visible upcoming grate as it approaches rather than sleep a fixed
   // wall-clock duration; this remains usable if the shared Linux host skips a frame.
   await p.waitForFunction(()=>{
-    const g=document.querySelector('[data-six-obstacles] g');if(!g)return false;
+    const g=document.querySelector('svg [data-six-obstacles] > g');if(!g)return false;
     const m=g.transform.baseVal.consolidate();return m&&m.matrix.e>256&&m.matrix.e<311;
   });
   await p.locator('[data-six-hop]').tap();

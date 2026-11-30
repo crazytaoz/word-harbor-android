@@ -45,7 +45,7 @@ const SixRide=(()=>{
    const m=model(s);
    const k=[s.phase,s.done,s.jumped,m.flame].join(':');
    if(k!==key){
-    key=k;root.dataset.sixPhase=s.phase;root.dataset.sixCleared=s.jumped;root.dataset.sixObstacles=s.done;
+    key=k;root.dataset.sixPhase=s.phase;root.dataset.sixCleared=s.jumped;root.dataset.sixProcessed=s.done;
     riderFx.innerHTML=o.fx(m);
     shop.innerHTML=s.phase==='party'?o.party():'';
     hint.textContent=s.phase==='party'?'水果伙伴来庆祝啦！':m.glow?'草莓滑板继续前进。':'点路面，让草莓跳起来。';
