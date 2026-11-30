@@ -1,0 +1,13 @@
+const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const r=vm.runInNewContext(fs.readFileSync('app/assets/girlplay.js','utf8')+'\nGirlRun');
+let s=r.initial();
+A.equal(r.tick(s,80),s);
+s=r.act(s);A.equal(s.phase,'play');
+s=r.act(s);A.equal(s.hit,0);A.equal(r.act(s),s);
+while(!r.gate(s).ready)s=r.tick(s,45);
+s=r.act(s);A.equal(s.hit,1);A.equal(r.gate(s).matched,true);
+for(let i=0;i<6;i++)s=r.tick(s,80);
+s=r.act(s);A.equal(s.hit,1);
+while(s.phase==='play')s=r.tick(s,70);
+A.equal(s.phase,'cheer');while(s.phase==='cheer')s=r.tick(s,70);A.equal(s.phase,'done');
+console.log('PASS Girl runner: single button, timing window, guarded repeat and automatic finish');
