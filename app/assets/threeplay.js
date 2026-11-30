@@ -46,7 +46,7 @@ const ThreeJump=(()=>{
         papers.innerHTML=phase==='finish'?TwoArt.confetti():'';
         const color=['#84bed6','#eabd6d','#e89caf'];
         runner.innerHTML=phase==='finish'?'':(v.trio?[0,1,2]:[1]).map(i=>
-           ThreeArt.a((i-1)*109,0,1,ThreeArt.actor(color[i],phase==='jump',phase==='jump'&&p<.23),'data-three-spring="'+i+'"')).join('');
+           ThreeArt.a((i-1)*109,0,1,ThreeArt.actor(color[i],phase==='jump',false),'data-three-spring="'+i+'"')).join('');
       }
       const distance=steps*42+(phase==='jump'?42*p:0);
       trail.setAttribute('transform','translate(0 '+distance+')');
@@ -60,7 +60,9 @@ const ThreeJump=(()=>{
       runner.querySelectorAll('[data-three-spring]').forEach((spring,i)=>{
         const x=(Number(spring.dataset.threeSpring)-1)*109;
         const moved=phase==='repair'?Math.max(0,Math.min(1,(time-i*525)/600)):0;
-        spring.setAttribute('transform','translate('+(x+(255-x)*moved)+' '+(-92*Math.sin(Math.PI*moved)-29*moved)+') scale('+(1-moved*.75)+')');
+        const scale=1-moved*.75;
+        const extension=phase==='jump'?(p<.21?.79+p*.98:1+.18*Math.sin(Math.PI*(p-.21)/.79)):1;
+        spring.setAttribute('transform','translate('+(x+(255-x)*moved)+' '+(-92*Math.sin(Math.PI*moved)-29*moved)+') scale('+scale+' '+scale*extension+')');
         spring.setAttribute('opacity',1-moved);
       });
     }
