@@ -1560,7 +1560,7 @@
       round++;correct=false;bugMisses.clear();render();if(usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
-      if(isEight()||isTen())shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="quiz" role="status">★ +1</p>');
+      if(isEight()||isTen()||isShell())shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="quiz" role="status">★ +1</p>');
       later(()=>sceneTo('write','stroke'),1750);
     }
   }

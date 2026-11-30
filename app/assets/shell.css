@@ -26,3 +26,5 @@
 @media(prefers-reduced-motion:reduce){.shell-sip{animation:none}}
 .shell-know-hit{top:43%;left:54%;width:31%;height:34%}
 .shell-know-hit.shell-hit-0{top:39%;left:33%;width:25%;height:33%}
+#stage[data-lesson="46"] .quizhead{z-index:2;top:22%;left:9%}
+#stage[data-lesson="46"] .hearts{z-index:2}
