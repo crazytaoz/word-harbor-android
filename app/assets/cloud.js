@@ -56,5 +56,70 @@ const CloudArt=(()=>{
  }
  function intro(){return wrap(skySetting()+stars(12)+a(211,358,.9,hat())+a(615,312,1.25,mage())+
   '<text x="468" y="235" text-anchor="middle" fill="#326875" font-size="140" font-weight="800">云</text>');}
- return Object.freeze({magic,intro,defs,wrap,puff,star});
+ const birdChild=()=>a(-2,44,1,
+   p('M14 37q21-12 43 2L38 53 73 59 51 86l-36-14Z','#43ad8b')+
+   e(9,43,38,47,u('mint'))+r(-30,-10,62,69,29,u('gold'))+
+   p('M-25 16q-33-2-36 12 3 19 39 15Z',u('orange'))+
+   p('M9 0q1-25 27-44l2 28 20-10-6 34Z',u('violet'))+
+   p('M28 0q19-19 31-31l6 23-19 20Z','#99c969')+
+   eyes(-8,14,.71)+l('M-3 85l-8 16-10-2m49-15 9 15h13','#3f9fbd',6));
+ function know(n){
+   const basic=defs+r(0,0,1000,500,0,u('walls'))+r(0,380,1000,120,0,'#efffff40');
+   if(n===0)return wrap(basic+a(507,237,1.58,puff()));
+   if(n===1)return wrap(basic+a(578,237,1.31,puff())+
+    '<text class="cloud-reveal" x="550" y="286" text-anchor="middle" fill="#326875" font-size="168" font-weight="800">云</text>');
+   const ladder=rep(7,i=>r(-22,19+i*21,44,7,4,['#f8a297','#f4bd6f','#efd97a'][i%3]));
+   return wrap(basic+a(656,n===4?230:186,1.27,puff(n===2?u('gray'):u('cotton')))+
+    (n===3?a(691,215,1,l('M-21 0V162M21 0V162','#edae88',5)+ladder):'')+
+    a(n===3?697:622,n===4?140:277,.94,birdChild()),n===4?'cloud-know-final':'');
+ }
+ function spruce(x,y,scale){
+  return a(x,y,scale,l('M0 12v72','#a57b67',12)+
+   [52,21,-24].map((yy,i)=>a(0,yy,1-i*.17,p('M-66 26q33-27 56-84 10-10 20 1 32 50 58 79-31 13-65 11-43 4-69-7Z','#63a9a9')+
+    p('M-57 9Q-23-18-9-56q10-14 20-1 15 37 48 69-22 12-36-4-16 13-30 3-14 12-24-2-11 13-26 0Z',u('cotton')))).join(''));
+ }
+ function snowman(x,y,n,scarf){
+  return a(x,y,n,e(0,30,51,47,u('cotton'))+e(0,-29,36,35,u('cotton'))+
+   r(-38,-13,75,14,7,scarf)+r(10,-6,16,39,6,scarf)+r(-37,-56,74,10,5,'#344064')+
+   r(-28,-87,56,35,7,'#485177')+eyes(0,-39,.54)+p('M-1-25l32-9-3 13Z','#ef896d')+
+   e(0,15,4,4,'#596a8f')+e(0,32,4,4,'#596a8f'));
+ }
+ const sheepKinds=['铃铛','奶嘴','尖帽','围巾'];
+ function sheep(x,y,n,k,coat){
+  return a(x,y,n,'<g class="'+(coat?'cloud-sheep-wool':'')+'">'+
+   l('M-45 43l-2 34m38-37-1 39m51-35 2 33','#c68573',12)+
+   e(7,24,66,50,coat?u('cotton'):u('red'))+
+   (coat?[-43,-20,7,32,53].map((xx,i)=>e(xx,1+i%3*13,22,25,u('cotton'))).join(''):'')+
+   e(-44,-1,25,11,'#ebaa96')+e(45,-2,24,12,'#efae97')+
+   r(-36,-44,74,92,32,'#f3b49a')+eyes(-3,-8,.81)+e(-5,15,9,6,'#a76f68')+
+   (coat&&k!==2?e(0,-36,38,19,u('cotton')):'')+
+   (k===0?l('M-26 44q35 15 65-10','#cc7d71',7)+e(5,54,10,14,u('gold')):
+   k===1?e(-6,18,14,11,'#a4d5eb')+e(-6,20,7,7,'#d7f0fa'):
+   k===2?p('M-41-36l37-59 31 16 15 42Z','#6e91c6')+e(-4,-91,12,10,'#ecf5fb')+
+     l('M-27-62H27m-62 13h68','#b4cde8',5)+r(-35,26,70,12,6,'#58aead'):
+     r(-39,29,79,16,6,'#f4fcfe')+r(17,35,17,39,7,'#f4fcfe'))+
+   '<title>'+sheepKinds[k]+'</title></g>');
+ }
+ function cabin(){
+  return a(848,225,1.12,r(-75,-7,155,97,8,'#c18a64')+
+   rep(5,i=>l('M-70 '+(1+i*17)+'H76','#a46652',3))+
+   p('M-99-9l90-84 102 89H72L-8-64-77 0Z','#91686e')+
+   p('M-97-15q46-51 88-83 35 14 95 76l-7 11-23 0-11-17-21-3-15-17-22-17-21 15-21 25-18 6Z',u('cotton'))+
+   r(14,32,45,57,6,'#826379')+r(-55,15,40,37,5,'#7aa7bb')+
+   l('M-35 16v34m-18-18h37','#c9edfc',3));
+ }
+ function snow(read,finished){
+   const stage=read===2&&finished?3:read,coat=k=>k<read||k===read&&finished;
+   return wrap(defs+r(0,0,1000,500,0,u('sky'))+a(379,144,1.44,puff())+a(800,86,.88,puff())+
+     p('M0 267q110-65 264-29 153 38 231-4 254-89 505 41v225H0Z','#e7f7ff')+
+     p('M0 388q165-90 411-79 271 8 589 104v87H0Z','#a0d4ed')+
+     l('M9 430q188-59 353-57m120 27q204 5 367 56M188 465q125-33 220-29','#d6f1fc',5)+
+     spruce(58,241,1.4)+spruce(192,244,1.05)+spruce(916,128,.67)+cabin()+
+     snowman(145,285,1.03,'#9b69a9')+snowman(918,338,.64,'#e68884')+
+     rep(5,i=>r(825+i*35,331,11,45,3,'#9dd3ed'))+r(824,342,153,9,3,'#7cb8d8')+
+     (stage>=1?sheep(471,355,.83,0,coat(0)):sheep(449,330,1.02,0,coat(0)))+
+     (stage>=1?sheep(614,355,.76,1,coat(1)):'')+
+     (stage>=2?sheep(321,390,.77,2,coat(2))+sheep(743,390,.79,3,read===2&&finished):''));
+ }
+ return Object.freeze({magic,intro,defs,wrap,puff,star,know,snow});
 })();
