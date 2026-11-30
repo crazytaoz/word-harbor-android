@@ -11,7 +11,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await p.addInitScript(m=>{
    for(const id of [1,...Array.from({length:29},(_,i)=>14+i)])localStorage.setItem('wordharbor.lesson.'+id,'{"high":4,"done":true,"started":true}');
    if(m)localStorage.setItem('wordharbor.muted','true');
-   window.tenAudio=[];
+   window.tenAudio=[];window.tenStars=[];
+   new MutationObserver(changes=>changes.forEach(change=>Array.from(change.addedNodes).forEach(node=>{
+    if(node.nodeType!==Node.ELEMENT_NODE)return;
+    const pulse=node.matches('[data-stage-star]')?node:node.querySelector('[data-stage-star]');
+    if(pulse)tenStars.push([pulse.dataset.stageStar,pulse.textContent,Boolean(document.querySelector('[data-ten-topped=true]'))]);
+   }))).observe(document,{subtree:true,childList:true});
    const play=HTMLMediaElement.prototype.play;
    HTMLMediaElement.prototype.play=function(){
     const scene=document.getElementById('stage').dataset.scene,clip=this.src.split('/').pop();
@@ -59,7 +64,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    assert.match(await p.locator('.read-finished').textContent(),/不判断发音/);
    assert.equal(await p.locator('.ten-pass').count(),i===1?2:1);await shot('04-workshop-'+i);
   }
-  await p.locator('[data-stage-star=read]').waitFor();
+  await p.waitForFunction(()=>tenStars.some(x=>x[0]==='read'&&x[1]==='★ +1'));
   const qs=[['十','八','六','小'],['十','车','女','七'],['小','木','十','八'],['十','木','九','车']];
   for(const [i,choices] of qs.entries()){
    await p.waitForFunction(v=>Array.from(document.querySelectorAll('.answer:not(:disabled)'),e=>e.textContent).join('')===v,choices.join(''));
@@ -67,8 +72,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    await tap('十');
    assert.equal(await p.locator('[data-ten-scoops]').getAttribute('data-ten-scoops'),String(i+1));await shot('05-crop-'+i);
   }
-  await p.locator('[data-stage-star=quiz]').waitFor();
-  assert.equal(await p.locator('[data-ten-topped]').getAttribute('data-ten-topped'),'true');await shot('05-ice-cream');
+  await p.waitForFunction(()=>tenStars.some(x=>x[0]==='quiz'&&x[1]==='★ +1'&&x[2]));
+  if(await p.locator('[data-ten-topped=true]').count())await shot('05-ice-cream');
   const trace=p.locator('#trace');await trace.waitFor();
   for(const [i,name] of ['横','竖'].entries()){
    assert.equal(await p.locator('#trace-status').textContent(),'这一笔：'+name);
@@ -78,7 +83,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    },i);
    await finger('touchStart',points[0]);for(const pt of points.slice(1))await finger('touchMove',pt);await finger('touchEnd');
   }
-  await p.locator('[data-stage-star=write]').waitFor();
+  await p.waitForFunction(()=>tenStars.some(x=>x[0]==='write'&&x[1]==='★ +1'));
   await p.getByRole('heading',{name:'胜利过关'}).waitFor();await expectAudio('win','ten-win');await shot('06-win');
   assert.equal(await p.locator('.two-win-banner b').textContent(),'★ +3');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.45')).done),true);
