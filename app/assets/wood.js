@@ -66,5 +66,59 @@ const WoodArt=(()=>{
     r(349,177,300,190,26,'#f0d99f')+r(364,189,270,163,17,'#fae7b7')+
     '<text x="499" y="313" text-anchor="middle" font-size="130" font-weight="bold" fill="#746777">木</text>');
  }
- return Object.freeze({intro,freeze,svg,pony});
+ function monster(){
+  return e(0,8,58,66,'#dba595')+e(0,27,42,44,'#f3d7c3')+e(0,-55,59,55,'#e1a79d')+
+    l('M-30-92l-6-25m70 23 9-22','#d99aa4',6)+e(-36,-119,11,11,'#e4a2b7')+e(43,-113,11,11,'#e4a2b7')+
+    a(0,-62,1.2,eyes())+l('M-10-38q11 11 20 0','#a77580',4)+e(-42,-39,7,4,'#efb2b5')+e(40,-42,7,4,'#efb1b5');
+ }
+ function recognize(n){
+  const tree=l('M0-15v-194m0 45-74-43m75 46 80-42M0-35l-37 42m36-43 36 39m-34-40-79 27','#b78d66',34)+
+   l('M-9-45l1-113m0 20-52-33m56 44 53-34','#d4aa80',8)+e(-76,-211,27,16,'#9ebc87')+e(80,-211,30,17,'#a5c695');
+  const gathered=n>=2?a(759,393,.8,'<g transform="rotate(-18)">'+monster()+'</g>')+
+   l('M733 321l45-50m-34 59 45-39m-39 44 52-31','#b99376',8):'';
+  const bed=n>=3?r(640,349,283,48,13,'#c4a17f')+r(649,337,264,26,11,'#e0bf9e')+
+    l('M645 385v32m265-32v32M646 393v-73m271 73v-55','#bf9b7a',9)+
+    rep(8,i=>l('M'+(669+i*30)+' 352v32','#d1ac8a',4)):'';
+  const asleep=n>=4?a(773,341,.73,'<g transform="rotate(82)">'+monster()+'</g>')+
+    '<text class="wood-sleep" x="805" y="283" fill="#9389a5" font-size="37" font-weight="bold">Z</text>':'';
+  return svg('know',r(0,0,1000,500,0,'#c6d7ad')+e(673,414,305,49,'#b4caa3')+
+    a(n?574:633,418,n?.78:1.09,tree)+
+    (n>=1?'<text x="579" y="281" text-anchor="middle" font-size="109" font-weight="850" fill="#87926c">木</text>':'')+
+    (n===2?gathered:n>=3?bed+(asleep||a(773,349,.64,monster())):''));
+ }
+ function carpenter(){
+  return e(61,37,38,27,'#c69b80')+r(-37,-1,78,77,20,'#8eb3c5')+
+   p('M-28 46-23 15h50l7 47-9 24h-53Z','#e2c48a')+
+   l('M-17 2v32m36-34v31','#efd29a',7)+e(1,-43,54,55,'#d8a680')+
+   e(-45,-61,16,20,'#d5a17f')+e(48,-60,16,19,'#d5a17f')+e(-24,-45,22,25,'#f5dfc3')+e(25,-44,22,25,'#f5dfc3')+
+   e(-23,-44,7,9,'#6c5d69')+e(25,-44,7,9,'#6c5d69')+
+   '<g fill="none" stroke="#9e7d70" stroke-width="4"><circle cx="-24" cy="-44" r="24"/><circle cx="25" cy="-44" r="24"/><path d="M0-44h4"/></g>'+
+   e(-2,-23,11,7,'#c58d75')+r(-8,-5,15,10,3,'#fff3d5');
+ }
+ function log(){
+  return r(-75,-43,120,82,12,'#b58e74')+l('M-57-31h68m-58 21h69m-56 23h68','#a78b70',4)+
+    e(35,-4,45,41,'#e3b98a')+e(38,-4,33,30,'#cb9f71')+e(38,-4,24,21,'#e9c498')+e(38,-4,16,13,'#d6ae88')+e(38,-4,6,6,'#c39c74');
+ }
+ function reading(n,success){
+  const count=n+(success?1:0);
+  const saw=l('M-48 45 0-48m1 0 55 93','#bf8391',9)+p('M-33 4 50-13 60-3l-4 8-6-3-6 6-7-2-6 6-6-3-6 6-6-3-6 6-6-3-6 6-6-3-8 5Z','#a3a7b9');
+  const project=count===0?'':count===1?a(488,406,1.09,log()):count===2?
+   a(480,405,.78,log())+a(509,375,1.03,'<g class="wood-saw">'+saw+'</g>'):
+   a(490,410,1.38,e(0,18,72,23,'#9cbda7')+r(-63,4,124,23,9,'#b4b2ca')+
+    rep(8,i=>e(-55+i*16,14,4.5,4.5,['#e6c093','#d8adc3','#acc4d0'][i%3]))+'<g class="wood-ride">'+pony()+'</g>');
+  return '<div data-wood-project="'+count+'">'+svg('reading',r(0,0,1000,309,0,'#b9cdb6')+
+    rep(14,i=>r(i*74,0,37,310,0,'#b0c6af'))+r(0,309,1000,191,0,'#ddbc9d')+
+    rep(5,i=>l('M0 '+(337+i*37)+'h1000','#d0af96',3))+
+    a(192,136,1,e(0,0,37,34,'#e4ad82')+e(0,0,24,23,'#efcca0')+l('M0-14v14l13 5','#a8887a',4))+
+    r(83,225,83,113,13,'#bd9a7f')+l('M97 322v-74m18 84v-86m18 83v-75','#d7b397',6)+
+    r(799,186,139,158,10,'#c3a083')+rep(3,i=>r(807,206+i*53,122,11,5,'#e2bf99'))+
+    rep(6,i=>r(820+i%3*42,188+Math.floor(i/3)*56,16,15,5,i%2?'#90b0b8':'#c58e8e'))+
+    a(715,373,1.1,'<g class="wood-ride">'+carpenter()+'</g>')+project)+'</div>';
+ }
+ function quiz(n,ok,end){
+  const barn=end?svg('orchard-close',r(771,139,159,162,8,'#d69a9b')+p('M741 156 850 83 964 156Z','#e1ae8c')+
+     r(812,203,77,91,14,'#ae8288')+l('M816 209l65 79m2-79-67 79','#e7bbb0',6)):'';
+  return '<div class="wood-quiz-state" data-wood-crops="'+(end?4:n+(ok?1:0))+'">'+HorseArt.quiz(n,ok,end)+barn+'</div>';
+ }
+ return Object.freeze({intro,freeze,svg,pony,recognize,reading,quiz});
 })();
