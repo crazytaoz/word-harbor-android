@@ -37,6 +37,7 @@ const fs=require('node:fs');
   const finger=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
   const g=p.locator('#ox-play'),push=pick('按牛字加力');
   const stage=(phase,i)=>p.locator(`#ox-play[data-ox-phase="${phase}"][data-ox-round="${i}"]`).waitFor({state:'attached'});
+  await stage('ready',0);
   await p.evaluate(()=>window.oxSvg=document.querySelector('.ox-picture'));
   const opponents=[];
   for(let i=0;i<3;i++){
