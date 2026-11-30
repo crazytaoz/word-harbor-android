@@ -55,5 +55,82 @@ const EightArt=(()=>{
        '<div class="eight-tabs" aria-hidden="true">'+[0,1,2,3].map(i=>'<span class="'+(i===s.step?'on':'')+'"><svg viewBox="-52 -46 104 92">'+dressPart(i,0)+'</svg></span>').join('')+'</div></div>')+
      '<p class="eight-tip" role="status">'+(s.phase==='photo'?'照片拍好啦！':wave?'来摆个姿势！':'给小朋友选'+name+'。')+'</p>';
  }
- return Object.freeze({intro,dress,wrap,dressPart});
+ function pig(){
+   return e(0,51,75,34,'#a6bf85')+e(0,9,51,58,'#f5e9dc')+
+    p('M-54 0 0 23l54-23-16 45h-76Z','#9fbadf')+e(-28,46,34,13,'#f0b39b')+e(29,46,34,13,'#f0b39b')+
+    p('M-41-60q-43-15-32 20t34 11m80-31q43-15 32 20t-34 11','#edaaa3')+
+    e(0,-44,62,50,'#f3b19f')+l('M-31-58q9-6 18 0m24 0q10-7 19 0','#723e47',5)+
+    e(-18,-48,5,8,'#674151')+e(19,-48,5,8,'#674151')+e(0,-36,21,14,'#e58f92')+
+    e(-7,-37,3,4,'#b76778')+e(8,-37,3,4,'#b76778')+a(0,-19,.93,dressPart(1,1));
+ }
+ function bao(cx,cy,size){
+   return a(cx,cy,size,e(0,0,15,11,'#fff0cf')+e(0,-3,11,8,'#fff8e5')+l('M-5-6q5-8 10 0','#e0bb9b',2));
+ }
+ function recognize(n){
+   if(n<2)return wrap('know',r(0,0,1000,500,0,'#c1e0e7')+e(640,246,190,134,'#d9eef0')+
+      a(681,232,n===0?3:1.8,'<g class="eight-mustache">'+dressPart(1,1)+'</g>')+
+      (n?'<text x="676" y="371" text-anchor="middle" fill="#428887" font-size="94" font-weight="bold">八</text>':''));
+   const plate=n>=3?a(669,337,1,e(0,19,92,20,'#c39879')+
+      rep(n===4?5:8,i=>bao(-64+i%4*42,-Math.floor(i/4)*21,.95))+
+      '<g class="eight-snack">'+bao(53,-27,1)+'</g>'):'';
+   return wrap('know',r(0,0,1000,500,0,'#c1e0e7')+
+     e(672,401,300,64,'#a4c98c')+e(670,383,268,48,'#b6d49a')+
+     a(884,344,1,r(-28,-39,64,67,10,'#bd906b')+e(3,-40,32,13,'#e4be88')+e(3,-40,22,6,'#c89c76'))+
+     rep(6,i=>a(454+(i<3?i*23:399+(i-3)*23),397-(i%3)*8,1,l('M0 0q0-22 14-29m-14 28q-18-20-18-24','#8dbb7c',6)))+
+     a(680,298,1.62,'<g class="eight-pig">'+pig()+'</g>')+plate);
+ }
+ const fishColors=['#ecad66','#f3ca73','#83bad9','#9dc786','#efb57f','#e7d095','#90c2c8','#d199b9'];
+ function fish(i){
+   const c=fishColors[i],face=i===0?r(-30,-19,51,40,10,c):e(-6,0,i%2?30:26,i%2?20:16,c);
+   return p('M13-2 41-21l-2 39Z',c)+face+e(-20,-4,10,11,'#fff2e2')+
+     e(-23,-4,4,6,'#4e5e88')+l('M-35 7q9 7 15 1','#9d6b87',2.6)+e(1,5,9,5,'#edb17a');
+ }
+ function reading(n,ok){
+   return wrap('read',r(0,0,1000,500,0,'#527fae')+
+    p('M0 39q323 49 491 5t509 5v353H0Z','#628ebc')+
+    p('M0 395q170-61 366-19 238 36 388 6t246 2v116H0Z','#e7b69c')+
+    p('M0 109q97 19 91 136 90 45 31 164H0Zm1000-9q-94 42-81 147-114 22-70 147h151Z','#6d759a')+
+    rep(9,i=>a((i<4?29:775)+i%5*47,439-(i%3)*12,1,l('M0 0q13-39 4-74m1 46q-24-24-22-39m25 48q14-9 17-27',['#a7c897','#e7a5b2','#f2d9c2'][i%3],9)))+
+    rep(12,i=>'<circle class="eight-bubble" cx="'+(66+i*80)+'" cy="'+(80+i%4*85)+'" r="'+(3+i%4*2)+'" fill="none" stroke="#b8e6ea" stroke-width="2" style="animation-delay:-'+i*.33+'s"/>')+
+    rep(8,i=>a(223+i%4*175,141+Math.floor(i/4)*131+i%3*22,.9,'<g class="eight-fish" style="animation-delay:-'+i*.56+'s">'+fish(i)+'</g>'))+
+    (ok?'<text class="eight-good" x="508" y="243" text-anchor="middle" font-size="68" fill="#fff3dc">👍</text>':''));
+ }
+ function animal(i){
+   if(i===1)return e(-7,8,32,20,'#fff0dd')+l('M9 3q-6-39 12-52','#fff0dd',14)+e(22,-44,12,9,'#fff0dd')+
+    p('M30-48l18 6-17 6Z','#eaa64f')+e(22,-48,2.5,3.5,'#634f67')+l('M-15 23v13m18-13v13','#e4a059',4);
+   const c=i===0?'#e9a9bd':i===2?'#eea59f':'#fff0dd';
+   return e(-4,9,38,23,c)+e(0,-13,30,26,c)+
+      (i===0?e(-12,-43,8,23,c)+e(12,-44,8,24,c)+e(-11,-47,4,13,'#d78bab')+e(12,-46,4,13,'#d78bab'):
+      i===2?p('M-20-26l-15-14 4 24m54-12 15-12-4 22Z',c)+p('M-8-36l-9-9-2 12m12-3 9-10 3 12Z','#d55966'):
+      p('M-22-31l-12-14-4 15m59-2 12-13 5 15Z','#d7b49b')+e(-13,-20,10,10,'#70607c')+e(13,18,12,10,'#70607c'))+
+      e(-10,-14,4,5,'#61475f')+e(10,-14,4,5,'#61475f')+e(1,4,16,8,i===0?'#f6d0ca':'#dfa0ad')+
+      e(-4,2,2,3,'#a56c86')+e(7,2,2,3,'#a56c86');
+ }
+ const wheel=q=>e(0,0,q,q,'#615672')+e(0,0,q*.69,q*.69,'#e8bd76')+e(0,0,q*.35,q*.35,'#9d8585');
+ function quiz(i,ok,end){
+   const count=end?4:i+(ok?1:0);
+   const background=r(0,0,1000,500,0,'#b9dfe5')+a(184,116,.78,TwoArt.cloud('#f4eede'))+a(615,86,.67,TwoArt.cloud('#f4eede'))+
+    p('M0 260q228-82 457-27 159-83 543 13v197H0Z','#a5c887')+
+    p('M0 335q332-23 603 0 214 23 397-14v179H0Z','#e6bd82')+
+    rep(7,j=>a(27+j*35,344,.86,l('M0 0v-62','#a9aa71',6)+e(-3,-47,6,13,'#f1cf77')+p('M-3-16q-20-8-24-22 26 3 24 22Z','#8faf74')))+
+    (end?r(763,223,176,129,9,'#f2e5cd')+p('M736 231l64-86h99l67 86Z','#cd777b')+r(808,272,91,78,9,'#bd877b')+
+      l('M810 274l87 72m0-72-87 72','#ebcba2',5)+e(738,345,29,18,'#dfb973'):
+      a(825,259,.77,r(-17,-91,41,112,9,'#d7ac88')+'<g class="eight-mill">'+l('M-57-51L70-133M-32-141 44-42','#eee4ce',13)+e(6,-90,9,9,'#d89884')+'</g>'));
+   const trailer=r(-243,-54,218,52,9,'#a67b60')+l('M-237-44h202m-196 15h191m-190 16h190','#d6a87e',4)+
+    l('M-224-60h84m-64-11h91','#b98d6c',10)+a(-202,0,1,wheel(24))+a(-65,0,1,wheel(24))+
+    rep(count,j=>a(-210+j*47,-62,.67,'<g class="'+(ok&&j===i?'eight-board':'')+'" data-eight-boarded="'+j+'">'+animal(j)+'</g>'));
+   const tractor=r(-15,-75,146,72,12,'#d67170')+r(53,-81,81,45,9,'#df807c')+
+    l('M121-69H89m32 9H89m32 9H89m-19-23v-39h16','#976779',5)+
+    a(7,-2,1,wheel(35))+a(113,4,1,wheel(24))+
+    a(10,-97,.9,e(0,0,24,23,'#e3ac8b')+p('M-28-8v-20h49l5 19Z','#7aa6d0')+
+    e(-8,0,4,6,'#6a5366')+e(8,0,4,6,'#6a5366')+l('M-15 12q9 4 14-3 8 8 14 3','#8e5c61',5));
+   return '<div class="eight-quiz-state" data-eight-riders="'+count+'">'+wrap('quiz',background+
+    a(end?631:683,366,.95,'<g class="'+(end?'eight-leave':'')+'">'+trailer+tractor+'</g>')+
+    (!ok&&!end?a(280,365,1.1,animal(i),'data-eight-waiting="'+i+'"'):'')+(end?TwoArt.confetti():''))+'</div>';
+ }
+ function writing(){
+   return wrap('write',r(0,0,1000,500,0,'#b0d4a5')+e(119,500,149,89,'#92b981')+
+      e(901,499,162,87,'#bba6cb')+rep(9,i=>e(790+i*24,464+i%3*14,8,7,'#dbc5dd')));
+ }
+ return Object.freeze({intro,dress,wrap,dressPart,recognize,reading,quiz,writing});
 })();

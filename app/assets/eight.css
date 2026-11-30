@@ -16,3 +16,24 @@
 @keyframes eight-fly{to{transform:translate(-350px,90px) scale(.95);opacity:0}}
 @keyframes eight-photo{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.eight-wave,.eight-flying,.eight-photo{animation:none}}
+.eight-know-hit{left:51%;right:11%;top:21%;bottom:16%}
+.eight-mustache{animation:eight-mustache .7s ease-out both}
+.eight-pig{animation:eight-pig 2.2s ease-in-out infinite;transform-origin:50% 55%;transform-box:fill-box}
+.eight-snack{animation:eight-snack 1.6s ease-in-out infinite}
+.eight-fish{animation:eight-fish 5s ease-in-out infinite alternate}
+.eight-bubble{animation:eight-bubble 4s ease-out infinite}
+.eight-mill{animation:eight-mill 4s linear infinite;transform-origin:6px -90px}
+.eight-board{animation:eight-board .56s cubic-bezier(.18,.8,.28,1) both}
+.eight-leave{animation:eight-leave .94s ease-out both}
+[data-lesson="42"] .writecard .ink{stroke:#a06bc5}
+[data-lesson="42"] .writecard .hintDot{fill:#d1a7f0}
+@keyframes eight-mustache{from{transform:translateY(18px);opacity:.2}}
+@keyframes eight-pig{50%{transform:rotate(3deg)}}
+@keyframes eight-snack{50%{transform:translate(-25px,-49px)} 88%,100%{opacity:0}}
+@keyframes eight-fish{from{transform:translate(-47px,-11px)}to{transform:translate(38px,12px)}}
+@keyframes eight-bubble{from{opacity:0;transform:translateY(27px)}35%{opacity:1}to{opacity:0;transform:translateY(-36px)}}
+@keyframes eight-mill{to{transform:rotate(360deg)}}
+@keyframes eight-board{from{transform:translate(-136px,23px)}55%{transform:translate(-42px,-66px)}}
+@keyframes eight-leave{from{transform:translateX(-155px)}}
+@media(prefers-reduced-motion:reduce){.eight-mustache,.eight-pig,.eight-snack,.eight-fish,.eight-bubble,.eight-mill,.eight-board,.eight-leave{animation:none}}
+.eight-reward{position:absolute;z-index:2;inset:32% 0 auto;text-align:center;font-size:clamp(30px,8vw,100px);color:#f8c95f;font-weight:950;margin:0;pointer-events:none;text-shadow:0 3px #b8835a;animation:eight-photo .35s both}
