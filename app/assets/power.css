@@ -1,0 +1,29 @@
+.power-picture,#power-gym,.power-gym-controls{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.power-gym-controls{pointer-events:none}
+.power-lift-button{pointer-events:auto;position:absolute;left:83.65%;top:79%;transform:translate(-50%,-50%);width:calc(var(--u)*8);height:calc(var(--u)*8);min-width:38px;min-height:38px;border-radius:50%;background:#f1bc70;border:.15em solid #ffe1a8;color:#865e55;font-size:calc(var(--u)*3.5);font-weight:bold;box-shadow:0 .13em #bc8f7b;touch-action:manipulation}
+.power-lift-button:not([disabled]):active{transform:translate(-50%,-50%) scale(.92)}
+.power-lift-button[hidden]{display:none}
+.power-gym-hint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#735e72;background:#f9e5d7;border-radius:99px;padding:.4em 1em;font-size:calc(var(--u)*2)}
+.power-know-target{left:69%;top:58%}
+.power-know-target.power-target-0{left:49%;top:53%}
+.power-know-target.power-target-1{top:69%}
+.power-know-target.power-target-3{top:73%}
+.power-athlete-beat{animation:powerTap .24s ease-out both}
+.power-bounce{animation:powerBounce .85s ease-in-out infinite alternate}
+.power-ant-walk{animation:powerTap .35s ease-in-out infinite alternate}
+.power-glyph{animation:powerCelebration .95s ease-out both;transform-origin:50% 49%}
+.power-cat-pull{transform-origin:50% 65%;animation:powerCat .85s ease-in-out both}
+.power-fish-drop,.power-scoop-in{animation:powerDrop .75s ease-out both}
+.power-rabbit-scoop{animation:powerCat .55s ease-out both}
+#stage[data-lesson="35"] .dockcrew{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#stage[data-lesson="35"] .dockcrew.dock-away{transform:none}
+#stage[data-lesson="35"] .quizhead{left:20%;right:auto}
+#stage[data-lesson="35"] .answers .answer{background:#cbe1ea;color:#526985;border:2px solid #dfedf1}
+#stage[data-lesson="35"] .trace .ink{stroke:#edbf57}
+#stage[data-lesson="35"] .trace .hintDot{fill:#f1c867}
+@keyframes powerDrop{from{transform:translateY(-135px) scale(.8);opacity:.25}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes powerTap{45%{transform:translateY(-6px)}}
+@keyframes powerBounce{from{transform:translateY(0)}to{transform:translateY(-80px)}}
+@keyframes powerCelebration{0%{opacity:0;transform:scale(.4)}35%,70%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.19)}}
+@keyframes powerCat{35%{transform:rotate(-23deg) translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.power-bounce,.power-athlete-beat,.power-ant-walk,.power-fish-drop,.power-scoop-in,.power-rabbit-scoop,.power-cat-pull,.power-glyph{animation:none}}
