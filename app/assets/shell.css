@@ -1,0 +1,18 @@
+.shell-art,#shell-hide{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.shell-art{pointer-events:none}
+.shell-pick{position:absolute;width:5.8%;height:14%;border:0;border-radius:18px;background:transparent;touch-action:manipulation}
+.shell-pick:focus{outline:2px dashed #f5e0aa}
+.shell-hint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:18px;padding:.43em 1.1em;background:#fff2df;color:#695879;font-weight:bold;margin:0;pointer-events:none}
+.shell-bubble{animation:shell-bubble 4.2s ease-in-out infinite}
+.shell-peek{animation:shell-peek 3.35s ease-in-out infinite}
+.shell-step{animation:shell-step .63s ease-in-out infinite alternate}
+.shell-dancer{animation:shell-dancer .73s ease-in-out infinite alternate}
+.shell-dance-arms{animation:shell-arms 1.4s ease-in-out infinite alternate}
+.shell-jump{animation:shell-jump .46s ease-out both}
+@keyframes shell-bubble{from{transform:translateY(35px);opacity:.2}to{transform:translateY(-50px);opacity:0}}
+@keyframes shell-peek{0%,100%{transform:translate(-9px,22px);opacity:.56}45%,65%{transform:translate(0,-16px);opacity:1}}
+@keyframes shell-step{to{transform:translateY(-14px) rotate(4deg)}}
+@keyframes shell-dancer{from{transform:translateX(-10px) rotate(-4deg)}to{transform:translateX(10px) rotate(4deg)}}
+@keyframes shell-arms{to{transform:rotate(15deg)}}
+@keyframes shell-jump{from{transform:translate(-14px,-58px);opacity:.3}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.shell-bubble,.shell-peek,.shell-step,.shell-dancer,.shell-dance-arms,.shell-jump{animation:none}}
