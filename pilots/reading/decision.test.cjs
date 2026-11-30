@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {verdict}=require('./decision');
+const captured={captured:.58,hasSpeech:true,mayContainDemo:false};
+assert.equal(verdict('目','木',captured),'match');
+assert.equal(verdict('手','手',captured),'match');
+assert.equal(verdict('目光','目光。',captured),'match');
+assert.equal(verdict('目','手',captured),'different');
+assert.equal(verdict('目光','木',captured),'different');
+assert.equal(verdict('目','木在听一遍木',captured),'retry');
+assert.equal(verdict('目','木。', {...captured,mayContainDemo:true}),'retry');
+assert.equal(verdict('目','木。', {...captured,hasSpeech:false}),'retry');
+assert.equal(verdict('目','',captured),'retry');
+assert.equal(verdict('目','猜',captured),'retry');
+assert.equal(verdict('目','mu',captured),'retry');
+assert.equal(verdict('目','__proto__',captured),'retry');
+assert.equal(verdict('目','木', {...captured,captured:5}),'retry');
+assert.equal(verdict('眉目','每一幕',captured),'unavailable');
+console.log('PASS: tightly scoped pronunciation verdict and non-passing fallback');
