@@ -56,7 +56,7 @@ const KnifeArt=(()=>{
   const decor=n===1?a(702,366,.89,e(0,9,85,22,'#f5e8d6')+e(-10,-6,31,24,'#e0bd82')):
     n>=2?a(788,337,.96,e(0,-9,67,54,'#e7ad75')+e(-18,-9,39,48,'#efba82')+l('M-4-59v-17h19','#8eb38d',9)+a(-4,-8,1.76,star('#aa8b82'))):'';
   return svg('know',r(0,0,1000,500,0,'#b7dce7')+e(739,315,280,172,'#cee9e9')+decor+
-   a(n>=2?674:742,255,n===0?1.75:1.46,n===3?faceBlade(false):blade(n<2),'class="knife-know-object"')+(n===3?TwoArt.confetti():''));
+   a(n>=2?674:742,255,n===0?1.75:1.46,n>=3?faceBlade(false):blade(n<2),'class="knife-know-object"')+(n===4?TwoArt.confetti():''));
  }
  function produce(green,done){
   return green?rep(done?5:6,j=>a((j-2)*14,-j%2*12,1,p('M-12 18q-18-27 2-38 23 4 21 31Z',['#92bc82','#a9c990','#b7ce96'][j%3]))):
@@ -72,7 +72,7 @@ const KnifeArt=(()=>{
   const helper=a(829,362,1.31,e(0,-25,69,78,'#b397c9')+e(0,-68,55,49,'#c3a8d4')+
     rep(5,j=>l(`M${-47+j*24} -96l${-16+j*8} -36`,'#b299c9',8))+e(-19,-66,8,11,'#6b627c')+e(19,-66,8,11,'#6b627c')+
     l('M-11-50q15 12 25-2','#8c728d',4)+p('M-42-26q41 31 85-2L25 36h-47Z','#d9a3be'));
-  return svg('read',front+food+helper+(ok||i>0?a(482,244,1.05,'<g class="'+(ok&&i===1?'knife-prep':'')+'">'+faceBlade(false)+'</g>')+
+  return svg('read',front+'<g data-knife-prep="'+(i+(ok?1:0))+'">'+food+'</g>'+helper+(ok||i>0?a(482,244,1.05,'<g class="'+(ok&&i===1?'knife-prep':'')+'">'+faceBlade(false)+'</g>')+
     a(634,243,1.05,'<g class="'+(ok&&i===2?'knife-prep knife-prep-wide':'')+'">'+faceBlade(true)+'</g>'):'')+(i===2&&ok?TwoArt.confetti():''));
  }
  const books=['#bea4cd','#de9ba5','#92b9d8','#9fc391'];
