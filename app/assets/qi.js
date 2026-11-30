@@ -58,10 +58,10 @@ const QiArt=(()=>{
    const bit=state.filled[state.car], pressure=state.pumps/3, leaving=state.phase==='depart',
      noCar=state.phase==='finish'||state.phase==='done', shift=state.phase==='shift';
    const x=713+(leaving?Math.min(1,state.age/900)*450:0),y=382-(bit===3?9:bit?4:0);
-   const target=x+(state.tire===0?-150:161),hose=noCar||leaving?
+   const target=x+(state.tire===0?-150:161)*.89,hose=noCar||leaving?
       l('M186 421q81 65 92 20l-17-32','#56485f',10)+r(249,400,25,14,6,'#78a8c9'):
-      l('M186 421Q246 479 360 464T'+target+' '+(y+54),'#514a67',10)+r(target-12,y+48,26,14,6,'#6d9cce')+
-      (shift?e(target,y+54,18,8,'#e8f4cf'):'');
+      l('M186 421Q246 479 360 464T'+target+' '+(y+45),'#514a67',10)+r(target-12,y+39,26,14,6,'#6d9cce')+
+      (shift?e(target,y+45,18,8,'#e8f4cf'):'');
    const gauge=a(158,294,1,e(0,0,49,49,'#f7d489')+e(0,0,38,38,'#fff3db')+
      l('M-24 7a26 26 0 1 1 48 0','#b2dfdc',8)+
      '<g transform="rotate('+(-116+226*pressure)+')">'+l('M0 12V-28','#dc8e60',5)+'</g>'+e(0,0,5,5,'#9690a8'));
