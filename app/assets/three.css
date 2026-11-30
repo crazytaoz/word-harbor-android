@@ -28,3 +28,11 @@
 @media(prefers-reduced-motion:reduce){.three-picture *{animation:none!important}}
 
 @keyframes three-threehop{50%{transform:translateY(-26px)}}
+.three-hint{top:15%;bottom:auto;left:23%;right:23%}
+[data-three-phase="red"] .three-leap,[data-three-phase="blue"] .three-leap,[data-three-phase="repair"] .three-leap,[data-three-phase="finish"] .three-leap{visibility:hidden}
+.three-soil{transition:fill .23s ease-out}
+[data-three-row].lit .three-soil:nth-of-type(3){transition-delay:.07s}
+[data-three-row].lit .three-soil:nth-of-type(4){transition-delay:.14s}
+[data-three-row].lit .three-soil:nth-of-type(5){transition-delay:.21s}
+[data-three-row].lit .three-soil:nth-of-type(6){transition-delay:.28s}
+@media(prefers-reduced-motion:reduce){.three-soil{transition:none}}
