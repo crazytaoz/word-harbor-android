@@ -1,0 +1,37 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const g=vm.runInNewContext(fs.readFileSync('app/assets/skyplay.js','utf8')+'\nSkyRepair');
+const route=[[0,1],[1,2],[2,4],[4,3],[0,2],[1,4],[3,1],[2,5],[4,1],[0,4]];
+const run=(s,n)=>{for(let i=0;i<n;i++)s=g.tick(s,40);return s;};
+let s=g.initial();
+assert.strictEqual(g.place(s,0),s);
+assert.strictEqual(g.paintColor(s,-1),s);
+assert.equal(g.rotate(s,1).color,0);
+assert.equal(g.rotate(s,2).color,1);
+assert.equal(g.rotate(s,-6).color,3);
+for(const [i,[color,slot]] of route.entries()){
+  assert.equal(s.piece,i);
+  assert.deepEqual([...g.expected(s)],[color,slot]);
+  const different=g.paintColor(s,(color+1)%5);
+  let miss=g.place(different,slot);
+  assert.equal(miss.phase,'miss');
+  miss=run(miss,14);
+  assert.equal(miss.piece,i);
+  assert.equal(miss.phase,'choose');
+  s=g.paintColor(s,color);
+  assert.equal(g.place(s,slot===5?1:slot+1).phase,'miss');
+  s=g.place(s,slot);
+  assert.equal(s.phase,'hand');
+  assert.strictEqual(g.rotate(s,1),s);
+  assert.strictEqual(g.place(s,slot),s);
+  s=run(s,17);
+  assert.equal(s.phase,'throw');
+  assert.equal(s.piece,i);
+  s=run(s,19);
+  assert.equal(s.piece,i+1);
+  assert.equal(s.phase,i===route.length-1?'finish':'choose');
+}
+s=run(s,37);
+assert.equal(s.phase,'done');
+assert.strictEqual(g.expected(s),null);
+assert.strictEqual(g.place(s,3),s);
+console.log('PASS: all ten verified color/shape selections, same-piece recovery, two flight steps and one finish');
