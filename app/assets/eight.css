@@ -37,7 +37,7 @@
 @keyframes eight-leave{from{transform:translateX(-155px)}}
 @media(prefers-reduced-motion:reduce){.eight-mustache,.eight-pig,.eight-snack,.eight-fish,.eight-bubble,.eight-mill,.eight-board,.eight-leave{animation:none}}
 .eight-reward{position:absolute;z-index:2;inset:32% 0 auto;text-align:center;font-size:clamp(30px,8vw,100px);color:#f8c95f;font-weight:950;margin:0;pointer-events:none;text-shadow:0 3px #b8835a;animation:eight-photo .35s both}
-.eight-shutter{position:absolute;left:68%;top:78%;width:8%;aspect-ratio:1;border:3px solid #f0d7f1;border-radius:50%;background:#9769bf;box-shadow:0 5px 0 #704890;color:white;display:grid;place-items:center;touch-action:manipulation;padding:13px;animation:eight-shutter 1.2s ease-in-out infinite}
+.eight-shutter{position:absolute;left:68%;top:78%;width:8%;height:14.5%;border:3px solid #f0d7f1;border-radius:50%;background:#9769bf;box-shadow:0 5px 0 #704890;color:white;display:grid;place-items:center;touch-action:manipulation;padding:13px;animation:eight-shutter 1.2s ease-in-out infinite}
 .eight-shutter svg{width:95%;height:95%;pointer-events:none}
 .eight-shutter:active{transform:translateY(3px);box-shadow:none}
 @keyframes eight-shutter{50%{box-shadow:0 5px #704890,0 0 0 10px #f8e2ef43}}
