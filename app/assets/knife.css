@@ -1,0 +1,30 @@
+.knife-picture,.knife-controls{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+.knife-controls{z-index:2}.knife-spot,.knife-drag{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
+.knife-spot{width:9%;height:13%;border-radius:22%;background:transparent}
+.knife-spot:focus-visible{outline:.16em solid #fff0a6}
+.knife-drag{width:23%;height:23%;touch-action:none;cursor:grab;color:#fff0cb;text-shadow:0 .08em #74718c;border-radius:18%;font-size:calc(var(--u)*4.6)}
+.knife-drag[hidden]{display:none}.knife-drag:not([disabled]):active,.knife-spot:not([disabled]):active{transform:translate(-50%,-50%)}
+.knife-drag span{position:absolute;right:-11%;bottom:4%;pointer-events:none}
+.knife-count,.knife-hint{position:absolute;padding:.44em .76em;border-radius:1em;color:#645666;background:#fff1d2f1;text-align:center;font-size:calc(var(--u)*1.95);font-weight:850}
+.knife-count{top:14.3%;left:45%;min-width:10%;background:#f7dda2}.knife-hint{bottom:3%;left:21%;right:21%}
+.knife-know-target{position:absolute;z-index:3;left:59%;top:37%;width:33%;height:43%;color:#fff0a5;text-shadow:0 .08em #80a7ad;font-size:calc(var(--u)*5.5);border-radius:26%}
+.knife-know-target span{position:absolute;right:1%;bottom:0;pointer-events:none}.knife-know-target:disabled{opacity:.39}
+.knife-cook-hop{animation:knife-celebrate .43s ease-out 2 alternate}
+.knife-prep{animation:knife-story .75s ease-in-out both}.knife-prep-wide{--knife-move:-264px}
+.knife-book-land{animation:knife-book .55s ease-out both}.knife-upstairs{animation:knife-steps 1.2s ease-in-out both}
+#stage[data-lesson="33"] .knife-cards button{color:#4f7684;background:#fff9ed;box-shadow:0 .14em #a8c5cf}
+#stage[data-lesson="33"] .hearts,#stage[data-lesson="33"] .writecard{z-index:2}
+#stage[data-lesson="33"] .quizhead,#stage[data-lesson="33"] .help{z-index:3}
+#stage[data-lesson="33"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="33"] .trace .ink{stroke:#ad8ccf}
+#stage[data-lesson="33"] .read-finished{left:6%;top:76%;min-width:20%;font-size:calc(var(--u)*2.02)}
+#stage[data-lesson="33"] .knife-books .answer{border-radius:11%;border:.12em solid #b998b4;background:linear-gradient(to right,#aa8fbd 0%,#aa8fbd 12%,#c6abd0 13%,#c6abd0 100%);color:#604c69;box-shadow:inset 0 -.14em #f7ead4,0 .12em #9c7c8c}
+#stage[data-lesson="33"] .knife-books-1 .answer{background:linear-gradient(to right,#bc8498 12%,#e2a2ad 13%);border-color:#c994a3}
+#stage[data-lesson="33"] .knife-books-2 .answer{background:linear-gradient(to right,#7e9fbe 12%,#9cbfd8 13%);border-color:#8ba7c5}
+#stage[data-lesson="33"] .knife-books-3 .answer{background:linear-gradient(to right,#8cac8d 12%,#abc99a 13%);border-color:#9db3a0}
+#stage[data-lesson="33"] .knife-books .answer.right{background:#efd29b;color:#79576c}
+@keyframes knife-celebrate{to{transform:translateY(-25px)}}
+@keyframes knife-story{45%{transform:translate(var(--knife-move,-163px),65px) rotate(-30deg)}69%{transform:translate(var(--knife-move,-163px),82px) rotate(-8deg)}}
+@keyframes knife-book{from{transform:translate(-203px,19px) rotate(-35deg);opacity:.58}}
+@keyframes knife-steps{0%{transform:translate(330px,130px)}24%{transform:translate(258px,82px)}44%{transform:translate(210px,61px)}65%{transform:translate(142px,31px)}81%{transform:translate(74px,-12px)}}
+@media(prefers-reduced-motion:reduce){.knife-picture *{animation:none!important}}
