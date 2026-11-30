@@ -69,7 +69,7 @@ const BigCatch=(()=>{
       for(const b of m.balls){
         let n=nodes.get(b.id);
         if(!n){
-          n=document.createElementNS('http'+'://www.w3.org/2000/svg','g');
+          n=document.createElementNS(svg.namespaceURI,'g');
           n.setAttribute('data-ball-kind',b.kind);
           n.innerHTML=BigArt.ball(b.kind==='letter');group.appendChild(n);nodes.set(b.id,n);
         }

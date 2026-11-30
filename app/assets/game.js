@@ -4,7 +4,7 @@
   const stages=['learn','know','read','quiz','write'];
   const names=['学','认','读','练','写'];
   const stageLabel=(l,i)=>[l.id===15?'听唱片':l.id===14?'看照片找人':l.activity,
-    '认识「'+l.han+'」','开口读一读',({14:'码头找字',15:'机器人找字',18:'小火车找字'})[l.id]||'果汁机找字','动手写一写'][i];
+    '认识「'+l.han+'」','开口读一读',({14:'码头找字',15:'机器人找字',18:'小火车找字',20:'码头找字'})[l.id]||'果汁机找字','动手写一写'][i];
   let words=[
     {word:'目',pinyin:'mù',sound:'mu',meaning:'「目」就是眼睛。'},
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
@@ -100,7 +100,18 @@
       [[119,54],[170,54],[221,53],[238,53],[238,111],[237,174],[236,219],[235,261]],
       [[118,147],[154,146],[193,146],[234,144]],[[118,253],[155,253],[196,252],[235,251]]],
     strokeNames:['竖','横折','横','横']};
-  const lessons={14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson};
+  const bigWords=[{word:'大',pinyin:'dà',sound:'da'},{word:'大树',pinyin:'dà shù',sound:'dashu'},
+    {word:'变大',pinyin:'biàn dà',sound:'bianda'}];
+  const bigLesson={han:'大',id:20,sound:'da',guide:'big-guide',win:'big-win',activity:'接字球救伙伴',words:bigWords,
+    readWords:[bigWords[0],bigWords[2],{word:'巨大',pinyin:'jù dà',sound:'juda'}],
+    knowSounds:['da','dashu','bianda','big-sentence'],sentence:'大力士变成了大巨人。',
+    quiz:[{prompt:'♫',sound:'da',choices:['个','手','大','耳']},{prompt:'♫',sound:'da',choices:['大','鸟','手','下']},
+      {prompt:'变？',sound:'bianda',choices:['耳','人','目','大']},{prompt:'？树',sound:'dashu',choices:['个','目','大','手']}],
+    strokes:[[[75,139],[124,134],[172,127],[226,121],[279,115]],
+      [[173,58],[170,101],[162,141],[144,187],[113,224],[76,257]],
+      [[178,143],[192,166],[213,194],[241,222],[275,252]]],
+    strokeNames:['横','撇','捺']};
+  const lessons={14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson};
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>a-b);
   const following=id=>lessons[lessonIds.find(x=>x>id)];
   const nextMapLesson=()=>lessons[lessonIds.find(id=>!readProgress(id).done)||lessonIds[0]];
@@ -116,7 +127,8 @@
   const isSun=()=>lesson===sunLesson;
   const usesJuice=()=>isDown()||isHand()||isSun();
   const isBird=()=>lesson===birdLesson;
-  let handPlayer=null,birdCleanup=null,sunCleanup=null,sunKnowPhase=0,sunKnowBusy=false;
+  const isBig=()=>lesson===bigLesson;
+  let handPlayer=null,birdCleanup=null,sunCleanup=null,bigCleanup=null,sunKnowPhase=0,sunKnowBusy=false;
   let vineRunner=0,vineStep=0,vineBusy=false,vineFound=false,squirrelStarted=false;
   const vinePlaces=[[290,120],[438,103],[630,102],[522,190],[532,346],[673,449]];
   const vineFood=[[0,1,2,3],[2,3,1,0]];
@@ -134,7 +146,7 @@
   }
   function entryScene(target,progress){
     if(!progress.done&&progress.started)return stages[progress.high];
-    return target===earLesson?'intro':'learn';
+    return (target===earLesson||target===bigLesson)?'intro':'learn';
   }
   function openLesson(target){
     const startScene=entryScene(target,readProgress(target.id));
@@ -221,7 +233,7 @@
     });
   }
   const later=(fn,ms)=>{const timer=setTimeout(fn,ms);autoTimers.push(timer);return timer;};
-  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();if(handPlayer){handPlayer.destroy();handPlayer=null;}if(birdCleanup){birdCleanup();birdCleanup=null;}if(sunCleanup){sunCleanup();sunCleanup=null;}};
+  const clear=()=>{cancelStageTask();autoTimers.forEach(clearTimeout);autoTimers=[];stopNotes();stopReadTimer();if(handPlayer){handPlayer.destroy();handPlayer=null;}if(birdCleanup){birdCleanup();birdCleanup=null;}if(sunCleanup){sunCleanup();sunCleanup=null;}if(bigCleanup){bigCleanup();bigCleanup=null;}};
   function scheduleNote(osc,gain,start,end){
     function release(){
       osc.onended=null;
@@ -370,7 +382,7 @@
     else if(s==='learn')say(lesson.guide);
     else if(s==='know'&&!isDown()&&!isSun())runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
-    else if(s==='quiz'&&(isEar()||usesJuice()||isBird()))say(quiz[0].sound);
+    else if(s==='quiz'&&(isEar()||usesJuice()||isBird()||isBig()))say(quiz[0].sound);
   }
   function map(){
     const mapOffset=mapPages[mapPage];
@@ -508,6 +520,7 @@
     if(isHand())return HandPlay.markup();
     if(isBird())return '<div id="bird-forest"></div>';
     if(isSun())return '<div id="sun-chase"></div>';
+    if(isBig())return '<div id="big-catch"></div>';
     const target=wanted[story];
     return `<button class="wanted-board" data-poster aria-label="放大左侧通缉照片" ${catching||caughtAll?'disabled':''}>${wantedCard(target,false)}</button>
       <div class="learntoys">${street.map(([name,label])=>wanted.indexOf(name)>=0&&(wanted.indexOf(name)<story||catching&&name===target)?'':
@@ -575,9 +588,9 @@
         ${shown>=2?'<button data-word="2">'+words[2].word+'</button>':''}
       </div>
       ${shown>=3?'<button class="recognize-sentence" data-word="3">'+lesson.sentence+'</button>':''}
-      </section>${isBird()?BirdArt.recognize(flash):isHand()?HandArt.know(flash):isDown()?DownArt.recognize(flash):isEar()?EarArt.person('listener')+EarArt.bird('#5ec7c4','know-bird first')+EarArt.bird('#ffd04e','know-bird second'):Art.mascot('boy','knowtoy')}
-      ${!isBird()&&!isEar()&&!usesJuice()&&flash===1?'<div class="eye-beam" aria-hidden="true"></div>':''}
-      ${!isBird()&&!isEar()&&!usesJuice()&&shown>=2?'<span class="know-vine" aria-hidden="true"></span>'+Art.mascot('monkey','know-monkey'):''}`;
+      </section>${isBird()?BirdArt.recognize(flash):isBig()?BigArt.recognize(flash):isHand()?HandArt.know(flash):isDown()?DownArt.recognize(flash):isEar()?EarArt.person('listener')+EarArt.bird('#5ec7c4','know-bird first')+EarArt.bird('#ffd04e','know-bird second'):Art.mascot('boy','knowtoy')}
+      ${!isBird()&&!isBig()&&!isEar()&&!usesJuice()&&flash===1?'<div class="eye-beam" aria-hidden="true"></div>':''}
+      ${!isBird()&&!isBig()&&!isEar()&&!usesJuice()&&shown>=2?'<span class="know-vine" aria-hidden="true"></span>'+Art.mascot('monkey','know-monkey'):''}`;
   }
   function runKnow(i){
     if(scene!=='know')return;
@@ -590,7 +603,7 @@
   function readPage(){
     const a=readWords[read];
     return `<div class="hearts" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<read?'done':''}">♥</span>`).join('')}</div>
-      ${isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?'<div class="read-spark read-finished" role="status">练习结束<small>不判断发音</small></div>':`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
       <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
@@ -622,7 +635,7 @@
       later(()=>{
         if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
         else sceneTo('quiz',lesson.sound);
-      },isSun()&&read===2?1780:1100);
+      },isBig()?2100:isSun()&&read===2?1780:1100);
     };
     readFrame=requestAnimationFrame(tick);
   }
@@ -648,7 +661,7 @@
        </g>
       </svg>
       <p id="trace-status" role="status">${stroke<strokes.length?'这一笔：'+strokeNames[stroke]:'写好啦！'}</p></section>
-      ${isBird()?BirdArt.paper():isSun()?SunArt.paper():isHand()?HandArt.paper():isDown()?DownArt.water():isEar()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
+      ${(isBird()||isBig())?BirdArt.paper():isSun()?SunArt.paper():isHand()?HandArt.paper():isDown()?DownArt.water():isEar()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
   }
   function win(){
     const after=following(lesson.id);
@@ -659,18 +672,26 @@
     if(isDown())return DownArt.water(true)+`<svg class="down-finish-board" viewBox="0 0 350 310" aria-label="写好的下字"><path d="M175 0V310M0 155H350" fill="none" stroke="#8eccba" stroke-width="2" stroke-dasharray="5 7"/>${strokes.map(p=>'<path class="outline ink" d="'+path(p)+'"/>').join('')}</svg>`+petals()+
       '<div class="down-finish-actions"><p role="status">你会写「下」啦！</p><button class="pill" id="replay">回到字卡地图</button>'+
       (after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':'')+'</div>';
+    if(isBig())return BirdArt.paper()+`<svg class="big-complete-board" viewBox="0 0 350 310" aria-label="写好的大字">
+      <path d="M175 0V310M0 155H350" fill="none" stroke="#cabcd9" stroke-width="2" stroke-dasharray="5 7"/>
+      ${strokes.map(p=>'<path class="big-complete-ink" d="'+path(p)+'"/>').join('')}</svg>`+
+      Art.mascot('radio','hand-final red')+Art.mascot('builder','hand-final green')+
+      Art.mascot('dog','hand-final blue')+Art.mascot('monocle','hand-final gold')+
+      Array.from({length:25},(_,i)=>'<span class="big-candy" style="--candy-x:'+(i*19%100)+'%;--candy-wait:'+(i%8*.10)+'s;--candy-color:'+['#f795c7','#e2d77a','#9fce85','#ec9b73'][i%4]+'" aria-hidden="true">'+['●','◼','☾','◆'][i%4]+'</span>').join('')+
+      '<div class="down-finish-actions"><p role="status">你会写「大」啦！</p><button class="pill" id="replay">回到字卡地图</button>'+
+      (after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':'')+'</div>';
     const finalArt=(isBird()||isSun())?(isBird()?BirdArt.paper():SunArt.paper())+Art.mascot('radio','hand-final red')+Art.mascot('builder','hand-final green')+Art.mascot('dog','hand-final blue')+Art.mascot('monocle','hand-final gold'):isEar()?Art.mascot('radio','ear-final-red')+Art.mascot('builder','ear-final-green')+Art.mascot('dog','ear-final-blue')+Art.mascot('monocle','ear-final-gold'):'';
     return `${finalArt}<div class="veil"></div>${petals()}
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun())?'radio':'dog','wintoy')}${(isBird()||isSun())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
-  const screens={map,intro:earIntro,learn,know,read:readPage,quiz:quizPage,write:writePage,win};
+  const screens={map,intro:()=>isBig()?BigArt.warmup()+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
-    shell.innerHTML=((usesJuice()||isBird())&&scene!=='map'?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
+    shell.innerHTML=(scene!=='map'&&(usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
     if(scene==='write')attachTrace();
     if(isDown()&&scene==='learn')attachVine();
@@ -698,11 +719,19 @@
         celebrate:()=>{jingle(true);shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals());}
       });
     }
+    if(isBig()&&scene==='learn'){
+      if(bigCleanup)bigCleanup();
+      bigCleanup=BigCatch.mount(by('big-catch'),{
+        hidden:inBackground,next:()=>sceneTo('know'),start:()=>{},
+        hit:()=>jingle(true),
+        rescue:()=>shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals())
+      });
+    }
     shell.classList.toggle('ship-departing',scene==='quiz'&&departing);
   }
   function afterCorrect(){
     if(round<quiz.length-1){
-      round++;correct=false;render();if(isEar()||usesJuice()||isBird()||quiz[round].prompt==='♫')say(quiz[round].sound);
+      round++;correct=false;render();if(isEar()||usesJuice()||isBird()||isBig()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
       later(()=>sceneTo('write','stroke'),1750);
