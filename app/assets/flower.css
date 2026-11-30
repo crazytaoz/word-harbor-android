@@ -1,0 +1,29 @@
+.flower-picture,.flower-grow-controls,.flower-grow-pad,.flower-hotspots{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.flower-picture,.flower-grow-controls{pointer-events:none}
+.flower-grow-controls{z-index:2}
+.flower-grow-pad{pointer-events:auto;touch-action:none}
+.flower-round{position:absolute;top:6%;right:10%;z-index:2;background:#fff4de;border-radius:.8em;padding:.34em .53em;color:#59715f;font-size:calc(var(--u)*2);font-weight:800}
+.flower-instruction{position:absolute;bottom:3%;left:24%;right:24%;z-index:2;margin:0;padding:.42em .36em;border-radius:1em;background:#fff8e6ee;color:#645143;font-weight:850;text-align:center;font-size:calc(var(--u)*1.87)}
+.flower-hot{position:absolute;width:11%;height:17%;border-radius:50%;transform:translate(-50%,-50%);background:transparent}
+button.flower-hot:not([disabled]):active{transform:translate(-50%,-50%) scale(.97)}
+.flower-hot span{display:block;width:64%;height:70%;margin:auto;border-radius:50%;border:.22em solid #fff2b4;box-shadow:0 0 1em #effa9f;pointer-events:none;opacity:.71;animation:flower-halo 1.25s ease-in-out infinite alternate}
+.flower-hot.water span{border-color:#e1fff3;box-shadow:0 0 .79em #d7f5ff;opacity:.57}
+@keyframes flower-halo{to{opacity:.95;transform:scale(.92)}}
+.flower-opened{filter:drop-shadow(0 0 6px #fff2a3)}
+.flower-butterfly{animation:flower-bug 1.38s ease-in-out infinite alternate}
+.flower-bee{animation:flower-bug 1s ease-in-out infinite alternate-reverse}
+@keyframes flower-bug{to{transform:translate(82px,-36px)}}
+.flower-final-mark{animation:flower-mark 1.35s ease-out both}
+@keyframes flower-mark{0%{opacity:.15}33%,70%{opacity:.67}100%{opacity:.17}}
+.flower-mole{animation:flower-peek .56s ease-out both}
+@keyframes flower-peek{from{opacity:0;transform:translateY(41px)}}
+.flower-trolley.leaving{animation:flower-trolley 2s ease-in both}
+@keyframes flower-trolley{from{transform:none}48%{transform:none}to{transform:translateX(-530px)}}
+#stage[data-lesson="21"][data-scene="know"]{background:#f9dbb7}
+#stage[data-lesson="21"] .recognize-cards button{color:#755968}
+#stage[data-lesson="21"] .hearts,#stage[data-lesson="21"] .writecard{z-index:2}
+#stage[data-lesson="21"] .read-finished{left:10%;top:73%;min-width:19%;font-size:calc(var(--u)*2.15)}
+#stage[data-lesson="21"] .help,#stage[data-lesson="21"] .quizhead{z-index:3}
+#stage[data-lesson="21"] .dockcrew{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#stage[data-lesson="21"] .answer{width:22%;height:calc(var(--u)*8.2)}
+#stage[data-lesson="21"] .trace .ink{stroke:#ae8bd4}

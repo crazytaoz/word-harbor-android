@@ -43,5 +43,80 @@ const FlowerGrow=(()=>{
     return {...s,phase:'done',progress:span};
   }
   function stop(s){return s.spray?{...s,spray:false}:s;}
-  return Object.freeze({initial,tick,water,open,stop,patches:Object.freeze(patches),blooms:Object.freeze(blooms),tint:Object.freeze(tint)});
+  function mount(host,options){
+    host.innerHTML='<div class="flower-drawing"></div><div class="flower-grow-controls">'+
+      '<div class="flower-round" aria-label="浇水进度">1 / 3</div><div class="flower-grow-pad" role="group" aria-label="温室浇水区">'+
+      '<div class="flower-hotspots"></div></div><p class="flower-instruction" role="status"></p></div>';
+    const q=sel=>host.querySelector(sel), art=q('.flower-drawing'), area=q('.flower-grow-pad');
+    const hotspots=q('.flower-hotspots'), status=q('.flower-instruction'), meter=q('.flower-round');
+    let model=initial(), shown=null, layout='', raf=0, origin=null, pointer=null, destroyed=false, started=false;
+    const show=()=>{
+      if(shown===model)return;
+      art.innerHTML=FlowerArt.greenhouse(model);shown=model;
+      const m=model, bloom=m.phase==='blossom', waterHere=m.phase==='water';
+      const key=m.phase+'-'+m.round+'-'+m.mask+'-'+m.opened;
+      if(key!==layout){
+        layout=key;area.dataset.phase=m.phase;area.dataset.round=String(m.round);area.dataset.mask=String(m.mask);area.dataset.opened=String(m.opened);
+        meter.textContent=bloom||m.phase==='finish'?'开花 '+blooms.filter((_,i)=>m.opened&(1<<i)).length+' / 5':(m.round+1)+' / 3';
+        if(waterHere||bloom){
+          const spots=bloom?blooms:patches, bits=bloom?m.opened:m.mask;
+          hotspots.innerHTML=spots.map((p,i)=>{
+            if(bits&(1<<i))return '';
+            return '<button class="flower-hot '+(bloom?'bloom':'water')+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%" data-flower-spot="'+i+'" aria-label="'+(bloom?'点开花苞':'给藤蔓浇水')+' '+(i+1)+'"><span aria-hidden="true"></span></button>';
+          }).join('');
+        }else hotspots.innerHTML='';
+        status.textContent=waterHere?['把喷头移到藤蔓上，给小花浇浇水。','再浇一遍，看绿叶变多。','再浇一遍，看看花苞从哪里长出来。'][m.round]:
+          m.phase==='between'?'这一遍浇好啦！':m.phase==='blossom-ready'?'花苞长出来啦！':bloom?'点一点击亮的花苞，让小花开。':'花开啦，蝴蝶和蜜蜂飞来了！';
+      }
+    };
+    const loop=now=>{
+      raf=0;if(destroyed)return;
+      if(options.hidden()){origin=null;pointer=null;model=stop(model);}
+      else if(origin!==null)model=tick(model,now-origin);
+      origin=options.hidden()?null:now;show();
+      if(model.phase==='done'){options.next();return;}
+      if(model.phase==='between'||model.phase==='blossom-ready'||model.phase==='finish'||pointer!==null)raf=requestAnimationFrame(loop);
+      else origin=null;
+    };
+    const queue=()=>{if(!raf)raf=requestAnimationFrame(loop);};
+    const interact=(x,y,fromDrag)=>{
+      if(options.hidden()||destroyed)return;
+      const phase=model.phase, prior=model.opened;
+      if(phase==='water'){
+        if(!started){started=true;options.start();}
+        model=water(model,x,y);
+      }else if(phase==='blossom'&&!fromDrag)model=open(model,x,y);
+      if(model.opened!==prior)options.bloom();
+      if(model.phase==='finish'&&phase!=='finish')options.celebrate();
+      queue();
+    };
+    const point=(e,move)=>{const b=area.getBoundingClientRect();interact((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,move);};
+    const release=id=>{if(pointer===id){pointer=null;model=stop(model);queue();}};
+    if(window.PointerEvent){
+      area.onpointerdown=e=>{
+        if(pointer!==null||options.hidden()||e.button>0)return;
+        pointer=e.pointerId;point(e,false);
+        try{area.setPointerCapture(pointer);}catch(_){}
+      };
+      area.onpointermove=e=>{if(pointer===e.pointerId&&model.phase==='water')point(e,true);};
+      area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>release(e.pointerId);
+    }else{
+      area.addEventListener('touchstart',e=>{e.preventDefault();if(pointer===null&&e.changedTouches[0]){
+        const t=e.changedTouches[0];pointer=t.identifier;point(t,false);
+      }},{passive:false});
+      area.addEventListener('touchmove',e=>{e.preventDefault();Array.from(e.changedTouches).forEach(t=>{if(pointer===t.identifier)point(t,true);});},{passive:false});
+      const end=e=>Array.from(e.changedTouches).forEach(t=>release(t.identifier));
+      area.addEventListener('touchend',end);area.addEventListener('touchcancel',end);
+      area.onmousedown=e=>{point(e,false);model=stop(model);queue();};
+    }
+    area.onclick=e=>{
+      const b=e.target.closest('button[data-flower-spot]');
+      if(!b||e.detail!==0)return;
+      const bloom=model.phase==='blossom', list=bloom?blooms:patches, p=list[Number(b.getAttribute('data-flower-spot'))];
+      interact(p.x,p.y,false);model=stop(model);queue();
+    };
+    show();
+    return ()=>{destroyed=true;cancelAnimationFrame(raf);};
+  }
+  return Object.freeze({initial,tick,water,open,stop,mount,patches:Object.freeze(patches),blooms:Object.freeze(blooms),tint:Object.freeze(tint)});
 })();
