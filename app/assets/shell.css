@@ -16,3 +16,8 @@
 @keyframes shell-arms{to{transform:rotate(15deg)}}
 @keyframes shell-jump{from{transform:translate(-14px,-58px);opacity:.3}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.shell-bubble,.shell-peek,.shell-step,.shell-dancer,.shell-dance-arms,.shell-jump{animation:none}}
+.shell-dig{animation:shell-dig .38s ease-in-out 3 alternate}
+.shell-lift{animation:shell-lift 1.12s ease-out both}
+@keyframes shell-dig{to{transform:translate(-8px,10px) rotate(12deg)}}
+@keyframes shell-lift{0%{transform:translateY(40px) scale(.5);opacity:0}55%{transform:translateY(-58px);opacity:1}100%{transform:translateY(-9px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.shell-dig,.shell-lift{animation:none}}

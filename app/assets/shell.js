@@ -65,5 +65,54 @@ const ShellArt=(()=>{
        '" style="left:'+((o.x-29)/10)+'%;top:'+((o.y-35)/5)+'%" aria-label="找'+name[i]+'"></button>').join('')+
       '<p class="shell-hint" role="status">'+(dancing?'找到六只贝啦，跟它们一起跳舞。':'点四周露头的贝壳。 '+s.collected.length+' / 6')+'</p>'+reward;
  }
- return Object.freeze({intro,underwater,wrap,little});
+ function fan(color,scale=1){
+   return a(0,0,scale,p('M-74 10Q-91-19-70-40q11-16 31-15 17-26 39-12 26-13 42 12 22-1 37 24 15 34-4 49L11 45h-22Z',color)+
+     l('M0 35l-66-61m65 59-37-80m39 80v-89m1 89 37-80m-36 80 65-53','#fff1bb',5));
+ }
+ function recognizer(n){
+   const sand=e(691,391,288,69,'#f8dd9b')+e(779,420,193,31,'#f6ce8c');
+   const character=fan('#e7b45b',1.45)+e(-36,-11,14,18,'#fff8db')+e(33,-11,14,18,'#fff8db')+
+     e(-34,-9,6,10,'#504971')+e(31,-9,6,10,'#504971')+l('M-32 56l-8 28m70-28 8 28','#d79e54',7)+
+     l('M-13 13q13 13 25 0','#95607b',5)+e(-58,10,13,8,'#ed963b')+e(56,10,13,8,'#ed963b');
+   return wrap('recognize',r(0,0,1000,500,0,'#a9dadd')+
+     p('M0 288q217-42 419 3 226-40 581-29v238H0Z','#84cdd3')+
+     l('M110 313q89 18 172 0m-208 71q83 16 156 0m609-111q61 15 130 0','#e1f0da',5)+
+     (n?sand+a(693,326,1.1,'<g class="shell-step">'+character+'</g>')+
+       (n>1?a(798,407,.56,fan('#ae85bb')+e(57,20,22,12,'#e2a471')+e(67,9,5,6,'#674d73')):'')+
+       (n>2?a(512,390,.49,fan('#a897c5'))+a(650,438,.46,fan('#e697b3')):''):
+       a(453,286,1.73,'<g class="shell-step">'+fan('#e5b759')+'</g>')));
+ }
+ function coast(){
+  return r(0,0,1000,500,0,'#b9e0e4')+e(177,89,102,20,'#fff5df')+e(690,87,90,21,'#fff5df')+
+   p('M0 222q92-39 149-2 77-11 115 28H0Z','#9bbb85')+
+   p('M81 225l6-78h24l5 78Z','#fff5de')+p('M78 149l22-22 24 22Z','#c97977')+
+   r(0,235,1000,265,0,'#80ccd2')+
+   p('M1000 212q-175 35-245 65-159 51-248 17Q397 279 276 400 116 470 62 500h938Z','#f0d198')+
+   l('M5 275q103-10 186 7m-89 69q70 13 128-4m104 59q139-108 249-77','#c9e8df',7)+
+   l('M947 315q-5-93-30-142m-38 139q43-82 27-133','#997d70',12)+
+   p('M919 176q-49-63-110-13 62-13 104 34-37-57-68-22 34 9 74 21 45-42 79-15-14-48-79-5Z','#82ac80')+
+   e(918,191,10,12,'#b3866b');
+ }
+ function bird(){
+  return l('M-29 47l-10 28-17 4m74-28 4 26 17 5','#d29554',9)+e(-1,10,53,47,'#fff5df')+
+   p('M-47 15q48 20 78-3l13 38q-34 31-77 6Z','#80afc6')+e(16,-41,40,36,'#fff6e6')+
+   e(32,-48,7,10,'#4d4b65')+p('M49-37q48-3 36 17l-41-1Z','#dca166')+
+   l('M21 17l51 36-4 21','#ddb268',7)+e(68,76,13,6,'#e5be76');
+ }
+ function cart(){
+  return e(-29,28,22,23,'#8c81aa')+e(-29,28,10,11,'#c6b3cc')+
+   l('M29 4l65-24 11 1','#85adc8',8)+p('M-93-30H41L26 10q-46 18-86 2Z','#d8888a');
+ }
+ function reading(round,success){
+   const count=round+Number(success);
+   const row=ShellLesson.digs;
+   const holes=row.slice(0,count).map(o=>e(o.x,o.y,32,10,'#c9a47e')).join('');
+   const find=row[Math.min(round,2)];
+   const gathered=Array.from({length:count},(_,i)=>a(554+i*24,352-(i%2)*12,.37,fan(['#a89bc6','#e2a494','#ae89bb'][i])+(i===2?e(0,5,17,17,'#f8e7bb'):''))).join('');
+   const lift=success?a(find.x,find.y-48,.5,'<g class="shell-lift">'+fan(['#a89bc6','#e2a494','#ae89bb'][round])+(round===2?e(0,5,17,17,'#f8e7bb'):'')+'</g>'):'';
+   return wrap('reading',coast()+holes+a(573,382,.94,cart())+gathered+
+     a((success?find.x:Math.min(864,find.x+104))-39,find.y-63,.85,'<g class="'+(success?'shell-dig':'')+'">'+bird()+'</g>')+lift);
+ }
+ return Object.freeze({intro,underwater,wrap,little,recognizer,reading});
+
 })();
