@@ -55,6 +55,9 @@ expected = {
     "seven": "seven-qi qikuai qise qige diqi seven-sentence seven-guide seven-win",
     "seven-main": "seven-qi", "seven-words": "qikuai qise qige diqi",
     "seven-tail": "seven-sentence seven-guide seven-win",
+    "mouth": "mouth-kou koushao kaikou menkou mouth-sentence mouth-guide mouth-win",
+    "mouth-main": "mouth-kou", "mouth-words": "koushao kaikou menkou",
+    "mouth-tail": "mouth-sentence mouth-guide mouth-win",
 }
 for course, clip_names in expected.items():
     clips = batches.get(course)
