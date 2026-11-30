@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower','flower-guide','qi','qi-guide','one','sky','bug','bug-win','two','three','ox','ox-retake','four','four-tail','horse','horse-main','horse-words','horse-tail','foot','foot-main','foot-words','foot-tail','knife','knife-main','knife-words','knife-tail'),default='all')
+cli.add_argument('--lesson',choices=('all','mu','ear','down','hand','hand-polish','hand-focus','ear-guide','bird','sun','sun-focus','big','big-focus','flower','flower-guide','qi','qi-guide','one','sky','bug','bug-win','two','three','ox','ox-retake','four','four-tail','horse','horse-main','horse-words','horse-tail','foot','foot-main','foot-words','foot-tail','knife','knife-main','knife-words','knife-tail','knife-sentence'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -296,3 +296,8 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
     if args.lesson in ('knife','knife-tail'):
         torch.manual_seed(39127)
         render_group(tmp,('knife-sentence','knife-guide','knife-win'),[default]*3,tokens=267)
+
+    if args.lesson == 'knife-sentence':
+        torch.manual_seed(31024)
+        slow='像老师带小朋友念句子，用自然慢速普通话说清楚：这把、水果刀、很锋利。短暂停顿，注意完整发出开头和刀的音。只说原稿，不补句子。'
+        render_group(tmp,('knife-sentence',),[slow],tokens=145,temperature=.49,min_seconds=2.0)
