@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {BambooGuard:G,BambooLesson:L}=vm.runInNewContext(fs.readFileSync('app/assets/bambooplay.js','utf8')+'\n({BambooGuard,BambooLesson})');
+const expand=o=>JSON.parse(JSON.stringify(o));
+const elapsed=(s,n)=>{while(n>0&&s.phase==='defend'){const k=Math.min(60,n);s=G.step(s,k);n-=k;}return s;};
+const init=G.initial();
+assert.equal(init.hearts,4);
+assert.equal(G.touch(init,0),init);
+assert.equal(G.step(init,-20),init);
+let s=elapsed(init,800);
+assert.equal(G.visible(s)[0].kind,'climb');
+s=G.touch(s,0);
+assert.deepEqual(expand(s.hit),[0]);
+assert.equal(G.touch(s,0),s);
+assert.equal(elapsed(s,3850).hearts,4);
+assert.equal(elapsed(init,23000).phase,'retry');
+let good=G.initial();
+while(good.phase==='defend'){
+ good=G.step(good,60);
+ for(const target of G.visible(good))good=G.touch(good,target.id);
+}
+assert.equal(good.phase,'win');
+assert.equal(good.hearts,4);
+assert.equal(good.hit.length,G.rounds.length);
+assert.deepEqual(expand(L.data.words.map(x=>x.word)),['竹','竹筐','竹笋']);
+assert.deepEqual(expand(L.data.readWords.map(x=>x.word)),['竹','竹叶','竹笋']);
+assert.equal(L.data.sentence,'大熊猫采了一筐竹笋。');
+assert.deepEqual(expand(L.data.quiz.map(q=>q.choices.indexOf('竹'))),[0,3,3,1]);
+assert.deepEqual(expand(L.gifts.map(x=>x.length)),[2,1,1,0]);
+assert.deepEqual(expand(L.data.strokeNames),['撇','横','竖','撇','横','竖钩']);
+const hook=L.data.strokes[5];
+assert(hook[4][1]>hook[0][1]+120 && hook[6][0]<hook[4][0] && hook[6][1]<hook[4][1]);
+console.log('PASS Bamboo timed targets, four hearts, restart/win, exact quiz/read order and single continuous hook');
