@@ -52,7 +52,7 @@ const BigCatch=(()=>{
     const hero=q('[data-big-hero]'), flash=q('[data-big-flash]'), group=q('[data-big-balls]');
     const friends=q('[data-big-friends]'), crack=q('[data-big-crack]'), pieces=svg.querySelectorAll('[data-rock-side]');
     const hint=q('.big-catch-hint'), count=q('.big-count b'), nodes=new Map();
-    let model=initial(), previous=null, frameId=0, alive=true, dragging=false, displayed=-1, phase='';
+    let model=initial(), previous=null, frameId=0, alive=true, pointer=null, displayed=-1, phase='';
     function draw(){
       const m=view(model), onRescue=model.phase==='rescue'||model.phase==='done';
       const f=onRescue?m.rock:0;
@@ -82,7 +82,7 @@ const BigCatch=(()=>{
     }
     function animate(now){
       if(!alive)return;
-      if(options.hidden())previous=null;
+      if(options.hidden()){previous=null;pointer=null;}
       else{
         const before=model.hits;
         if(previous!==null){
@@ -113,20 +113,30 @@ const BigCatch=(()=>{
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();steer(model.x+(e.key==='ArrowLeft'?-.09:.09));}
       if(e.key===' '||e.key==='Enter'){e.preventDefault();steer(model.x);}
     };
+    const release=id=>{if(pointer===id)pointer=null;};
     if(window.PointerEvent){
       controller.onpointerdown=e=>{
-        dragging=true;position(e);
-        try{controller.setPointerCapture(e.pointerId);}catch(_){}
+        if(pointer!==null||options.hidden()||e.button>0)return;
+        pointer=e.pointerId;position(e);
+        try{controller.setPointerCapture(pointer);}catch(_){}
       };
-      controller.onpointermove=e=>{if(dragging)position(e);};
-      controller.onpointerup=controller.onpointercancel=()=>{dragging=false;};
+      controller.onpointermove=e=>{if(pointer===e.pointerId)position(e);};
+      controller.onpointerup=controller.onpointercancel=controller.onlostpointercapture=e=>release(e.pointerId);
     }else{
-      const touch=e=>{
-        if(e.changedTouches.length){e.preventDefault();position(e.changedTouches[0]);}
-      };
-      controller.addEventListener('touchstart',touch,{passive:false});
-      controller.addEventListener('touchmove',touch,{passive:false});
-      controller.onmousedown=position;
+      controller.addEventListener('touchstart',e=>{
+        if(!e.changedTouches.length||options.hidden())return;
+        e.preventDefault();
+        if(pointer!==null)return;
+        const t=e.changedTouches[0];pointer=t.identifier;position(t);
+      },{passive:false});
+      controller.addEventListener('touchmove',e=>{
+        e.preventDefault();
+        for(const t of Array.from(e.changedTouches))if(t.identifier===pointer)position(t);
+      },{passive:false});
+      const end=e=>{for(const t of Array.from(e.changedTouches))release(t.identifier);};
+      controller.addEventListener('touchend',end);
+      controller.addEventListener('touchcancel',end);
+      controller.onmousedown=e=>{if(pointer===null)position(e);};
     }
     draw();
     return ()=>{alive=false;cancelAnimationFrame(frameId);controller.onpointerdown=controller.onpointermove=controller.onkeydown=null;};
