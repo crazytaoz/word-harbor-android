@@ -1905,7 +1905,7 @@
   }
   function win(){
     const after=following(lesson.id);
-    if(isGe())return GeArt.writing(true)+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
+    if(isGe())return GeArt.writing(true,true)+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
     if(isPerson())return PersonArt.writing(true)+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1>
       <button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
     if(isField()||isStone()||isRain()||isWind()||isFire())return (isPerson()||isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField()):FireScenes.write())+BambooArt.celebrate()+petals()+`<div class="water-win-shade"></div>`+WaterScenes.win()+`<section class="mouth-win-controls water-win-controls" aria-label="胜利过关">

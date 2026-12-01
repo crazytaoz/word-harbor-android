@@ -103,10 +103,11 @@ const GeArt=(()=>{
     '<path d="M-29 10Q-28-29 0-29t29 39q6 19-4 20l-8-5-7 8-9-8-9 8-8-8-9 4q-9-4-4-19z" fill="#ef8c94"/><path d="M0-28q-1-12 9-13" stroke="#f4af6c" stroke-width="4" fill="none"/><circle cx="-10" cy="-6" r="4" fill="#674554"/><circle cx="10" cy="-6" r="4" fill="#674554"/><path d="M-10 5q10 12 20 0" stroke="#a95465" stroke-width="4" fill="none"/>'
   ];
   const prize=i=>'<g data-ge-prize="'+i+'">'+prizes[i]+'</g>';
-  function writing(done){
+  function writing(done,keepBoard){
     const background='<rect width="960" height="540" fill="#f3a5b6"/><path d="M0 405q224-18 449 6 265 18 511-5v134H0z" fill="#f9b9c9"/>'+
       '<path d="M114 418q-25-32 1-41 19-4 22 7 1-34 30-17 10 8 10 22 28-5 28 8 0 19-28 21z" fill="#dd819f"/><path d="M136 413q-2-17-23-36m24 37q13-21 32-32" fill="none" stroke="#bd6590" stroke-width="4"/><path d="M91 438q0-24 24-24 18 3 21 24z" fill="#9cace2"/><path d="M748 452q2-52 45-52 47 0 54 52z" fill="#b3ce93"/><g fill="#9bafd9"><circle cx="777" cy="410" r="5"/><circle cx="804" cy="405" r="5"/><circle cx="817" cy="421" r="5"/></g><path d="M750 467v-31m0 13-11-9m11 10 12-15" stroke="#8bb27f" stroke-width="3"/><g fill="#f58ea4"><circle cx="738" cy="438" r="5"/><circle cx="762" cy="433" r="6"/><circle cx="750" cy="435" r="5"/></g>';
-    return svg('write',background)+(done?BambooArt.celebrate():'');
+    const board=keepBoard?'<g data-ge-finished-chalkboard><rect x="310" y="107" width="340" height="307" rx="31" fill="#ca798d" opacity=".3"/><rect x="310" y="98" width="340" height="307" rx="31" fill="#fff1f4"/><path d="M480 114v276M325 252h311" fill="none" stroke="#efc1cc" stroke-width="2" stroke-dasharray="7 7"/><path d="M478 136Q464 179 389 240M478 151Q535 217 571 229M481 214v123" fill="none" stroke="#f3a268" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>':'';
+    return svg('write',background+board)+(done?BambooArt.celebrate():'');
   }
   return {wardrobe,icon,know,reading,prize,writing};
 })();

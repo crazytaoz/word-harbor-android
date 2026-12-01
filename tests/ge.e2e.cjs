@@ -92,7 +92,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    },i);
    await finger('touchStart',points[0]);for(const pt of points.slice(1))await finger('touchMove',pt);await finger('touchEnd');
   }
-  await p.getByRole('heading',{name:'胜利过关'}).waitFor();await expectAudio('win','ge-win');await shot('07-win');
+  await p.getByRole('heading',{name:'胜利过关'}).waitFor();await expectAudio('win','ge-win');assert.equal(await p.locator('[data-ge-finished-chalkboard]').count(),1);await shot('07-win');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.12')).done),true);
   assert.deepEqual([...new Set(await p.evaluate(()=>geStars.map(row=>row[0])))],['learn','know','read']);
   assert.deepEqual(network,[]);assert.deepEqual(err,[]);
