@@ -554,8 +554,8 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
            default+'踩水要念得清晰：踩的韵母是 ai，水的韵母是 ui，末尾念完整。'
         ],tokens=230,temperature=.48,min_seconds=2.3)
     if args.lesson=='fire':
-        torch.manual_seed(64922)
-        render_group(tmp,('fire-huo',),[default+'火车的火，普通话第三声，两个单独的火字读完整。'],tokens=185,temperature=.51,min_seconds=2.1)
+        torch.manual_seed(39127)
+        render_group(tmp,('fire-huo',),[default+'火车的火，普通话第三声，两个单独的火字读完整。'],tokens=230,temperature=.48,min_seconds=1.5)
         torch.manual_seed(24051)
         render_group(tmp,('fire-dahuo','fire-huoguo','fire-huoshan','fire-huoche'),[default]*4,tokens=195)
         torch.manual_seed(39127)
