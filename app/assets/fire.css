@@ -1,0 +1,16 @@
+.fire-flight,.fire-flight-art,.fire-art{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.fire-art{pointer-events:none}
+.fire-game-hit{z-index:2;position:absolute;transform:translate(-50%,-50%);width:9%;height:17%;border-radius:50%;border:2px solid #fff3bb;box-shadow:0 0 15px #fff3aa80;background:#cbeff043;color:#ffffed;font-size:calc(var(--u)*2.8);touch-action:none}
+.fire-game-hit[data-fire-action="flame"]{background:#ffbb5938}
+.fire-game-hit[hidden]{display:none}
+.fire-tip{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);margin:0;padding:.48em .92em;color:#3d5267;background:#fff2ccec;border-radius:20px;white-space:nowrap;pointer-events:none}
+.fire-tip:empty{display:none}
+.fire-hover{animation:fire-hover 1.55s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.fire-rotor{animation:fire-rotor .15s alternate linear infinite;transform-origin:center;transform-box:fill-box}
+.fire-flicker{animation:fire-flicker .40s ease-in-out alternate infinite;transform-origin:bottom;transform-box:fill-box}
+.fire-smoke{animation:fire-smoke 1.4s ease-out both}
+@keyframes fire-hover{50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes fire-rotor{to{transform:scaleX(.37)}}
+@keyframes fire-flicker{to{transform:scale(.91,1.10)}}
+@keyframes fire-smoke{from{opacity:1}to{opacity:.42;transform:translateY(-16px)}}
+@media (prefers-reduced-motion: reduce){.fire-hover,.fire-rotor,.fire-flicker,.fire-smoke{animation:none}}

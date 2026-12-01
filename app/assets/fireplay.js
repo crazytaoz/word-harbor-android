@@ -44,3 +44,65 @@ const FireFlight=(()=>{
  }
  return Object.freeze({stops,initial,command,tick,seconds});
 })();
+const FireFlightView=(()=>{
+ 'use strict';
+ function mount(root,o){
+  root.classList.add('fire-flight');
+  root.innerHTML='<div class="fire-flight-art"></div><button class="fire-game-hit" type="button"></button><p class="fire-tip" role="status"></p>';
+  const picture=root.querySelector('.fire-flight-art'),hit=root.querySelector('.fire-game-hit'),tip=root.querySelector('.fire-tip');
+  let s=FireFlight.initial(),raf=0,live=true,last=null,lastTouch=null,pictureAt=0;
+  let previousState='';
+  function draw(t,force){
+   const key=s.round+'-'+s.phase,timed=s.phase==='drop'||s.phase==='travel';
+   const f=FireFlight.stops[s.round];
+   if(force||previousState!==key||(timed&&t-pictureAt>=27)){picture.innerHTML=o.art.flight(s);pictureAt=t;}
+   if(previousState===key)return;
+   previousState=key;
+   const active=s.phase==='collect'||s.phase==='aim',collect=s.phase==='collect';
+   root.dataset.fireRound=String(s.round);
+   root.dataset.fireState=s.phase;
+   root.dataset.fireRescued=String(s.rescued);
+   hit.hidden=!active;hit.disabled=!active;
+   hit.dataset.fireAction=collect?'bubble':'flame';
+   hit.style.left=(collect?f.bubbleX:f.flameX)/10+'%';hit.style.top=(collect?f.bubbleY:f.flameY)/5+'%';
+   hit.textContent=collect?'＋':'☞';
+   hit.setAttribute('aria-label',collect?'收集水球':'点动画火苗');
+   tip.textContent=collect?'点蓝色水球。':s.phase==='aim'?'点橙色火苗，帮小伙伴。':
+    s.phase==='reward'?'四个地方都救到啦！':s.phase==='smoke'?'完成 '+s.rescued+' / 4':'';
+  }
+  function command(){
+   if(o.hidden())return;
+   const next=FireFlight.command(s,hit.dataset.fireAction);
+   if(next===s)return;
+   s=next;o.cue(s.phase);draw(performance.now(),true);
+  }
+  function click(e){
+   if(lastTouch&&e.detail>0&&performance.now()-lastTouch.at<720&&Math.abs(e.clientX-lastTouch.x)<58&&Math.abs(e.clientY-lastTouch.y)<58)return;
+   command();
+  }
+  function touch(e){
+   if(e.changedTouches.length!==1||e.touches.length!==0)return;
+   if(e.cancelable)e.preventDefault();
+   const t=e.changedTouches[0];lastTouch={x:t.clientX,y:t.clientY,at:performance.now()};
+   command();
+  }
+  function frame(t){
+   if(!live)return;
+   const ms=last===null?0:t-last;last=t;
+   if(!o.hidden()){
+    const n=FireFlight.tick(s,ms);
+    if(n.phase==='done'){dispose();o.next();return;}
+    if(n!==s){
+     if(n.phase==='smoke'&&s.phase==='drop')o.rescue(n.rescued);
+     if(n.phase==='reward'&&s.phase!=='reward')o.finish();
+     s=n;draw(t,false);
+    }
+   }
+   raf=requestAnimationFrame(frame);
+  }
+  function dispose(){live=false;cancelAnimationFrame(raf);hit.removeEventListener('touchend',touch);hit.removeEventListener('click',click);}
+  hit.addEventListener('touchend',touch,{passive:false});hit.addEventListener('click',click);
+  draw(performance.now(),true);raf=requestAnimationFrame(frame);return dispose;
+ }
+ return Object.freeze({mount});
+})();

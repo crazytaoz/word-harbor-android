@@ -60,7 +60,7 @@ const FireArt=(()=>{
  function flight(s){
    const f=FireFlight.stops[s.round],out=['smoke','travel','reward'].includes(s.phase),glow=s.phase==='aim';
    const shift=s.phase==='travel'?-Math.round(140*s.elapsed/FireFlight.seconds.travel):0;
-   const scene='<g transform="translate('+shift+' 0)">'+forest(s.round)+a(f.flameX+5,407,1.03,targets[s.round]())+
+   const scene='<g transform="translate('+(shift*.32)+' 0) scale(1.05 1)">'+forest(s.round)+'</g><g transform="translate('+shift+' 0)">'+a(f.flameX+5,407,1.03,targets[s.round]())+
     (out?a(f.flameX,f.flameY+6,.9,'<g class="fire-smoke">'+smoke()+'</g>'):a(f.flameX,f.flameY,1,'<g class="fire-flicker">'+flame()+'</g>'))+'</g>';
    const fx=s.phase==='drop'?rep(9,i=>{const t=s.elapsed/FireFlight.seconds.drop,q=Math.max(0,Math.min(1,t-(i*.073)));return e(475+(f.flameX-475)*q,168+(f.flameY-159)*q*q,8-i*.50,9-i*.55,c('glass'));}):'';
    return wrap(scene+'<g transform="translate(472 107)"><g class="fire-hover">'+helicopter(f.color)+'</g></g>'+
