@@ -81,7 +81,7 @@ if [[ -f "$assets/reading/model.int8.onnx" ]]; then
     (cd "$runtime" && zip -q -0 "$release_zip" lib/{arm64-v8a,x86_64}/*.so)
 fi
 "$tools/zipalign" -f -P 16 4 build/unsigned.apk build/aligned.apk
-apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.44.0-preview.apk}
+apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.44.1-preview.apk}
 tmp_apk="$apk.signing-$$"
 trap 'rm -f -- "$tmp_apk" "$tmp_apk.idsig"' EXIT
 "$tools/apksigner" sign --ks "$key" --ks-key-alias "$alias" \
