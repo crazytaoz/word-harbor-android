@@ -33,6 +33,14 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await audio('learn','shang-guide');
   const leaf=i=>p.locator('[data-sh-leaf="'+i+'"]');
   await leaf(0).waitFor();await shot('01-forest');
+  // Older WebViews can apply :active before dispatching release; a shared
+  // pressed transform must not move this centered control out from under a finger.
+  const firstLeaf=leaf(0),unpressed=await firstLeaf.boundingBox();
+  await p.mouse.move(unpressed.x+unpressed.width/2,unpressed.y+unpressed.height/2);
+  await p.mouse.down();
+  const pressed=await firstLeaf.boundingBox();
+  assert.ok(Math.abs(pressed.x-unpressed.x)<1&&Math.abs(pressed.y-unpressed.y)<1,'pressed leaf stays beneath the finger');
+  await p.mouse.move(15,480);await p.mouse.up();
   await leaf(2).tap();assert.match(await p.locator('.sh-tip').textContent(),/先点发亮/);
   assert.equal(await p.locator('[data-sh-grown]').count(),0);
   for(let i=0;i<3;i++){

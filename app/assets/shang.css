@@ -53,3 +53,6 @@
 #stage[data-lesson="13"][data-scene="win"] .mouth-win-controls{left:38%;right:38%;top:84%;display:flex;flex-direction:column;align-items:center;gap:4px}
 #stage[data-lesson="13"][data-scene="win"] .mouth-win-controls h1{margin:0;padding:0 .45em;font-size:calc(var(--u)*2.1);background:transparent;box-shadow:none;color:#854450}
 #stage[data-lesson="13"][data-scene="win"] .mouth-win-controls .pill{min-height:0;padding:.28em .62em;font-size:calc(var(--u)*1.94)}
+/* Shared button :active moves ordinary buttons down. These controls are
+   positioned by their center; keep the hitbox centered for both touch phases. */
+button.sh-leaf:not([disabled]):active,button.sh-branch-hit:not([disabled]):active,button.sh-climb-btn:not([disabled]):active{transform:translate(-50%,-50%)}
