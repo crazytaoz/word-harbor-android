@@ -4,48 +4,48 @@
 
 | 来源 | 当前状态 |
 | --- | --- |
-| EP14 目 | 可玩，学、认、读、练、写；关卡参考见 reference-ep14.md |
-| EP15 耳 | 五阶段已实现，视效为二维重绘；差异和逐段核对见 reference-ep15.md |
-| EP1 口 | 三盘食物、开口认词、跟读、四节火车和三笔；见 reference-ep01.md |
-| EP2 云 | 魔术帽、动物云朵、雪地、四条列车路线及四笔；见 reference-ep02.md |
-| EP3 山 | 雪山和糖果山滑雪、猴子认词、举山跟读、四轮果汁和三笔；见 reference-ep03.md |
-| EP4 水 | 十六株浇水、敲石开河、雪瀑布跟读、机器人四题和四笔；见 reference-ep04.md |
-| EP5 火 | 四站虚构飞行救援、火锅认词、玉米地跟读、四人登船和四笔；见 reference-ep05.md |
-| EP7 风 | 四档风扇、认识风扇与风车、夜间风筝跟读、帆船四题、粉色描字板；见 reference-ep07.md |
-| EP8 雨 | 小河马拖浴盆接雨、雨伞认词、撑伞跟读、四轮机器人、八笔描画；见 reference-ep08.md |
+| EP14 目 | 可玩，学、认、读、练、写；关卡参考见 [reference-ep14.md](reference-ep14.md) |
+| EP15 耳 | 五阶段已实现，视效为二维重绘；差异和逐段核对见 [reference-ep15.md](reference-ep15.md) |
+| EP1 口 | 三盘食物、开口认词、跟读、四节火车和三笔；见 [reference-ep01.md](reference-ep01.md) |
+| EP2 云 | 魔术帽、动物云朵、雪地、四条列车路线及四笔；见 [reference-ep02.md](reference-ep02.md) |
+| EP3 山 | 雪山和糖果山滑雪、猴子认词、举山跟读、四轮果汁和三笔；见 [reference-ep03.md](reference-ep03.md) |
+| EP4 水 | 十六株浇水、敲石开河、雪瀑布跟读、机器人四题和四笔；见 [reference-ep04.md](reference-ep04.md) |
+| EP5 火 | 四站虚构飞行救援、火锅认词、玉米地跟读、四人登船和四笔；见 [reference-ep05.md](reference-ep05.md) |
+| EP7 风 | 四档风扇、认识风扇与风车、夜间风筝跟读、帆船四题、粉色描字板；见 [reference-ep07.md](reference-ep07.md) |
+| EP8 雨 | 小河马拖浴盆接雨、雨伞认词、撑伞跟读、四轮机器人、八笔描画；见 [reference-ep08.md](reference-ep08.md) |
 | EP9–13 石田人个上 | 未开放 |
-| EP16 下 | 已重绘藤蔓两只虫、松鼠认读、三次跟读、果汁四题和三笔；见 reference-ep16.md |
-| EP17 手 | 已重绘二维手势节奏、认读、独眼机器人、果汁四题和四笔；见 reference-ep17.md |
-| EP18 鸟 | 啄木鸟找虫、孵蛋认字、三鹦鹉跟读、四条火车轨道和五笔已实现；见 reference-ep18.md |
-| EP19 日 | 追日、拨云与生日蛋糕、山丘跟读刷牙、四道果汁题和紫色四笔已实现；见 reference-ep19.md |
-| EP20 大 | 接字救洞友、字形大树、玩偶长大、码头登船和三笔已实现；见 reference-ep20.md |
-| EP21 花 | 温室浇水和开花、花生与花环、三盆花、果汁四题和淡紫七笔已实现；见 reference-ep21.md |
-| EP22 气 | 两车四胎、热气球、充气城堡、机器人四题和青蓝四笔已实现；见 reference-ep22.md |
-| EP23 一 | 超市三轮、笔盒竹子糖葫芦、三个礼盒、机器人四题、金色一横已实现；见 reference-ep23.md |
-| EP24 天 | 十颗宝石补天、晴阴雨演示、天气机器人三次跟读、果汁四题及四笔描画；见 reference-ep24.md |
-| EP25 虫 | 四只虫转圈、开叶认读、跟读三轮和蓝色表演、机器人四题及六笔；见 reference-ep25.md |
-| EP26 二 | 双横做三份甜筒（一次飞碟剧情重做）、开箱、送筷子、果汁四题、两横和飞机通关；见 reference-ep26.md |
-| EP27 三 | 三组草阶、双礼盒、协力修机器人、蛋糕与三队形、机器人四题和三横；见 reference-ep27.md |
-| EP28 土 | 原合集约 03:52 截在第二题，缺后续题、写字与通关画面。保留笔记但未加入可玩；见 reference-ep28.md |
-| EP29 牛 | 三回合小牛角力、奶牛与送奶、四位乘客登船及四笔；见 reference-ep29.md |
-| EP30 四 | 四形铁路收箱、连四节车厢、拆蓝框、四份礼物及五笔；见 reference-ep30.md |
-| EP31 马 | 跳障碍、连南瓜马车、踩石过河、小猴采四果和三笔；见 reference-ep31.md |
-| EP32 足 | 限时足球、认脚、广场颠球、送四种动物上拖拉机及七笔；见 reference-ep32.md |
-| EP33 刀 | 虚拟扫描仪找四个道具、厨房认词、选书搭四阶及两笔；见 reference-ep33.md |
-| EP34 五 | 海滩转盘石路、五只小鸭、烟花三轮、四台空间站机器人及四笔；见 reference-ep34.md |
-| EP35 力 | 两种哑铃、蹦床与蚂蚁、橙猫钓鱼、粉兔四味冰淇淋、两笔；见 reference-ep35.md |
-| EP36 女 | 跑动穿剪影门、三女孩合唱、三轮跟读换装、四道橙汁题和三笔；见 reference-ep36.md |
-| EP37 车 | 十件拖装、长颈鹿出租车、警车三轮、玩具机器人和四笔；见 reference-ep37.md |
-| EP38 牙 | 三件工具清牙、牙膏与刷牙、三个牙齿救援、四位乘客和四笔；见 reference-ep38.md |
-| EP39 七 | 两盘七巧板、七色彩虹、三次拼片变形、四份旋翼礼物和两笔；见 reference-ep39.md |
-| EP40 六 | 滑板、礼物、跟读、轨道及四笔；见 reference-ep40.md |
-| EP41 木 | 三轮木头人、木柴木床、木工、果园及四笔；见 reference-ep41.md |
-| EP42 八 | 换装手动拍照、八戒、鱼群、四种动物搭拖车及两笔；见 reference-ep42.md |
-| EP45 十 | 两盘畅通路口、拥堵认词、跟读放行、冰淇淋四题及两笔；见 reference-ep45.md |
-| EP46 贝 | 找六只贝壳、认词、挖贝跟读、果汁四题和四笔；见 reference-ep46.md |
-| EP47 竹 | 熊猫守竹、竹筐与竹笋、接两件礼物、玩具机器人和六笔；见 reference-ep47.md |
-| EP49 画 | 蜡笔涂色、画家画龙、三轮跟读画笔、港口登船四题、八笔；见 reference-ep49.md |
-| EP50 飞 | 飞鸟峡谷、鸟家认词、送礼跟读、书本搭四层及三笔；见 reference-ep50.md |
+| EP16 下 | 已重绘藤蔓两只虫、松鼠认读、三次跟读、果汁四题和三笔；见 [reference-ep16.md](reference-ep16.md) |
+| EP17 手 | 已重绘二维手势节奏、认读、独眼机器人、果汁四题和四笔；见 [reference-ep17.md](reference-ep17.md) |
+| EP18 鸟 | 啄木鸟找虫、孵蛋认字、三鹦鹉跟读、四条火车轨道和五笔已实现；见 [reference-ep18.md](reference-ep18.md) |
+| EP19 日 | 追日、拨云与生日蛋糕、山丘跟读刷牙、四道果汁题和紫色四笔已实现；见 [reference-ep19.md](reference-ep19.md) |
+| EP20 大 | 接字救洞友、字形大树、玩偶长大、码头登船和三笔已实现；见 [reference-ep20.md](reference-ep20.md) |
+| EP21 花 | 温室浇水和开花、花生与花环、三盆花、果汁四题和淡紫七笔已实现；见 [reference-ep21.md](reference-ep21.md) |
+| EP22 气 | 两车四胎、热气球、充气城堡、机器人四题和青蓝四笔已实现；见 [reference-ep22.md](reference-ep22.md) |
+| EP23 一 | 超市三轮、笔盒竹子糖葫芦、三个礼盒、机器人四题、金色一横已实现；见 [reference-ep23.md](reference-ep23.md) |
+| EP24 天 | 十颗宝石补天、晴阴雨演示、天气机器人三次跟读、果汁四题及四笔描画；见 [reference-ep24.md](reference-ep24.md) |
+| EP25 虫 | 四只虫转圈、开叶认读、跟读三轮和蓝色表演、机器人四题及六笔；见 [reference-ep25.md](reference-ep25.md) |
+| EP26 二 | 双横做三份甜筒（一次飞碟剧情重做）、开箱、送筷子、果汁四题、两横和飞机通关；见 [reference-ep26.md](reference-ep26.md) |
+| EP27 三 | 三组草阶、双礼盒、协力修机器人、蛋糕与三队形、机器人四题和三横；见 [reference-ep27.md](reference-ep27.md) |
+| EP28 土 | 原合集约 03:52 截在第二题，缺后续题、写字与通关画面。保留笔记但未加入可玩；见 [reference-ep28.md](reference-ep28.md) |
+| EP29 牛 | 三回合小牛角力、奶牛与送奶、四位乘客登船及四笔；见 [reference-ep29.md](reference-ep29.md) |
+| EP30 四 | 四形铁路收箱、连四节车厢、拆蓝框、四份礼物及五笔；见 [reference-ep30.md](reference-ep30.md) |
+| EP31 马 | 跳障碍、连南瓜马车、踩石过河、小猴采四果和三笔；见 [reference-ep31.md](reference-ep31.md) |
+| EP32 足 | 限时足球、认脚、广场颠球、送四种动物上拖拉机及七笔；见 [reference-ep32.md](reference-ep32.md) |
+| EP33 刀 | 虚拟扫描仪找四个道具、厨房认词、选书搭四阶及两笔；见 [reference-ep33.md](reference-ep33.md) |
+| EP34 五 | 海滩转盘石路、五只小鸭、烟花三轮、四台空间站机器人及四笔；见 [reference-ep34.md](reference-ep34.md) |
+| EP35 力 | 两种哑铃、蹦床与蚂蚁、橙猫钓鱼、粉兔四味冰淇淋、两笔；见 [reference-ep35.md](reference-ep35.md) |
+| EP36 女 | 跑动穿剪影门、三女孩合唱、三轮跟读换装、四道橙汁题和三笔；见 [reference-ep36.md](reference-ep36.md) |
+| EP37 车 | 十件拖装、长颈鹿出租车、警车三轮、玩具机器人和四笔；见 [reference-ep37.md](reference-ep37.md) |
+| EP38 牙 | 三件工具清牙、牙膏与刷牙、三个牙齿救援、四位乘客和四笔；见 [reference-ep38.md](reference-ep38.md) |
+| EP39 七 | 两盘七巧板、七色彩虹、三次拼片变形、四份旋翼礼物和两笔；见 [reference-ep39.md](reference-ep39.md) |
+| EP40 六 | 滑板、礼物、跟读、轨道及四笔；见 [reference-ep40.md](reference-ep40.md) |
+| EP41 木 | 三轮木头人、木柴木床、木工、果园及四笔；见 [reference-ep41.md](reference-ep41.md) |
+| EP42 八 | 换装手动拍照、八戒、鱼群、四种动物搭拖车及两笔；见 [reference-ep42.md](reference-ep42.md) |
+| EP45 十 | 两盘畅通路口、拥堵认词、跟读放行、冰淇淋四题及两笔；见 [reference-ep45.md](reference-ep45.md) |
+| EP46 贝 | 找六只贝壳、认词、挖贝跟读、果汁四题和四笔；见 [reference-ep46.md](reference-ep46.md) |
+| EP47 竹 | 熊猫守竹、竹筐与竹笋、接两件礼物、玩具机器人和六笔；见 [reference-ep47.md](reference-ep47.md) |
+| EP49 画 | 蜡笔涂色、画家画龙、三轮跟读画笔、港口登船四题、八笔；见 [reference-ep49.md](reference-ep49.md) |
+| EP50 飞 | 飞鸟峡谷、鸟家认词、送礼跟读、书本搭四层及三笔；见 [reference-ep50.md](reference-ep50.md) |
 | EP6、43、44、48 | 当前 B 站侧栏缺失；另找到 EP44「小」候选录像（[YouTube 候选](https://www.youtube.com/watch?v=vdTkBzFuktI)，待核对版本和完整画面）。不能用猜测填关 |
 
 交付检查：逐集记录所有实际出现的场景、操作、角色、道具、文字、顺序及转场；逐关验证触摸、反馈与存档；未校对分集不标为可玩。视频不能证实的识别算法或隐藏规则单独标注。程序离线，配音使用本地 Qwen Serena。
