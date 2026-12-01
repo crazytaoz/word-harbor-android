@@ -1,0 +1,96 @@
+# Displayed target<TAB>exact pinyin from lesson<TAB>reviewed speech-recognition spellings separated by |
+# Same whole pronunciation only; never use an alias for a different tone, a fragment or a fuzzy result.
+# These distinguish the spoken target, not the written character. Both 木 and 目 sound mù.
+云	yún	雲|芸
+开口	kāi kǒu	開口
+门口	mén kǒu	門口
+云朵	yún duǒ	雲朵
+白云	bái yún	白雲
+山	shān	衫
+山峰	shān fēng	山峯
+水流	shuǐ liú	水留
+火车	huǒ chē	火車
+风	fēng	風|峰|丰|蜂|封
+大风	dà fēng	大風
+风筝	fēng zhēng	風箏|风箏|風筝
+雨	yǔ	宇|羽|语|語
+暴雨	bào yǔ	暴語
+石	shí	十|时|實|实|食
+石头	shí tou	石頭
+石材	shí cái	食材
+目	mù	木|幕|牧|墓|慕|睦
+目光	mù guāng	木光|暮光
+眉目	méi mù	梅木
+耳	ěr	尔|爾
+悦耳	yuè ěr	悅耳
+下	xià	夏
+下面	xià miàn	下麵
+手	shǒu	首|守
+挥手	huī shǒu	揮手
+鸟	niǎo	鳥
+小鸟	xiǎo niǎo	小鳥
+鸟窝	niǎo wō	鳥窩|鸟窩|鳥窝
+日出	rì chū	日初
+变大	biàn dà	變大
+气	qì	氣|汽|器|弃|棄|砌
+充气	chōng qì	充氣
+气球	qì qiú	氣球
+一	yī	1|衣|依|伊|医|醫
+一个	yí ge	一個
+一辆	yí liàng	一輛
+天	tiān	添
+虫	chóng	蟲|崇
+虫子	chóng zi	蟲子
+昆虫	kūn chóng	昆蟲
+二	èr	2|贰|貳
+二月	èr yuè	贰月|貳月
+第二	dì èr	第贰|第貳
+三	sān	3|叁|參
+三个	sān ge	三個
+四	sì	4|肆|寺|嗣
+四个	sì ge	四個
+四边	sì biān	四邊
+马	mǎ	馬|码|碼
+小马	xiǎo mǎ	小馬
+白马	bái mǎ	白馬
+足	zú	族
+满足	mǎn zú	滿足
+刀	dāo	叨
+菜刀	cài dāo	蔡刀
+五	wǔ	5|伍|午|武|舞
+五环	wǔ huán	五環
+力	lì	立|利|丽|麗|粒|历|歷|例|莉
+力量	lì liàng	立量
+用力	yòng lì	用利
+女	nǚ	钕|釹
+车	chē	車
+车轮	chē lún	車輪|车輪|車轮
+警车	jǐng chē	警車
+牙	yá	芽|涯|崖
+牙膏	yá gāo	芽糕
+七	qī	7|柒|妻|漆
+七个	qī ge	七個
+第七	dì qī	第柒
+六	liù	6
+六个	liù ge	六個
+六块	liù kuài	六塊
+木	mù	目|幕|牧|墓|慕|睦
+木材	mù cái	目材
+木马	mù mǎ	木馬
+八	bā	8|捌|巴
+八只	bā zhī	八隻
+八个	bā ge	八個
+十	shí	10|石|时|實|实|食
+十辆	shí liàng	十輛
+十个	shí ge	十個
+贝	bèi	貝|倍|被|备|備
+贝壳	bèi ké	貝殼|贝殼|貝壳
+扇贝	shàn bèi	扇貝
+竹	zhú	逐|烛|燭
+竹叶	zhú yè	竹葉
+画	huà	畫|话|話|化
+画图	huà tú	畫圖|画圖|畫图
+绘画	huì huà	繪畫|绘畫|繪画|会话|會話
+飞	fēi	飛|非|妃
+飞行	fēi xíng	飛行
+飞翔	fēi xiáng	飛翔

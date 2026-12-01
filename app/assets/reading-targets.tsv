@@ -1,0 +1,125 @@
+# Generated from lesson data and reviewed readings; run node scripts/sync-reading-targets.cjs
+# lesson IDs	cue ID	displayed target	pinyin	exact pronunciation transcriptions (optional)
+1	mouth-kou	口	kǒu	
+1	kaikou	开口	kāi kǒu	開口
+1	menkou	门口	mén kǒu	門口
+2	cloud-yun	云	yún	雲|芸
+2	cloud-baiyun	白云	bái yún	白雲
+2	cloud-yunduo	云朵	yún duǒ	雲朵
+3	mountain-shan	山	shān	衫
+3	mountain-shandong	山洞	shān dòng	
+3	mountain-shanfeng	山峰	shān fēng	山峯
+4	water-shui	水	shuǐ	
+4	water-heshui-drink	喝水	hē shuǐ	
+4	water-shuiliu	水流	shuǐ liú	水留
+5	fire-huo	火	huǒ	
+5	fire-huoshan	火山	huǒ shān	
+5	fire-huoche	火车	huǒ chē	火車
+7	wind-feng	风	fēng	風|峰|丰|蜂|封
+7	wind-gale	大风	dà fēng	大風
+7	wind-kite	风筝	fēng zhēng	風箏|风箏|風筝
+8	rain-yu	雨	yǔ	宇|羽|语|語
+8	rain-dayu	大雨	dà yǔ	
+8	rain-downpour	暴雨	bào yǔ	暴語
+9	stone-shi	石	shí	十|时|實|实|食
+9	stone-rock	石头	shí tou	石頭
+9	stone-material	石材	shí cái	食材
+14	mu	目	mù	木|幕|牧|墓|慕|睦
+14	muguang	目光	mù guāng	木光|暮光
+14	meimu	眉目	méi mù	梅木
+15	er	耳	ěr	尔|爾
+15	erduo	耳朵	ěr duo	
+15	yueer	悦耳	yuè ěr	悅耳
+16	xia	下	xià	夏
+16	xiamian	下面	xià miàn	下麵
+16	xialai	下来	xià lái	
+17	shou	手	shǒu	首|守
+17	huishou	挥手	huī shǒu	揮手
+17	paishou	拍手	pāi shǒu	
+18	niao	鸟	niǎo	鳥
+18	xiaoniao	小鸟	xiǎo niǎo	小鳥
+18	niaowo	鸟窝	niǎo wō	鳥窩|鸟窩|鳥窝
+19	ri	日	rì	
+19	richu	日出	rì chū	日初
+19	riguang	日光	rì guāng	
+20	da	大	dà	
+20	bianda	变大	biàn dà	變大
+20	juda	巨大	jù dà	
+21	hua	花	huā	
+21	huaduo	花朵	huā duǒ	
+21	huapen	花盆	huā pén	
+22	qi	气	qì	氣|汽|器|弃|棄|砌
+22	chongqi	充气	chōng qì	充氣
+22	qiqiu	气球	qì qiú	氣球
+23	yi	一	yī	1|衣|依|伊|医|醫
+23	yige	一个	yí ge	一個
+23	yiliang	一辆	yí liàng	一輛
+24	tian	天	tiān	添
+24	yutian	雨天	yǔ tiān	
+24	xuetian	雪天	xuě tiān	
+25	chong	虫	chóng	蟲|崇
+25	chongzi	虫子	chóng zi	蟲子
+25	kunchong	昆虫	kūn chóng	昆蟲
+26	two-er	二	èr	2|贰|貳
+26	eryue	二月	èr yuè	贰月|貳月
+26	dier	第二	dì èr	第贰|第貳
+27	three-san	三	sān	3|叁|參
+27	sanjiao	三角	sān jiǎo	
+27	sange	三个	sān ge	三個
+29	niu	牛	niú	
+29	nainiu	奶牛	nǎi niú	
+29	niunai	牛奶	niú nǎi	
+30	four-si	四	sì	4|肆|寺|嗣
+30	sige	四个	sì ge	四個
+30	sibian	四边	sì biān	四邊
+31	horse-ma	马	mǎ	馬|码|碼
+31	xiaoma	小马	xiǎo mǎ	小馬
+31	baima	白马	bái mǎ	白馬
+32	foot-zu	足	zú	族
+32	zuqiu	足球	zú qiú	
+32	manzu	满足	mǎn zú	滿足
+33	knife-dao	刀	dāo	叨
+33	xiaodao	小刀	xiǎo dāo	
+33	caidao	菜刀	cài dāo	蔡刀
+34	five-wu	五	wǔ	5|伍|午|武|舞
+34	wuxing	五星	wǔ xīng	
+34	wuhuan	五环	wǔ huán	五環
+35	power-li	力	lì	立|利|丽|麗|粒|历|歷|例|莉
+35	liliang	力量	lì liàng	立量
+35	yongli	用力	yòng lì	用利
+36	girl-nv	女	nǚ	钕|釹
+36	xiannv	仙女	xiān nǚ	
+36	nvwang	女王	nǚ wáng	
+37	car-che	车	chē	車
+37	chelun	车轮	chē lún	車輪|车輪|車轮
+37	jingche	警车	jǐng chē	警車
+38	tooth-ya	牙	yá	芽|涯|崖
+38	yashua	牙刷	yá shuā	
+38	yagao	牙膏	yá gāo	芽糕
+39	seven-qi	七	qī	7|柒|妻|漆
+39	qige	七个	qī ge	七個
+39	diqi	第七	dì qī	第柒
+40	six-liu	六	liù	6
+40	liuge	六个	liù ge	六個
+40	liukuai	六块	liù kuài	六塊
+41	wood-mu	木	mù	目|幕|牧|墓|慕|睦
+41	mucai	木材	mù cái	目材
+41	muma	木马	mù mǎ	木馬
+42	eight-ba	八	bā	8|捌|巴
+42	bazhi	八只	bā zhī	八隻
+42	bage	八个	bā ge	八個
+45	ten-shi	十	shí	10|石|时|實|实|食
+45	shiliang	十辆	shí liàng	十輛
+45	shige	十个	shí ge	十個
+46	shell-bei	贝	bèi	貝|倍|被|备|備
+46	shell-beike	贝壳	bèi ké	貝殼|贝殼|貝壳
+46	shell-shanbei	扇贝	shàn bèi	扇貝
+47	bamboo-zhu	竹	zhú	逐|烛|燭
+47	bamboo-zhuye	竹叶	zhú yè	竹葉
+47	bamboo-zhusun	竹笋	zhú sǔn	
+49	paint-hua	画	huà	畫|话|話|化
+49	paint-huatu	画图	huà tú	畫圖|画圖|畫图
+49	paint-huihua	绘画	huì huà	繪畫|绘畫|繪画|会话|會話
+50	fly-fei	飞	fēi	飛|非|妃
+50	fly-feixing	飞行	fēi xíng	飛行
+50	fly-feixiang	飞翔	fēi xiáng	飛翔
