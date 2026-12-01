@@ -1,14 +1,14 @@
 # 字趣港湾
 
-离线安卓横屏识字游戏。v0.39.0 预览包含 41 个可玩的字：口、云、山、水、火、风、雨、石、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
+离线安卓横屏识字游戏。v0.40.0 预览包含 41 个可玩的字：口、云、山、水、火、风、雨、石、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
 
 ## 安装与玩法
 
-在 [Release](https://github.com/crazytaoz/word-harbor-android/releases) 下载预览 APK，适用于 Android 7.0 及以上，使用系统 WebView 绘制。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网、登录或麦克风权限。v0.28.0 是一次性更换签名的版本。若已安装 v0.27.0 或更早的旧签名版，安卓无法覆盖升级；仅在确认旧进度不需要保留时，先卸载旧版再安装。以后使用新签名的版本可正常覆盖。地图的推荐按钮和高亮字卡会从未完成的字上次到达的阶段继续。
+在 [Release](https://github.com/crazytaoz/word-harbor-android/releases) 下载预览 APK，适用于 Android 7.0 及以上，使用系统 WebView 绘制。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网或登录；离线判读为可选功能，需要家长开启及麦克风权限。v0.28.0 是一次性更换签名的版本。若已安装 v0.27.0 或更早的旧签名版，安卓无法覆盖升级；仅在确认旧进度不需要保留时，先卸载旧版再安装。以后使用新签名的版本可正常覆盖。地图的推荐按钮和高亮字卡会从未完成的字上次到达的阶段继续。
 
 - 学：对照左侧通缉照，点街上紫色墨镜、黄色独眼、红色耳机的角色。答对飞行舱抓人，自动换照片。
 - 认：逐张出现「目」「目光」「眉目」和例句，点画面上的卡片可再听。
-- 读：每张词卡先自动播完范读，再点翼形麦克风跟读。黄色环走完表示练习时间结束，不代表发音正确。此模式不使用麦克风，不录音、不打分。
+- 读：每张词卡先自动播完范读，再点翼形麦克风跟读。黄色环走完表示练习时间结束，不代表发音正确。默认模式不使用麦克风、不录音、不打分。家长也可以开启[离线判读](docs/offline-reading-main.md)。
 - 练：按原录像四组选项答题，乘客逐个登船；答完开船进入描红。
 - 写：按五笔在田字格描金色笔迹，完成后自动出通关画面并保存进度。
 
@@ -24,12 +24,15 @@
 
 「石」敲石搭字，认识落石、石头，帮小猪盖石屋，再给火车接四节车厢，最后描五笔。[「石」分镜](docs/reference-ep09.md)。
 
+[离线判读与隐私](docs/offline-reading-main.md) · [单字范读节奏修复](docs/repeat-cue-pacing.md)
+
 ## 构建
 
 安装 JDK 17 或 21、Android SDK Platform 35、Build-tools 35.0.0，以及 Bash 和 zip。运行：
 
 ```bash
 export ANDROID_SDK_ROOT=/你的/Android/sdk
+bash scripts/prepare-reading-runtime.sh
 ./scripts/build-apk.sh
 ```
 
@@ -48,5 +51,5 @@ v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，�
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.39.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.40.0-preview.apk /tmp/wordharbor-emulator-shots
 ```
