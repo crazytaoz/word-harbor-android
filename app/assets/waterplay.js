@@ -45,3 +45,95 @@ const WaterGarden=(()=>{
  }
  return Object.freeze({flowers,initial,nearest,water,tick});
 })();
+const WaterGardenView=(()=>{
+ 'use strict';
+ function mount(root,o){
+  root.classList.add('water-garden');
+  root.innerHTML=o.art.garden()+WaterGarden.flowers.map(f=>
+   '<button type="button" class="water-hit" data-water-hit="'+f.id+'" aria-label="给第 '+(f.id+1)+' 棵幼苗浇水" style="left:'+(f.x/10)+'%;top:'+(f.y/5)+'%"></button>').join('')+
+   '<p class="water-guide" role="status">拖动水流，或点按幼苗，让花开起来。</p>';
+  const each=(s)=>Array.from(root.querySelectorAll(s)),find=(s)=>root.querySelector(s);
+  const plants=each('[data-water-flower]'),hits=each('[data-water-hit]'),cannon=find('[data-water-cannon]'),
+    stream=find('[data-water-stream]'),foam=find('[data-water-foam]'),fx=find('[data-water-fx]'),hint=find('.water-guide');
+  let s=WaterGarden.initial(),active=null,xy=null,dwell=0,last=null,raf=0,live=true,showUntil=0;
+  const bindings=[];
+  function listen(type,cb,options){root.addEventListener(type,cb,options);bindings.push(()=>root.removeEventListener(type,cb,options));}
+  function state(){
+   root.dataset.waterPhase=s.phase;
+   root.dataset.waterBlooms=String(s.blooms);
+  }
+  function plant(id){
+   const f=WaterGarden.flowers[id],node=plants[id],level=s.levels[id];
+   node.innerHTML=o.art.plant(f.color,level);node.dataset.growth=String(level);hits[id].disabled=level===3;
+   hits[id].setAttribute('aria-label',(level===3?'已开花，第 ':'给第 ')+(id+1)+(level===3?' 棵':' 棵幼苗浇水'));
+   node.classList.remove('water-ripple');void node.getBoundingClientRect();node.classList.add('water-ripple');
+  }
+  function irrigate(id){
+   const next=WaterGarden.water(s,id);
+   if(next===s)return false;
+   s=next;plant(id);state();
+   if(s.levels[id]===3)o.bloom();
+   if(s.phase==='reward'){fx.setAttribute('visibility','visible');hint.textContent='十六朵花都开啦！';o.finish();}
+   else hint.textContent='已开花 '+s.blooms+' / '+WaterGarden.flowers.length;
+   return true;
+  }
+  function aim(x,y){
+   const d=root.getBoundingClientRect();
+   if(!d.width||!d.height)return;
+   const point={x:(x-d.left)*1000/d.width,y:(y-d.top)*500/d.height};
+   const id=WaterGarden.nearest(point.x,point.y),key=xy&&xy.id;
+   xy={...point,id};
+   if(id!==key){dwell=0;if(id>=0)irrigate(id);}
+   showUntil=performance.now()+240;
+  }
+  function draw(){
+   const x=xy.x,y=Math.min(423,xy.y),dx=x-508,dy=y-461,angle=Math.atan2(dx,-dy);
+   const fromX=508+Math.sin(angle)*46,fromY=461-Math.cos(angle)*46;
+   cannon.setAttribute('transform','translate(508 461) rotate('+(angle*180/Math.PI)+')');
+   const d='M'+fromX+' '+fromY+'Q'+((x+fromX)/2)+' '+(Math.min(y,fromY)-38)+' '+x+' '+y;
+   stream.setAttribute('d',d);foam.setAttribute('d',d);stream.setAttribute('opacity','.74');foam.setAttribute('opacity','.88');
+  }
+  function engage(id,x,y){
+   if(active!==null||o.hidden()||s.phase==='reward')return false;
+   active=id;xy=null;dwell=0;aim(x,y);
+   return true;
+  }
+  function move(id,x,y){if(active!==id||o.hidden()||s.phase==='reward')return;aim(x,y);}
+  function release(id){if(id===active){active=null;showUntil=performance.now()+190;}}
+  if(window.PointerEvent){
+   listen('pointerdown',e=>{if(e.button!==0||!engage(e.pointerId,e.clientX,e.clientY))return;
+    if(e.cancelable)e.preventDefault();
+    try{root.setPointerCapture(e.pointerId);}catch(err){}
+   });
+   listen('pointermove',e=>move(e.pointerId,e.clientX,e.clientY));
+   for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(event,e=>release(e.pointerId));
+  }else{
+   listen('touchstart',e=>{if(e.touches.length!==1)return;const t=e.changedTouches[0];if(engage(t.identifier,t.clientX,t.clientY)&&e.cancelable)e.preventDefault();},{passive:false});
+   listen('touchmove',e=>{for(const t of Array.from(e.changedTouches))move(t.identifier,t.clientX,t.clientY);if(active!==null&&e.cancelable)e.preventDefault();},{passive:false});
+   for(const event of ['touchend','touchcancel'])listen(event,e=>{for(const t of Array.from(e.changedTouches))release(t.identifier);});
+  }
+  listen('click',e=>{
+   const b=e.target.closest('[data-water-hit]');
+   if(!b||o.hidden()||(window.PointerEvent&&e.detail!==0))return;
+   const f=WaterGarden.flowers[Number(b.dataset.waterHit)];
+   xy={x:f.x,y:f.y,id:f.id};showUntil=performance.now()+240;irrigate(f.id);
+  });
+  function tick(t){
+   if(!live)return;
+   const dt=last===null?0:Math.min(Math.max(0,t-last),55);last=t;
+   if(!o.hidden()){
+    if(s.phase==='reward'){
+     const n=WaterGarden.tick(s,dt);
+     if(n.phase==='done'){dispose();o.next();return;}s=n;
+    }else if(active!==null&&xy&&xy.id>=0){dwell+=dt;if(dwell>=230){dwell=0;irrigate(xy.id);}}
+    if(xy&&s.phase!=='reward'&&(active!==null||t<showUntil))draw();
+    else{stream.setAttribute('opacity','0');foam.setAttribute('opacity','0');}
+   }else if(active!==null)release(active);
+   raf=requestAnimationFrame(tick);
+  }
+  function dispose(){live=false;cancelAnimationFrame(raf);bindings.forEach(off=>off());}
+  plants.forEach(node=>{node.dataset.growth='0';});state();
+  raf=requestAnimationFrame(tick);return dispose;
+ }
+ return Object.freeze({mount});
+})();

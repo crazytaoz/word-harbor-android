@@ -1,0 +1,13 @@
+.water-garden,.water-art{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;width:100%;height:100%}
+.water-garden,.water-hit{touch-action:none}
+.water-art{pointer-events:none}
+.water-hit{position:absolute;width:9%;height:15%;border-radius:50%;transform:translate(-50%,-52%);background:transparent!important;box-shadow:none!important;border:none;color:transparent}
+.water-hit:focus-visible{outline:2px solid #fff4bb;outline-offset:1px}
+.water-hit:disabled{pointer-events:none}
+.water-guide{position:absolute;bottom:5%;left:50%;white-space:nowrap;transform:translateX(-50%);margin:0;padding:.44em .86em;color:#3e5863;background:#fff2ce;border-radius:20px;pointer-events:none}
+.water-ripple>g:last-child{animation:water-pop .42s ease-out;transform-origin:center;transform-box:fill-box}
+[data-water-foam]{animation:water-flow .28s linear infinite}
+[data-water-fx]{animation:water-fx 2s ease-out both}
+@keyframes water-flow{to{stroke-dashoffset:-22}}
+@keyframes water-pop{from{opacity:.55}to{opacity:1}}
+@keyframes water-fx{0%,100%{opacity:1}}
