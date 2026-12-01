@@ -32,6 +32,16 @@ const FlyFlight=(()=>{
   [17400,'glyph',54,8],[19450,'glyph',66,120],[21350,'glyph',51,8],[23150,'glyph',62,120]
  ].map((row,id)=>Object.freeze({id,at:row[0],kind:row[1],y:row[2],edge:row[3]})));
  const initial=()=>({phase:'ready',at:0,y:76,vy:0,opened:0,off:[],caught:0,hits:0,safe:0,reward:0});
+ // Android WebView can deliver a delayed compatibility click after touchend.
+ // A keyboard/assistive click (detail 0) and a known physical mouse stay active.
+ function isTouchEcho(event,last,now){
+  if(!last||event.detail===0)return false;
+  const source=event.sourceCapabilities;
+  if(source)return source.firesTouchEvents===true;
+  if(event.pointerType==='mouse')return false;
+  return now-last.at<=4000&&Math.abs(event.clientX-last.x)<=4&&Math.abs(event.clientY-last.y)<=4;
+ }
+
  function flap(s){
   if(s.phase==='ready')return {...s,phase:'flight',vy:-33};
   if(s.phase==='flight')return {...s,vy:-33};
@@ -63,7 +73,7 @@ const FlyFlight=(()=>{
   }
   return {...s,at,vy,y,off,caught,hits,safe,phase:at>=26900?'reunion':'flight'};
  }
- return Object.freeze({course,initial,flap,position,tick});
+ return Object.freeze({course,initial,flap,position,tick,isTouchEcho});
 })();
 
 const FlyLearnView=(()=>{
@@ -78,7 +88,7 @@ const FlyLearnView=(()=>{
    holder=root.querySelector('[data-fly-entities]'), reunion=root.querySelector('[data-fly-reunion]'),
    ledge=root.querySelector('[data-fly-ledge]'), flapButton=root.querySelector('[data-fly-flap]'),
    tip=root.querySelector('[data-fly-tip]');
-  let state=FlyFlight.initial(),raf=0,previous=null,alive=true;
+  let state=FlyFlight.initial(),raf=0,previous=null,alive=true,lastTouch=null;
   const nodes=FlyFlight.course.map(v=>{
    const g=document.createElementNS(holder.namespaceURI,'g');
    g.innerHTML=o.art.token(v.kind==='bomb');
@@ -121,9 +131,14 @@ const FlyLearnView=(()=>{
   }
   // Older Android WebViews do not always synthesize a click on a transparent
   // animated playfield. Handle the original touch, keeping click for mouse/keys.
+  function onClick(event){
+   if(!FlyFlight.isTouchEcho(event,lastTouch,performance.now()))onTap();
+  }
   function onTouch(event){
    if(event.changedTouches.length!==1||event.touches.length!==0)return;
    if(event.cancelable)event.preventDefault();
+   const t=event.changedTouches[0];
+   lastTouch={at:performance.now(),x:t.clientX,y:t.clientY};
    onTap();
   }
   function animate(t){
@@ -141,10 +156,10 @@ const FlyLearnView=(()=>{
   }
   function dispose(){
    alive=false;cancelAnimationFrame(raf);
-   flapButton.removeEventListener('click',onTap);
+   flapButton.removeEventListener('click',onClick);
    flapButton.removeEventListener('touchend',onTouch);
   }
-  flapButton.addEventListener('click',onTap);flapButton.addEventListener('touchend',onTouch,{passive:false});
+  flapButton.addEventListener('click',onClick);flapButton.addEventListener('touchend',onTouch,{passive:false});
   draw();raf=requestAnimationFrame(animate);return dispose;
  }
  return Object.freeze({mount});
