@@ -185,7 +185,7 @@ const PaintArt=(()=>{
     e(-5,-28,3,4,'#645a74')+e(6,-28,3,4,'#645a74'))+
     l('M-5-9q5 5 10 0','#7c626e',2.8);
  }
- function ship(round,correct,departing){
+ function ship(round,correct,departing,spreadSails=false){
   const count=departing?4:round+Number(correct);
   const aboard=PaintLesson.actors.slice(0,count).map((_,i)=>a([634,560,420,504][i],i===1?234:245,.63,crew(i))).join('');
   const hull=p('M153 190q43 12 56 70h430q59-14 111-75-3 58-43 133-14 44-80 46H247q-39-5-52-54Z','#cd8e62')+
@@ -200,8 +200,11 @@ const PaintArt=(()=>{
    l('M'+x+' '+y+'l-108 170m108-170 99 170','#8c7696',1)).join('');
   const flag=p('M658 112V67q27-6 53-4-10 13-38 31Z','#f8e9ca')+
    e(674,76,8,7,'#94ad7d')+e(671,74,2,2,'#697c67')+e(677,74,2,2,'#697c67');
+  const sails=spreadSails&&departing?[[355,89],[508,45],[658,110]].map(([x,y],i)=>a(x,y,i===1?1.12:.9,
+   p('M-3 6q28 25 61 46 21 24-16 40 27 17 10 39-12 18-56 14 17-28 4-50-14-23-4-46Z','#f8edcc')+
+   l('M1 51q18 17 40 23m-42 23q18 15 37 19','#d6bd99',3))).join(''):'';
   const pending=departing?'':PaintLesson.actors.slice(count).map((_,j)=>a(568+j*74,385,.87,crew(count+j))).join('');
-  return wrap(port()+'<g class="'+(departing?'paint-depart':'')+'">'+mast+flag+aboard+hull+'</g>'+pending);
+  return wrap(port()+'<g class="'+(departing?'paint-depart':'')+'">'+mast+sails+flag+aboard+hull+'</g>'+pending);
  }
  function writing(){
    return wrap(r(0,0,1000,500,0,'#efaa9d')+e(501,475,369,47,'#eda394')+

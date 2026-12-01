@@ -14,3 +14,15 @@
 @keyframes fire-flicker{to{transform:scale(.91,1.10)}}
 @keyframes fire-smoke{from{opacity:1}to{opacity:.42;transform:translateY(-16px)}}
 @media (prefers-reduced-motion: reduce){.fire-hover,.fire-rotor,.fire-flicker,.fire-smoke{animation:none}}
+.fire-vocabulary{left:6%;top:24%;width:32%}
+.fire-know-hit{position:absolute;z-index:2;border:none;border-radius:50%;width:9%;height:15%;background:#fffaf0db;color:#507d92;font-size:calc(var(--u)*3);box-shadow:0 4px #dca890}
+.fire-know-0{left:55%;top:61%}.fire-know-1{left:77%;top:56%}.fire-know-2,.fire-know-3{left:58%;top:43%}
+.fire-steam{animation:fire-smoke 1.15s ease-out infinite}
+.fire-quiz{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;pointer-events:none}
+.fire-quiz button{pointer-events:auto}
+.fire-quiz .cue{position:absolute;left:13%;top:30%}
+.fire-quiz .answers{top:73%;left:50%;width:53%}
+.fire-quiz .feedback{bottom:3%}
+.fire-quiz .fire-answered .answer:not(.right){visibility:hidden}
+#stage[data-lesson="5"] .trace .ink{stroke:#aa8be8}
+#stage[data-lesson="5"] .writecard{background:#f7f3ff}
