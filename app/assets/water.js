@@ -26,7 +26,7 @@ const WaterArt=(()=>{
  const bee=()=>e(-8,-11,11,6,'#ecfbff')+e(5,-11,10,6,'#ebfdff')+e(0,0,17,11,c('gold'))+
   l('M-8-8q5 8 1 16m6-17q5 8 1 17','#48383b',3)+a(11,-1,.45,eye());
  const butterfly=()=>e(-12,-7,15,12,c('blue'))+e(12,-7,15,12,c('blue'))+e(-8,9,10,8,c('steel'))+e(8,9,10,8,c('steel'))+e(0,2,4,13,'#5063a3');
- const flowerPrize=()=>rep(5,i=>'<g transform="rotate('+(72*i)+')">'+e(0,-22,27,34,c('blue'))+'</g>').join('')+e(0,0,27,25,c('gold'));
+ const flowerPrize=()=>rep(5,i=>'<g transform="rotate('+(72*i)+')">'+e(0,-22,27,34,c('blue'))+'</g>')+e(0,0,27,25,c('gold'));
  function garden(){
   const gate=a(696,94,1.1,r(-64,-56,123,75,27,c('rose'))+
    p('M-77-52q10-53 93-57 47 5 66 44 2 45-52 36-11 0-23-8-35 22-54 1-35 16-30-16Z',c('steel'))+
