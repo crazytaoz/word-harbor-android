@@ -1890,7 +1890,18 @@
   // Preserve the first single-finger tap when leaving the tray's drag-capture scene.
   // Keyboard and assistive button activation still use the normal click handler.
   shell.addEventListener('pointerup',e=>{
-    if(e.pointerType!=='touch'||!e.isPrimary||scene!=='know'||(!isCar()&&!isTooth()&&!isSeven()))return;
+    if(e.pointerType!=='touch'||!e.isPrimary)return;
+    if(isRain()&&scene==='learn'){
+      const hit=e.target.closest('[data-rain-cloud]');
+      if(hit&&!hit.disabled){e.preventDefault();rainSelect(Number(hit.dataset.rainCloud));}
+      return;
+    }
+    if(isRain()&&scene==='know'){
+      const hit=e.target.closest('[data-rain-know]');
+      if(hit&&!hit.disabled){e.preventDefault();nextRainKnow();}
+      return;
+    }
+    if(scene!=='know'||(!isCar()&&!isTooth()&&!isSeven()))return;
     const b=e.target.closest(isSeven()?'[data-seven-know]':isTooth()?'[data-tooth-know]':'[data-car-know]');
     if(b&&!b.disabled){e.preventDefault();if(isSeven())nextSevenKnow();else if(isTooth())nextToothKnow();else nextCarKnow();}
   });

@@ -32,6 +32,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await tap('打开雨字关卡');await expectAudio('intro','rain-yu');
   await p.locator('[data-rain-caught="0"]').waitFor();await expectAudio('learn','rain-guide');
   await tap('第 6 朵浅色云');
+  await p.waitForFunction(()=>document.getElementById('rain-tip').textContent.includes('没有雨'),null,{timeout:3500});
   assert.match(await p.locator('#rain-tip').textContent(),/没有雨/);
   assert.equal(await p.locator('[data-rain-caught="0"]').count(),1);
   const bath=await p.locator('.rain-bath').boundingBox(),storm=await p.locator('[data-rain-cloud="0"]').boundingBox();
