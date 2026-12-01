@@ -19,7 +19,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    }))).observe(document,{subtree:true,childList:true});
    const play=HTMLMediaElement.prototype.play;
    HTMLMediaElement.prototype.play=function(){
-    this.addEventListener('ended',()=>shAudio.push(document.getElementById('stage').dataset.scene+':'+this.src.split('/').pop()),{once:true});
+    const k=document.getElementById('stage').dataset.scene+':'+this.src.split('/').pop();
+    this.addEventListener('ended',()=>shAudio.push(k),{once:true});
     return play.call(this);
    };
   },muted);
