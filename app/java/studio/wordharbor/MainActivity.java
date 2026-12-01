@@ -32,6 +32,7 @@ public final class MainActivity extends Activity {
     private static final String TAG = "WordHarbor";
     private final Handler timer = new Handler(Looper.getMainLooper());
     private WebView web;
+    private OfflineReading reading;
     private FrameLayout root;
     private LinearLayout panel;
     private TextView status;
@@ -45,6 +46,15 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if ("studio.wordharbor".equals(getPackageName())) {
+            reading = new OfflineReading(this, (ticket, stateName) -> {
+                WebView game = web;
+                if (game != null && ready && GAME.equals(game.getUrl())) {
+                    game.evaluateJavascript("window.wordHarborReading && window.wordHarborReading(" +
+                        ticket + "," + org.json.JSONObject.quote(stateName) + ")", null);
+                }
+            });
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams p = getWindow().getAttributes();
@@ -124,6 +134,9 @@ public final class MainActivity extends Activity {
         // This WebView loads only bundled game content. Timed scene transitions
         // still need to play their local prompts after the initiating tap.
         config.setMediaPlaybackRequiresUserGesture(false);
+        config.setAllowFileAccessFromFileURLs(false);
+        config.setAllowUniversalAccessFromFileURLs(false);
+        if (reading != null) web.addJavascriptInterface(reading, "WordHarborReading");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
@@ -177,6 +190,7 @@ public final class MainActivity extends Activity {
                                 ready = true;
                                 timer.removeCallbacks(check);
                                 panel.setVisibility(View.GONE);
+                                if (reading != null) reading.sync();
                                 Log.i(TAG, "Offline lesson ready");
                             }
                         }
@@ -196,10 +210,12 @@ public final class MainActivity extends Activity {
 
     private void closeWebView() {
         timer.removeCallbacks(check);
+        if (reading != null) reading.resetView();
         if (web != null) {
             WebView old = web;
             web = null;
             root.removeView(old);
+            old.removeJavascriptInterface("WordHarborReading");
             old.stopLoading();
             old.destroy();
         }
@@ -232,6 +248,7 @@ public final class MainActivity extends Activity {
         }
     }
     @Override protected void onPause() {
+        if (reading != null) reading.paused();
         if (web != null) {
             web.evaluateJavascript("window.wordHarborPauseAudio && window.wordHarborPauseAudio()", null);
             web.onPause();
@@ -240,14 +257,20 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        if (reading != null) reading.resumed();
         if (web != null) {
             web.onResume();
             web.evaluateJavascript("window.wordHarborResumeAudio && window.wordHarborResumeAudio()", null);
         }
         immersive();
     }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code,permissions,results);
+        if (reading != null && code == OfflineReading.REQUEST_MIC) reading.permissionResult();
+    }
     @Override protected void onDestroy() {
         closeWebView();
+        if (reading != null) { reading.close(); reading = null; }
         super.onDestroy();
     }
 }

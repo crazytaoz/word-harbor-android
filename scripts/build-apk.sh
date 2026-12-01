@@ -44,24 +44,38 @@ if [[ ! -f "$key" ]]; then
     (umask 077; keytool -genkeypair -storetype PKCS12 -keystore "$key" -storepass android -keypass android \
       -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=WordHarbor Preview,O=Independent Development,C=CN')
 fi
+runtime=${WORDHARBOR_READING_RUNTIME:-$PWD/.local/reading-runtime}
+[[ -f "$runtime/SHA256SUMS" ]] || { echo "请先运行 bash scripts/prepare-reading-runtime.sh 获取固定的离线识别依赖。" >&2; exit 1; }
+runtime="$(realpath "$runtime")"
+(cd "$runtime" && sha256sum --quiet -c SHA256SUMS)
+cmp -s "$runtime/SHA256SUMS" scripts/reading-runtime.sha256 || { echo "离线判读依赖不匹配。" >&2; exit 1; }
+[[ -d "$assets" ]] || { echo "找不到本地课程资源。" >&2; exit 1; }
+rm -rf build/runtime-assets
+mkdir -p build/runtime-assets
+cp -a "$assets"/. build/runtime-assets/
+cp -a "$runtime/assets"/. build/runtime-assets/
+python3 scripts/build-reading-echo.py "$assets" build/runtime-assets/reading/echo
+assets=build/runtime-assets
+# Keep the ASR model and MP3s seekable for Android AssetFileDescriptor and model loading.
 "$tools/aapt2" compile --dir app/res -o build/resources.zip
-"$tools/aapt2" link -o build/base.apk --manifest "$manifest" -I "$jar" -A "$assets" build/resources.zip
+"$tools/aapt2" link -o build/base.apk --manifest "$manifest" -I "$jar" -A "$assets" -0 mp3 -0 onnx build/resources.zip
 mapfile -t sources < <(find app/java -name '*.java' -print | sort)
 if command -v javac >/dev/null; then
-    javac --release 8 -classpath "$jar" -d build/classes "${sources[@]}"
+    javac --release 8 -classpath "$jar:$runtime/sherpa-classes.jar:$runtime/kotlin.jar" -d build/classes "${sources[@]}"
 elif [[ -r "${ECJ_JAR:-.local/ecj.jar}" ]]; then
-    java -jar "${ECJ_JAR:-.local/ecj.jar}" -source 8 -target 8 -bootclasspath "$jar" \
+    java -jar "${ECJ_JAR:-.local/ecj.jar}" -source 8 -target 8 -bootclasspath "$jar" -cp "$runtime/sherpa-classes.jar:$runtime/kotlin.jar" \
         -d build/classes "${sources[@]}"
 else
     echo "需要 JDK 的 javac，或设置 ECJ_JAR 指向 Eclipse Java 编译器。" >&2
     exit 1
 fi
 find build/classes -name '*.class' -print > build/d8-input-list
-"$tools/d8" --min-api 24 --lib "$jar" --output build/dex @build/d8-input-list
+"$tools/d8" --min-api 24 --lib "$jar" --output build/dex @build/d8-input-list "$runtime/sherpa-classes.jar" "$runtime/kotlin.jar"
 cp build/base.apk build/unsigned.apk
-(cd build/dex && zip -q -0 ../unsigned.apk classes.dex)
-"$tools/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.36.0-preview.apk}
+(cd build/dex && zip -q -0 ../unsigned.apk classes*.dex)
+(cd "$runtime" && zip -q -0 "$OLDPWD/build/unsigned.apk" lib/{arm64-v8a,x86_64}/*.so)
+"$tools/zipalign" -f -P 16 4 build/unsigned.apk build/aligned.apk
+apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.40.0-preview.apk}
 tmp_apk="$apk.signing-$$"
 trap 'rm -f -- "$tmp_apk" "$tmp_apk.idsig"' EXIT
 "$tools/apksigner" sign --ks "$key" --ks-key-alias "$alias" \
@@ -72,7 +86,7 @@ if [[ -n "${WORDHARBOR_EXPECT_SIGNER_SHA256:-}" ]]; then
 fi
 mv -f -- "$tmp_apk" "$apk"
 if [[ -f "$tmp_apk.idsig" ]]; then mv -f -- "$tmp_apk.idsig" "$apk.idsig"; fi
-"$tools/zipalign" -c -p 4 "$apk"
+"$tools/zipalign" -c -P 16 4 "$apk"
 "$tools/apksigner" verify --verbose "$apk"
 if [[ -n "${WORDHARBOR_UPGRADE_FROM:-}" ]]; then
     ANDROID_SDK_ROOT="$sdk" python3 tests/verify-apk-upgrade.py "$WORDHARBOR_UPGRADE_FROM" "$apk"

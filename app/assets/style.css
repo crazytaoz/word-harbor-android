@@ -381,3 +381,9 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 #stage[data-lesson="18"] .help{z-index:3}
 @media(prefers-reduced-motion:reduce){.bird-target,.bird-pecking,.bird-flapping,.bird-flapping .bird-wing,.bird-parrot-moving,.bird-parrot-moving .bird-parrot-wing,.bird-worm,.bird-chips{animation:none}}
 #stage[data-lesson="18"] .dock-away{animation:none}
+.reading-settings{position:absolute;top:0;right:5.7em;font-size:calc(var(--u)*1.45);padding:.8em 1.15em;color:#205963;background:#fff2d6;white-space:nowrap}
+.reading-settings[aria-pressed="true"]{background:#dff4e3}
+.reading-actions{position:absolute;bottom:2.4%;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.reading-actions button{pointer-events:auto;background:#fff5da;color:#345a62;padding:.48em .92em;border-radius:20px;margin:0 .35em;font-size:calc(var(--u)*1.6)}
+#stage .reading-actions{z-index:4}
+#stage.assessed-reading .read-hint{bottom:11%}

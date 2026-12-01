@@ -451,6 +451,39 @@
   const voice=new Map();
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
   const readWindow=4000, ringLength=2*Math.PI*43;
+  const readingBridge=window.WordHarborReading||null;
+  let nativeReadEnabled=false,nativeReadTicket=0,nativeReadStatus='',readVerdict='';
+  const assessedRead=()=>!!readingBridge&&nativeReadEnabled&&!muted;
+  function cancelNativeRead(){
+    if(readingBridge&&nativeReadTicket>0)readingBridge.cancel(nativeReadTicket);
+    nativeReadTicket++;
+    nativeReadStatus='';
+  }
+  function readingSettingsButton(){
+    if(!readingBridge||(scene!=='read'&&scene!=='map'))return '';
+    return '<button id="reading-settings" class="bubble reading-settings" aria-pressed="'+nativeReadEnabled+'">'+
+      (nativeReadEnabled?'判读已开启':'家长：开启判读')+'</button>';
+  }
+  window.wordHarborReading=(ticket,status)=>{
+    if(ticket===0){
+      const on=status==='enabled';
+      if(nativeReadEnabled===on)return;
+      nativeReadEnabled=on;
+      if(scene==='read'&&!readSuccess&&!inBackground()){
+        clear();stopAudio();stopReadTimer();readBusy=false;playReadPrompt();
+      }else render();
+      return;
+    }
+    if(!assessedRead()||ticket!==nativeReadTicket||scene!=='read'||readSuccess||inBackground())return;
+    if(status==='match'){
+      cancelNativeRead();stopReadTimer();readBusy=false;completeRead('match');return;
+    }
+    nativeReadStatus=status;
+    readPrompt=status==='guard'||status==='demo';
+    readBusy=status==='opening'||status==='recording'||status==='thinking';
+    stopReadTimer();render();
+    if(status==='recording')armReadRing(null);
+  };
   const inBackground=()=>nativePaused||document.hidden;
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
@@ -613,12 +646,17 @@
       if(interrupted){interrupted.audio.pause();shell.classList.remove('speaking');}
       stopNotes();
       if(handPlayer)handPlayer.pause();
+      if(scene==='read'&&assessedRead()&&!readSuccess){
+        cancelNativeRead();stopReadTimer();readBusy=false;readPrompt=true;
+        nativeReadStatus='suspended';render();return;
+      }
       if(scene==='read'&&readBusy&&!readSuccess){
         stopReadTimer();
         readBusy=false;
         playReadPrompt();
       }
-    }else if(replayStageVoice&&!stageTask)replayStageVoice();
+    }else if(scene==='read'&&assessedRead()&&!readSuccess&&nativeReadStatus==='suspended')playReadPrompt();
+    else if(replayStageVoice&&!stageTask)replayStageVoice();
   }
 
   const speaker='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h9l12-9v28l-12-9H7z" fill="currentColor"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -629,21 +667,21 @@
   }
   function chrome(){
     if(scene==='intro')return '<header class="top"><button id="home" class="bubble icon" aria-label="回到地图">‹</button></header>';
-    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
+    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span>${readingSettingsButton()}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
-      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
+      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>${readingSettingsButton()}
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
   }
   function sceneTo(s,sound){
     if(s==='map'&&scene!=='map'){
       walkFrom=lesson.id;showTargetPage(nextMapLesson().id);
     }
-    clear(); stopAudio(); scene=s;
+    cancelNativeRead(); clear(); stopAudio(); scene=s;
     const index=stages.indexOf(s);
     if(index>=0||s==='intro'){started=true;highest=Math.max(highest,index);persist();}
     if(s==='learn'){stoneLoads=0;stoneBusy=false;rainState=RainCatch.fresh();windLevel=0;story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
     if(s==='know'){stoneKnowStep=0;stoneKnowBusy=false;rainKnowPhase=0;rainKnowBusy=false;windKnowPhase=0;windKnowBusy=false;fireKnowPhase=0;fireKnowBusy=false;waterKnowPhase=0;waterKnowBusy=false;waterRockTaps=0;mountainKnowPhase=0;mountainKnowBusy=false;cloudKnowPhase=0;cloudKnowBusy=false;flyKnowPhase=0;flyKnowBusy=false;paintKnowPhase=0;paintKnowBusy=false;bambooKnowPhase=0;bambooKnowBusy=false;shellKnowPhase=0;shellKnowBusy=false;tenKnowPhase=0;tenKnowBusy=false;eightKnowPhase=0;eightKnowBusy=false;woodKnowPhase=0;woodKnowBusy=false;sixKnowPhase=0;sixKnowBusy=false;mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
-    if(s==='read'){girlRepeatOffer=false;read=0;readBusy=false;readSuccess=false;readPrompt=true;bugBlue=false;girlRetry=false;}
+    if(s==='read'){girlRepeatOffer=false;readVerdict='';read=0;readBusy=false;readSuccess=false;readPrompt=true;bugBlue=false;girlRetry=false;}
     if(s==='quiz'){round=0;correct=false;departing=false;bugMisses.clear();}
     if(s==='write')stroke=0;
     render();
@@ -1572,15 +1610,40 @@
     const a=readWords[read];
     return `<div class="hearts ${isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()?'five-hearts':''}" aria-hidden="true">${(isBamboo()||isPaint()?[0,1]:[0,1,2]).map(i=>`<span class="${i<(isBamboo()||isPaint()?Number(read>0):read)?'done':''}">♥</span>`).join('')}</div>
       ${isStone()?StoneArt.read(read,readSuccess):isRain()?RainArt.read(read,readSuccess):isWind()?WindArt.reading(read,readSuccess):isFire()?FireScenes.reading(read,readSuccess):isWater()?WaterScenes.reading(read,readSuccess):isMountain()?MountainScenes.reading(read,readSuccess):isCloud()?CloudArt.snow(read,readSuccess):isFly()?FlyArt.garden(read===2&&readSuccess?3:read):isPaint()?PaintArt.reading(read,readSuccess):isBamboo()?BambooArt.reading(read,readSuccess):isShell()?ShellArt.reading(read,readSuccess):isTen()?TenArt.reading(read,readSuccess):isEight()?EightArt.reading(read,readSuccess):isWood()?WoodArt.reading(read,readSuccess):isSix()?SixArt.reading(read,readSuccess):isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
-      ${readSuccess?('<div class="read-spark read-finished" role="status">练习结束<small>不判断发音</small></div>'+(isGirl()&&girlRepeatOffer?'<button class="girl-repeat" data-girl-repeat>再练一次</button>':'')):`<div class="read-shade"></div>
-      <button class="floating-word" data-say="${a.sound}" aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
-      ${readBusy?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
-      <small class="read-hint" role="status">${readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':'点麦克风开始练习，不录音、不评分。'}</small>`}`;
+      ${readSuccess?('<div class="read-spark read-finished" role="status">'+
+          (readVerdict==='match'?'听起来读对了！<small>只做粗略辨音。</small>':
+           readVerdict==='skipped'?'已跳过判读<small>这次没有判断发音。</small>':'练习结束<small>不判断发音</small>')+
+          '</div>'+(isGirl()&&girlRepeatOffer?'<button class="girl-repeat" data-girl-repeat>再练一次</button>':'')):`<div class="read-shade"></div>
+      <button class="floating-word" data-say="${a.sound}" ${assessedRead()&&readBusy?'disabled':''} aria-label="播放 ${a.word} 的读音">${a.word}</button>
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()&&nativeReadStatus!=='armed'?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
+      ${(assessedRead()?nativeReadStatus==='recording':readBusy)?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
+      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':'点麦克风开始练习，不录音、不评分。'}</small>
+      ${assessedRead()?readingActionButtons():''}`}`;
+  }
+  function readingStatusText(){
+    return ({demo:'先听完范读。',guard:'范读已播完，稍等一下。',armed:'现在可以点麦克风。',opening:'正在开启麦克风…',
+      recording:'正在录音（只在本机）。',thinking:'录音已停止，正在本机听辨。',different:'听起来不太一样。可以慢一点再试。',
+      retry:'这次没听清。可以慢一点再试。',unavailable:'暂时不能录音或判读，可以继续听。'})[nativeReadStatus]||'先听一听。';
+  }
+  function readingActionButtons(){
+    if(readBusy)return '<div class="reading-actions"><button data-reading-retry>取消本次录音</button></div>';
+    return '<div class="reading-actions">'+
+      (['retry','unavailable','different'].indexOf(nativeReadStatus)>=0?'<button data-reading-retry>重听范读</button>':'')+
+      '<button data-reading-skip>跳过判读</button></div>';
   }
   function playReadPrompt(){
-    readPrompt=true;render();
-    afterVoice(readWords[read].sound,350,8000,()=>{
+    cancelNativeRead();cancelStageTask();
+    readPrompt=true;readBusy=false;
+    const a=readWords[read];
+    if(assessedRead()){
+      nativeReadStatus='demo';render();
+      if(inBackground()){nativeReadStatus='suspended';return;}
+      stopAudio();stopNotes();
+      readingBridge.prompt(nativeReadTicket,a.word,a.sound);
+      return;
+    }
+    render();
+    afterVoice(a.sound,350,8000,()=>{
       readPrompt=false;render();
     });
   }
@@ -1590,15 +1653,27 @@
   }
   function readTurn(){
     if(readPrompt||readBusy||readSuccess||inBackground())return;
+    if(assessedRead()){
+      if(nativeReadStatus==='armed')readingBridge.start(nativeReadTicket);
+      return;
+    }
     stopAudio();
-    readBusy=true;readDeadline=performance.now()+readWindow;render();
+    readBusy=true;render();armReadRing(()=>completeRead('practice'));
+  }
+  function armReadRing(done){
+    readDeadline=performance.now()+readWindow;
     const arc=by('mic-progress');
     const tick=now=>{
-      if(!readDeadline||inBackground()||scene!=='read')return;
+      if(!readDeadline||inBackground()||scene!=='read'||!arc)return;
       const remaining=Math.max(0,readDeadline-now);
       arc.setAttribute('stroke-dashoffset',String(ringLength*(1-remaining/readWindow)));
       if(remaining>0){readFrame=requestAnimationFrame(tick);return;}
-      stopReadTimer();
+      stopReadTimer();if(done)done();
+    };
+    readFrame=requestAnimationFrame(tick);
+  }
+  function completeRead(verdict){
+    readVerdict=verdict;
       readSuccess=true;
       if(isGirl()&&read===0&&!girlRetry){
         girlRepeatOffer=true;render();
@@ -1623,8 +1698,6 @@
         if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
         else sceneTo('quiz',lesson.sound);
       },isStone()||isBig()||isFlower()||isQi()||isOne()||isSky()||isBug()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()?2100:isSun()&&read===2?1780:1100);
-    };
-    readFrame=requestAnimationFrame(tick);
   }
   function quizPage(){
     const q=quiz[round];
@@ -1724,6 +1797,7 @@
   }
   const screens={map,intro:()=>isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
+    shell.classList.toggle('assessed-reading',scene==='read'&&assessedRead());
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
@@ -1952,7 +2026,15 @@
   });
   shell.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.id==='mute'){muted=!muted;save('wordharbor.muted',muted);if(muted){stopAudio();stopNotes();}b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;}
+    if(b.id==='reading-settings'){if(readingBridge)readingBridge.settings();return;}
+    if(b.id==='mute'){
+      muted=!muted;save('wordharbor.muted',muted);
+      if(scene==='read'&&nativeReadEnabled&&!readSuccess){
+        clear();stopAudio();stopNotes();stopReadTimer();readBusy=false;playReadPrompt();return;
+      }
+      if(muted){stopAudio();stopNotes();}
+      b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;
+    }
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
     if(b.dataset.lesson){openLesson(lessons[b.dataset.lesson]);return;}
@@ -2046,6 +2128,14 @@
     if(isKnife()&&scene==='know'&&b.dataset.knifeSay){if(!knifeKnowBusy)say(b.dataset.knifeSay);return;}
     if(b.hasAttribute('data-mic')&&scene==='read'){readTurn();return;}
     if(b.dataset.word!==undefined&&scene==='know'){cancelStageTask();runKnow(Number(b.dataset.word));return;}
+    if(scene==='read'&&assessedRead()&&!readSuccess){
+      if(b.hasAttribute('data-reading-retry')||b.classList.contains('floating-word')){
+        stopReadTimer();readBusy=false;playReadPrompt();return;
+      }
+      if(b.hasAttribute('data-reading-skip')){
+        cancelNativeRead();stopReadTimer();stopAudio();readBusy=false;completeRead('skipped');return;
+      }
+    }
     if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy&&!readPrompt))say(b.dataset.say);return;}
     if(b.dataset.answer&&scene==='quiz'&&!correct){
       if(b.dataset.answer===lesson.han){celebrateCorrect();}

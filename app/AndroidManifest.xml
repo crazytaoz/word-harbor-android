@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="studio.wordharbor"
-    android:versionCode="42" android:versionName="0.39.0">
+    android:versionCode="43" android:versionName="0.40.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <application android:allowBackup="false" android:usesCleartextTraffic="false"
       android:label="字趣港湾" android:icon="@mipmap/app_icon"
       android:theme="@android:style/Theme.Material.Light.NoActionBar">
