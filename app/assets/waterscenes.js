@@ -91,5 +91,14 @@ const WaterScenes=(()=>{
     rep(6,i=>e(-27+(i*29)%65,-9+i%3*13,3.8,4,c('gold'))))+
    a(187,402,.79,e(0,0,27,14,c('gold'))+a(-8,-3,.29,eye())+a(8,-3,.29,eye())));
  }
- return Object.freeze({know,reading,quiz,write,creature,boulder,cloud});
+ function win(){
+  const ruby=e(0,20,78,64,c('rose'))+e(0,-29,66,59,c('rose'))+
+   p('M-51-53l-11-40q23-6 34 31m53 0q16-34 34-28l-5 41Z',c('gold'))+
+   e(0,-18,24,29,c('white'))+e(2,-16,11,15,'#654c65')+e(-2,-24,5,8,'#fff')+
+   l('M-10 18q10 16 24 0','#a45164',7)+e(0,51,43,32,c('gold'))+
+   e(-42,73,27,17,c('rose'))+e(40,74,28,17,c('rose'));
+  const blossom=(color)=>rep(5,i=>'<g transform="rotate('+(72*i)+')">'+e(0,-23,14,20,c(color))+'</g>')+e(0,0,14,15,c('gold'));
+  return wrap(e(500,177,190,130,'#f3db8d35')+a(370,230,.93,blossom('gold'))+a(633,222,1.05,blossom('rose'))+a(500,182,1.26,ruby),'water-win-art');
+ }
+ return Object.freeze({know,reading,quiz,write,win,creature,boulder,cloud});
 })();

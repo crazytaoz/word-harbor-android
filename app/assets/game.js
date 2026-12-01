@@ -1520,7 +1520,7 @@
   }
   function win(){
     const after=following(lesson.id);
-    if(isWater())return WaterScenes.write()+BambooArt.celebrate()+petals()+`<div class="water-win-shade"></div>`+Art.mascot("mono","water-win-hero")+`<section class="mouth-win-controls water-win-controls" aria-label="胜利过关">
+    if(isWater())return WaterScenes.write()+BambooArt.celebrate()+petals()+`<div class="water-win-shade"></div>`+WaterScenes.win()+`<section class="mouth-win-controls water-win-controls" aria-label="胜利过关">
       <h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
     if(isMountain())return MountainScenes.write()+BambooArt.celebrate()+petals()+`<section class="mouth-win-controls" aria-label="胜利过关">
       <h1>胜利过关</h1><button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学习</button>':''}</section>`;
