@@ -30,3 +30,5 @@
 @keyframes stone-carry{55%{transform:translateX(-37%)}}
 @keyframes stone-reward{100%{transform:translateY(-30%) scale(.6);opacity:.2}}
 @media(prefers-reduced-motion:reduce){.stone-art g,.stone-art text,.stone-quiz .answer.right{animation:none}}
+.stone-quiz{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
+.stone-quiz .cue,.stone-quiz .answer{pointer-events:auto}

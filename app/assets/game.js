@@ -1931,6 +1931,11 @@
   // Keyboard and assistive button activation still use the normal click handler.
   shell.addEventListener('pointerup',e=>{
     if(e.pointerType!=='touch'||!e.isPrimary)return;
+    if(isStone()&&(scene==='learn'||scene==='know')){
+      const hit=e.target.closest(scene==='learn'?'[data-stone-hammer]':'[data-stone-know]');
+      if(hit&&!hit.disabled){e.preventDefault();if(scene==='learn')strikeStone();else advanceStoneKnow();}
+      return;
+    }
     if(isRain()&&scene==='learn'){
       const hit=e.target.closest('[data-rain-cloud]');
       if(hit&&!hit.disabled){e.preventDefault();rainSelect(Number(hit.dataset.rainCloud));}
