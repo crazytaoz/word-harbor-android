@@ -1,0 +1,18 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {MountainLesson,MountainSki}=vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../app/assets/mountainplay.js'),'utf8')+'\n;({MountainLesson,MountainSki});');
+const plain=x=>JSON.parse(JSON.stringify(x));
+assert.deepEqual(plain(MountainLesson.data.words.map(v=>v.word)),['山','上山','下山']);
+assert.deepEqual(plain(MountainLesson.data.readWords.map(v=>v.word)),['山','山洞','山峰']);
+assert.deepEqual(plain(MountainLesson.data.quiz.map(q=>q.choices)),[['火','山','月','田'],['田','口','水','山'],['山','火','雨','水'],['月','田','山','火']]);
+assert.deepEqual(plain(MountainLesson.data.strokeNames),['竖','竖折','竖']);
+let s=MountainSki.initial();
+assert.equal(MountainSki.tick(s,400),s);
+s=MountainSki.tap(s);
+assert.ok(MountainSki.height(535)<MountainSki.height(340));
+assert.ok(MountainSki.height(1491)<MountainSki.height(1738));
+assert.ok(MountainSki.camera(1600)>MountainSki.camera(400));
+for(let i=0;i<1000&&s.phase!=='done';i++)s=MountainSki.tick(s,60);
+assert.equal(s.phase,'done');
+assert.equal(new Set(s.caught).size,MountainSki.carrots.length);
+assert.equal(MountainSki.tap(s),s);
+console.log('PASS 山 verified study and read cards, exact four quizzes, three strokes, peaceful ski course');
