@@ -537,4 +537,4 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         render_group(tmp,('mountain-guide','mountain-win'),[
            default+'绿色的山是第一声，小兔两个字念清楚。',
            default+'最后的“大山的山”用普通话念完整，山字始终是第一声。'
-        ],tokens=230,temperature=.48,min_seconds=2.8)
+        ],tokens=230,temperature=.48,min_seconds=1.8)
