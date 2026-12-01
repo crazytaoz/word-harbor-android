@@ -11,11 +11,13 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await p.addInitScript(m=>{
    for(const id of [1,2,3,4,5,7,8,9])localStorage.setItem('wordharbor.lesson.'+id,'{"high":4,"done":true,"started":true}');
    if(m)localStorage.setItem('wordharbor.muted','true');
-   window.fieldAudio=[];window.fieldStars=[];
+   window.fieldAudio=[];window.fieldStars=[];window.fieldReads=[];
    new MutationObserver(changes=>changes.forEach(change=>Array.from(change.addedNodes).forEach(node=>{
     if(node.nodeType!==Node.ELEMENT_NODE)return;
     const pulse=node.matches('[data-stage-star]')?node:node.querySelector('[data-stage-star]');
     if(pulse)fieldStars.push([pulse.dataset.stageStar,pulse.textContent]);
+    const read=node.matches('.read-finished')?node:node.querySelector('.read-finished');
+    if(read)fieldReads.push(read.textContent);
    }))).observe(document,{subtree:true,childList:true});
    const play=HTMLMediaElement.prototype.play;
    HTMLMediaElement.prototype.play=function(){
@@ -52,8 +54,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   for(const [i,[word,key]] of [['田','tian'],['田地','land'],['种田','farm']].entries()){
     await expectAudio('read','field-'+key);await tap('点麦克风跟读 '+word);
     await p.waitForFunction(()=>Number(document.getElementById('mic-progress')?.getAttribute('stroke-dashoffset'))>16);
-    await shot('03-plough-'+i);await p.locator('.read-finished').waitFor();
-    assert.match(await p.locator('.read-finished').textContent(),/不判断发音/);
+    await shot('03-plough-'+i);await p.waitForFunction(n=>fieldReads.length>=n,i+1);
+    assert.match(await p.evaluate(n=>fieldReads[n],i),/不判断发音/);
   }
   await p.waitForFunction(()=>fieldStars.some(x=>x[0]==='read'));
   const questions=[['口','云','雨','田'],['火','田','水','山'],['口','云','田','山'],['水','田','火','云']];
@@ -61,7 +63,18 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     const section=p.locator('.water-quiz[data-field-round="'+i+'"]');await section.waitFor();
     assert.deepEqual(await p.locator('.answer').allTextContents(),choices);
     if(i>=2)assert.equal(await p.locator('.cue').textContent(),i===2?'稻？':'水？');
-    if(i===0){await tap('口');assert.equal(await p.locator('.answer.right').count(),0);}
+    if(i===0){
+      await tap('口');assert.equal(await p.locator('.answer.right').count(),0);
+      assert.equal(await section.getAttribute('data-field-prizes'),'0');
+      assert.match(await p.locator('#feedback').textContent(),/再听一听/);
+      await expectAudio('quiz','again');
+      if(!muted){
+        const clip=(await p.locator('.cue').getAttribute('data-say'))+'.mp3';
+        const label='ended:quiz:'+clip;
+        const before=await p.evaluate(k=>fieldAudio.filter(x=>x===k).length,label);
+        await tap('播放题目读音');await p.waitForFunction(([k,n])=>fieldAudio.filter(x=>x===k).length>n,[label,before]);
+      }
+    }
     await shot('04-prize-'+i);await tap('田');await p.locator('.answer.right').waitFor();
     await p.locator('[data-field-prizes="'+(i+1)+'"]').waitFor();
     if(i>=2)assert.equal(await p.locator('.cue').textContent(),i===2?'稻田':'水田');
