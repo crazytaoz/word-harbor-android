@@ -29,8 +29,8 @@ const MountainScenes=(()=>{
    a(138,398,1.22,e(0,0,25,20,'#e69159')+l('M-12 8q-8-21 7-24 19 2 9 15-7 4-11-3','#f9cd7d',3)+e(20,9,16,6,'#dfaf60'))+
    a(237,403,1.1,mushroom('#e98472'))+a(794,412,1.22,mushroom('#d983bc'))+
    [97,307,682,837,918].map((x,i)=>a(x,392+(i%3)*15,1,l('M0 17V-11m0 22-12-10m12 6 11-8','#82a15d',3)+e(0,-11,6,6,['#f9a77a','#ffed9d','#8bb7e3'][i%3]))).join('')+
-   e(524,430,234-lift,18,'#cb8f6063')+a(524,360-Math.min(37,lift*.32),1.46,monster(level>=2))+
-   '<g class="mt-read-rock" data-mt-lift="'+level+'" transform="translate(522 '+(293-lift)+')">'+a(0,0,.92,mountain('frost'))+'</g>'+
+   e(524,430,234-lift,18,'#cb8f6063')+a(524,395-Math.min(37,lift*.32),1.46,monster(level>=2))+
+   '<g class="mt-read-rock" data-mt-lift="'+level+'" transform="translate(522 '+(269-lift)+')">'+a(0,0,.92,mountain('frost'))+'</g>'+
    (level===3?a(721,248,1.8,star())+a(300,238,1.3,star()):''));
  }
  function quiz(n,correct){
