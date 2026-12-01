@@ -185,9 +185,9 @@ const PaintArt=(()=>{
     e(-5,-28,3,4,'#645a74')+e(6,-28,3,4,'#645a74'))+
     l('M-5-9q5 5 10 0','#7c626e',2.8);
  }
- function ship(round,correct,departing,spreadSails=false){
+ function ship(round,correct,departing,spreadSails=false,walkUp=false){
   const count=departing?4:round+Number(correct);
-  const aboard=PaintLesson.actors.slice(0,count).map((_,i)=>a([634,560,420,504][i],i===1?234:245,.63,crew(i))).join('');
+  const aboard=PaintLesson.actors.slice(0,count).map((_,i)=>a([634,560,420,504][i],i===1?234:245,.63,walkUp&&correct&&!departing&&i===round?'<g class="sh-aboard-reveal" data-sh-aboard="'+i+'">'+crew(i)+'</g>':crew(i))).join('');
   const hull=p('M153 190q43 12 56 70h430q59-14 111-75-3 58-43 133-14 44-80 46H247q-39-5-52-54Z','#cd8e62')+
    l('M196 260h451q50-10 91-50M221 286h462m-454 24h438m-413 24h380','#dca073',4)+
    p('M363 269q85-70 199-38 25 8 7 23-78 14-126 76-61 1-51-19-22 8-37-5 20-13 56-23-32 8-48-14Z','#dfa076')+
@@ -204,7 +204,8 @@ const PaintArt=(()=>{
    p('M-3 6q28 25 61 46 21 24-16 40 27 17 10 39-12 18-56 14 17-28 4-50-14-23-4-46Z','#f8edcc')+
    l('M1 51q18 17 40 23m-42 23q18 15 37 19','#d6bd99',3))).join(''):'';
   const pending=departing?'':PaintLesson.actors.slice(count).map((_,j)=>a(568+j*74,385,.87,crew(count+j))).join('');
-  return wrap(port()+'<g class="'+(departing?'paint-depart':'')+'">'+mast+sails+flag+aboard+hull+'</g>'+pending);
+  const boarding=walkUp&&correct&&!departing?a(568,385,.87,'<g class="sh-going-aboard" data-sh-boarding="'+round+'">'+crew(round)+'</g>'):'';
+  return wrap(port()+'<g class="'+(departing?'paint-depart':'')+'">'+mast+sails+flag+aboard+hull+'</g>'+pending+boarding);
  }
  function writing(){
    return wrap(r(0,0,1000,500,0,'#efaa9d')+e(501,475,369,47,'#eda394')+

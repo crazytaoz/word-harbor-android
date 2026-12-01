@@ -1,0 +1,48 @@
+.sh-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sh-leaf,.sh-branch-hit,.sh-climb-btn{position:absolute;z-index:4;transform:translate(-50%,-50%);touch-action:manipulation;cursor:pointer}
+.sh-leaf{width:7.7%;height:11%;border-radius:50%;border:2px solid #fff9;background:radial-gradient(circle at 30% 23%,#fff 0%,#d4ffc8ad 33%,#85d5a469 65%,#f1ffee9e 100%);box-shadow:0 0 16px #f4ffce9e,inset 0 0 8px #fff;display:grid;place-items:center}
+.sh-leaf svg{width:69%;height:69%;pointer-events:none}
+.sh-leaf[data-sh-leaf="0"]{left:79%;top:75%}
+.sh-leaf[data-sh-leaf="1"]{left:44.2%;top:13.9%}
+.sh-leaf[data-sh-leaf="2"]{left:68.9%;top:35.5%}
+.sh-leaf:not([aria-current="true"]){opacity:.67}
+.sh-leaf[aria-current="true"]{animation:sh-cue .85s ease-in-out infinite alternate}
+.sh-climb-btn{left:75%;top:53%;width:13%;height:19%;background:#fffaddcb;border:2px solid #ffe6aa;border-radius:20%;color:#e06f46;font-weight:800;font-size:calc(var(--u)*7.2);box-shadow:0 4px 12px #bc78534e}
+.sh-branch-hit{left:65%;top:49%;width:16%;height:23%;border-radius:35%;border:2px dashed #fffac4;background:#ffffd436;color:#a86a41;font-size:calc(var(--u)*3.2)}
+.sh-branch-hit[data-sh-know="0"]{left:52%;top:47%}.sh-branch-hit[data-sh-know="1"]{top:60%}.sh-branch-hit[data-sh-know="3"]{top:37%}
+.sh-cards{position:absolute;z-index:3;left:11%;top:21%;width:31%;display:grid;grid-template-columns:1fr 1fr;gap:4%;justify-items:stretch}
+.sh-cards button{min-height:calc(var(--u)*5.5);border:0;border-radius:.45em;background:#faffff;color:#326170;font-size:calc(var(--u)*3.5);box-shadow:0 3px 8px #4f859c5c}
+.sh-cards button:first-child{grid-column:span 2;width:38%;justify-self:center;min-height:calc(var(--u)*10);font-size:calc(var(--u)*7.8);margin-bottom:4%}
+.sh-cards button:nth-child(4){grid-column:span 2;font-size:calc(var(--u)*2.65)}
+.sh-cards button:disabled{opacity:1}
+.sh-tip{position:absolute;z-index:5;pointer-events:none;left:50%;bottom:4%;transform:translateX(-50%);margin:0;padding:.28em .8em;border-radius:1em;font-size:calc(var(--u)*1.8);font-weight:700;background:#fff9dded;color:#6b5b3e;white-space:nowrap;box-shadow:0 3px 8px #4f735b42}
+.sh-grow .sh-sprig{animation:sh-open .28s ease-out backwards}
+.sh-glyph-flash{animation:sh-flash .8s ease-out both}
+.sh-climb-peach{animation:sh-monkey 2.45s ease-in-out both}
+.sh-squirrel-trunk{animation:sh-sq-trunk 1.18s ease-out both}
+.sh-squirrel-branch{animation:sh-sq-branch 1.4s ease-in-out both}
+.sh-koala-climb{animation:sh-koala 1.7s ease-in-out both}
+.sh-koala-climb[data-sh-koala="1"]{--sh-start:201px;--sh-rise:270px}
+.sh-koala-climb[data-sh-koala="2"]{--sh-start:444px;--sh-rise:335px;--sh-cross:52px}
+.sh-snooze{transform-origin:-8px -5px;animation:sh-cue .8s ease-in-out infinite alternate}
+.sh-butterfly{animation:sh-fly 4s ease-in-out infinite alternate}
+.sh-write-toy{animation:sh-hop .45s ease-in-out infinite alternate}
+#stage[data-lesson="13"] .writecard{background:#fff4f7}
+#stage[data-lesson="13"] .trace .ink{stroke:#42c1bc}
+#stage[data-lesson="13"] .sh-going-aboard{animation:sh-aboard 1.18s ease-in-out both}
+@keyframes sh-cue{from{filter:brightness(.92)}to{filter:brightness(1.13)}}
+@keyframes sh-open{from{transform:scale(.18);opacity:0}to{transform:none;opacity:1}}
+@keyframes sh-flash{0%,100%{opacity:0}45%{opacity:.9}}
+@keyframes sh-monkey{0%{transform:translate(-273px,226px)}25%{transform:translate(-137px,225px) rotate(-8deg)}67%{transform:translate(-132px,-54px) rotate(-8deg)}84%{transform:translate(-84px,14px)}100%{transform:none}}
+@keyframes sh-sq-trunk{from{transform:translate(-105px,194px)}37%{transform:translate(0,186px)}to{transform:none}}
+@keyframes sh-sq-branch{0%{transform:translate(-198px,181px)}30%{transform:translate(-99px,177px)}74%{transform:translate(-104px,-22px)}100%{transform:none}}
+@keyframes sh-koala{0%{transform:translate(var(--sh-start,47px),var(--sh-rise,245px))}30%{transform:translate(var(--sh-cross,-139px),var(--sh-rise,245px)) rotate(-9deg)}76%{transform:translate(var(--sh-cross,-139px),-18px) rotate(-9deg)}100%{transform:none}}
+@keyframes sh-fly{0%{transform:translate(-22px,6px) scaleX(.55)}50%{transform:translate(28px,29px) scaleX(.93)}100%{transform:translate(68px,-20px) scaleX(.65)}}
+@keyframes sh-hop{to{transform:translateY(-13px)}}
+@keyframes sh-aboard{0%{opacity:1;transform:translate(0,0)}58%{opacity:1;transform:translate(-83px,-5px)}80%{opacity:.7;transform:translate(-150px,-57px)}100%{opacity:0;transform:translate(-153px,-92px)}}
+@media(prefers-reduced-motion:reduce){.sh-leaf,.sh-butterfly,.sh-grow .sh-sprig,.sh-climb-peach,.sh-squirrel-trunk,.sh-squirrel-branch,.sh-koala-climb,.sh-snooze,.sh-glyph-flash,.sh-write-toy{animation:none}.sh-going-aboard{display:none}}
+#stage[data-lesson="13"] .sh-aboard-reveal{animation:sh-reveal-aboard .2s 1.07s both}
+@keyframes sh-reveal-aboard{from{opacity:0}to{opacity:1}}
+.sh-glyph-morph{transform-origin:480px 215px;animation:sh-glyph-to-card 1.15s ease-in-out both}
+@keyframes sh-glyph-to-card{0%{opacity:0}32%{opacity:1}90%{opacity:.82;transform:translate(-223px,-72px) scale(.43)}100%{opacity:0;transform:translate(-223px,-72px) scale(.43)}}
+@media(prefers-reduced-motion:reduce){.sh-glyph-morph{display:none}.sh-aboard-reveal{animation:none!important}}

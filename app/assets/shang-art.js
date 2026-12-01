@@ -53,23 +53,23 @@ const ShangArt=(()=>{
     [13,i=>[482+Math.sin(i*1.9)*11,405-i*27]],
     [6,i=>[488+i*25,195+Math.sin(i*1.9)*10]]
   ];
-  function learned(n){
-    return vines.slice(0,Math.min(n,3)).map(([count,pos],s)=>`<g class="${n===s+1?'sh-grow':''}" data-sh-grown="${s}">${Array.from({length:count},(_,i)=>{const [x,y]=pos(i);return at(x,y,1,`<g class="sh-sprig" style="animation-delay:${i*.033}s">${leaves(0,0,.68+(i%3)*.10,i+s*7)}</g>`);}).join('')}</g>`).join('');
+  function learned(n,busy){
+    return vines.slice(0,Math.min(n,3)).map(([count,pos],s)=>`<g class="${busy&&n===s+1?'sh-grow':''}" data-sh-grown="${s}">${Array.from({length:count},(_,i)=>{const [x,y]=pos(i);return at(x,y,1,`<g class="sh-sprig" style="animation-delay:${i*.033}s">${leaves(0,0,.68+(i%3)*.10,i+s*7)}</g>`);}).join('')}</g>`).join('');
   }
   function learn(n,busy){
     const m=n===5, collect=n>=5;
     return svg('learn',forest('learn')+
     '<ellipse cx="498" cy="425" rx="239" ry="17" fill="#588c47" opacity=".36"/><path d="M290 412H723M482 407V63M482 194H619" stroke="url(#shWood)" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M294 406l153-1m51 0 169-1M477 68l2 105m12 32-1 124m10-142 112-2" stroke="#ffe0a2" stroke-width="3" opacity=".64" fill="none" stroke-linecap="round"/>'+
-    leaves(282,408,.86,1)+learned(n)+(n>=3?daisy(566,183,.76):'')+
+    leaves(282,408,.86,1)+learned(n,busy)+(n>=3?daisy(566,183,.76):'')+
     (n>=3&&n<6?peach(m?620:613,m?163:165,1.12):'')+
     (n>=4?monkey(collect?602:324,collect?176:407,1.02,'#df9f77',m&&busy?'climb-peach':'peach-monkey'):'')+
     (n===3?'<path class="sh-glyph-flash" d="M290 412H723M482 407V63M482 194H619" stroke="#fff4e8" stroke-width="24" fill="none" stroke-linecap="round"/>':''));
   }
-  function know(n){
+  function know(n,busy){
     const tree=at(n?627:480,n?220:239,n?.79:1.04,branch());
     const fruit=n>=4?[[598,110],[616,119],[632,120],[655,120],[607,149],[620,158],[663,225],[681,215],[704,211],[723,200]].map(([x,y],i)=>i%3===2?`<circle cx="${x}" cy="${y}" r="8" fill="#98c657"/>`:peach(x,y,.31)).join(''):'';
-    return svg('know',rect('url(#shCyan)')+tree+fruit+
-      (n>=2?squirrel(n<3?602:704,n<3?168:168,.79,n===2?'squirrel-trunk':n===3?'squirrel-branch':'squirrel-rest'):'')+
+    return svg('know',rect('url(#shCyan)')+tree+(n===1&&busy?'<text class="sh-glyph-morph" x="480" y="280" text-anchor="middle" fill="#326170" font-family="serif" font-size="192">上</text>':'')+fruit+
+      (n>=2?squirrel(n<3?602:704,n<3?168:168,.79,busy&&n===2?'squirrel-trunk':busy&&n===3?'squirrel-branch':'squirrel-rest'):'')+
       (n>=4?monkey(835,370,.84,'#e8bf51','fruit-monkey'):''));
   }
   function koala(x,y,k,index,climb,rest){
