@@ -1,0 +1,18 @@
+.rain-picture{position:absolute;top:0;left:0;bottom:0;right:0;pointer-events:none}
+.rain-cloud,.rain-bath{position:absolute;z-index:2;transform:translate(-50%,-50%);border:0;border-radius:48%;color:#eaf7ff;background:#f7fbff17;touch-action:manipulation;width:10%;height:13%;font-size:calc(var(--u)*2.5)}
+.rain-cloud.dark:not(:disabled){box-shadow:0 0 0 2px #e1fbff8a}
+.rain-cloud.light,.rain-cloud.white,.rain-cloud:disabled{background:transparent}
+.rain-bath{top:73%;width:14%;height:16%;touch-action:none;color:#4a789d;font-size:calc(var(--u)*3.2);background:transparent;cursor:grab}
+.rain-bath:disabled{visibility:hidden}
+.rain-counter{position:absolute;right:5%;top:14%;padding:.4em .8em;border-radius:20px;background:#fff2cf;color:#44566a}
+.rain-know{left:60%;top:37%}
+.rain-drops{animation:rain-shower .57s linear infinite}
+.rain-flash{animation:rain-bounce .9s ease-out both}
+.rain-hip-hop{animation:rain-hip-hop .43s ease-out 2}
+@keyframes rain-shower{0%{opacity:.30;transform:translate(6px,-11px)}100%{opacity:.83;transform:translate(-4px,18px)}}
+@keyframes rain-bounce{0%{opacity:0;transform:translateY(-28px)}38%{opacity:1}100%{opacity:.5;transform:translateY(17px)}}
+@keyframes rain-hip-hop{50%{transform:translateY(-22px)}}
+@media (prefers-reduced-motion:reduce){.rain-drops,.rain-flash,.rain-hip-hop{animation:none}}
+#stage[data-lesson="8"] .trace .ink{stroke:#53cbd0}
+#stage[data-lesson="8"] .writecard{background:#fff8f8}
+#stage[data-lesson="8"][data-scene="write"] .fire-art{background:#eea59a}

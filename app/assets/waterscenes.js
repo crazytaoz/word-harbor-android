@@ -59,7 +59,7 @@ const WaterScenes=(()=>{
  const fairTree=(color)=>l('M0 50v-68','#b59676',9)+e(1,-17,41,20,color);
  const toy=(i)=>i===0?r(-25,-8,50,24,7,'#eb867d')+p('M-16-8l9-14H9l15 14Z','#82cfe5')+
   e(-15,16,6,6,'#364c6e')+e(16,16,6,6,'#364c6e'):i===1?creature('yellow','ears'):creature('blue','buds');
- function quiz(n,hit,done){
+ function quiz(n,hit,done,special){
   const arm=(side,raised)=>'<g transform="translate('+(side<0?'386':'625')+' '+(raised?'284':'304')+') scale('+side+' 1)">'+
    l(raised?'M0 0q68-6 79-47':'M0 0q60 3 81 53','#ddd9bd',18)+
    l(raised?'M0 0q68-6 79-47':'M0 0q60 3 81 53','#f5eace',7)+
@@ -80,7 +80,7 @@ const WaterScenes=(()=>{
    r(368,291,264,112,16,'#a8c763')+r(388,306,206,77,11,c('teal'))+
    p('M389 366l44-59h19l-43 75Zm68 16 55-75h17l-54 75Z','#ffffff42')+
    rep(3,i=>a(424+i*64,352,i===0?.85:.44,toy(i)))+
-   (hit&&!done?'<g class="water-toy-pop" transform="translate('+(n%2===0?'778':'242')+' 188)">'+a(0,0,.81,toy(n%3))+'</g>':''));
+   (hit&&!done?'<g class="water-toy-pop" transform="translate('+(special?'275':n%2===0?'778':'242')+' 188)">'+a(0,0,.81,special?special(n):toy(n%3))+'</g>':''));
  }
  function write(){
   const grass=()=>p('M-40 12q-19-22 8-29 16-6 25 6-2-29 25-32 31 8 23 42 21-4 23 14-50 13-104-1Z','#55b8ad')+
