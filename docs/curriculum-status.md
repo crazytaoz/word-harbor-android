@@ -13,7 +13,8 @@
 | EP5 火 | 四站虚构飞行救援、火锅认词、玉米地跟读、四人登船和四笔；见 [reference-ep05.md](reference-ep05.md) |
 | EP7 风 | 四档风扇、认识风扇与风车、夜间风筝跟读、帆船四题、粉色描字板；见 [reference-ep07.md](reference-ep07.md) |
 | EP8 雨 | 小河马拖浴盆接雨、雨伞认词、撑伞跟读、四轮机器人、八笔描画；见 [reference-ep08.md](reference-ep08.md) |
-| EP9–13 石田人个上 | 未开放 |
+| EP9 石 | 敲石运块、落石认读、蓝帽小猪盖屋、四节列车和五笔；见 [reference-ep09.md](reference-ep09.md) |
+| EP10–13 田人个上 | 未开放 |
 | EP16 下 | 已重绘藤蔓两只虫、松鼠认读、三次跟读、果汁四题和三笔；见 [reference-ep16.md](reference-ep16.md) |
 | EP17 手 | 已重绘二维手势节奏、认读、独眼机器人、果汁四题和四笔；见 [reference-ep17.md](reference-ep17.md) |
 | EP18 鸟 | 啄木鸟找虫、孵蛋认字、三鹦鹉跟读、四条火车轨道和五笔已实现；见 [reference-ep18.md](reference-ep18.md) |

@@ -1,6 +1,6 @@
 # 字趣港湾
 
-离线安卓横屏识字游戏。v0.38.0 预览包含 40 个可玩的字：口、云、山、水、火、风、雨、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
+离线安卓横屏识字游戏。v0.39.0 预览包含 41 个可玩的字：口、云、山、水、火、风、雨、石、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
 
 ## 安装与玩法
 
@@ -21,6 +21,8 @@
 普通话旁白和字词，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字范读带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
 
 「风」调风扇、认识风车、夜间放风筝，再给帆船答题；[「风」分镜](docs/reference-ep07.md)。「雨」拖浴盆帮小河马接雨，认识雨伞、跟读、答机器人四题，再描八笔。[「雨」分镜](docs/reference-ep08.md)。
+
+「石」敲石搭字，认识落石、石头，帮小猪盖石屋，再给火车接四节车厢，最后描五笔。[「石」分镜](docs/reference-ep09.md)。
 
 ## 构建
 
@@ -46,5 +48,5 @@ v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，�
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.38.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.39.0-preview.apk /tmp/wordharbor-emulator-shots
 ```

@@ -1,0 +1,32 @@
+[data-stone-loads],.stone-art,.stone-art>svg{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.stone-button{position:absolute;z-index:2;transform:translate(-50%,-50%);border:0;touch-action:manipulation;cursor:pointer}
+.stone-hammer{left:77%;top:35%;width:20%;height:28%;border-radius:29%;background:#fffaf218;color:#fff4d8;box-shadow:0 0 0 2px #fff8dfc7;font-weight:700;font-size:calc(var(--u)*2)}
+.stone-hammer:active{background:#ffdf7b50}
+.stone-counter{position:absolute;right:5%;top:14%;padding:.4em .8em;border-radius:20px;background:#fff2cf;color:#44566a}
+.stone-words{position:absolute;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;align-items:center;justify-items:center;left:11%;top:25%;width:35%;font-size:calc(var(--u)*3.2);pointer-events:none}
+.stone-words>button{padding:.37em .55em;background:#f8feff;color:#326275;border:0;border-radius:.42em;pointer-events:auto;font:inherit;white-space:nowrap;line-height:1.2}
+.stone-words>button:first-child,.stone-words>button:last-child:nth-child(4){grid-column:span 2}
+.stone-words>button:first-child{font-size:1.35em}
+.stone-words>button:last-child:nth-child(4){font-size:.76em}
+.stone-know-button{left:82%;top:65%;padding:.4em;border-radius:50%;background:#fff5da;border:2px solid #ffcf77;color:#6b535e;font-size:calc(var(--u)*3.2)}
+.stone-quiz .cue{position:absolute;left:24%;top:15%;border-radius:15px;background:#e9fbff;color:#337a94}
+.stone-quiz .answers{position:absolute;display:flex;justify-content:center;gap:3vw;top:auto;bottom:9%;left:24%;right:12%;width:auto;transform:none}
+.stone-quiz .answer{background:#dffaff;border:3px solid #bbebf8;border-radius:15px;color:#367f9c}
+.stone-quiz .answer.right{animation:stone-reward .7s ease-out both}
+.stone-quiz .feedback{position:absolute;bottom:1%;left:0;right:0;text-align:center;color:#3c5a58}
+#stage[data-lesson="9"] .trace .ink{stroke:#9b88ee}
+#stage[data-lesson="9"] .writecard{background:#fff8f8}
+.stone-hit{transform-origin:75% 34%;animation:stone-swing .25s ease-in-out 2}
+.stone-dust{animation:stone-smoke .91s ease-out both}
+.stone-delivery{animation:stone-delivery .95s .27s ease-in-out both}
+.stone-fall{animation:stone-fall .6s ease-out both}
+.stone-glyph,.stone-outline{animation:stone-glow 1.4s ease-out both}
+.stone-carry{animation:stone-carry .95s ease-in-out both}
+@keyframes stone-swing{60%{transform:rotate(32deg) translate(-2%,3%)}}
+@keyframes stone-smoke{0%{opacity:0;transform:translateY(12px)}34%{opacity:.9}100%{opacity:0;transform:translateY(-28px)}}
+@keyframes stone-delivery{57%{transform:translateX(-34%)}100%{transform:translateX(-94%)}}
+@keyframes stone-fall{0%{transform:translateY(-105px);opacity:0}100%{transform:translateY(0)}}
+@keyframes stone-glow{0%{opacity:0}37%{opacity:.86}100%{opacity:.25}}
+@keyframes stone-carry{55%{transform:translateX(-37%)}}
+@keyframes stone-reward{100%{transform:translateY(-30%) scale(.6);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.stone-art g,.stone-art text,.stone-quiz .answer.right{animation:none}}
