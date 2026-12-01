@@ -55,3 +55,60 @@ const MountainSki=(()=>{
  const camera=x=>Math.max(0,Math.min(distance-940,x-405));
  return Object.freeze({initial,tap,tick,height,carrots,camera,distance});
 })();
+const MountainSkiView=(()=>{
+ 'use strict';
+ function mount(root,o){
+  root.classList.add('mountain-ski');
+  root.innerHTML=o.art.ski()+'<button type="button" class="mountain-launch" data-mt-launch aria-label="点山让小兔滑雪">山</button>'+
+   '<p class="mountain-tip" role="status">轻点「山」，帮小兔翻过雪山。</p>';
+  const world=root.querySelector('[data-mt-world]'),hero=root.querySelector('[data-mt-jumper]'),fx=root.querySelector('[data-mt-finish]'),
+   button=root.querySelector('[data-mt-launch]'),tip=root.querySelector('.mountain-tip'),
+   carrots=Array.from(root.querySelectorAll('[data-mt-carrot]'));
+  let state=MountainSki.initial(),live=true,id=0,previous=null,lastTouch=null;
+  function paint(){
+   const camera=MountainSki.camera(state.x),zz=MountainSki.height(state.x),
+    slope=(MountainSki.height(state.x+3)-MountainSki.height(state.x-3))/6,
+    slopeAngle=Math.atan(slope)*180/Math.PI;
+   world.setAttribute('transform','translate('+(-camera)+' 0)');
+   hero.setAttribute('transform','translate('+(state.x-camera)+' '+(zz-21-state.boost*12)+') rotate('+slopeAngle+')');
+   for(const node of carrots)node.setAttribute('visibility',state.caught.includes(Number(node.dataset.mtCarrot))?'hidden':'visible');
+   root.dataset.mountainPhase=state.phase;
+   root.dataset.mountainPosition=String(Math.round(state.x));
+   root.dataset.mountainCarrots=String(state.caught.length);
+   const won=state.phase==='reward';
+   button.disabled=won;
+   tip.hidden=state.phase==='ski';
+   if(won){fx.setAttribute('visibility','visible');tip.textContent='小兔滑到终点啦！';}
+  }
+  function tap(){
+   if(o.hidden())return;
+   state=MountainSki.tap(state);
+   paint();
+  }
+  function clicked(e){if(!FlyFlight.isTouchEcho(e,lastTouch,performance.now()))tap();}
+  function touched(e){
+   if(e.changedTouches.length!==1||e.touches.length!==0)return;
+   if(e.cancelable)e.preventDefault();
+   const t=e.changedTouches[0];lastTouch={x:t.clientX,y:t.clientY,at:performance.now()};
+   tap();
+  }
+  function frame(t){
+   if(!live)return;
+   const dt=previous===null?0:t-previous;previous=t;
+   if(!o.hidden()){
+    const n=MountainSki.tick(state,dt);
+    if(n.phase==='done'){dispose();o.next();return;}
+    if(n.caught.length>state.caught.length)o.pickup();
+    if(n.phase==='reward'&&state.phase!=='reward')o.finish();
+    if(n!==state){state=n;paint();}
+   }
+   id=requestAnimationFrame(frame);
+  }
+  function dispose(){
+   live=false;cancelAnimationFrame(id);button.removeEventListener('touchend',touched);button.removeEventListener('click',clicked);
+  }
+  button.addEventListener('touchend',touched,{passive:false});button.addEventListener('click',clicked);
+  paint();id=requestAnimationFrame(frame);return dispose;
+ }
+ return Object.freeze({mount});
+})();

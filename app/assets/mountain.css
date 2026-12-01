@@ -1,0 +1,5 @@
+.mountain-ski,.mountain-art{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%}
+.mountain-art{pointer-events:none}
+.mountain-launch{position:absolute;right:2%;top:61%;width:9%;height:17%;border-radius:50%!important;z-index:2;touch-action:none;font-size:calc(var(--u)*3.1);font-weight:900;color:#fff4d8;background:#92c75f!important;box-shadow:0 6px #79ac52,inset 0 0 8px #f4ffc0!important}
+.mountain-launch:focus-visible{outline:2px solid #fff3ac;outline-offset:3px}
+.mountain-tip{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);margin:0;padding:.48em .92em;color:#3d5267;background:#fff2ccec;border-radius:20px;white-space:nowrap;pointer-events:none}
