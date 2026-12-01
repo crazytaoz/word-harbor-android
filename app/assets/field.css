@@ -1,0 +1,18 @@
+[data-field-step],.field-art,.field-art>svg{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.field-row{position:absolute;z-index:2;left:26%;width:48%;height:13%;border-radius:1em;border:2px solid #fff3ae80;color:#fff4d2;background:#ffc57121;touch-action:manipulation;font-size:calc(var(--u)*2)}
+.field-count{position:absolute;right:4%;top:13%;border-radius:2em;padding:.6em 1em;color:#3c5a54;background:#fff2cf}
+.field-know-button{position:absolute;z-index:2;left:83%;top:62%;background:#fff5da;border:2px solid #ffd386;border-radius:50%;color:#73566a;padding:.4em;font-size:calc(var(--u)*3.2);touch-action:manipulation}
+#stage[data-lesson="10"] .trace .ink{stroke:#9b88ee}
+#stage[data-lesson="10"] .writecard{background:#fff8f8}
+.tian-row-run{animation:tian-run .96s ease-in-out both}
+.tian-row-run.back{animation-direction:reverse;transform-box:fill-box}
+.tian-tomato-fly{animation:tian-toss .95s ease-in both}
+.tian-drip{animation:tian-drip .55s linear 2}
+.tian-morph{animation:tian-glow 1.1s ease-out both}
+.tian-carrot{animation:tian-carrot .65s ease-out both}
+@keyframes tian-run{100%{transform:translateX(38%)}}
+@keyframes tian-toss{52%{transform:translate(-17%,-15%)}100%{transform:translate(-38%,-17%);opacity:0}}
+@keyframes tian-drip{0%{opacity:0;transform:translateY(-8px)}40%{opacity:1}100%{opacity:0;transform:translateY(31px)}}
+@keyframes tian-glow{0%{opacity:0}40%{opacity:.9}100%{opacity:.22}}
+@keyframes tian-carrot{0%{opacity:0;transform:translateY(25px)}80%{opacity:1;transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.field-art g,.field-art text{animation:none}}
