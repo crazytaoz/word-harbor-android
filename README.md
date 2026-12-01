@@ -1,10 +1,10 @@
 # 字趣港湾
 
-离线安卓横屏识字游戏。v0.40.0 预览包含 41 个可玩的字：口、云、山、水、火、风、雨、石、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
+离线安卓横屏识字游戏。v0.41.0 预览包含 42 个可玩的字：口、云、山、水、火、风、雨、石、田、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
 
 ## 安装与玩法
 
-在 [Release](https://github.com/crazytaoz/word-harbor-android/releases) 下载预览 APK，适用于 Android 7.0 及以上，使用系统 WebView 绘制。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网或登录；离线判读为可选功能，需要家长开启及麦克风权限。v0.28.0 是一次性更换签名的版本。若已安装 v0.27.0 或更早的旧签名版，安卓无法覆盖升级；仅在确认旧进度不需要保留时，先卸载旧版再安装。以后使用新签名的版本可正常覆盖。地图的推荐按钮和高亮字卡会从未完成的字上次到达的阶段继续。
+在 [Release](https://github.com/crazytaoz/word-harbor-android/releases) 下载预览 APK，适用于 Android 7.0 及以上的 64 位 ARM（ARM64）或 x86_64 设备，使用系统 WebView 绘制。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网或登录；离线判读为可选功能，需要家长开启及麦克风权限。v0.28.0 是一次性更换签名的版本。若已安装 v0.27.0 或更早的旧签名版，安卓无法覆盖升级；仅在确认旧进度不需要保留时，先卸载旧版再安装。以后使用新签名的版本可正常覆盖。地图的推荐按钮和高亮字卡会从未完成的字上次到达的阶段继续。
 
 - 学：对照左侧通缉照，点街上紫色墨镜、黄色独眼、红色耳机的角色。答对飞行舱抓人，自动换照片。
 - 认：逐张出现「目」「目光」「眉目」和例句，点画面上的卡片可再听。
@@ -18,11 +18,13 @@
 
 [「目」分镜](docs/reference-ep14.md) · [「耳」分镜](docs/reference-ep15.md) · [「下」分镜](docs/reference-ep16.md) · [「手」分镜](docs/reference-ep17.md) · [「鸟」分镜](docs/reference-ep18.md) · [「日」分镜](docs/reference-ep19.md) · [「大」分镜](docs/reference-ep20.md) · [「花」分镜](docs/reference-ep21.md) · [「气」分镜](docs/reference-ep22.md) · [「一」分镜](docs/reference-ep23.md) · [「天」分镜](docs/reference-ep24.md) · [「虫」分镜](docs/reference-ep25.md) · [「二」分镜](docs/reference-ep26.md) · [「三」分镜](docs/reference-ep27.md) · [「牛」分镜](docs/reference-ep29.md) · [「四」分镜](docs/reference-ep30.md) · [「马」分镜](docs/reference-ep31.md) · [「足」分镜](docs/reference-ep32.md) · [「刀」分镜](docs/reference-ep33.md) · [「五」分镜](docs/reference-ep34.md) · [「力」分镜](docs/reference-ep35.md) · [「女」分镜](docs/reference-ep36.md) · [「车」分镜](docs/reference-ep37.md) · [「牙」分镜](docs/reference-ep38.md) · [「七」分镜](docs/reference-ep39.md) · [课程进度](docs/curriculum-status.md)。人物和场景为分层二维重绘，不是原游戏的 3D 素材或逐像素复制。没有提取、打包参考录像或公开角色素材包。
 
-普通话旁白和字词，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字范读带停顿并读两遍。App 不加载声学模型、不发起语音请求。本版没有使用或复刻豆包音色。
+普通话旁白和字词，在开发电脑用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 官方 Serena 音色预生成，分别设定讲解、鼓励、庆祝等语气，成品随 APK 打包。单字范读带停顿并读两遍。播放旁白不需要合成模型；可选的跟读判读使用另一个随 APK 打包的本地语音识别模型。两者都不发起联网语音请求。本版没有使用或复刻豆包音色。
 
 「风」调风扇、认识风车、夜间放风筝，再给帆船答题；[「风」分镜](docs/reference-ep07.md)。「雨」拖浴盆帮小河马接雨，认识雨伞、跟读、答机器人四题，再描八笔。[「雨」分镜](docs/reference-ep08.md)。
 
 「石」敲石搭字，认识落石、石头，帮小猪盖石屋，再给火车接四节车厢，最后描五笔。[「石」分镜](docs/reference-ep09.md)。
+
+「田」在四行农田依次播种、浇水和收番茄，跟读后陪小鼹鼠找胡萝卜，完成四道机器人选字题和五笔描红。[「田」分镜](docs/reference-ep10.md)。
 
 [离线判读与隐私](docs/offline-reading-main.md) · [单字范读节奏修复](docs/repeat-cue-pacing.md)
 
@@ -38,7 +40,7 @@ bash scripts/prepare-reading-runtime.sh
 
 如果只有 JRE，可用 Eclipse ECJ 3.38.0，设置 `ECJ_JAR` 为其 JAR 路径。脚本会在忽略目录创建测试签名文件并将预览 APK 放在 `out/`。不同签名不能相互覆盖安装，不要把自己的密钥提交到 Git。
 
-合成语音已随源码提供，不需要模型即可构建。只有重生成配音时才需准备 [Qwen3-TTS-12Hz-1.7B-CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) 的本地模型目录（此次固定修订 `0c0e3051f131929182e2c023b9537f8b1c68adfe`），FFmpeg 和 `qwen-tts==0.1.1` 的 CPU 环境。运行 `python scripts/render-voice-qwen.py --model-dir /你的/模型目录` 可本地生成基础语音；「日」「大」「花」的音轨分别用 `--lesson sun`、`--lesson big`、`--lesson flower`。源模型和任何第三方试听文件都未随 APK 发布。
+合成语音已随源码提供，构建不需要 Qwen 合成模型。构建前的准备脚本会获取和校验 APK 所需的离线识别模型与运行库。只有重生成配音时才需准备 [Qwen3-TTS-12Hz-1.7B-CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) 的本地模型目录（此次固定修订 `0c0e3051f131929182e2c023b9537f8b1c68adfe`），FFmpeg 和 `qwen-tts==0.1.1` 的 CPU 环境。运行 `python scripts/render-voice-qwen.py --model-dir /你的/模型目录` 可本地生成基础语音；「日」「大」「花」的音轨分别用 `--lesson sun`、`--lesson big`、`--lesson flower`。Qwen 合成模型和第三方试听文件不随 APK 发布。
 
 用于发布时，必须指定签名密钥库、别名和受保护的密码文件，并核对 [公开签名证书指纹](docs/release-certificate.sha256)。任何生成的测试签名都不是发布签名。
 
@@ -51,5 +53,5 @@ v0.6.0 签名 APK 在 Android 9 模拟器（WebView 66）断网覆盖安装，�
 ```bash
 ./tests/build-android-gesture.sh
 ANDROID_SERIAL=emulator-5554 python3 tests/android-offline.py \
-  out/WordHarbor-0.40.0-preview.apk /tmp/wordharbor-emulator-shots
+  out/WordHarbor-0.41.0-preview.apk /tmp/wordharbor-emulator-shots
 ```
