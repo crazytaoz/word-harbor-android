@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -565,6 +565,13 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
             default+'重读巨人，巨是第四声，念成 jù rén。',
             default+'左脚和右脚读清楚，不拉长句子。',
         ],tokens=210,temperature=.45,min_seconds=1.5)
+    if args.lesson=='ge':
+        torch.manual_seed(39127)
+        render_group(tmp,('ge-ge',),[default+'两个单独的“个”均读第四声 gè，停顿自然、音节清楚。'],tokens=160,temperature=.45,min_seconds=1.5)
+        torch.manual_seed(24051)
+        render_group(tmp,('ge-half','ge-whole','ge-two','ge-many'),[default]*4,tokens=185)
+        torch.manual_seed(31024)
+        render_group(tmp,('ge-sentence','ge-guide','ge-win'),[default]*3,tokens=225)
     if args.lesson=='field':
         render_group(tmp,('field-tian',),[default+'田地的田，普通话第二声。两次田间自然停顿，不要拖长。'],tokens=230,temperature=.48,min_seconds=1.5)
         render_group(tmp,('field-paddy','field-rice','field-land','field-farm'),[default]*4,tokens=195)
