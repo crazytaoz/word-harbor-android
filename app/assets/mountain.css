@@ -3,3 +3,24 @@
 .mountain-launch{position:absolute;right:2%;top:61%;width:9%;height:17%;border-radius:50%!important;z-index:2;touch-action:none;font-size:calc(var(--u)*3.1);font-weight:900;color:#fff4d8;background:#92c75f!important;box-shadow:0 6px #79ac52,inset 0 0 8px #f4ffc0!important}
 .mountain-launch:focus-visible{outline:2px solid #fff3ac;outline-offset:3px}
 .mountain-tip{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);margin:0;padding:.48em .92em;color:#3d5267;background:#fff2ccec;border-radius:20px;white-space:nowrap;pointer-events:none}
+#stage[data-lesson="3"] .trace .ink{stroke:#99d69a}
+#stage[data-lesson="3"] .writecard{background:#fffbef}
+#stage[data-lesson="3"] .outline:not(.ink){stroke:#c6bdb2}
+.mt-vocabulary{left:6%;top:24%;width:32%}
+.mt-monkey-2>g{animation:mt-monkey-up 1.15s ease-out both}
+.mt-monkey-3>g{animation:mt-monkey-down 1.15s ease-out both}
+.mt-monkey-4>g{animation:mt-monkey-peek .9s ease-out both}
+.mt-quiz .cue{position:absolute;top:17%;left:44%;z-index:2}
+.mt-quiz .answers{top:73%;left:50%;width:54%;z-index:2}
+.mt-quiz .feedback{bottom:4%;z-index:2}
+.mt-juice-bubbles{animation:mt-bubbles .7s ease-out 3;transform-box:fill-box}
+.mt-read-rock[data-mt-lift="1"]>g,.mt-read-rock[data-mt-lift="2"]>g,.mt-read-rock[data-mt-lift="3"]>g{animation:mt-raise .56s ease-out}
+@keyframes mt-monkey-up{0%{translate:-115px 160px}100%{translate:0 0}}
+@keyframes mt-monkey-down{0%{translate:-120px -174px}100%{translate:0 0}}
+@keyframes mt-monkey-peek{0%{opacity:0}100%{opacity:1}}
+@keyframes mt-bubbles{0%{transform:translateY(12px);opacity:.2}70%{opacity:1}100%{transform:translateY(-21px);opacity:0}}
+@keyframes mt-raise{from{transform:translateY(23px)}to{transform:translateY(0)}}
+@supports not (translate:0 0){
+ @keyframes mt-monkey-up{0%{transform:translate(-115px,160px) scale(.77)}100%{transform:translate(0,0) scale(.77)}}
+ @keyframes mt-monkey-down{0%{transform:translate(-120px,-174px) scale(.77)}100%{transform:translate(0,0) scale(.77)}}
+}
