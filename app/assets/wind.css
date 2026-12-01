@@ -1,0 +1,19 @@
+.wind-controls{position:absolute;left:63%;top:70%;width:26.5%;height:10%;display:flex;justify-content:space-between}
+.wind-controls button,.wind-lever{touch-action:manipulation;border:2px solid #fff9db;border-radius:50%;background:#75a7c7c9;color:#fff4d8;box-shadow:0 2px 6px #355b69a0;line-height:1;width:22%;height:100%;font-size:calc(var(--u)*1.5)}
+.wind-lever{position:absolute;left:90%;top:48%;width:6.5%;height:13%;font-size:calc(var(--u)*2)}
+.wind-controls button[aria-pressed=true]{color:#424f63;background:#ffdd77}
+.wind-know{left:64%;top:53%}
+.wind-spin,.wind-dancer{transform-box:fill-box}
+.wind-spin{transform-origin:center}
+.wind-level-1 .wind-spin,.wind-level-2 .wind-spin,.wind-level-3 .wind-spin,.wind-level-4 .wind-spin,.wind-know-art .wind-spin{animation:wind-spin 1.7s linear infinite}
+.wind-level-2 .wind-spin{animation-duration:1s}.wind-level-3 .wind-spin{animation-duration:.65s}.wind-level-4 .wind-spin{animation-duration:.38s}
+.wind-dancer{transform-origin:bottom center;animation:wind-bend 1.6s ease-in-out infinite alternate}
+.wind-level-2 .wind-dancer,.wind-level-3 .wind-dancer{animation-duration:.64s}
+.wind-gust{animation:wind-blow .74s linear infinite}.wind-kite{animation:wind-tug 2.2s ease-in-out infinite alternate}
+@keyframes wind-spin{to{transform:rotate(360deg)}}
+@keyframes wind-bend{from{transform:skewX(-11deg)}to{transform:skewX(8deg)}}
+@keyframes wind-blow{from{opacity:.1;transform:translateX(19px)}45%{opacity:.8}to{opacity:.13;transform:translateX(-70px)}}
+@keyframes wind-tug{to{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.wind-spin,.wind-dancer,.wind-gust,.wind-kite{animation:none!important}}
+#stage[data-lesson="7"] .trace .ink{stroke:#a8ce65}
+#stage[data-lesson="7"] .writecard{background:#fff8f8}
