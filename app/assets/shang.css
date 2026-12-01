@@ -46,3 +46,6 @@
 .sh-glyph-morph{transform-origin:480px 215px;animation:sh-glyph-to-card 1.15s ease-in-out both}
 @keyframes sh-glyph-to-card{0%{opacity:0}32%{opacity:1}90%{opacity:.82;transform:translate(-223px,-72px) scale(.43)}100%{opacity:0;transform:translate(-223px,-72px) scale(.43)}}
 @media(prefers-reduced-motion:reduce){.sh-glyph-morph{display:none}.sh-aboard-reveal{animation:none!important}}
+.sh-grow .sh-vine-line{stroke-dasharray:100;animation:sh-vine-length .55s linear backwards}
+@keyframes sh-vine-length{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.sh-grow .sh-vine-line{animation:none}}

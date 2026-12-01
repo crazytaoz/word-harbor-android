@@ -52,6 +52,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   }
   await p.waitForFunction(()=>shStars.includes('know'));
   for(const [i,[word,key]] of [['上','shang-shang'],['上去','shang-go'],['上面','shang-above']].entries()){
+    await stage('read').waitFor();await p.getByRole('button',{name:'点麦克风跟读 '+word,exact:true}).waitFor();
     await audio('read',key);
     assert.equal(await p.locator('[data-sh-koala]').count(),3);
     assert.equal(await p.locator('[data-sh-on-tree="true"]').count(),i);
@@ -94,7 +95,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.13')).done),true);
   assert.deepEqual([...new Set(await p.evaluate(()=>shStars))],['learn','know','read']);
   await tap('回到地图');
-  const map=p.getByRole('button',{name:'打开上字关卡',exact:true});await map.waitFor();assert.match(await map.getAttribute('class'),/done/);
+  const map=p.getByRole('button',{name:'打开上字关卡',exact:true});await map.waitFor();assert.match(await map.getAttribute('class'),/passed/);
   assert.deepEqual(net,[]);assert.deepEqual(errors,[]);
   console.log('PASS Shang: three ascending leaf paths, peach monkey, four recognition cards, three climbing koalas, four exact boarding quizzes, three trace gestures and saved progress');
  }finally{await browser.close();}

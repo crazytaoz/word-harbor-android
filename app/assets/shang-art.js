@@ -54,7 +54,12 @@ const ShangArt=(()=>{
     [6,i=>[488+i*25,195+Math.sin(i*1.9)*10]]
   ];
   function learned(n,busy){
-    return vines.slice(0,Math.min(n,3)).map(([count,pos],s)=>`<g class="${busy&&n===s+1?'sh-grow':''}" data-sh-grown="${s}">${Array.from({length:count},(_,i)=>{const [x,y]=pos(i);return at(x,y,1,`<g class="sh-sprig" style="animation-delay:${i*.033}s">${leaves(0,0,.68+(i%3)*.10,i+s*7)}</g>`);}).join('')}</g>`).join('');
+    const paths=['M280 417q21-24 47-3t52 0t52 0t52 0t52 0t52 0t53 0t53 0','M483 421q-21-26 0-51t0-51t0-51t0-51t0-51t0-51t0-47q-37-23-33 10 5 19 17 2','M482 195q16-14 40 0t41 3q21 15 38 1t30-11'];
+    return vines.slice(0,Math.min(n,3)).map(([count,pos],s)=>`<g class="${busy&&n===s+1?'sh-grow':''}" data-sh-grown="${s}">
+      <path class="sh-vine-line" pathLength="100" d="${paths[s]}" stroke="#3b8955" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${Array.from({length:count},(_,i)=>{const [x,y]=pos(i);
+      return at(x,y,1,`<g class="sh-sprig" style="animation-delay:${i*.033}s">${leaves(i%2?-6:5,-5,.74+(i%3)*.10,i+s*7)}${leaves(i%2?7:-7,i%3?-12:6,.46+(i%3)*.056,i*4+s*9+1)}</g>`);
+    }).join('')}</g>`).join('');
   }
   function learn(n,busy){
     const m=n===5, collect=n>=5;
