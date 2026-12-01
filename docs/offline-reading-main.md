@@ -11,10 +11,12 @@
 需要 Android SDK 35、构建工具 35.0.0、Java 17/21、Node.js、Python 3.11+、FFmpeg、zip、unzip 和 curl。
 
 ```sh
+export ANDROID_SDK_ROOT=/path/to/sdk
+export WORDHARBOR_APK_PATH=out/WordHarbor-check.apk
 bash scripts/prepare-reading-runtime.sh
 node scripts/sync-reading-targets.cjs --check
 bash scripts/build-apk.sh
-ANDROID_SDK_ROOT=/path/to/sdk python3 tests/check-main-reading-apk.py out/WordHarbor-0.41.0-preview.apk
+python3 tests/check-main-reading-apk.py "$WORDHARBOR_APK_PATH"
 ```
 
 准备依赖仅在构建电脑上联网。脚本可用本地缓存，验证固定 SHA-256，提取用户已经试用过的公开版依赖，包含原模型、原生库和原 NOTICE，不提取试用 App 的代码、界面、签名或录音。官方 Kotlin / Sherpa Java API 单独验证。App 除可选的 `RECORD_AUDIO` 不声明其他权限；无网络依赖。APK 同时包含 ARM64 与 x86_64；仅 32 位的设备不支持这个 APK。安装签名保持不变，可升级主线原版。
