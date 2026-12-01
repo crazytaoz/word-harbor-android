@@ -1,0 +1,26 @@
+.ren-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ren-foot{position:absolute;z-index:2;top:82%;left:25%;transform:translate(-50%,-50%);width:11%;aspect-ratio:1;border:2px solid #d5ccff;border-radius:50%;background:#a899eb;color:#fff4d7;box-shadow:0 6px #7f74c6;touch-action:manipulation}
+.ren-foot span{font-size:calc(var(--u)*2.1)}
+.ren-foot[data-ren-foot="right"]{left:75%}
+.ren-foot[aria-current="true"]{background:#9e84ea;border-color:#fff1ba;box-shadow:0 5px #7e61ca,0 0 0 5px #fff5cd90;animation:ren-pulse 1.15s ease-in-out infinite alternate}
+.ren-foot:disabled{opacity:.68}
+.ren-foot svg{width:37%;height:51%;display:block;margin:auto;fill:#ffe6a9;pointer-events:none}
+.ren-curtain-touch{position:absolute;left:77%;top:43%;width:16%;height:34%;z-index:2;border:2px solid #fff3ccad;border-radius:20%;transform:translate(-50%,-50%);background:#fff8df28;color:#805c45;touch-action:manipulation}
+.ren-words{left:10%;top:22%;width:35%;font-size:calc(var(--u)*3.25)}
+.ren-words button{color:#8e5a39;background:#fff9ea}
+.ren-stride{animation:ren-stride .48s ease-out}
+.ren-reveal{animation:ren-reveal .6s ease-out both}
+.ren-ripple{transform-origin:447px 377px;animation:ren-ripple .55s ease-out both}
+.ren-tumble{animation:ren-tumble .68s ease-out both}
+.ren-legs{transform-origin:0 84px}
+.ren-forest-walk .ren-legs{animation:ren-walk-loop 1s ease-in-out infinite alternate}
+#stage[data-lesson="11"][data-scene="write"],#stage[data-lesson="11"][data-scene="win"]{background:#53c9ba}
+#stage[data-lesson="11"] .trace .ink{stroke:#53c3ce}
+#stage[data-lesson="11"] .writecard{background:#ddf8f2}
+@keyframes ren-pulse{to{box-shadow:0 5px #7e61ca,0 0 0 9px #fff5cd80}}
+@keyframes ren-stride{from{transform:translate(-25px,-12px) rotate(-5deg)}to{transform:none}}
+@keyframes ren-reveal{from{opacity:.08}to{opacity:1}}
+@keyframes ren-ripple{from{transform:scale(.3);opacity:.9}to{transform:scale(1.7);opacity:.16}}
+@keyframes ren-tumble{from{opacity:.2}to{opacity:1}}
+@keyframes ren-walk-loop{from{transform:skewX(-11deg)}to{transform:skewX(12deg)}}
+@media(prefers-reduced-motion:reduce){.ren-art g,.ren-art text,.ren-ripple,.ren-foot{animation:none}}
