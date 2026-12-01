@@ -36,7 +36,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await shot('01-wardrobe');
   assert.equal(await p.locator('[data-ge-gift]').isVisible(),false);
   await tap('帽子');await tap('棕锥帽');
-  await tap('粉色腰带套装');await tap('卷发红腮笑脸');await tap('棕红领结');
+  await tap('粉色腰带套装');
+  const faceIcons=await p.locator('.ge-palette svg').evaluateAll(nodes=>nodes.map(x=>x.innerHTML));assert.equal(new Set(faceIcons).size,3);
+  await tap('卷发红腮笑脸');await tap('棕红领结');
   await tap('帽子');await tap('蓝色宽檐帽');
   assert.equal(await p.locator('[data-ge-choice="2"]').getAttribute('aria-current'),'true');
   await tap('完成装扮');await p.locator('[data-ge-next]').waitFor();await shot('01-birds');
