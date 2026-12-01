@@ -60,12 +60,28 @@ const FireArt=(()=>{
  function flight(s){
    const f=FireFlight.stops[s.round],out=['smoke','travel','reward'].includes(s.phase),glow=s.phase==='aim';
    const shift=s.phase==='travel'?-Math.round(140*s.elapsed/FireFlight.seconds.travel):0;
-   const scene='<g transform="translate('+(shift*.32)+' 0) scale(1.05 1)">'+forest(s.round)+'</g><g transform="translate('+shift+' 0)">'+a(f.flameX+5,407,1.03,targets[s.round]())+
+   const scene='<g data-fire-parallax transform="translate('+(shift*.32)+' 0) scale(1.05 1)">'+forest(s.round)+'</g><g data-fire-target transform="translate('+shift+' 0)">'+a(f.flameX+5,407,1.03,targets[s.round]())+
     (out?a(f.flameX,f.flameY+6,.9,'<g class="fire-smoke">'+smoke()+'</g>'):a(f.flameX,f.flameY,1,'<g class="fire-flicker">'+flame()+'</g>'))+'</g>';
-   const fx=s.phase==='drop'?rep(9,i=>{const t=s.elapsed/FireFlight.seconds.drop,q=Math.max(0,Math.min(1,t-(i*.073)));return e(475+(f.flameX-475)*q,168+(f.flameY-159)*q*q,8-i*.50,9-i*.55,c('glass'));}):'';
+   const fx=s.phase==='drop'?'<g data-fire-drop>'+rep(9,i=>e(475,168,8-i*.50,9-i*.55,c('glass')))+'</g>':'';
    return wrap(scene+'<g transform="translate(472 107)"><g class="fire-hover">'+helicopter(f.color)+'</g></g>'+
     (s.phase==='collect'?a(f.bubbleX,f.bubbleY,1.07,bubble()):glow?a(520,151,.47,bubble()):'')+fx+
     (s.phase==='reward'?rep(27,i=>a(12+i*37,35+(i*67)%382,.76,e(0,0,10,4,['#ffd581','#f8a5ba','#bba4ef'][i%3]))):''));
  }
- return Object.freeze({flight,wrap,eye,cloud,trees,flame,color:c,forest,smoke});
+ function motion(root,s){
+  if(s.phase==='drop'){
+   const f=FireFlight.stops[s.round],t=s.elapsed/FireFlight.seconds.drop;
+   const node=root.querySelector('[data-fire-drop]');
+   if(!node)return;
+   for(let i=0;i<node.children.length;i++){
+    const q=Math.max(0,Math.min(1,t-(i*.073))),dot=node.children[i];
+    dot.setAttribute('cx',String(475+(f.flameX-475)*q));
+    dot.setAttribute('cy',String(168+(f.flameY-159)*q*q));
+   }
+  }else if(s.phase==='travel'){
+   const shift=-Math.round(140*s.elapsed/FireFlight.seconds.travel);
+   root.querySelector('[data-fire-parallax]').setAttribute('transform','translate('+(shift*.32)+' 0) scale(1.05 1)');
+   root.querySelector('[data-fire-target]').setAttribute('transform','translate('+shift+' 0)');
+  }
+ }
+ return Object.freeze({flight,motion,wrap,eye,cloud,trees,flame,color:c,forest,smoke});
 })();

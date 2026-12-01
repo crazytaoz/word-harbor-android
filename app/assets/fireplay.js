@@ -55,7 +55,8 @@ const FireFlightView=(()=>{
   function draw(t,force){
    const key=s.round+'-'+s.phase,timed=s.phase==='drop'||s.phase==='travel';
    const f=FireFlight.stops[s.round];
-   if(force||previousState!==key||(timed&&t-pictureAt>=27)){picture.innerHTML=o.art.flight(s);pictureAt=t;}
+   if(force||previousState!==key){picture.innerHTML=o.art.flight(s);}
+   if(timed&&(force||previousState!==key||t-pictureAt>=27)){o.art.motion(picture,s);pictureAt=t;}
    if(previousState===key)return;
    previousState=key;
    const active=s.phase==='collect'||s.phase==='aim',collect=s.phase==='collect';
