@@ -38,7 +38,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     await p.locator('[data-field-busy="true"]').waitFor();
     assert.equal(await p.locator('[data-field-row]').count(),0);
     if(i===0||i===4||i===8)await shot('01-row-animation-'+i);
-    await p.locator('[data-field-know-step="'+(i+1)+'"]').waitFor();
+    await p.locator('[data-field-step="'+(i+1)+'"]').waitFor();
   }
   await shot('01-harvested');
   await p.waitForFunction(()=>fieldStars.some(x=>x[0]==='learn'));
