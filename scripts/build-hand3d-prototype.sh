@@ -32,6 +32,10 @@ ns='http://schemas.android.com/apk/res/android'
 ET.register_namespace('android',ns)
 manifest=ET.parse('app/AndroidManifest.xml')
 manifest.getroot().set('package','studio.wordharbor.hand3d')
+for tag in ('uses-permission','uses-feature'):
+    for node in list(manifest.getroot().findall(tag)):
+        if node.attrib.get('{'+ns+'}name') in ('android.permission.RECORD_AUDIO','android.hardware.microphone'):
+            manifest.getroot().remove(node)
 manifest.getroot().set('{'+ns+'}versionCode','1')
 manifest.getroot().set('{'+ns+'}versionName','0.1-hand3d')
 manifest.find('application').set('{'+ns+'}label','字趣港湾：手 3D 试作')

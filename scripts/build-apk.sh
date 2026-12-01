@@ -53,8 +53,11 @@ cmp -s "$runtime/SHA256SUMS" scripts/reading-runtime.sha256 || { echo "离线判
 rm -rf build/runtime-assets
 mkdir -p build/runtime-assets
 cp -a "$assets"/. build/runtime-assets/
-cp -a "$runtime/assets"/. build/runtime-assets/
-python3 scripts/build-reading-echo.py "$assets" build/runtime-assets/reading/echo
+if [[ "$assets" == 'app/assets' ]]; then
+    node scripts/sync-reading-targets.cjs --check
+    cp -a "$runtime/assets"/. build/runtime-assets/
+    python3 scripts/build-reading-echo.py "$assets" build/runtime-assets/reading/echo
+fi
 assets=build/runtime-assets
 # Keep the ASR model and MP3s seekable for Android AssetFileDescriptor and model loading.
 "$tools/aapt2" compile --dir app/res -o build/resources.zip
@@ -63,7 +66,7 @@ mapfile -t sources < <(find app/java -name '*.java' -print | sort)
 if command -v javac >/dev/null; then
     javac --release 8 -classpath "$jar:$runtime/sherpa-classes.jar:$runtime/kotlin.jar" -d build/classes "${sources[@]}"
 elif [[ -r "${ECJ_JAR:-.local/ecj.jar}" ]]; then
-    java -jar "${ECJ_JAR:-.local/ecj.jar}" -source 8 -target 8 -bootclasspath "$jar" -cp "$runtime/sherpa-classes.jar:$runtime/kotlin.jar" \
+    java -jar "${ECJ_JAR:-.local/ecj.jar}" -encoding UTF-8 -source 8 -target 8 -cp "$jar:$runtime/sherpa-classes.jar:$runtime/kotlin.jar" \
         -d build/classes "${sources[@]}"
 else
     echo "需要 JDK 的 javac，或设置 ECJ_JAR 指向 Eclipse Java 编译器。" >&2
@@ -73,7 +76,10 @@ find build/classes -name '*.class' -print > build/d8-input-list
 "$tools/d8" --min-api 24 --lib "$jar" --output build/dex @build/d8-input-list "$runtime/sherpa-classes.jar" "$runtime/kotlin.jar"
 cp build/base.apk build/unsigned.apk
 (cd build/dex && zip -q -0 ../unsigned.apk classes*.dex)
-(cd "$runtime" && zip -q -0 "$OLDPWD/build/unsigned.apk" lib/{arm64-v8a,x86_64}/*.so)
+if [[ -f "$assets/reading/model.int8.onnx" ]]; then
+    release_zip="$PWD/build/unsigned.apk"
+    (cd "$runtime" && zip -q -0 "$release_zip" lib/{arm64-v8a,x86_64}/*.so)
+fi
 "$tools/zipalign" -f -P 16 4 build/unsigned.apk build/aligned.apk
 apk=${WORDHARBOR_APK_PATH:-out/WordHarbor-0.40.0-preview.apk}
 tmp_apk="$apk.signing-$$"
