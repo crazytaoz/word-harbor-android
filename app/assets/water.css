@@ -11,3 +11,23 @@
 @keyframes water-flow{to{stroke-dashoffset:-22}}
 @keyframes water-pop{from{opacity:.55}to{opacity:1}}
 @keyframes water-fx{0%,100%{opacity:1}}
+.water-vocabulary{left:6%;top:24%;width:32%}
+.water-know-hit{position:absolute;z-index:2;border:none;border-radius:50%;width:9%;height:15%;background:#fffaf0db;color:#507d92;font-size:calc(var(--u)*3);box-shadow:0 4px #dca890}
+.water-know-0{left:35%;top:34%}.water-know-1{left:62%;top:44%}.water-know-2{left:71%;top:53%}.water-know-3{left:82%;top:63%}
+.water-current,.water-waterfall-ray{animation:water-glisten 1.1s alternate infinite}
+.water-river-2>g{animation:water-bob .6s 2}.water-river-3>g{animation:water-bob 1s infinite}
+.water-quiz{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;pointer-events:none}
+.water-quiz button{pointer-events:auto}
+.water-quiz .cue{position:absolute;left:13%;top:30%}
+.water-quiz .answers{top:75%;left:50%;width:53%}
+.water-quiz .feedback{bottom:3%}
+.water-quiz .water-answered .answer:not(.right){visibility:hidden}
+.water-toy-pop>g{animation:water-toy .75s ease-out both}
+#stage[data-lesson="4"] .trace .ink{stroke:#f9cd69}
+#stage[data-lesson="4"] .writecard{background:#e8faf6}
+.water-win-shade{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;background:#16364acc;pointer-events:none}
+.water-win-hero{position:absolute;width:18%;height:auto;left:41%;top:16%;pointer-events:none}
+.water-win-controls{z-index:2}
+@keyframes water-glisten{from{opacity:.16}to{opacity:.65}}
+@keyframes water-bob{50%{transform:translateY(-13px)}}
+@keyframes water-toy{from{opacity:0;transform:translate(-23px,61px) scale(.24)}to{opacity:1;transform:scale(.81)}}
