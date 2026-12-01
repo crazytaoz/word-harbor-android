@@ -35,12 +35,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   await p.locator('[data-ren-step="0"]').waitFor();await expectAudio('learn','person-guide');
   await shot('01-stilts-road');await tap('踩左脚印');
   assert.equal(await p.locator('[data-ren-step]').getAttribute('data-ren-step'),'0');
-  assert.match(await p.getByRole('status').textContent(),/换一只脚/);
+  await p.waitForFunction(()=>document.querySelector('.fire-tip')?.textContent.includes('换一只脚'));
   const seen=new Set(), recover=[];
   for(let i=0;i<19;i++){
     const frame=p.locator('[data-ren-step]');
     seen.add(await frame.getAttribute('data-ren-terrain'));
-    const button=p.locator('[data-ren-foot][aria-current="true"]');
+    const button=p.locator('[data-ren-foot][aria-current="true"]:not(:disabled)');
     await button.tap();
     await p.locator('[data-ren-step="'+(i+1)+'"]').waitFor({state:'attached'});
     const slip=await frame.getAttribute('data-ren-recovery');

@@ -1,5 +1,6 @@
-.ren-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ren-foot{position:absolute;z-index:2;top:82%;left:25%;transform:translate(-50%,-50%);width:11%;aspect-ratio:1;border:2px solid #d5ccff;border-radius:50%;background:#a899eb;color:#fff4d7;box-shadow:0 6px #7f74c6;touch-action:manipulation}
+.ren-art{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+[data-ren-step]{position:absolute;top:0;left:0;width:100%;height:100%}
+.ren-foot{position:absolute;z-index:2;top:82%;left:25%;transform:translate(-50%,-50%);width:11%;height:19.56%;border:2px solid #d5ccff;border-radius:50%;background:#a899eb;color:#fff4d7;box-shadow:0 6px #7f74c6;touch-action:manipulation}
 .ren-foot span{font-size:calc(var(--u)*2.1)}
 .ren-foot[data-ren-foot="right"]{left:75%}
 .ren-foot[aria-current="true"]{background:#9e84ea;border-color:#fff1ba;box-shadow:0 5px #7e61ca,0 0 0 5px #fff5cd90;animation:ren-pulse 1.15s ease-in-out infinite alternate}

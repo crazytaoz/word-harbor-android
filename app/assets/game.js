@@ -2097,6 +2097,11 @@
   // Keyboard and assistive button activation still use the normal click handler.
   shell.addEventListener('pointerup',e=>{
     if(e.pointerType!=='touch'||!e.isPrimary)return;
+    if(isPerson()&&(scene==='learn'||scene==='know')){
+      const hit=e.target.closest(scene==='learn'?'[data-ren-foot]':'[data-ren-know]');
+      if(hit&&!hit.disabled){e.preventDefault();if(scene==='learn')advancePerson(hit.dataset.renFoot);else advancePersonKnow();}
+      return;
+    }
     if(isField()&&(scene==='learn'||scene==='know')){
       const hit=e.target.closest(scene==='learn'?'[data-field-row]':'[data-field-know]');
       if(hit&&!hit.disabled){e.preventDefault();if(scene==='learn')advanceField();else advanceFieldKnow();}

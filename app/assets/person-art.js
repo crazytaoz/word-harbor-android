@@ -19,20 +19,24 @@ const PersonArt=(()=>{
       '<rect x="3" y="-19" width="38" height="18" rx="8" fill="#438ac0"/><path d="m11-15 12 0-5 10H7z" fill="#9de7ef"/>'+
       (isSlip?'<path d="m14 14 8 3m16-3-7 3" fill="none" stroke="#693b34" stroke-width="3"/>':'<ellipse cx="20" cy="15" rx="4" ry="6" fill="#593b39"/><ellipse cx="40" cy="14" rx="4" ry="6" fill="#593b39"/>')+
       '<ellipse cx="33" cy="29" rx="7" ry="5" fill="#a95045"/><circle cx="-15" cy="64" r="8" fill="#ffda9d"/><circle cx="26" cy="66" r="8" fill="#ffda9d"/></g>'+
-      (state.index===0||last==='stand'?'<text class="ren-reveal" x="-59" y="188" font-size="151" font-weight="800" fill="#fff3ba" stroke="#e79666" stroke-width="4">人</text>':'')+
+      (state.index===0||isSlip||last==='stand'?'<text class="ren-reveal" x="-59" y="188" font-size="151" font-weight="800" fill="#fff3ba" stroke="#e79666" stroke-width="4">人</text>':'')+
       '</g>';
   }
   function walk(state,last){
     const part=PersonWalk.sectionAt(state.index),step=part.step,shift=(state.index*64)%820;
     let back=hills+tree(126-shift*.35,174,1.1,'#80bf63')+tree(530-shift*.55,187,.75,'#ffc460')+tree(830-shift*.49,147,1.08,'#f39855')+tree(1090-shift*.42,175,.83,'#ffb957');
+    if(part.id==='road'&&step<2){
+      back=back.replace('fill="url(#ren-sky)"','fill="#ffd4b9"');
+      back+='<g fill="#fff3cd"><path d="M288 54l5 13 14 2-11 8 4 14-12-8-12 8 4-14-11-8 14-2z"/><path d="M466 109l4 10 11 1-8 7 3 10-10-6-9 6 3-10-8-7 11-1z"/><path d="M730 52l5 12 13 2-10 8 3 13-11-7-11 7 3-13-10-8 13-2z"/></g>';
+    }
     back+='<g transform="translate('+(856-shift*.36)+' 247)"><ellipse rx="25" ry="13" fill="#ecbb51"/><ellipse cx="4" cy="-19" rx="13" ry="9" fill="#519cd1"/><circle cx="12" cy="-22" r="8" fill="#539bd6"/><path d="m18-22 8 3-8 3z" fill="#f9ba4e"/></g>';
     if(part.id==='pond'){
       const x=688-step*113;
       back+='<g transform="translate('+x+' 380)"><ellipse rx="241" ry="82" fill="#67bad9" stroke="#e4edbb" stroke-width="12"/><ellipse cx="-104" cy="-17" rx="45" ry="14" fill="#61ae67"/><ellipse cx="-105" cy="-31" rx="16" ry="13" fill="#8fc858"/><circle cx="-113" cy="-39" r="5" fill="#f9f8c9"/><circle cx="-98" cy="-39" r="5" fill="#f9f8c9"/><path d="M31-20q28-16 40 8-20 16-46 5l15-9z" fill="#65a866"/></g>';
     }else if(part.id==='ice'){
       back+='<g transform="translate('+(666-step*118)+' 385)"><path d="M-247-38Q-203-81-148-52T-61-65Q40-97 129-67T231-43Q256-11 236 26T209 54Q165 89 109 64T-4 72Q-66 89-114 60T-217 41Q-273 18-247-38Z" fill="#f2fcff"/><ellipse rx="219" ry="53" fill="#9fdcee"/><path d="m-179 19 77-24 43 2m69 34 31-37 83 6m14-18 45-12" fill="none" stroke="#e0f9fc" stroke-width="5"/><g transform="translate(134 -123)"><circle cy="21" r="23" fill="#fafefb"/><circle r="13" fill="#fff"/><path d="m-12-5 16-15 10 17z" fill="#dc6b62"/><circle cx="4" cy="1" r="2" fill="#568395"/></g></g>';
-    }else if(part.id==='peel'&&!state.recovery){
-      back+='<path d="M'+(754-step*96)+' 353q-20 30-45 18 26 33 51-6 14 17 42 13-27-9-33-36z" fill="#ffdc58" stroke="#dbae48" stroke-width="3"/>';
+    }else if(part.id==='peel'){
+      back+='<path d="M'+(state.recovery==='peel'?465:754-step*96)+' 353q-20 30-45 18 26 33 51-6 14 17 42 13-27-9-33-36z" fill="#ffdc58" stroke="#dbae48" stroke-width="3"/>';
     }else if(part.id==='flags'){
       back+='<g transform="translate('+(763-step*69)+' 151)"><path d="M-104 13V219M104 0v219" stroke="#f4bc4d" stroke-width="8"/><circle cx="-104" cy="13" r="8" fill="#f07e53"/><circle cx="104" r="8" fill="#f07e53"/><path d="M-101 18Q0 73 102 3" fill="none" stroke="#b28862" stroke-width="3"/><path d="m-81 27 38 14-29 31z" fill="#ffa064"/><path d="m-39 42 39 5-15 37z" fill="#72bcc9"/><path d="m5 47 41-9-15 41z" fill="#ed8a9d"/><path d="m49 37 40-23-8 44z" fill="#ffcb64"/></g>';
     }
@@ -60,7 +64,7 @@ const PersonArt=(()=>{
     const booth=i>0?door(585,i===2)+door(702,i>=3):'';
     const actor=i===2?'<g class="ren-reveal" transform="translate(646 244) scale(.71)">'+figure('elder')+'</g>':
       i===3?'<g class="ren-reveal" transform="translate(760 231) scale(.74 1.05)">'+figure('giant')+'</g>':
-      i>=4?'<g class="ren-tumble" transform="translate(794 328) rotate(17) scale(.62 .53)">'+figure('adult')+'</g><ellipse cx="861" cy="388" rx="31" ry="12" transform="rotate(-13 861 388)" fill="#f9aa58"/>':
+      i>=4?'<g class="ren-tumble" transform="translate(794 315) rotate(34) scale(.74 .74)">'+figure('giant')+'</g>':
       '<g class="ren-reveal" transform="translate('+(i===0?507:625)+' 286) scale(.71)">'+figure('adult')+'</g>';
     return svg('know',defs,'<rect width="960" height="540" fill="url(#ren-cream)"/>'+booth+actor+dog(i===0?415:552,368)+(i===0?'<text x="458" y="388" font-size="140" font-weight="800" fill="#956547" opacity=".79">人</text>':''));
   }
