@@ -94,7 +94,7 @@ const GeArt=(()=>{
     const count=GeWardrobe.readingCrowCount(i,success);
     const lineup=count===4?[[264,249,.93,old],[408,269,.86,pink],[554,273,1.01,blue],[686,259,.91,apron]]:
       count===2?[[408,269,.86,pink],[554,273,1.01,blue]]:count===1?[[554,273,1.01,blue]]:[];
-    return svg('read',field(false)+lineup.map(row=>scare(row[0],row[1],row[2],row[3],success?'ge-part-reveal':'ge-land-sway')).join('')+wheat(46),sky(false));
+    return svg('read',field(false)+'<g data-ge-crows="'+count+'">'+lineup.map(row=>scare(row[0],row[1],row[2],row[3],success?'ge-part-reveal':'ge-land-sway')).join('')+'</g>'+wheat(46),sky(false));
   }
   const prizes=[
     '<rect x="-36" y="-10" width="73" height="23" rx="10" fill="#55bfc3"/><path d="M-31 11h65m-5 0 16 18-13 6-13-24" stroke="#e9b65b" stroke-width="9"/><path d="M-40-7v16m28-27h29" stroke="#637ab8" stroke-width="7" stroke-linecap="round"/>',

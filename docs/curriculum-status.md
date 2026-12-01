@@ -16,7 +16,8 @@
 | EP9 石 | 敲石运块、落石认读、蓝帽小猪盖屋、四节列车和五笔；见 [reference-ep09.md](reference-ep09.md) |
 | EP10 田 | 四行播种、浇水和收番茄；水稻认读、耕地跟读、四次机器人发玩具和五笔；见 [reference-ep10.md](reference-ep10.md) |
 | EP11 人 | 左右脚印、高跷、老人和巨人、森林跟读、四轮机器人、两笔；见 [reference-ep11.md](reference-ep11.md) |
-| EP12–13 个上 | 未开放 |
+| EP12 个 | 夜间稻草人装扮、切合西瓜、麦田三次跟读、四轮机器人、三笔；见 [reference-ep12.md](reference-ep12.md) |
+| EP13 上 | 未开放 |
 | EP16 下 | 已重绘藤蔓两只虫、松鼠认读、三次跟读、果汁四题和三笔；见 [reference-ep16.md](reference-ep16.md) |
 | EP17 手 | 已重绘二维手势节奏、认读、独眼机器人、果汁四题和四笔；见 [reference-ep17.md](reference-ep17.md) |
 | EP18 鸟 | 啄木鸟找虫、孵蛋认字、三鹦鹉跟读、四条火车轨道和五笔已实现；见 [reference-ep18.md](reference-ep18.md) |
