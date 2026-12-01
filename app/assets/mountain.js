@@ -9,7 +9,8 @@ const MountainArt=(()=>{
   rg('powder','#c9cefa','#7e94d6')+rg('pine','#40b6b5','#116f81')+rg('mint','#99d869','#3c9551')+
   rg('frost','#fff7a4','#f3ac26')+rg('rose','#ffa8c6','#ef6698')+rg('lilac','#e9c2ff','#a18be3')+
   rg('gold','#fff69c','#f0b944')+rg('blue','#8ce9fb','#3896e2')+rg('carrot','#fff170','#ea821c')+rg('gray','#f3f4ff','#a4a8ba')+
-  rg('cream','#fdf8e3','#e5ac7e')+lg('teal','#9edcea','#d2f3f3')+'</defs>';
+  rg('cream','#fdf8e3','#e5ac7e')+lg('teal','#9edcea','#d2f3f3')+
+  '<linearGradient id="mt-candyHills" gradientUnits="userSpaceOnUse" x1="1090" x2="1830"><stop stop-color="#f8c975"/><stop offset=".31" stop-color="#f5c364"/><stop offset=".48" stop-color="#f99eba"/><stop offset=".66" stop-color="#eb87ba"/><stop offset=".80" stop-color="#bb9ce5"/><stop offset="1" stop-color="#a18bde"/></linearGradient></defs>';
  const wrap=(s,key='')=>'<svg class="mountain-art '+key+'" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">'+defs+s+'</svg>';
  const eye=()=>e(0,0,6,7,'#fff9e2')+e(0,1,3.8,5.3,'#49333b')+e(-1,-1,1.3,1.6,'#fff');
  const cloud=(c=u('snow'))=>p('M-100 20q-13-19 17-28 11-2 19 1 4-28 35-30 20-1 35 15 16-33 42-24 26 6 29 28 18 2 27 16 19 22-12 31H-84Q-96 30-100 20Z',c);
@@ -38,7 +39,7 @@ const MountainArt=(()=>{
   const world=cold()+warm()+[114,420,786,928].map((x,i)=>a(x,350,[1.2,.88,.8,1.1][i],spruce('pine'))).join('')+
    [1010,1180,1661,1985].map((x,i)=>a(x,369,[.67,1.08,.7,.92][i],spruce('mint'))).join('')+
    a(1099,255,1,l('M0 119v-96m0 98-33-98m33 98 37-123','#ae935e',2.4)+e(-35,14,32,33,u('lilac'))+e(0,36,32,36,u('frost'))+e(32,8,31,34,u('rose'))+e(0,136,51,54,u('blue')))+
-   p(course,u('powder'))+'<svg x="1000" y="0" width="1110" height="500" viewBox="1000 0 1110 500">'+p(course,u('rose'))+'</svg>'+
+   p(course,u('powder'))+'<svg x="1000" y="0" width="1110" height="500" viewBox="1000 0 1110 500">'+p(course,u('candyHills'))+'</svg>'+
    l('M'+nodes,'#f8f6ff',18)+l('M'+nodes,'#fff',8)+
    a(1491,275,.6,r(-22,-29,42,45,9,'#be9cd8')+a(0,2,.61,rabbit()))+
    a(1991,420,1,l('M-18 22v-54m48 54v-54','#584e6f',3)+p('M-18-28q25 12 48 0v15q-26 11-48 0Z','#f17964'))+

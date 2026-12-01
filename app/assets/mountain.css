@@ -24,3 +24,5 @@
  @keyframes mt-monkey-up{0%{transform:translate(-115px,160px) scale(.77)}100%{transform:translate(0,0) scale(.77)}}
  @keyframes mt-monkey-down{0%{transform:translate(-120px,-174px) scale(.77)}100%{transform:translate(0,0) scale(.77)}}
 }
+.mt-quiz{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;pointer-events:none}
+.mt-quiz button{pointer-events:auto}
