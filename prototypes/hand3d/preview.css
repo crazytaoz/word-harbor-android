@@ -5,9 +5,9 @@ body{display:flex;align-items:center;justify-content:center;user-select:none;-we
 @media(min-aspect-ratio:16/9){#stage{--u:1.777777vh;width:177.777778vh;height:100vh}}
 #scene,#scene>svg,#scene>canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
 #scene.fallback{animation:lights 2s alternate infinite}
-header{position:absolute;display:flex;align-items:center;top:5%;left:4%;right:4%;z-index:2;gap:.7em;font-size:calc(var(--u)*1.57)}
+header{position:absolute;display:flex;align-items:center;top:5%;left:4%;right:4%;z-index:2;font-size:calc(var(--u)*1.57)}
 .tag,.score{padding:.45em .9em;border-radius:1.3em;background:#211746cf;font-weight:750}
-#mode{font-size:.85em;background:#43245ea8}#song{margin:auto;width:27%;height:.55em;background:#1c103b9e;border-radius:1em;overflow:hidden}#song i{display:block;background:linear-gradient(90deg,#83ebed,#ffe186);height:100%;width:0}#score{color:#ffdf70;font-size:1.34em}
+#mode{margin-left:.7em;font-size:.85em;background:#43245ea8}#song{margin:auto;width:27%;height:.55em;background:#1c103b9e;border-radius:1em;overflow:hidden}#song i{display:block;background:linear-gradient(90deg,#83ebed,#ffe186);height:100%;width:0}#score{color:#ffdf70;font-size:1.34em}
 #lane{position:absolute;top:58%;left:0;width:100%;height:13%;background:linear-gradient(90deg,#33245300,#4b4b927a 35%,#454c9990);border-top:1px solid #fff3dc70;border-bottom:1px solid #fff3dc70;pointer-events:none;overflow:hidden}
 #stage[data-mode="3d"] #lane{background:none;border:none}
 #target{position:absolute;left:35%;top:50%;width:calc(var(--u)*6.3);height:calc(var(--u)*6.3);transform:translate(-50%,-50%);border-radius:100%;border:calc(var(--u)*.35) solid #fff6c1;box-shadow:0 0 calc(var(--u)*1.12) #ffc85f,inset 0 0 calc(var(--u)*.82) #ffe190}
@@ -17,7 +17,8 @@ header{position:absolute;display:flex;align-items:center;top:5%;left:4%;right:4%
 #stage[data-mode="3d"] .note{display:none}
 #choices{position:absolute;bottom:3.0%;left:20%;right:20%;height:19.6%;display:flex;justify-content:space-between}
 button{font:inherit;cursor:pointer;touch-action:manipulation;border:0;color:inherit}
-button:focus-visible{outline:3px solid #fff3b4;outline-offset:2px}
+button:focus{outline:3px solid #fff3b4;outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
 .choice{display:flex;flex-direction:column;align-items:center;justify-content:center;width:18%;border-radius:29%;background:linear-gradient(#532d86,#311e62);color:#fff4db;box-shadow:inset 0 0 0 calc(var(--u)*.22) #dbc2f0,0 calc(var(--u)*.48) #241737}
 .choice svg{height:64%;max-width:80%}.choice span{font-size:calc(var(--u)*1.60);font-weight:750}
 .choice:active,.choice[aria-pressed=true]{background:#7858ad;transform:translateY(3%)}
@@ -27,3 +28,23 @@ button:focus-visible{outline:3px solid #fff3b4;outline-offset:2px}
 #sound[aria-pressed=false]{opacity:.62}
 @keyframes lights{to{filter:brightness(1.09)}}
 @media(prefers-reduced-motion:reduce){#scene.fallback{animation:none}}
+
+/* Paint the HTML controls separately from the animated WebGL stage. The
+   foreground can still be clicked when there is no GPU at all. */
+#scene{z-index:0}
+#overlay{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;z-index:1;pointer-events:none;transform:translateZ(0)}
+#overlay button{pointer-events:auto}
+/* Avoid cross-layer gradients, inset glows and fractional alpha tile
+   composition on the older GPU rasterizers used by Android WebView. */
+.choice{background:#45266b;border:2px solid #d5bee9;box-shadow:none;border-radius:20%;font-weight:700}
+.choice:active,.choice[aria-pressed=true]{background:#7858ad;transform:none}
+.choice span{font-weight:700}
+.tag,.score,#help,#mode{background:#2b2046;font-weight:700}
+#start{background:#ffe27d;border:2px solid #fff3ac;box-shadow:none;font-weight:700}
+#song{background:#382452}
+#song i{background:#99e4da}
+#sound{box-shadow:none;border:1px solid #bca3d8}
+/* Lane/target remain part of the stage in both 2D and 3D. Android may
+   suppress the duplicated HTML chrome while retaining all gameplay. */
+.native-controls #overlay>header,.native-controls #help,.native-controls #start,
+.native-controls #choices,.native-controls #sound{display:none!important}

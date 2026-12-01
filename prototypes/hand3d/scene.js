@@ -1,12 +1,20 @@
 /* Small procedural Three.js rig. The clock and game rules live in preview.js. */
 const HandScene=(()=>{
   'use strict';
-  function create(host,keys){
-    if(!window.THREE)throw new Error('Three.js not available');
+  function create(host,keys,attempt){
+    if(!window.THREE)throw HandGraphics.fault('three-unavailable');
     const T=window.THREE;
     const camera=new T.OrthographicCamera(-8,8,4.5,-4.5,.1,55);
     const stage=new T.Scene();
-    const renderer=new T.WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'});
+    const {canvas,gl,caps}=attempt;
+    let renderer;
+    try{
+      const Renderer=caps.kind==='webgl'&&T.WebGL1Renderer?T.WebGL1Renderer:T.WebGLRenderer;
+      renderer=new Renderer({canvas,context:gl,alpha:true,antialias:false,stencil:false});
+    }catch(err){throw HandGraphics.fault('renderer-init-failed',err.message);}
+    const disposables=new Set();
+    renderer.debug.checkShaderErrors=true;
+    renderer.outputEncoding=T.sRGBEncoding;
     renderer.setPixelRatio(1);
     renderer.setClearColor(0,0);
     camera.position.set(0,6.0,16);camera.lookAt(0,2.5,0);
@@ -42,7 +50,9 @@ const HandScene=(()=>{
     shape(stage,disc,lit(0xf4a3c8),0,-.665,-.4,7.5,.045,5);
     shape(stage,disc,lilac,0,-.59,0,3.25,.22,2.5);
     shape(stage,disc,lit(0xffbcae),0,-.45,0,3.14,.09,2.41);
-    const mirror=shape(stage,lowBall,new T.MeshLambertMaterial({color:0xe9abdc,flatShading:true}),0,5.45,-1.65,.62);
+    const mirrorMaterial=plain(0xe9abdc);
+    if('flatShading' in mirrorMaterial)mirrorMaterial.flatShading=true;
+    const mirror=shape(stage,lowBall,mirrorMaterial,0,5.45,-1.65,.62);
     slab(stage,lilac,0,6.4,-1.65,.018,1.4,.018);
     const dots=[];
     for(const dir of [-1,1]){
@@ -69,9 +79,9 @@ const HandScene=(()=>{
     const badge=shape(body,disc,v,0,-.17,.77,.39,.14,.39);badge.rotation.x=Math.PI/2;
     function glyph(t,w=128){
       const c=document.createElement('canvas');c.width=w;c.height=w;
-      const ctx=c.getContext('2d');ctx.textAlign='center';ctx.textBaseline='middle';
+      const ctx=c.getContext('2d');if(!ctx)throw HandGraphics.fault('canvas2d-unavailable');ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.font='bold '+Math.round(w*.55)+'px sans-serif';ctx.fillStyle='#fff0a4';ctx.fillText(t,w/2,w*.53);
-      const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+      const texture=new T.CanvasTexture(c);texture.encoding=T.sRGBEncoding;
       return new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false});
     }
     shape(body,new T.PlaneGeometry(.70,.70),glyph('手'),0,-.17,.849);
@@ -127,8 +137,8 @@ const HandScene=(()=>{
         material.map.needsUpdate=true;
       };
       const gesture=['fist','victory','palm','character'][i];
-      sprite.src='data:image/svg+xml,'+encodeURIComponent(HandArt.icon(gesture).replace('<svg ',
-        '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '));
+      sprite.src='gestures/'+gesture+'.svg';
+      disposables.add(sprite);
       return material;
     });
     const notes=[];
@@ -146,13 +156,14 @@ const HandScene=(()=>{
       const b=new T.Vector3(x*2-1,1-y*2,1).unproject(camera);
       return a.lerp(b,(z-a.z)/(b.z-a.z));
     }
-    let lastW=0,lastH=0,checkedPixels=false;
+    let lastW=0,lastH=0,checkedPixels=null,frameCount=0;
     function resize(){
       const w=host.clientWidth,h=host.clientHeight;
       if(w===lastW&&h===lastH||w<=0||h<=0)return;
       lastW=w;lastH=h;
       camera.left=-4.5*(w/h);camera.right=-camera.left;camera.updateProjectionMatrix();
-      renderer.setSize(Math.round(Math.min(w,960)),Math.round(Math.min(w,960)*h/w),false);
+      const scale=Math.min(1,768/w,432/h,caps.maxViewport[0]/w,caps.maxViewport[1]/h);
+      renderer.setSize(Math.max(1,Math.floor(w*scale)),Math.max(1,Math.floor(h*scale)),false);
       rail.position.copy(inLane(.5,.645,2.72));
     }
     function draw(t,pose,age,pending,quiet){
@@ -186,19 +197,39 @@ const HandScene=(()=>{
         g.rotation.z=quiet?0:Math.sin(t*4+i)*.12;
         n.material=noteMats[c.idx];text.material=labels[c.idx];
       });
-      renderer.render(stage,camera);
-      if(!checkedPixels&&lastW>0&&lastH>0){
-        checkedPixels=true;
-        // Some drivers create a context but no frame; sample the solid floor.
-        const gl=renderer.getContext(),rgba=new Uint8Array(4);
-        gl.readPixels(Math.floor(gl.drawingBufferWidth*.50),Math.floor(gl.drawingBufferHeight*.13),1,1,
-          gl.RGBA,gl.UNSIGNED_BYTE,rgba);
-        if(!rgba[3])throw new Error('Blank first WebGL frame');
+      if(gl.isContextLost())throw HandGraphics.fault('context-lost');
+      try{renderer.render(stage,camera);}catch(err){throw HandGraphics.fault('frame-render-failed',err.message);}
+      frameCount++;
+      if(!checkedPixels){
+        const programs=HandGraphics.shaders(renderer,gl);
+        const errors=HandGraphics.codes(gl);
+        if(errors.length)throw HandGraphics.fault('frame-gl-error',errors.join(','));
+        checkedPixels=Object.assign(HandGraphics.pixels(gl),{
+          programs,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles
+        });
+        if(!checkedPixels.drawCalls||!checkedPixels.triangles)throw HandGraphics.fault('frame-no-draw-calls');
+      }else if(frameCount%120===0){
+        const errors=HandGraphics.codes(gl);
+        if(errors.length)throw HandGraphics.fault('frame-gl-error',errors.join(','));
       }
+      return checkedPixels;
     }
-    host.appendChild(renderer.domElement);
-    function dispose(){renderer.dispose();renderer.domElement.remove();}
-    return {draw,dispose,canvas:renderer.domElement};
+    function dispose(){
+      const geometries=new Set(),materials=new Set(),textures=new Set();
+      [skin,lightSkin,hair,deep,frames,v,cloth,gold,lilac,plum,blue,ivory,railMat].concat(noteMats,labels)
+        .forEach(m=>materials.add(m));
+      stage.traverse(node=>{
+        if(node.geometry)geometries.add(node.geometry);
+        if(node.material)materials.add(node.material);
+      });
+      geometries.forEach(g=>g.dispose());
+      materials.forEach(m=>{if(m.map)textures.add(m.map);m.dispose();});
+      textures.forEach(t=>t.dispose());
+      disposables.forEach(sprite=>{sprite.onload=null;});
+      renderer.dispose();
+      canvas.remove();
+    }
+    return {draw,dispose,canvas,caps};
   }
   return {create};
 })();

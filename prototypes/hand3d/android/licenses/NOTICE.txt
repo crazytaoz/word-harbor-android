@@ -1,0 +1,4 @@
+This pilot includes an unmodified subset of AndroidX WebKit 1.4.0 bytecode
+(WebViewAssetLoader and AssetHelper) from the Android Open Source Project.
+Licensed under the Apache License, Version 2.0, included alongside this notice.
+https://developer.android.com/jetpack/androidx/releases/webkit#1.4.0

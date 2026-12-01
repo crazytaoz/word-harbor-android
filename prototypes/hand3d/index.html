@@ -2,17 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>手 · 节奏舞台</title><link rel="stylesheet" href="preview.css">
 </head>
 <body><main id="stage" aria-label="手：节奏舞台">
-<div id="scene" aria-hidden="true"></div><div id="lane" aria-hidden="true"><div id="target"></div></div>
-<header><div class="tag">字趣港湾 · 手</div><div id="mode" class="tag">3D 试作</div><div id="song" aria-label="歌曲进度"><i></i></div><div class="score"><small>得分</small> <b id="score">0</b></div></header>
+<div id="scene" aria-hidden="true"></div><div id="overlay"><div id="lane" aria-hidden="true"><div id="target"></div></div>
+<header><div class="tag">字趣港湾 · 手</div><div id="mode" class="tag">正在检测 3D</div><div id="song" aria-label="歌曲进度"><i></i></div><div class="score"><small>得分</small> <b id="score">0</b></div></header>
 <div id="help" role="status">图案滑到圆圈时，点下方一样的图案。</div>
 <button id="start">开始节奏挑战</button>
 <div id="choices" aria-label="手势按键"></div>
 <button id="sound" aria-label="切换声音" aria-pressed="true">♫</button>
-</main>
-<script src="vendor/three.min.js"></script><script src="hand.js"></script><script src="rhythm.js"></script><script src="scene.js"></script><script src="preview.js"></script>
+</div></main>
+<script defer src="hand3d.js"></script>
 </body>
 </html>
