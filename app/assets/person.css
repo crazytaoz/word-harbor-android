@@ -24,3 +24,5 @@
 @keyframes ren-tumble{from{opacity:.2}to{opacity:1}}
 @keyframes ren-walk-loop{from{transform:skewX(-11deg)}to{transform:skewX(12deg)}}
 @media(prefers-reduced-motion:reduce){.ren-art g,.ren-art text,.ren-ripple,.ren-foot{animation:none}}
+.ren-cheer{animation:ren-stride .6s ease-out 3 alternate}
+@media(prefers-reduced-motion:reduce){.ren-cheer{animation:none}}

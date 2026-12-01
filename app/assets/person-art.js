@@ -5,7 +5,7 @@ const PersonArt=(()=>{
   const hills='<rect width="960" height="540" fill="url(#ren-sky)"/><path d="M0 166Q92 91 187 170Q260 102 376 185Q474 87 624 176Q762 83 960 173V342H0Z" fill="#d2f3ff"/><path d="M0 252Q157 154 339 209T686 203T1050 179V359H0Z" fill="#459f7b"/><path d="M0 304Q172 234 357 270T675 266T980 258V412H0Z" fill="#a2ce70"/><path d="M0 319Q250 303 422 320T960 307V540H0Z" fill="#ffd491"/>';
   const sky='<linearGradient id="ren-sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#75cdfa"/><stop offset="1" stop-color="#e0fbfd"/></linearGradient>';
   function stiltKid(state,last){
-    const t=state.index,n=PersonWalk.total, x=Math.min(440,136+t*42), isSlip=!!state.recovery;
+    const t=state.index, x=Math.min(440,136+t*42), isSlip=!!state.recovery;
     const left=isSlip?-101:t%2?-44:-76,right=isSlip?108:t%2?70:39;
     const h=isSlip?201:165;
     return '<g transform="translate('+x+' '+h+')"><ellipse cx="'+left+'" cy="'+(374-h)+'" rx="18" ry="5" fill="#96754d" opacity=".34"/><ellipse cx="'+right+'" cy="'+(374-h)+'" rx="18" ry="5" fill="#96754d" opacity=".34"/>'+
@@ -72,6 +72,19 @@ const PersonArt=(()=>{
     const who=['early','ancient',success?'modern':'adult'][i];
     return svg('forest',sky,'<rect width="960" height="540" fill="url(#ren-sky)"/><path d="M0 306Q153 159 343 258T591 278T960 216V460H0Z" fill="#f8d77a"/>'+trees+floor+log+'<g transform="translate(772 364)">'+log+'</g><g transform="translate(496 326) scale(1.05)"><g class="ren-forest-walk">'+figure(who)+'</g></g>');
   }
+  function writing(show){
+    const backdrop='<rect width="960" height="540" fill="#52cbbd"/><path d="M0 413Q160 393 315 414T683 407T960 401V540H0Z" fill="#72d7c6"/>'+
+      '<g transform="translate(165 383)"><ellipse rx="87" ry="18" fill="#42ae9e" opacity=".58"/><path d="M-65 0q1-55 27-51 26-21 51 9 23-25 43 2L58 0Z" fill="#40b8a9"/><path d="M-38-22q-9-33-38-48m38 46q-38-8-52-28" stroke="#1ead8d" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="-46" cy="12" rx="26" ry="12" fill="#eece73"/></g>'+
+      '<g transform="translate(817 419)"><ellipse rx="66" ry="16" fill="#41ad9f" opacity=".51"/><path d="M-49 2q-3-60 39-66 50-8 56 66z" fill="#b3a5d6"/><path d="m-43-31 6-4m13-18 6-4m22 2 6 2m25 11 5 5m7 16 6 5" stroke="#f3cb7e" stroke-width="9" stroke-linecap="round"/></g>';
+    if(!show)return svg('write','',backdrop);
+    const buddies=[['#ed635f',-5,1.3,1],['#74bc63',12,.7,2],['#696ed9',8,1,3],['#eebf4f',-13,1.5,4]].map(([c,dy,k,n],i)=>{
+      const x=[168,342,675,820][i],y=425+dy;
+      return '<g transform="translate('+x+' '+y+') scale('+k+')"><ellipse cy="41" rx="40" ry="8" fill="#458579" opacity=".4"/><g class="ren-cheer" data-ren-buddy="'+n+'"><path d="M-27 21l-9 20m64-20 9 20m-72-45-11 17m82-17 11 17" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/><ellipse rx="41" ry="39" fill="'+c+'"/><path d="M-28-27q-16-33-4-31l14 28m39 1q14-34 25-30l-11 35" fill="'+c+'"/><ellipse cy="17" rx="19" ry="12" fill="#ffdf91"/>'+
+       (n===1?'<ellipse cy="-10" rx="16" ry="16" fill="#fff3d4"/><circle cx="2" cy="-9" r="5" fill="#515079"/>':'<ellipse cx="-13" cy="-10" rx="9" ry="12" fill="#fff3d4"/><ellipse cx="13" cy="-10" rx="9" ry="12" fill="#fff3d4"/><circle cx="-11" cy="-8" r="3" fill="#515079"/><circle cx="14" cy="-8" r="3" fill="#515079"/>')+
+       '<path d="M-13 3q13 16 26 0" fill="#8b5364"/></g></g>';
+    }).join('');
+    return svg('write','',backdrop+buddies);
+  }
   function prize(round){
     const drawings=[
       '<rect x="-31" y="9" width="62" height="17" rx="7" fill="#71845e"/><path d="m-32 12 11-22h40l16 22z" fill="#9fae6d"/><path d="M-8-8v-10h21l7 10m-21-9-26-5" fill="#aabe7d" stroke="#768756" stroke-width="5"/>',
@@ -81,5 +94,5 @@ const PersonArt=(()=>{
     ];
     return '<g data-ren-prize="'+round+'">'+drawings[round]+'</g>';
   }
-  return {walk,know,reading,prize};
+  return {walk,know,reading,writing,prize};
 })();
