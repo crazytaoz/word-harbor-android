@@ -47,7 +47,10 @@ const PersonArt=(()=>{
   function figure(kind){
     let clothes='#5a91da',hair='#5b4438',skin='#ffd7ac',face='',more='';
     if(kind==='elder'){hair='#f4f3e8';face='<path d="M-27 4Q0 18 26 3Q20 57 1 43-20 49-27 4Z" fill="#fffdf3"/>';more='<path d="M38 34q26-16 15 8v62" fill="none" stroke="#ac7d47" stroke-width="7"/>';}
-    if(kind==='giant'){more='<path d="M-49-33q9-22 35-27t42 26q34 4 21 15t-52 4q-71-9-46-18Z" fill="#ffac4d"/><path d="M-28 86l-10 34m64-34 18 34" stroke="#cc9c61" stroke-width="7"/>';}
+    if(kind==='giant'||kind==='fallen'){
+      const hat='<path d="M-49-33q9-22 35-27t42 26q34 4 21 15t-52 4q-71-9-46-18Z" fill="#ffac4d"/>';
+      more=(kind==='giant'?hat:'')+'<path d="M-28 86l-10 34m64-34 18 34" stroke="#cc9c61" stroke-width="7"/>';
+    }
     if(kind==='early'){hair='#254366';clothes='#69a154';face='<path d="M-31 6Q-18 27 0 21Q22 26 31 1Q34 42 0 44Q-32 40-31 6Z" fill="#254366"/>';more='<path d="m32 69 83-20" stroke="#a8643d" stroke-width="12" stroke-linecap="round"/>';}
     if(kind==='ancient'){clothes='#d4a84e';more='<path d="m-38 91 176-44" stroke="#985a45" stroke-width="7" stroke-linecap="round"/><path d="m113 49 24-18 28 5-27 21z" fill="#869fb3"/><g fill="#85543c"><circle cy="55" r="8"/><circle cx="-18" cy="74" r="7"/><circle cx="20" cy="77" r="9"/></g>';}
     if(kind==='adult'||kind==='modern'){clothes=kind==='adult'?'#297eac':'#404b77';more=kind==='adult'?'<path d="m-30 70 60-2" stroke="#df7659" stroke-width="7"/>':'<path d="m-17 31 18 26 16-26-12 0-4 15-6-15z" fill="#f5f3df"/><path d="m-3 43 8 0-3 25-7-3z" fill="#bb5258"/>';}
@@ -64,7 +67,7 @@ const PersonArt=(()=>{
     const booth=i>0?door(585,i===2)+door(702,i>=3):'';
     const actor=i===2?'<g class="ren-reveal" transform="translate(646 244) scale(.71)">'+figure('elder')+'</g>':
       i===3?'<g class="ren-reveal" transform="translate(760 231) scale(.74 1.05)">'+figure('giant')+'</g>':
-      i>=4?'<g class="ren-tumble" transform="translate(794 315) rotate(34) scale(.74 .74)">'+figure('giant')+'</g>':
+      i>=4?'<g class="ren-tumble" transform="translate(794 315) rotate(34) scale(.74 .74)">'+figure('fallen')+'</g><g transform="translate(866 387) rotate(-17)"><g class="ren-hat"><ellipse rx="33" ry="11" fill="#ffad54"/><path d="M-19-4Q-16-26 4-23 23-22 22-4Z" fill="#f69742"/></g></g>':
       '<g class="ren-reveal" transform="translate('+(i===0?507:625)+' 286) scale(.71)">'+figure('adult')+'</g>';
     return svg('know',defs,'<rect width="960" height="540" fill="url(#ren-cream)"/>'+booth+actor+dog(i===0?415:552,368)+(i===0?'<text x="458" y="388" font-size="140" font-weight="800" fill="#956547" opacity=".79">人</text>':''));
   }

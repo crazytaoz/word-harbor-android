@@ -27,3 +27,6 @@
 @media(prefers-reduced-motion:reduce){.ren-art g,.ren-art text,.ren-ripple,.ren-foot{animation:none}}
 .ren-cheer{animation:ren-stride .6s ease-out 3 alternate}
 @media(prefers-reduced-motion:reduce){.ren-cheer{animation:none}}
+.ren-hat{animation:ren-hat-land .68s ease-out}
+@keyframes ren-hat-land{from{transform:translate(-69px,-139px) rotate(-49deg)}75%{transform:translate(1px,4px) rotate(9deg)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.ren-hat{animation:none}}
