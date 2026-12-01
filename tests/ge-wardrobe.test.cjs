@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const g=require('../app/assets/ge-wardrobe.js');
+const initial=g.fresh();
+assert.equal(g.ready(initial),false);
+assert.strictEqual(g.finish(initial),initial);
+assert.strictEqual(g.dress(initial,3),initial);
+assert.strictEqual(g.open(initial,'gift'),initial);
+let s=initial;
+for(const i of [0,2,1,2])s=g.dress(s,i);
+assert.deepEqual(s.outfit,{coat:0,face:2,neck:1,hat:2});
+assert.equal(g.ready(s),true);
+assert.equal(initial.outfit.coat,null);
+assert.equal(g.dress(g.open(s,'coat'),2).outfit.coat,2);
+assert.strictEqual(g.open(g.finish(s),'coat').finished,true);
+assert.strictEqual(g.dress(g.finish(s),1).outfit.hat,2);
+assert.deepEqual([0,1,2].map(n=>g.readingCrowCount(n,false)),[0,1,2]);
+assert.deepEqual([0,1,2].map(n=>g.readingCrowCount(n,true)),[1,2,4]);
+console.log('PASS Ge: optional order, all three choices per category, guarded finish, and 0-1-2-4 reading reveal');
