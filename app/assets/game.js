@@ -4,7 +4,7 @@
   const stages=['learn','know','read','quiz','write'];
   const names=['学','认','读','练','写'];
   const stageLabel=(l,i)=>[l.id===15?'听唱片':l.id===14?'看照片找人':l.activity,
-    '认识「'+l.han+'」','开口读一读',({14:'码头找字',15:'机器人找字',18:'小火车找字',20:'码头找字',22:'机器人找字'})[l.id]||'果汁机找字','动手写一写'][i];
+    '认识「'+l.han+'」','开口读一读',({8:'机器人找字',14:'码头找字',15:'机器人找字',18:'小火车找字',20:'码头找字',22:'机器人找字'})[l.id]||'果汁机找字','动手写一写'][i];
   let words=[
     {word:'目',pinyin:'mù',sound:'mu',meaning:'「目」就是眼睛。'},
     {word:'目光',pinyin:'mù guāng',sound:'muguang',meaning:'眼睛看向的方向。'},
@@ -1259,7 +1259,7 @@
     const n=rainKnowPhase, words=lesson.words.map(w=>w.word).concat(lesson.sentence);
     return RainArt.know(n)+'<section class="fly-vocabulary fire-vocabulary" data-rain-know-step="'+n+'" aria-label="识字卡">'+words.slice(0,n).map((w,i)=>
       '<button data-rain-say="'+lesson.knowSounds[i]+'" '+(rainKnowBusy?'disabled':'')+'>'+w+'</button>').join('')+'</section>'+
-      (n<4&&!rainKnowBusy?'<button class="fire-know-hit rain-know" data-rain-know aria-label="'+['看雨字','看看大雨','看看雨伞','听完整句子'][n]+'">☞</button><p class="fire-tip">点一下'+(n<3?'雨云':'小伙伴的雨伞')+'。</p>':'');
+      (n<4&&!rainKnowBusy?'<button class="fire-know-hit rain-know rain-know-'+n+'" data-rain-know aria-label="'+['看雨字','看看大雨','看看雨伞','听完整句子'][n]+'">☞</button><p class="fire-tip">点一下'+(n<3?'雨云':'小伙伴的雨伞')+'。</p>':'');
   }
   function nextRainKnow(){
     if(rainKnowBusy||inBackground()||rainKnowPhase>=4)return;
@@ -1628,7 +1628,7 @@
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
-    return (isRain()||isWind()?WindArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
+    return (isRain()||isWind()?WindArt.write(isRain())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
       <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${lesson.han}字描红田字格">
        <path d="M175 0V310M0 155H350" stroke="#f0b6aa" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
        ${strokes.map((p,i)=>`<path class="outline ${i<stroke?'ink':''}" d="${path(p)}"/>`).join('')}
@@ -1643,7 +1643,7 @@
   }
   function win(){
     const after=following(lesson.id);
-    if(isRain()||isWind()||isFire())return (isRain()||isWind()?WindArt.write():FireScenes.write())+BambooArt.celebrate()+petals()+`<div class="water-win-shade"></div>`+WaterScenes.win()+`<section class="mouth-win-controls water-win-controls" aria-label="胜利过关">
+    if(isRain()||isWind()||isFire())return (isRain()||isWind()?WindArt.write(isRain()):FireScenes.write())+BambooArt.celebrate()+petals()+`<div class="water-win-shade"></div>`+WaterScenes.win()+`<section class="mouth-win-controls water-win-controls" aria-label="胜利过关">
       <h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
     if(isWater())return WaterScenes.write()+BambooArt.celebrate()+petals()+`<div class="water-win-shade"></div>`+WaterScenes.win()+`<section class="mouth-win-controls water-win-controls" aria-label="胜利过关">
       <h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;

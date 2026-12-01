@@ -5,7 +5,7 @@
 .rain-bath{top:73%;width:14%;height:16%;touch-action:none;color:#4a789d;font-size:calc(var(--u)*3.2);background:transparent;cursor:grab}
 .rain-bath:disabled{visibility:hidden}
 .rain-counter{position:absolute;right:5%;top:14%;padding:.4em .8em;border-radius:20px;background:#fff2cf;color:#44566a}
-.rain-know{left:60%;top:37%}
+.rain-know{left:60%;top:30%}.rain-know-3{left:63%;top:56%}
 .rain-drops{animation:rain-shower .57s linear infinite}
 .rain-flash{animation:rain-bounce .9s ease-out both}
 .rain-hip-hop{animation:rain-hip-hop .43s ease-out 2}
@@ -15,4 +15,3 @@
 @media (prefers-reduced-motion:reduce){.rain-drops,.rain-flash,.rain-hip-hop{animation:none}}
 #stage[data-lesson="8"] .trace .ink{stroke:#53cbd0}
 #stage[data-lesson="8"] .writecard{background:#fff8f8}
-#stage[data-lesson="8"][data-scene="write"] .fire-art{background:#eea59a}
