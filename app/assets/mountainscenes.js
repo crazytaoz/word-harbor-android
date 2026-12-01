@@ -19,7 +19,7 @@ const MountainScenes=(()=>{
   const px=[500,584,704,830,762][n],py=[308,348,180,359,368][n];
   return wrap(r(0,0,1000,500,0,u('teal'))+a(210,119,.84,cloud())+a(823,103,1.05,cloud())+
    e(646,409,290,23,'#7ebfca57')+a(n?681:505,n?295:281,n?.83:1.04,mountain('gray',n===4))+
-   (n===2?a(704,178,1.9,e(0,0,27,27,'none','#fff69c',4)+star()):'')+
+   (n===2?a(704,178,1.9,l('M27 0a27 27 0 1 0-54 0 27 27 0 1 0 54 0','#fff69c',4)+star()):'')+
    (n?'<g class="mt-monkey mt-monkey-'+n+'" transform="translate('+px+' '+py+')">'+a(0,0,n===4?.57:.77,monkey())+'</g>':''));
  }
  function reading(n,shown){
