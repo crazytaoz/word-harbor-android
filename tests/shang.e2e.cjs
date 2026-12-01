@@ -93,6 +93,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
   }
   await stage('win').waitFor();await shot('08-win');await audio('win','shang-win');
   assert.equal(await p.locator('.sh-write-toy').count(),4);
+  const completed=await p.locator('[data-sh-finished-ink]').boundingBox(),controls=await p.locator('.mouth-win-controls').boundingBox();
+  assert.ok(completed.y+completed.height+8<controls.y,'celebration does not cover any completed stroke');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wordharbor.lesson.13')).done),true);
   assert.deepEqual([...new Set(await p.evaluate(()=>shStars))],['learn','know','read']);
   await tap('回到地图');
