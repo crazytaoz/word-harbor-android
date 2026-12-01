@@ -30,3 +30,5 @@
 .ren-hat{animation:ren-hat-land .68s ease-out}
 @keyframes ren-hat-land{from{transform:translate(-69px,-139px) rotate(-49deg)}75%{transform:translate(1px,4px) rotate(9deg)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.ren-hat{animation:none}}
+/* Keep the chosen footprint and recognition target under the finger. */
+button.ren-foot:not([disabled]):active,button.ren-curtain-touch:not([disabled]):active{transform:translate(-50%,-50%)}

@@ -32,3 +32,6 @@
 @media(prefers-reduced-motion:reduce){.stone-art g,.stone-art text,.stone-quiz .answer.right{animation:none}}
 .stone-quiz{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
 .stone-quiz .cue,.stone-quiz .answer{pointer-events:auto}
+/* Do not inherit the ordinary pressed offset: it discards this button's
+   translate-to-center placement before the native WebView releases the touch. */
+button.stone-button:not([disabled]):active{transform:translate(-50%,-50%)}
