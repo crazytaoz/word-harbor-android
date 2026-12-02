@@ -1,0 +1,50 @@
+.mom-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mom-doors{position:absolute;left:15%;right:14%;top:16%;height:60%;display:flex;justify-content:space-between}
+.mom-door,.mom-door:active{position:relative;width:24.6%;height:100%;border:0;border-left:.38em solid #f8ecd5;border-right:.38em solid #f8ecd5;border-bottom:.37em solid #e8ba63;border-radius:22% 22% 12% 12%;background:#ffe5a0;padding:0;transform:none;touch-action:none;cursor:pointer;box-shadow:0 .25em .6em #ac78603b;font-size:calc(var(--u)*2)}
+.mom-door:nth-child(odd){background:#ffdf84}
+.mom-door b{position:absolute;left:0;right:0;top:-.82em;color:#ffdd79;text-shadow:0 .09em #c8904d,0 0 .35em #ffdd6b;font-size:1.75em;z-index:3;pointer-events:none}
+.mom-curtain-face{position:absolute;inset:0;z-index:2;display:block;overflow:hidden;border-radius:inherit;pointer-events:none;background-color:#f38174;background-image:radial-gradient(circle,#fff0cf 0 11%,transparent 14%),linear-gradient(90deg,#d86462 0,#ee7c72 14%,#f89d84 37%,#ee7a70 55%,#f2907e 75%,#df6c68 100%);background-size:1em 1em,100% 100%;transform-origin:right;transition:transform .48s ease}
+.mom-door.open .mom-curtain-face{transform:scaleX(.12)}
+.mom-curtain-face svg{position:absolute;width:95%;height:72%;left:2.5%;bottom:3%;filter:brightness(.32) sepia(.34);opacity:.48}
+.mom-reunion{pointer-events:none;position:absolute;inset:0;z-index:1}
+.mom-reunion svg{position:absolute;left:19%;bottom:13%;width:80%;height:72%}
+.mom-reunion svg+svg{left:-8%;bottom:8%;width:65%;height:51%;animation:mom-appear .6s ease both}
+.mom-reunion strong{position:absolute;color:#fff4b7;text-shadow:0 .05em .12em #a06e4c;left:43%;top:4%;font-size:2em;animation:mom-appear .5s ease both}
+.mom-door.mom-miss .mom-curtain-face{animation:mom-shake .36s ease}
+.mom-door:focus-visible{outline:3px solid #6d5279}
+.mom-child{position:absolute;left:43%;bottom:4%;width:13%;height:25%;pointer-events:none;animation:mom-walk .53s ease-out both}
+.mom-child svg{width:100%;height:100%;filter:drop-shadow(0 .15em .16em #97634b37)}
+.mom-child.found{opacity:0}
+.mom-hint{margin:0;position:absolute;bottom:2%;left:50%;max-width:90%;width:max-content;transform:translateX(-50%);z-index:3;background:#fff2d6e5;border-radius:1em;padding:.35em .8em;color:#80523c;font-size:calc(var(--u)*2.12);text-align:center;pointer-events:none}
+.mom-know-cards{position:absolute;left:12%;top:21%;width:35%;text-align:center;font-size:calc(var(--u)*3)}
+.mom-know-cards button{border:0;border-radius:.42em;margin:.2em;background:#fbfffd;color:#477187;padding:.45em .58em;box-shadow:0 .2em .5em #346e8428}
+.mom-know-cards button:first-child{display:block;margin:.2em auto;font-size:1.68em}
+.mom-know-cards button:nth-child(4){display:block;font-size:.81em;margin:.35em auto}
+.mom-know-hit,.mom-know-hit:active{position:absolute;left:55%;top:47%;width:34%;height:38%;color:#4486a3;background:transparent;border:0;text-align:right;font-size:calc(var(--u)*4);transform:none}
+.mom-know-hit span{animation:mom-appear .78s ease-in-out alternate infinite;display:inline-block}
+.mom-quiz-controls .cue{position:absolute;left:13%;top:33%;border-radius:.52em;background:#e1faff;color:#377eaa;border:2px solid #f5fdff}
+.mom-quiz-controls .answers{bottom:14%;pointer-events:none}
+.mom-quiz-controls .answer{pointer-events:auto;background:#e1f9ff;color:#397eaa;border:2px solid #f5feff;border-radius:.38em}
+.mom-quiz-controls .answer.right{background:#e8f4b0;color:#427d52}
+.mom-quiz-controls .feedback{bottom:3%;color:#795030;text-shadow:0 .06em #ffdeb4}
+.mom-cart-drive{animation:mom-drive .55s ease-out both}
+.mom-cart-final{animation:mom-drive 1.1s ease-out both}
+.mom-fruit-fall{pointer-events:none;animation:mom-fall .6s ease-in both}
+[data-lesson="52"] .trace .outline:not(.ink){stroke:#b7a9ad}
+[data-lesson="52"] .trace .ink{stroke:#94c86a}
+@keyframes mom-fall{0%{transform:translate(0,-29px)}90%{opacity:1}100%{transform:translate(-104px,126px);opacity:0}}
+@keyframes mom-drive{from{transform:translateX(-63px)}to{transform:translateX(0)}}
+@keyframes mom-walk{from{transform:translateX(-165%)}to{transform:translateX(0)}}
+@keyframes mom-appear{from{transform:translateY(.21em);opacity:.57}to{transform:translateY(0);opacity:1}}
+@keyframes mom-shake{20%,70%{transform:translateX(-4%)}45%{transform:translateX(4%)}}
+@media (prefers-reduced-motion:reduce){.mom-child,.mom-reunion svg,.mom-reunion strong,.mom-door,.mom-curtain-face,.mom-know-hit span,.mom-cart-drive,.mom-cart-final,.mom-fruit-fall{animation:none;transition:none}}
+.mom-curtain-face svg [fill]:not([fill="none"]){fill:#533e46}
+.mom-curtain-face svg [stroke]{stroke:#533e46}
+.mom-curtain-face svg{filter:none;opacity:.43}
+.mom-door.open .mom-curtain-face{animation:mom-curtain-open .47s ease-in-out both}
+.mom-picked-new{animation:mom-fruit-settle .58s both}
+@keyframes mom-curtain-open{from{transform:scaleX(1)}to{transform:scaleX(.12)}}
+@keyframes mom-fruit-settle{0%,85%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mom-door.open .mom-curtain-face,.mom-picked-new{animation:none}}
+.mom-quiz-controls{position:absolute;inset:0;pointer-events:none}
+.mom-quiz-controls .cue{pointer-events:auto}
