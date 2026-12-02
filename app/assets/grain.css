@@ -1,0 +1,12 @@
+.grain-art,.grain-live,.grain-hit{position:absolute;inset:0;width:100%;height:100%}
+.grain-art,.grain-live{pointer-events:none}
+.grain-hit{touch-action:none;z-index:2;pointer-events:none}
+.grain-hit button{position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:.5em;touch-action:none}
+.grain-hit button:focus-visible{outline:3px solid #fff9a6}
+.grain-tip{z-index:3;pointer-events:none}
+.grain-know-tap{right:25%;bottom:22%}
+#stage[data-lesson="48"] .trace .ink{stroke:#f59365}
+#stage[data-lesson="48"] .writecard{background:#fff6f7}
+.grain-bug{animation:grain-breathe 1s ease-in-out infinite alternate}
+@keyframes grain-breathe{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.grain-bug{animation:none}}

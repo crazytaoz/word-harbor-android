@@ -1,6 +1,6 @@
 'use strict';
 const GrainArt=(()=>{
- const svg=(cls,content)=>'<svg class="grain-art '+cls+'" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+content+'</svg>';
+ const svg=(cls,content)=>'<svg class="grain-art '+cls+'" viewBox="0 0 960 540" preserveAspectRatio="none" aria-hidden="true">'+content+'</svg>';
  const r=(x,y,w,h,rx,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+f+'"/>';
  const e=(x,y,rx,ry,f)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"/>';
  const p=(d,f,s='none',w=1)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
