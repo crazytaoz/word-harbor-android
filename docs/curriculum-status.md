@@ -13,7 +13,8 @@
 | EP6 月 | 太空轨道、认字、三道空间站练习和描写；原录像跳过的四镜跟读已获准改编并标明。见 [reference-moon.md](reference-moon.md) |
 | 地图测5 | 月和火之间的五题果汁测验，单独记录成绩，不计入汉字数。见 [reference-assessment-5.md](reference-assessment-5.md) |
 | 地图测45 | 十和贝之间的太空书房听音测验，已加入云电脑候选。见 [reference-assessment-45.md](reference-assessment-45.md) |
-| 地图测50 | 扭蛋机的五道题、结算和地图位置已核对；需先补上「爸」再开放。见 [reference-assessment-50.md](reference-assessment-50.md) |
+| 地图测50 | 扭蛋机的五道题、配音和结算已加入云电脑候选，接在「爸」之后。见 [reference-assessment-50.md](reference-assessment-50.md) |
+| 爸 | 地图画字后新增可玩课，五阶段与实际跟读已核对，独立稳定 ID 51。见 [reference-dad.md](reference-dad.md) |
 | EP5 火 | 四站虚构飞行救援、火锅认词、玉米地跟读、四人登船和四笔；见 [reference-ep05.md](reference-ep05.md) |
 | EP7 风 | 四档风扇、认识风扇与风车、夜间风筝跟读、帆船四题、粉色描字板；见 [reference-ep07.md](reference-ep07.md) |
 | EP8 雨 | 小河马拖浴盆接雨、雨伞认词、撑伞跟读、四轮机器人、八笔描画；见 [reference-ep08.md](reference-ep08.md) |

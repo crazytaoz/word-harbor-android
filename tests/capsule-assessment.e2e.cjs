@@ -1,5 +1,5 @@
 'use strict';
-// Fixture ONLY: demonstrate the staged quiz without putting an unfinished lesson in the real map.
+// Exercise the real map entry and its verified local cue assets.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
@@ -9,14 +9,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   const errors=[],network=[];
   p.on('pageerror',e=>errors.push(String(e)));
   p.on('request',r=>{if(!r.url().startsWith('file:'))network.push(r.url());});
+  const cues=[];
+  await c.exposeFunction('capsuleCue',src=>cues.push(new URL(src).pathname.split('/').pop()));
   await c.addInitScript(()=>{
-   localStorage.setItem('wordharbor.muted','true'); // the final Dad cue is not installed yet
-   Object.defineProperty(window,'MapAssessment',{configurable:true,set(a){
-    Object.defineProperty(window,'MapAssessment',{configurable:true,value:{...a,all:a.all.concat(a.fifty)}});
-   }});
-   Object.defineProperty(window,'CurriculumOrder',{configurable:true,set(ids){
-    Object.defineProperty(window,'CurriculumOrder',{configurable:true,value:ids.flatMap(id=>id===50?[51,id]:[id])});
-   }});
+    const real=window.Audio;
+    window.Audio=function(src){const a=new real(src);a.addEventListener('playing',()=>window.capsuleCue(a.src));return a;};
   });
   await p.goto(pathToFileURL(path.resolve('app/assets/index.html')).href);
   const forward=p.getByRole('button',{name:'看后面的汉字'});
@@ -28,6 +25,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   assert.equal(await p.locator('.assessment-capsule .ac-machine').count(),1);
   for(const [i,tile] of ['贝','竹','禾','画','爸'].entries()){
    await p.getByText('0'+(i+1)+'/05',{exact:true}).waitFor();
+   const cue=['shell-bei','bamboo-zhu','grain-he','paint-hua','dad-ba'][i]+'.mp3';
+   for(let j=0;j<20&&!cues.includes(cue);j++)await p.waitForTimeout(100);
+   assert.ok(cues.includes(cue),'Missing local cue '+cue);
    await p.getByRole('button',{name:tile,exact:true}).tap();
    assert.equal(await p.locator('.assessment-capsule-match .ac-prize').count(),1);
    assert.equal(await p.locator('.assessment-pour').count(),0);
@@ -38,6 +38,6 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await p.getByRole('button',{name:'打开飞字关卡'}).waitFor();
   assert.equal(await p.evaluate(()=>localStorage.getItem('wordharbor.assessment.test-50')),'{"last":5,"best":5,"total":5}');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  console.log('PASS staged capsule quiz: mocked anchor, muted five touches, independent score, no network');
+  console.log('PASS live capsule quiz: Dad map anchor, five audible offline cues, touch, independent score and map continuation');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
