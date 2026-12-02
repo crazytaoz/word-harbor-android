@@ -79,7 +79,25 @@ public final class ReadingTargetsTest {
         malformed("1\t../foo\t目\tmù\t木\n");
         malformed("1\tfoo\t目光\tmù\t\n");
         malformed("1\tfoo\t目\tmù\t木\n1\tfoo\t目\tmù\t\n");
-        malformed("1\tfoo\t目\tmù\t\n1\tbar\t目\tmǔ\t\n");
+        malformed("1,1\tfoo\t目\tmù\t\n");
+        StringBuilder future=new StringBuilder("# 300-lesson capacity fixture\n");
+        for(int i=1;i<=300;i++)for(int j=0;j<4;j++)future.append(i)
+                .append("\tsynthetic-").append(i).append('-').append(j).append("\t目\tmù\t木\n");
+        future.append("51\ttrial-head\t头\ttóu\t投\n")
+              .append("300\ttrial-hang\t行\tháng\t航\n")
+              .append("300\ttrial-xing\t行\txíng\t型\n");
+        ReadingTargets.Catalog larger=ReadingTargets.Catalog.load(
+                new ByteArrayInputStream(future.toString().getBytes(StandardCharsets.UTF_8)));
+        equal(1203,larger.size(),"four prompts per 300 lessons and later contextual cues");
+        equal(ReadingTargets.Result.MATCH,hear(larger,"目","synthetic-1-0","木"),"old match preserved");
+        equal(ReadingTargets.Result.MATCH,hear(larger,"头","trial-head","投"),"new reviewed alias");
+        equal(ReadingTargets.Result.MATCH,hear(larger,"目","synthetic-300-3","木"),"stable ID 300");
+        equal(ReadingTargets.Result.RETRY,hear(larger,"行","trial-hang","行"),"ambiguous written form retries");
+        equal(ReadingTargets.Result.RETRY,hear(larger,"行","trial-xing","行行"),"repeating does not resolve ambiguity");
+        equal(ReadingTargets.Result.MATCH,hear(larger,"行","trial-xing","型"),"reviewed cue-specific form");
+        StringBuilder tooMany=new StringBuilder(future);
+        for(int i=0;i<900;i++)tooMany.append("300\tover-").append(i).append("\t目\tmù\t\n");
+        malformed(tooMany.toString());
         System.out.println("PASS pronunciation decision for "+count+" prompts across "+lessons.size()+
                            " lessons: "+aliases+" reviewed aliases; echo, fragments, ambiguous tones and unknown keys do not pass.");
     }

@@ -48,14 +48,14 @@ function build(){
  const lessonIds=new Set(), entireVoiceScript=fs.readFileSync(path.join(__dirname,'voice-lines.tsv'),'utf8');
  const voiceKeys=new Set(entireVoiceScript.split(/\r?\n/).map(l=>l.split('\t')[0]).filter(Boolean));
  for(const l of lessons){
-  if(!Number.isInteger(l.id)||l.id<1||lessonIds.has(l.id)||!han.test(l.han)||l.han.length!==1)
+  if(!Number.isSafeInteger(l.id)||l.id<1||l.id>999||lessonIds.has(l.id)||!han.test(l.han)||l.han.length!==1)
    throw new Error('invalid lesson '+l.id);
   lessonIds.add(l.id);
   const prompts=l.readWords||l.words;
   if(!Array.isArray(prompts)||!prompts.length)throw new Error('no read prompts in '+l.han);
   for(const w of prompts){
    const {word,pinyin,sound}=w;
-   if(!han.test(word)||!pronunciation.test(pinyin)||pinyin.split(' ').length!==word.length||!cue.test(sound)||!voiceKeys.has(sound)||!fs.existsSync(path.join(assets,'audio',sound+'.mp3')))
+   if(!han.test(word)||!pronunciation.test(pinyin)||pinyin.split(' ').length!==word.length||!cue.test(sound)||sound.length>80||!voiceKeys.has(sound)||!fs.existsSync(path.join(assets,'audio',sound+'.mp3')))
     throw new Error('invalid pickup or no bundled cue for '+JSON.stringify(w)+' in '+l.han);
    const key=word+'\t'+sound;
    if(!map.has(key))map.set(key,{word,sound,pinyin,ids:[]});
@@ -67,8 +67,11 @@ function build(){
  const records=[...map.values()].map(({word,sound,pinyin,ids})=>{
   const k=word+'\t'+pinyin;
   pending.delete(k);
-  return [ids.join(','),sound,word,pinyin,(aliases.get(k)||[]).join('|')].join('\t');
+  const record=[ids.join(','),sound,word,pinyin,(aliases.get(k)||[]).join('|')].join('\t');
+  if(ids.length>300||record.length>2048)throw new Error('reading target exceeds Android row limit: '+word+" / "+sound);
+  return record;
  });
+ if(records.length+2>2048)throw new Error('reading target catalog exceeds Android row limit');
  if(pending.size)throw new Error('unused alias rows: '+[...pending].join(', '));
  return '# Generated from lesson data and reviewed readings; run node scripts/sync-reading-targets.cjs\n'+
   '# lesson IDs\tcue ID\tdisplayed target\tpinyin\texact pronunciation transcriptions (optional)\n'+records.join('\n')+'\n';
