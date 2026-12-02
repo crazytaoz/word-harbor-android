@@ -11,14 +11,17 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   const old=p.getByRole('button',{name:'看前面的汉字'}),next=p.getByRole('button',{name:'看后面的汉字'});
   for(let i=0;i<12&&await old.isEnabled();i++)await old.tap();
   assert.equal(await old.isEnabled(),false);
-  const ids=new Map();
+  const ids=new Map(),route=new Map();
   for(let i=0;i<12;i++){
+   for(const [id,aria] of await p.locator('.maptrack [data-node]').evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.node),n.firstElementChild.getAttribute('aria-label')])))route.set(id,aria);
    for(const [id,aria] of await p.locator('.maptrack button[data-lesson]').evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.lesson),n.getAttribute('aria-label')])))ids.set(id,aria);
    if(!await next.isEnabled())break;await next.tap();
   }
   assert.equal(await next.isEnabled(),false);
   const expected=Array.from({length:50},(_,i)=>i+1).filter(id=>![6,43,44,48].includes(id));
   assert.deepEqual([...ids.keys()].sort((a,b)=>a-b),expected);
+  assert.deepEqual([...route.keys()].slice(0,10),[1,2,3,4,6,5,7,8,10,9]);
+  assert.deepEqual([6,43,44,48].map(id=>route.get(id)),['月','九','小','禾']);
   assert.equal(ids.get(7),'打开风字关卡');assert.equal(ids.get(28),'打开土字关卡');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   console.log('PASS offline map: every original playable ID preserved, Soil added, Wind stays at EP7, four unavailable IDs stay locked');

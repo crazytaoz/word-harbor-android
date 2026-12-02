@@ -325,8 +325,8 @@
       {prompt:'？辆',sound:'shiliang',choices:['小','木','十','八']},{prompt:'？字',sound:'shizi',choices:['十','木','九','车']}],
     strokes:[[[71,144],[122,142],[177,139],[229,137],[280,133]],[[174,51],[175,111],[177,170],[177,224],[177,268]]],strokeNames:['横','竖']};
   const lessons={1:mouthLesson,2:CloudLesson.data,3:MountainLesson.data,4:WaterLesson.data,5:FireLesson.data,7:WindLesson.data,8:RainLesson.data,9:StoneLesson.data,10:FieldLesson.data,11:PersonLesson.data,12:GeLesson.data,13:ShangLesson.data,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,28:SoilLesson.data,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson,41:woodLesson,42:eightLesson,45:tenLesson,46:ShellLesson.data,47:BambooLesson.data,49:PaintLesson.data,50:FlyLesson.data};
-  const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>a-b);
-  const following=id=>lessons[lessonIds.find(x=>x>id)];
+  const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>CurriculumOrder.indexOf(a)-CurriculumOrder.indexOf(b));
+  const following=id=>lessons[lessonIds[lessonIds.indexOf(id)+1]];
   const nextMapLesson=()=>{
     const underway=lessonIds.find(id=>{const p=readProgress(id);return p.started&&!p.done;});
     const legacy=lessonIds.some(id=>id>=14&&readProgress(id).started);
@@ -336,7 +336,8 @@
   const mapPages=[0,5,10,15,20,25,30,35,40,43];
   let lesson=muLesson, mapPage=2, walkFrom=null;
   function showTargetPage(id){
-    const i=mapPages.findIndex(offset=>id>offset&&id<=offset+7);
+    const position=CurriculumOrder.indexOf(id)+1;
+    const i=mapPages.findIndex(offset=>position>offset&&position<=offset+7);
     if(i>=0)mapPage=i;
   }
   const isEar=()=>lesson===earLesson;
@@ -721,8 +722,8 @@
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
       <button id="start" class="pill mainbtn">${label}</button></section>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${mapOffset+7}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapOffset>=43?'disabled':''}>›</button></div>
-      <div class="maptrack">${Curriculum.slice(mapOffset,mapOffset+7).map((han,i)=>{
-        const id=mapOffset+i+1, playable=lessons[id], p=readProgress(id);
+      <div class="maptrack">${CurriculumOrder.slice(mapOffset,mapOffset+7).map((id,i)=>{
+        const han=Curriculum[id-1], playable=lessons[id], p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
         const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
