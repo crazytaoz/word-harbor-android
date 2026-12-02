@@ -324,7 +324,7 @@
     quiz:[{prompt:'♫',sound:'ten-shi',choices:['十','八','六','小']},{prompt:'♫',sound:'ten-shi',choices:['十','车','女','七']},
       {prompt:'？辆',sound:'shiliang',choices:['小','木','十','八']},{prompt:'？字',sound:'shizi',choices:['十','木','九','车']}],
     strokes:[[[71,144],[122,142],[177,139],[229,137],[280,133]],[[174,51],[175,111],[177,170],[177,224],[177,268]]],strokeNames:['横','竖']};
-  const lessons={1:mouthLesson,2:CloudLesson.data,3:MountainLesson.data,4:WaterLesson.data,5:FireLesson.data,6:MoonLesson.data,7:WindLesson.data,8:RainLesson.data,9:StoneLesson.data,10:FieldLesson.data,11:PersonLesson.data,12:GeLesson.data,13:ShangLesson.data,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,28:SoilLesson.data,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson,41:woodLesson,42:eightLesson,43:NineLesson.data,44:SmallLesson.data,48:GrainLesson.data,45:tenLesson,46:ShellLesson.data,47:BambooLesson.data,49:PaintLesson.data,50:FlyLesson.data,51:DadLesson.data,52:MomLesson.data,54:HeadLesson.data,55:MiddleLesson.data};
+  const lessons={1:mouthLesson,2:CloudLesson.data,3:MountainLesson.data,4:WaterLesson.data,5:FireLesson.data,6:MoonLesson.data,7:WindLesson.data,8:RainLesson.data,9:StoneLesson.data,10:FieldLesson.data,11:PersonLesson.data,12:GeLesson.data,13:ShangLesson.data,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,28:SoilLesson.data,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson,41:woodLesson,42:eightLesson,43:NineLesson.data,44:SmallLesson.data,48:GrainLesson.data,45:tenLesson,46:ShellLesson.data,47:BambooLesson.data,49:PaintLesson.data,50:FlyLesson.data,51:DadLesson.data,52:MomLesson.data,53:UmbrellaLesson.data,54:HeadLesson.data,55:MiddleLesson.data};
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>CurriculumOrder.indexOf(a)-CurriculumOrder.indexOf(b));
   const mapTests=new Map(MapAssessment.all.map(item=>[item.id,item]));
   const mapRoute=MapAssessment.route(CurriculumOrder,MapAssessment.all);
@@ -376,6 +376,7 @@
   const isFire=()=>lesson===FireLesson.data;
   const isWind=()=>lesson===WindLesson.data;
   const isHead=()=>lesson===HeadLesson.data;
+  const isUmbrella=()=>lesson===UmbrellaLesson.data;
   const isMom=()=>lesson===MomLesson.data;
   const isMiddle=()=>lesson===MiddleLesson.data;
   const isDad=()=>lesson===DadLesson.data;
@@ -383,6 +384,7 @@
   const isMoon=()=>lesson===MoonLesson.data;
   const isGrain=()=>lesson===GrainLesson.data;
   const isSmall=()=>lesson===SmallLesson.data;
+  let umbrellaFlight=UmbrellaFlight.fresh(),umbrellaCleanup=null,umbrellaKnown=0,umbrellaBusy=false;
   let momRound=0,momOpened=null,momKnown=0,momBusy=false,momPointer=null;
   let middleBake=MiddlePlay.fresh(),middleCleanup=null,middleKnown=0,middleBusy=false;
   let headRace=HeadPlay.fresh(),headCleanup=null,headKnown=0,headBusy=false;
@@ -721,8 +723,8 @@
     if(index>=0||s==='intro'){started=true;highest=Math.max(highest,index);persist();}
     if(headCleanup){headCleanup();headCleanup=null;}
     if(middleCleanup){middleCleanup();middleCleanup=null;}
-    if(s==='learn'){momRound=0;momOpened=null;momPointer=null;middleBake=MiddlePlay.fresh();headRace=HeadPlay.fresh();dadStage=DadData.initial();nineRot=NineTrack.initial();moonRoute=MoonRoute.initial();grainState=GrainField.initial();smallState=SmallRun.initial();smallLast=0;soilState=SoilWorksite.initial();soilBusy=false;soilEffect='';soilNotice='';shLearnStep=0;shLearnBusy=false;shLearnTip='';geOutfit=GeWardrobe.fresh();personWalk=PersonWalk.fresh();personEvent='';personBusy=false;fieldStep=0;fieldBusy=false;stoneLoads=0;stoneBusy=false;rainState=RainCatch.fresh();windLevel=0;story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
-    if(s==='know'){momKnown=0;momBusy=false;middleKnown=0;middleBusy=false;headKnown=0;headBusy=false;dadKnown=0;dadBusy=false;nineKnown=0;nineBusy=false;moonKnown=0;moonBusy=false;grainStep=0;grainBusy=false;smallKnowStep=0;smallKnowBusy=false;soilKnowStep=0;soilKnowBusy=false;shKnowStep=0;shKnowBusy=false;geKnowStep=0;geKnowBusy=false;personKnowStep=0;personKnowBusy=false;fieldKnowStep=0;fieldKnowBusy=false;stoneKnowStep=0;stoneKnowBusy=false;rainKnowPhase=0;rainKnowBusy=false;windKnowPhase=0;windKnowBusy=false;fireKnowPhase=0;fireKnowBusy=false;waterKnowPhase=0;waterKnowBusy=false;waterRockTaps=0;mountainKnowPhase=0;mountainKnowBusy=false;cloudKnowPhase=0;cloudKnowBusy=false;flyKnowPhase=0;flyKnowBusy=false;paintKnowPhase=0;paintKnowBusy=false;bambooKnowPhase=0;bambooKnowBusy=false;shellKnowPhase=0;shellKnowBusy=false;tenKnowPhase=0;tenKnowBusy=false;eightKnowPhase=0;eightKnowBusy=false;woodKnowPhase=0;woodKnowBusy=false;sixKnowPhase=0;sixKnowBusy=false;mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
+    if(s==='learn'){umbrellaFlight=UmbrellaFlight.fresh();momRound=0;momOpened=null;momPointer=null;middleBake=MiddlePlay.fresh();headRace=HeadPlay.fresh();dadStage=DadData.initial();nineRot=NineTrack.initial();moonRoute=MoonRoute.initial();grainState=GrainField.initial();smallState=SmallRun.initial();smallLast=0;soilState=SoilWorksite.initial();soilBusy=false;soilEffect='';soilNotice='';shLearnStep=0;shLearnBusy=false;shLearnTip='';geOutfit=GeWardrobe.fresh();personWalk=PersonWalk.fresh();personEvent='';personBusy=false;fieldStep=0;fieldBusy=false;stoneLoads=0;stoneBusy=false;rainState=RainCatch.fresh();windLevel=0;story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
+    if(s==='know'){umbrellaKnown=0;umbrellaBusy=false;momKnown=0;momBusy=false;middleKnown=0;middleBusy=false;headKnown=0;headBusy=false;dadKnown=0;dadBusy=false;nineKnown=0;nineBusy=false;moonKnown=0;moonBusy=false;grainStep=0;grainBusy=false;smallKnowStep=0;smallKnowBusy=false;soilKnowStep=0;soilKnowBusy=false;shKnowStep=0;shKnowBusy=false;geKnowStep=0;geKnowBusy=false;personKnowStep=0;personKnowBusy=false;fieldKnowStep=0;fieldKnowBusy=false;stoneKnowStep=0;stoneKnowBusy=false;rainKnowPhase=0;rainKnowBusy=false;windKnowPhase=0;windKnowBusy=false;fireKnowPhase=0;fireKnowBusy=false;waterKnowPhase=0;waterKnowBusy=false;waterRockTaps=0;mountainKnowPhase=0;mountainKnowBusy=false;cloudKnowPhase=0;cloudKnowBusy=false;flyKnowPhase=0;flyKnowBusy=false;paintKnowPhase=0;paintKnowBusy=false;bambooKnowPhase=0;bambooKnowBusy=false;shellKnowPhase=0;shellKnowBusy=false;tenKnowPhase=0;tenKnowBusy=false;eightKnowPhase=0;eightKnowBusy=false;woodKnowPhase=0;woodKnowBusy=false;sixKnowPhase=0;sixKnowBusy=false;mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
     if(s==='read'){girlRepeatOffer=false;readVerdict='';read=0;readBusy=false;readSuccess=false;readPrompt=true;bugBlue=false;girlRetry=false;}
     if(s==='quiz'){round=0;correct=false;departing=false;bugMisses.clear();}
     if(s==='write')stroke=0;
@@ -735,9 +737,9 @@
       skyKnowBusy=true;render();
       afterVoice('tian',1300,7400,()=>{skyKnowPhase=1;skyKnowBusy=false;render();});
     }
-    else if(s==='know'&&!isMom()&&!isMiddle()&&!isHead()&&!isDad()&&!isNine()&&!isMoon()&&!isGrain()&&!isSmall()&&!isSoil()&&!isShang()&&!isGe()&&!isPerson()&&!isField()&&!isStone()&&!isRain()&&!isWind()&&!isFire()&&!isWater()&&!isMountain()&&!isDown()&&!isSun()&&!isOne()&&!isBug()&&!isTwo()&&!isThree()&&!isOx()&&!isFour()&&!isHorse()&&!isFoot()&&!isKnife()&&!isFive()&&!isPower()&&!isGirl()&&!isCar()&&!isTooth()&&!isSeven()&&!usesEarlyTrain()&&!isWood()&&!isEight()&&!isTen()&&!isShell()&&!isBamboo()&&!isPaint()&&!isFly())runKnow(0);
+    else if(s==='know'&&!isUmbrella()&&!isMom()&&!isMiddle()&&!isHead()&&!isDad()&&!isNine()&&!isMoon()&&!isGrain()&&!isSmall()&&!isSoil()&&!isShang()&&!isGe()&&!isPerson()&&!isField()&&!isStone()&&!isRain()&&!isWind()&&!isFire()&&!isWater()&&!isMountain()&&!isDown()&&!isSun()&&!isOne()&&!isBug()&&!isTwo()&&!isThree()&&!isOx()&&!isFour()&&!isHorse()&&!isFoot()&&!isKnife()&&!isFive()&&!isPower()&&!isGirl()&&!isCar()&&!isTooth()&&!isSeven()&&!usesEarlyTrain()&&!isWood()&&!isEight()&&!isTen()&&!isShell()&&!isBamboo()&&!isPaint()&&!isFly())runKnow(0);
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
-    else if(s==='quiz'&&(isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()))say(quiz[0].sound);
+    else if(s==='quiz'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()))say(quiz[0].sound);
   }
   function mapRecommendation(){
     const next=nextMapLesson(), nextRank=mapRoute.indexOf(next.id);
@@ -978,6 +980,7 @@
     if(isGirl())return '<div id="girl-track"></div>';
     if(isCar())return '<div id="car-assembly"></div>';
     if(isTooth())return '<div id="tooth-clinic"></div>';
+    if(isUmbrella())return UmbrellaArt.learning();
     if(isMom())return MomArt.learn(momRound,momOpened);
     if(isMiddle())return MiddleArt.bake();
     if(isHead())return HeadArt.race();
@@ -1279,6 +1282,7 @@
     if(isGirl())return girlKnow();
     if(isCar())return carKnow();
     if(isTooth())return toothKnow();
+    if(isUmbrella())return umbrellaKnow();
     if(isMom())return momKnow();
     if(isMiddle())return middleKnow();
     if(isHead())return headKnow();
@@ -1445,6 +1449,21 @@
         later(()=>sceneTo('know'),700);return;
       }
       momOpened=null;render();
+    });
+  }
+  function umbrellaKnow(){
+    return UmbrellaArt.know(umbrellaKnown)+'<section class="mom-know-cards">'+UmbrellaData.known.slice(0,umbrellaKnown).map(row=>
+      '<button data-umbrella-say="'+row.cue+'" '+(umbrellaBusy?'disabled':'')+'>'+row.word+'</button>').join('')+'</section>'+
+      (umbrellaKnown>=4?'':'<p class="mom-hint" role="status">'+(!umbrellaKnown?'点绿色雨伞，看看它张开的样子。':'再点一下雨伞，看看来了谁。')+'</p>'+
+        '<button type="button" class="mom-know-hit umbrella-know-hit" aria-label="点雨伞认识字和词语" data-umbrella-know '+(umbrellaBusy?'disabled':'')+'><span>☞</span></button>');
+  }
+  function umbrellaReveal(){
+    if(inBackground()||umbrellaBusy||umbrellaKnown>=UmbrellaData.known.length)return;
+    const item=UmbrellaData.known[umbrellaKnown++];
+    umbrellaBusy=true;render();
+    afterVoice(item.cue,1250,7700,()=>{
+      umbrellaBusy=false;render();
+      if(umbrellaKnown===UmbrellaData.known.length)later(()=>sceneTo('read'),1000);
     });
   }
   function momKnow(){
@@ -2241,7 +2260,7 @@
   function readPage(){
     const a=readWords[read];
     return `<div class="hearts ${isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()?'five-hearts':''}" aria-hidden="true">${(isBamboo()||isPaint()?[0,1]:[0,1,2]).map(i=>`<span class="${i<(isBamboo()||isPaint()?Number(read>0):read)?'done':''}">♥</span>`).join('')}</div>
-      ${isMom()?MomArt.read(read,readSuccess):isMiddle()?MiddleArt.read(read,readSuccess):isHead()?HeadArt.read(read,readSuccess):isDad()?DadArt.read(read,readSuccess):isNine()?NineArt.readScene(read,readSuccess)+adaptedReadNote():isMoon()?MoonArt.readScene(read,readSuccess)+adaptedReadNote():isGrain()?GrainArt.reading(readSuccess):isSmall()?SmallArt.reading(readSuccess):isSoil()?SoilLessonArt.reading(read,readSuccess):isShang()?ShangArt.reading(read,readSuccess):isGe()?GeArt.reading(read,readSuccess):isPerson()?PersonArt.reading(read,readSuccess):isField()?FieldArt.reading(read,readSuccess):isStone()?StoneArt.read(read,readSuccess):isRain()?RainArt.read(read,readSuccess):isWind()?WindArt.reading(read,readSuccess):isFire()?FireScenes.reading(read,readSuccess):isWater()?WaterScenes.reading(read,readSuccess):isMountain()?MountainScenes.reading(read,readSuccess):isCloud()?CloudArt.snow(read,readSuccess):isFly()?FlyArt.garden(read===2&&readSuccess?3:read):isPaint()?PaintArt.reading(read,readSuccess):isBamboo()?BambooArt.reading(read,readSuccess):isShell()?ShellArt.reading(read,readSuccess):isTen()?TenArt.reading(read,readSuccess):isEight()?EightArt.reading(read,readSuccess):isWood()?WoodArt.reading(read,readSuccess):isSix()?SixArt.reading(read,readSuccess):isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+      ${isUmbrella()?UmbrellaArt.read(read,readSuccess)+(UmbrellaData.read[read].adapted?adaptedReadNote():''):isMom()?MomArt.read(read,readSuccess):isMiddle()?MiddleArt.read(read,readSuccess):isHead()?HeadArt.read(read,readSuccess):isDad()?DadArt.read(read,readSuccess):isNine()?NineArt.readScene(read,readSuccess)+adaptedReadNote():isMoon()?MoonArt.readScene(read,readSuccess)+adaptedReadNote():isGrain()?GrainArt.reading(readSuccess):isSmall()?SmallArt.reading(readSuccess):isSoil()?SoilLessonArt.reading(read,readSuccess):isShang()?ShangArt.reading(read,readSuccess):isGe()?GeArt.reading(read,readSuccess):isPerson()?PersonArt.reading(read,readSuccess):isField()?FieldArt.reading(read,readSuccess):isStone()?StoneArt.read(read,readSuccess):isRain()?RainArt.read(read,readSuccess):isWind()?WindArt.reading(read,readSuccess):isFire()?FireScenes.reading(read,readSuccess):isWater()?WaterScenes.reading(read,readSuccess):isMountain()?MountainScenes.reading(read,readSuccess):isCloud()?CloudArt.snow(read,readSuccess):isFly()?FlyArt.garden(read===2&&readSuccess?3:read):isPaint()?PaintArt.reading(read,readSuccess):isBamboo()?BambooArt.reading(read,readSuccess):isShell()?ShellArt.reading(read,readSuccess):isTen()?TenArt.reading(read,readSuccess):isEight()?EightArt.reading(read,readSuccess):isWood()?WoodArt.reading(read,readSuccess):isSix()?SixArt.reading(read,readSuccess):isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?('<div class="read-spark read-finished" role="status">'+
           (readVerdict==='match'?'听起来读对了！<small>只做粗略辨音。</small>':
            readVerdict==='skipped'?'已跳过判读<small>这次没有判断发音。</small>':'练习结束<small>不判断发音</small>')+
@@ -2316,10 +2335,10 @@
         return;
       }
       render();
-      if((isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||isCloud())&&read===readWords.length-1){
+      if((isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||isCloud())&&read===readWords.length-1){
         later(()=>{
           shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="read" role="status">★ +1</p>');
-          later(()=>isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isFly()||isCloud()?sceneTo('quiz'):sceneTo('quiz',lesson.sound),1000);
+          later(()=>isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isFly()||isCloud()?sceneTo('quiz'):sceneTo('quiz',lesson.sound),1000);
         },1300);return;
       }
       if(isBug()&&read===2){
@@ -2333,12 +2352,13 @@
   }
   function quizPage(){
     const q=quiz[round];
-    if(isMom()){
-      return MomArt.quiz(round,correct,departing)+(departing?petals():
+    if(isUmbrella()||isMom()){
+      const fruitOrder=isUmbrella()?UmbrellaData.quiz.map(row=>row.fruit):undefined;
+      return MomArt.quiz(round,correct,departing,fruitOrder)+(departing?petals():
         '<section class="mom-quiz-controls"><button class="cue" data-say="'+q.sound+
         '" aria-label="听题目">'+(q.prompt==='♫'?speaker:correct?q.prompt.replace('？',lesson.han):q.prompt)+
         '</button><div class="answers">'+q.choices.map(c=>'<button class="answer '+
-        (correct&&c==='妈'?'right':'')+'" data-answer="'+c+'" '+(correct?'disabled':'')+'>'+c+'</button>').join('')+
+        (correct&&c===lesson.han?'right':'')+'" data-answer="'+c+'" '+(correct?'disabled':'')+'>'+c+'</button>').join('')+
         '</div><p class="feedback" id="feedback" role="status">'+(correct?'果子落进车斗啦！':'帮小猴听题选字，收果子。')+'</p></section>');
     }
     if(isMiddle()){
@@ -2444,7 +2464,7 @@
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
-    return (isMom()?MomArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMiddle()?MiddleArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isHead()?HeadArt.write():isDad()?DadArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(stroke===strokes.length):isSoil()?SoilLessonArt.writing(stroke===strokes.length):isShang()?ShangArt.writing(stroke===strokes.length):isGe()?GeArt.writing(stroke===strokes.length):isPerson()?PersonArt.writing(stroke===strokes.length):isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
+    return (isUmbrella()?UmbrellaArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMom()?MomArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMiddle()?MiddleArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isHead()?HeadArt.write():isDad()?DadArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(stroke===strokes.length):isSoil()?SoilLessonArt.writing(stroke===strokes.length):isShang()?ShangArt.writing(stroke===strokes.length):isGe()?GeArt.writing(stroke===strokes.length):isPerson()?PersonArt.writing(stroke===strokes.length):isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
       <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${lesson.han}字描红田字格">
        <path d="M175 0V310M0 155H350" stroke="#f0b6aa" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
        ${strokes.map((p,i)=>`<path class="outline ${i<stroke?'ink':''}" d="${path(p)}"/>`).join('')}
@@ -2459,7 +2479,7 @@
   }
   function win(){
     const after=following(lesson.id);
-    if(isMom()||isMiddle())return (isMom()?MomArt.paper():MiddleArt.write())+BambooArt.celebrate()+HeadArt.reward()+petals()+
+    if(isUmbrella()||isMom()||isMiddle())return (isUmbrella()?UmbrellaArt.paper():isMom()?MomArt.paper():MiddleArt.write())+BambooArt.celebrate()+HeadArt.reward()+petals()+
       '<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" '+(after?'data-lesson="'+after.id+'"':'id="replay"')+'>'+ (after?'继续学习':'回到汉字地图')+'</button></section>';
     if(isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang())return (isHead()?HeadArt.write()+BambooArt.celebrate()+HeadArt.reward():isDad()?DadArt.write()+BambooArt.celebrate():isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(true):isSoil()?SoilLessonArt.writing(true,true):ShangArt.writing(true,true))+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
     if(isGe())return GeArt.writing(true,true)+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
@@ -2504,8 +2524,9 @@
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun()||isFlower()||isQi()||isOne()||isSky()||isBug())?'radio':'dog','wintoy')}${(isBird()||isSun()||isFlower()||isQi()||isOne()||isSky()||isBug())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
-  const screens={map,intro:()=>isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
+  const screens={map,intro:()=>isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
+    if(umbrellaCleanup){umbrellaCleanup();umbrellaCleanup=null;}
     if(headCleanup){headCleanup();headCleanup=null;}
     if(middleCleanup){middleCleanup();middleCleanup=null;}
     shell.classList.toggle('assessed-reading',scene==='read'&&assessedRead());
@@ -2514,7 +2535,7 @@
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+(scene==='assessment'?activeAssessment.han:lesson.han)));
     if(scene==='assessment'){shell.dataset.lesson='';shell.innerHTML=assessmentScreen();return;}
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
-    shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isCloud()||isFly()||isPaint()||isBamboo()||isShell()||isTen()||isEight()||isWood()||isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
+    shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isCloud()||isFly()||isPaint()||isBamboo()||isShell()||isTen()||isEight()||isWood()||isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
     if(scene==='write')attachTrace();
     if(scene==='learn'&&isGrain())attachGrain();
@@ -2526,6 +2547,11 @@
         hidden:inBackground,beat:handBeat,next:()=>sceneTo('know'),
         celebrate:()=>{jingle(true);shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals());},
         start:()=>{stopAudio();if(!muted){const a=audioContext();if(a)a.resume().catch(()=>{});}}
+      });
+    }
+    if(isUmbrella()&&scene==='learn'){
+      umbrellaCleanup=UmbrellaScene.mount(by('umbrella-flight'),umbrellaFlight,{
+        hidden:inBackground,pickup:()=>jingle(true),arrival:()=>jingle(true),complete:()=>sceneTo('know')
       });
     }
     if(isMiddle()&&scene==='learn'){
@@ -2720,7 +2746,7 @@
   }
   function afterCorrect(){
     if(round<quiz.length-1){
-      round++;correct=false;bugMisses.clear();render();if(isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||quiz[round].prompt==='♫')say(quiz[round].sound);
+      round++;correct=false;bugMisses.clear();render();if(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
       if(isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||isCloud())shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="quiz" role="status">★ +1</p>');
@@ -2729,7 +2755,7 @@
   }
   function celebrateCorrect(){
     correct=true;render();jingle(true);
-    afterVoice(isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()?'match':'correct',isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isPerson()||isField()||isStone()||isBird()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
+    afterVoice(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()?'match':'correct',isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isPerson()||isField()||isStone()||isBird()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
   }
   // Preserve the first single-finger tap when leaving the tray's drag-capture scene.
   // Keyboard and assistive button activation still use the normal click handler.
@@ -2872,6 +2898,8 @@
       clear();stopAudio();girlRepeatOffer=false;girlRetry=true;readSuccess=false;readBusy=false;playReadPrompt();return;
     }
     if(isMom()&&scene==='learn'&&b.hasAttribute('data-mom-door')){pickMomDoor(Number(b.dataset.momDoor),b);return;}
+    if(isUmbrella()&&scene==='know'&&b.hasAttribute('data-umbrella-know')){umbrellaReveal();return;}
+    if(isUmbrella()&&scene==='know'&&b.dataset.umbrellaSay){if(!umbrellaBusy)say(b.dataset.umbrellaSay);return;}
     if(isMom()&&scene==='know'&&b.hasAttribute('data-mom-know')){momReveal();return;}
     if(isMom()&&scene==='know'&&b.dataset.momSay){if(!momBusy)say(b.dataset.momSay);return;}
     if(isMiddle()&&scene==='know'&&b.hasAttribute('data-middle-know')){middleReveal();return;}
