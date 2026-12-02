@@ -21,8 +21,6 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.HttpsURLConnection;
@@ -172,9 +170,11 @@ final class InAppUpdate {
                 || code(next) <= code(running) || !release.version.equals(next.versionName))
             throw new IOException("Unexpected package identity");
         Signature[] known = signers(running), proposed = signers(next);
-        if (known == null || proposed == null || known.length == 0 || known.length != proposed.length
-                || !new HashSet<>(Arrays.asList(known)).equals(new HashSet<>(Arrays.asList(proposed))))
-            throw new IOException("Signing certificate differs");
+        if (known == null || proposed == null || known.length != 1 || proposed.length != 1
+                || !known[0].equals(proposed[0])
+                || !UpdateChannel.RELEASE_SIGNER_SHA256.equals(
+                        hex(MessageDigest.getInstance("SHA-256").digest(proposed[0].toByteArray()))))
+            throw new IOException("Signing certificate differs from production");
     }
 
     private static long code(PackageInfo p) {

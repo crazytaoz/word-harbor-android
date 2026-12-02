@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 final class UpdateChannel {
     static final String MANIFEST = "https://raw.githubusercontent.com/crazytaoz/word-harbor-android/main/updates/stable-v1.json";
     static final String RELEASES = "https://github.com/crazytaoz/word-harbor-android/releases";
+    static final String RELEASE_SIGNER_SHA256 = "6c5a85505823091eac0974597049d45a6f7dbeea791b60dcc72fbed82f60b126";
     static final long MAX_APK = 180L * 1024 * 1024;
     private static final Pattern VERSION = Pattern.compile("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}");
     private static final Pattern SHA = Pattern.compile("[a-f0-9]{64}");
