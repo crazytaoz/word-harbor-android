@@ -1,6 +1,6 @@
 # 五十字课程：参考与复刻进度
 
-参考：[B 站合集中的《耳》](https://b23.tv/9u34B02)。分集编号使用侧栏标题里的 EP 编号，不用播放器的分页序号。播放时间只作逐段复核，不作为游戏的强制等待时间。
+参考：[B 站合集中的《耳》](https://b23.tv/9u34B02)。EP 是此项目的稳定课程 ID，不表示合集序号；地图顺序以录到的画面为准。播放时间只作逐段复核，不作为游戏的强制等待时间。
 
 | 来源 | 当前状态 |
 | --- | --- |
@@ -10,6 +10,7 @@
 | EP2 云 | 魔术帽、动物云朵、雪地、四条列车路线及四笔；见 [reference-ep02.md](reference-ep02.md) |
 | EP3 山 | 雪山和糖果山滑雪、猴子认词、举山跟读、四轮果汁和三笔；见 [reference-ep03.md](reference-ep03.md) |
 | EP4 水 | 十六株浇水、敲石开河、雪瀑布跟读、机器人四题和四笔；见 [reference-ep04.md](reference-ep04.md) |
+| EP6 月 | 已核对太空轨道、认字、三道空间站练习和描写；录像跳过四镜跟读，未接入候选。见 [reference-moon.md](reference-moon.md) |
 | EP5 火 | 四站虚构飞行救援、火锅认词、玉米地跟读、四人登船和四笔；见 [reference-ep05.md](reference-ep05.md) |
 | EP7 风 | 四档风扇、认识风扇与风车、夜间风筝跟读、帆船四题、粉色描字板；见 [reference-ep07.md](reference-ep07.md) |
 | EP8 雨 | 小河马拖浴盆接雨、雨伞认词、撑伞跟读、四轮机器人、八笔描画；见 [reference-ep08.md](reference-ep08.md) |
@@ -30,7 +31,7 @@
 | EP25 虫 | 四只虫转圈、开叶认读、跟读三轮和蓝色表演、机器人四题及六笔；见 [reference-ep25.md](reference-ep25.md) |
 | EP26 二 | 双横做三份甜筒（一次飞碟剧情重做）、开箱、送筷子、果汁四题、两横和飞机通关；见 [reference-ep26.md](reference-ep26.md) |
 | EP27 三 | 三组草阶、双礼盒、协力修机器人、蛋糕与三队形、机器人四题和三横；见 [reference-ep27.md](reference-ep27.md) |
-| EP28 土 | 原合集约 03:52 截在第二题，缺后续题、写字与通关画面。保留笔记但未加入可玩；见 [reference-ep28.md](reference-ep28.md) |
+| EP28 土 | 长录像补足三道玩具题及写字；四次挖填、认词和三个跟读目标已接入；见 [reference-ep28.md](reference-ep28.md) |
 | EP29 牛 | 三回合小牛角力、奶牛与送奶、四位乘客登船及四笔；见 [reference-ep29.md](reference-ep29.md) |
 | EP30 四 | 四形铁路收箱、连四节车厢、拆蓝框、四份礼物及五笔；见 [reference-ep30.md](reference-ep30.md) |
 | EP31 马 | 跳障碍、连南瓜马车、踩石过河、小猴采四果和三笔；见 [reference-ep31.md](reference-ep31.md) |
@@ -45,11 +46,13 @@
 | EP40 六 | 滑板、礼物、跟读、轨道及四笔；见 [reference-ep40.md](reference-ep40.md) |
 | EP41 木 | 三轮木头人、木柴木床、木工、果园及四笔；见 [reference-ep41.md](reference-ep41.md) |
 | EP42 八 | 换装手动拍照、八戒、鱼群、四种动物搭拖车及两笔；见 [reference-ep42.md](reference-ep42.md) |
+| EP43 九 | 双赛道旋转、三道动物题已记录并试作；原录像跳过跟读，候选不开放。见 [reference-nine.md](reference-nine.md) |
+| EP44 小 | 缩小辣椒钻厨具、认词、单字跟读、搭书梯、三笔；见 [reference-small.md](reference-small.md) |
 | EP45 十 | 两盘畅通路口、拥堵认词、跟读放行、冰淇淋四题及两笔；见 [reference-ep45.md](reference-ep45.md) |
 | EP46 贝 | 找六只贝壳、认词、挖贝跟读、果汁四题和四笔；见 [reference-ep46.md](reference-ep46.md) |
 | EP47 竹 | 熊猫守竹、竹筐与竹笋、接两件礼物、玩具机器人和六笔；见 [reference-ep47.md](reference-ep47.md) |
+| EP48 禾 | 连田三轮、锄禾认词、毛毛虫跟读、机器人三题、五笔；见 [reference-grain.md](reference-grain.md) |
 | EP49 画 | 蜡笔涂色、画家画龙、三轮跟读画笔、港口登船四题、八笔；见 [reference-ep49.md](reference-ep49.md) |
 | EP50 飞 | 飞鸟峡谷、鸟家认词、送礼跟读、书本搭四层及三笔；见 [reference-ep50.md](reference-ep50.md) |
-| EP6、43、44、48 | 当前 B 站侧栏缺失；另找到 EP44「小」候选录像（[YouTube 候选](https://www.youtube.com/watch?v=vdTkBzFuktI)，待核对版本和完整画面）。不能用猜测填关 |
 
 交付检查：逐集记录所有实际出现的场景、操作、角色、道具、文字、顺序及转场；逐关验证触摸、反馈与存档；未校对分集不标为可玩。视频不能证实的识别算法或隐藏规则单独标注。程序离线，配音使用本地 Qwen Serena。
