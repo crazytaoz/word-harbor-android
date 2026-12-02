@@ -700,7 +700,7 @@
   }
   function chrome(){
     if(scene==='intro')return '<header class="top"><button id="home" class="bubble icon" aria-label="回到地图">‹</button></header>';
-    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span>${readingSettingsButton()}${window.WordHarborReading?'<a class="update-link" href="wordharbor://updates/check">检查更新</a>':''}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
+    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span>${readingSettingsButton()}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
       <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>${readingSettingsButton()}
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
