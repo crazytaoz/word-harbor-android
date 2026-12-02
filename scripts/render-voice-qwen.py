@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge','shang','soil','soil-main','soil-words','soil-tail','small','small-main','small-words','small-tail','grain','grain-main','grain-words','grain-tail','moon','nine','dad','head','head-sway','middle','middle-polish','middle-gather'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge','shang','soil','soil-main','soil-words','soil-tail','small','small-main','small-words','small-tail','grain','grain-main','grain-words','grain-tail','moon','nine','dad','head','head-sway','middle','middle-polish','middle-gather','mom','mom-win'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -677,3 +677,15 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
         torch.manual_seed(61827)
         render_group(tmp,('middle-gather',),[default+'自然地念完整“把面包集中起来”，集中是 jí zhōng。'],
                      tokens=225,temperature=.48,min_seconds=1.2)
+
+    if args.lesson=='mom':
+        torch.manual_seed(24051)
+        render_group(tmp,('mom-ma','mom-mama','mom-aunt'),[
+          default+'妈妈的妈，第一声 mā，两个单独的妈都清楚。',
+          default+'妈妈，第二个字读轻声，不拖长。',
+          default+'姨妈，姨是第二声，妈第一声，两字自然。'
+        ],tokens=210,temperature=.45,min_seconds=.65)
+        render_group(tmp,('mom-sentence','mom-guide'),[default]*2,tokens=280,temperature=.46)
+    if args.lesson in ('mom','mom-win'):
+        torch.manual_seed(24812)
+        render_group(tmp,('mom-win',),[default+'像老师夸小朋友，清楚欢快，说完两句。'],tokens=240,temperature=.45)
