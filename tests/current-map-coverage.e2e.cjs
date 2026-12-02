@@ -1,0 +1,26 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
+ try{
+  const c=await browser.newContext({viewport:{width:960,height:540},hasTouch:true,offline:true}),p=await c.newPage();
+  const errors=[],network=[];
+  p.on('pageerror',e=>errors.push(String(e)));
+  p.on('request',r=>{if(!r.url().startsWith('file:'))network.push(r.url());});
+  await p.goto(pathToFileURL(path.resolve('app/assets/index.html')).href);
+  const old=p.getByRole('button',{name:'看前面的汉字'}),next=p.getByRole('button',{name:'看后面的汉字'});
+  for(let i=0;i<12&&await old.isEnabled();i++)await old.tap();
+  assert.equal(await old.isEnabled(),false);
+  const ids=new Map();
+  for(let i=0;i<12;i++){
+   for(const [id,aria] of await p.locator('.maptrack button[data-lesson]').evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.lesson),n.getAttribute('aria-label')])))ids.set(id,aria);
+   if(!await next.isEnabled())break;await next.tap();
+  }
+  assert.equal(await next.isEnabled(),false);
+  const expected=Array.from({length:50},(_,i)=>i+1).filter(id=>![6,43,44,48].includes(id));
+  assert.deepEqual([...ids.keys()].sort((a,b)=>a-b),expected);
+  assert.equal(ids.get(7),'打开风字关卡');assert.equal(ids.get(28),'打开土字关卡');
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  console.log('PASS offline map: every original playable ID preserved, Soil added, Wind stays at EP7, four unavailable IDs stay locked');
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
