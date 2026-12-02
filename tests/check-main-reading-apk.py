@@ -2,6 +2,7 @@
 """Compare main APK bytes with the authored checkout and pinned offline assets."""
 from hashlib import sha256
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -47,7 +48,10 @@ uses = [line for line in permissions.splitlines() if line.startswith('uses-permi
 names = {"android.permission.RECORD_AUDIO", "android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"}
 assert set(uses) == {f"uses-permission: name='{name}'" for name in names}, permissions
 tree = subprocess.check_output([str(aapt2),'dump','xmltree',str(apk),'--file','AndroidManifest.xml'],text=True)
-assert "usesCleartextTraffic" in tree and "studio.wordharbor.update" in tree, tree
-assert "android:grantUriPermissions" in tree and "android:exported" in tree, tree
+assert re.search(r"android:usesCleartextTraffic\([^)]*\)=false", tree), tree
+provider = re.search(r"(?ms)^ +E: provider[^\n]*\n((?:(?!^ +E:).)*?)^ +E: activity", tree)
+assert provider and "\"studio.wordharbor.update\"" in provider[1], tree
+assert re.search(r"android:grantUriPermissions\([^)]*\)=true", provider[1]), provider[1]
+assert re.search(r"android:exported\([^)]*\)=false", provider[1]), provider[1]
 assert "setBlockNetworkLoads(true)" in (root/'app/java/studio/wordharbor/MainActivity.java').read_text()
 print(f'PASS: exact game and pinned runtime bytes, {len(cues)} local demo references, two ABIs, exact manual-update permissions, game WebView remains offline.')
