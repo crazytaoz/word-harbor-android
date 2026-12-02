@@ -1,0 +1,33 @@
+.dad-world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dad-snake,.dad-baby,.dad-human,.dad-know-kid,.dad-read-family,.dad-parts{position:absolute;z-index:1}
+.dad-snake{width:16%;height:29%;margin:-8% 0 0 -8%;background:transparent;border:0;padding:0;box-shadow:none}
+.dad-snake:active{transform:none}
+.dad-snake svg,.dad-baby svg,.dad-human svg,.dad-read-family svg,.dad-know-kid svg{width:100%;height:100%}
+.dad-baby{left:12%;top:61%;width:18%;height:25%;transition:left .7s ease,top .7s ease}
+.dad-baby.reunion{left:var(--join-x);top:var(--join-y);animation:dad-hop .65s ease}
+.dad-join-word{position:absolute;left:var(--dad-x);top:var(--dad-y);z-index:3;font:bold 10vh serif;color:#fff4af;text-shadow:0 0 19px #e58b50;animation:dad-hop .7s both}
+.dad-wrong{animation:dad-miss .32s ease}
+.dad-human{left:45%;top:18%;width:40%;height:62%}
+.dad-know-kid{left:61%;top:54%;width:14%;height:29%;pointer-events:none}
+.dad-parts{top:26%;left:58%;color:#526a3d;display:grid;line-height:.75;font:bold 17vh serif;text-shadow:0 1px 5px #fff3}
+.dad-hearts{position:absolute;right:9%;top:8%;color:#ff879d;text-shadow:0 3px #be687d;font-size:4vh}
+.dad-read-family{left:38%;top:28%;width:36%;height:58%;display:flex;align-items:end;pointer-events:none}
+.dad-read-family.side-1{flex-direction:row-reverse;left:31%}
+.dad-read-baby{width:37%;height:56%}
+.dad-read-adult{width:64%;height:96%}
+.dad-sway{transform-origin:75px 146px;animation:dad-sway 2.4s ease-in-out infinite}
+.dad-read-success{animation:dad-hop .62s ease}
+.dad-dock{position:absolute;inset:0;pointer-events:none}
+.dad-passenger{position:absolute;left:calc(58% + var(--dad-n)*8%);bottom:24%;--high:11vh;width:6%;height:var(--high);border-radius:68% 50% 32% 40%;background:var(--dad-col);box-shadow:0 4px 0 #794e5b55}
+.dad-passenger:nth-child(2){--high:16vh;width:5%}
+.dad-passenger span{position:absolute;left:28%;top:27%;border-radius:50%;width:42%;height:30%;background:#fff5da}
+.dad-passenger span:after{content:'';position:absolute;left:34%;top:31%;width:34%;height:34%;border-radius:50%;background:#774858}
+.dad-aboard{left:calc(49% + var(--dad-n)*7%);bottom:46%}
+.dad-board{animation:dad-board .85s both ease-in-out}
+#stage[data-lesson="51"] .trace .ink{stroke:#f5bb60}
+@keyframes dad-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes dad-hop{0%,100%{transform:none}48%{transform:translateY(-3vh) rotate(-5deg)}}
+@keyframes dad-miss{0%,100%{transform:none}35%{transform:translateX(-1vw)}72%{transform:translateX(1vw)}}
+@keyframes dad-board{32%{transform:translate(-5vw,-1vh)}100%{transform:translate(-10vw,-22vh)}}
+@media (prefers-reduced-motion:reduce){.dad-sway,.dad-read-success,.dad-board{animation:none}}
+.dad-baby,.dad-human,.dad-parts{pointer-events:none}

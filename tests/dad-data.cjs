@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const D=require('../app/assets/dad-data.js').DadData;
 assert.equal(D.id,51);
-assert.equal(D.referenceReading,'intro-only');
+assert.equal(D.referenceReading,'author-verified');
 assert.deepEqual(D.known,['爸','爸爸','老爸','我爱我的老爸。']);
 assert.deepEqual(D.trail,['orange','green','pink','red','blue']);
 assert.deepEqual(D.boat.map(q=>[q.prompt,q.tiles]),[

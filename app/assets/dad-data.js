@@ -1,7 +1,7 @@
 (function(root){
   'use strict';
-  // This is the verified portion of the lesson; do not make a playable map entry
-  // with a guessed read-along. Stable ID 50 remains the existing Fly lesson.
+  // This is the verified full sequence from the two complementary recordings.
+  // Stable ID 50 remains the existing Fly lesson.
   const cast=[
     {id:'blue',label:'蓝色的巴蛇爸爸',skin:'#77cae4',hat:'#297dae',left:38,top:40,glasses:'round'},
     {id:'pink',label:'粉色的巴蛇爸爸',skin:'#f79eae',hat:'#be82ce',left:56,top:31},
@@ -38,5 +38,5 @@
     [[126,198],[123,227],[123,250],[128,273],[147,287],[187,290],[229,286],[258,276],[264,246]]
   ].map(row=>Object.freeze(row.map(Object.freeze))));
   root.DadData=Object.freeze({id:51,han:'爸',cast:Object.freeze(cast),trail,initial,choose,advance,known,boat,strokes,
-    strokeNames:Object.freeze(['撇','点','撇','捺','横折','竖','横','竖弯钩']),referenceReading:'intro-only'});
+    strokeNames:Object.freeze(['撇','点','撇','捺','横折','竖','横','竖弯钩']),referenceReading:'author-verified'});
 })(typeof module==='object'?module.exports:window);
