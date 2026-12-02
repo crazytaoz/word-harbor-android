@@ -1,8 +1,8 @@
 .maptrack i .map-gem.assessment-gem{background:linear-gradient(145deg,#fff1ad,#f7ba63);border-color:#fff1b1;color:#723c18}
 .maptrack i .map-gem.assessment-gem.passed{background:linear-gradient(145deg,#ffe9a8,#f5ab63)}
-.assessment-level{position:absolute;inset:0;isolation:isolate;color:#523d4d}
+.assessment-level{position:absolute;top:0;right:0;bottom:0;left:0;isolation:isolate;color:#523d4d}
 .assessment-world{position:absolute;width:100%;height:100%;pointer-events:none}
-.assessment-bar{position:absolute;top:3%;right:4%;display:flex;align-items:center;gap:.55rem;z-index:2}
+.assessment-bar{position:absolute;top:3%;right:4%;display:flex;align-items:center;z-index:2}
 .assessment-count{padding:.35rem .85rem;border-radius:1rem;background:#fff2d6;color:#82543a;font-weight:800;font-variant-numeric:tabular-nums}
 .assessment-cue{position:absolute;top:32%;left:14%;z-index:1;background:#e6fffb;color:#207b82;border:2px solid #fff;border-radius:16px;width:9%;height:15%;box-shadow:0 4px 0 #83bab9}
 .assessment-cue svg{width:63%;height:63%;vertical-align:middle}
@@ -19,12 +19,12 @@
 @keyframes assessment-fill{from{transform:scaleY(.04)}85%{transform:scaleY(1)}}
 @keyframes assessment-flow{20%,90%{opacity:1}}
 @keyframes assessment-cup{50%,80%{transform:translate(534px,315px) rotate(-23deg)}}
-.assessment-scrim{position:absolute;inset:0;background:#18384dc9;display:grid;place-items:center;z-index:5}
+.assessment-scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:#18384dc9;display:grid;place-items:center;z-index:5}
 .assessment-result{position:relative;width:56%;max-width:580px;box-sizing:border-box;padding:3.3vh 4.5% 2.4vh;text-align:center;border:6px solid #ff9a79;border-radius:25px;background:#fffdfb;color:#955042;box-shadow:0 8px 0 #d37463}
 .assessment-result .route-dog{position:absolute;bottom:-7%;right:-17%;width:30%;pointer-events:none}
 .assessment-result h1{font-size:6vh;margin:.1em 0}
 .assessment-result p{margin:.45em 0;font-weight:700}
-.assessment-result ol{display:flex;justify-content:center;gap:4%;padding:0;margin:3vh 0;list-style:none}
+.assessment-result ol{display:flex;justify-content:center;padding:0;margin:3vh 0;list-style:none}
 .assessment-result li{display:grid;gap:2px;background:#fff1ed;border-radius:8px;min-width:13%;font:4.8vh serif;padding:.16em}
 .assessment-result li small{font-size:.54em;color:#30884c}.assessment-result li.missed small{color:#b2484b}
 .assessment-result .pill{background:#ffcb62;color:#593713;min-height:44px}
@@ -52,3 +52,6 @@
 @keyframes ac-prize{0%,48%{opacity:0}70%,100%{opacity:1}}
 @keyframes ac-handle{0%,32%,100%{transform:rotate(0)}65%{transform:rotate(62deg)}}
 @media (prefers-reduced-motion:reduce){.assessment-level *{animation-duration:.01ms!important}}
+
+.assessment-bar > * + *{margin-left:.55rem}
+.assessment-result li + li{margin-left:4%}

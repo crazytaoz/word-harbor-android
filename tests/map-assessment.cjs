@@ -17,7 +17,7 @@ assert.deepEqual(route.slice(0,8),[1,2,3,4,6,'test-5',5,7]);
 assert.deepEqual(route.filter(x=>typeof x==='number'),ids);
 assert.equal(route[route.indexOf(45)+1],'test-45');
 assert.equal(route[route.indexOf(50)+1],'future-test');
-assert.equal(route.length,304);
+assert.equal(route.length,305);
 assert.equal(fortyFive.returnToMap,true);
 assert.equal(fortyFive.certificate,false);
 assert.deepEqual(fortyFive.questions.map(q=>q.answer),['木','八','九','小','十']);
@@ -52,3 +52,18 @@ assert.equal(state.phase,'results');
 assert.deepEqual(A.record({last:5,best:5,total:5},state,5),{last:3,best:5,total:5});
 assert.equal(A.record(null,state,4),null);
 console.log('PASS assessment score/best, tap locking, 300+ route slots, unchanged original IDs');
+const test55=A.fiftyFive;
+assert.equal(test55.certificate,false);
+assert.equal(test55.returnToMap,true);
+assert.equal(test55.theme,'juice');
+assert.deepEqual(test55.questions.map(q=>[q.answer,q.tiles]),[
+ ['妈',['十','妈','画','木']],['伞',['伞','爸','十','九']],['飞',['画','飞','妈','禾']],
+ ['头',['爸','竹','头','贝']],['中',['头','竹','中','禾']]
+]);
+assert.deepEqual(A.route([51,52,53,50,54,55,56],[fifty,test55]),
+ [51,'test-50',52,53,50,54,55,'test-55',56]);
+let result55=A.initial();
+test55.questions.forEach(q=>{result55=A.next(test55,A.answer(test55,result55,q.answer));});
+assert.deepEqual(A.record(null,result55,5),{last:5,best:5,total:5});
+assert.equal(A.all.includes(test55),fs.existsSync(path.resolve('app/assets/audio/umbrella-san.mp3')),
+  'release 测55 only when the umbrella cue has been bundled');

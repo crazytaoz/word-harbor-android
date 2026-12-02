@@ -41,6 +41,19 @@
       {answer:'爸',audio:'dad-ba',tiles:['八','爸','七','小']}
     ]
   };
+  // Recorded after 中. Keep dormant until 伞 and its bundled narration are ready.
+  const fiftyFive={
+    id:'test-55',han:'测55',after:55,theme:'juice',certificate:false,returnToMap:true,
+    activity:'听声音，给五位客人各接一杯果汁',
+    questions:[
+      {answer:'妈',audio:'mom-ma',tiles:['十','妈','画','木'],tint:'#ffa341',juice:'#f8a7dd'},
+      {answer:'伞',audio:'umbrella-san',tiles:['伞','爸','十','九'],tint:'#ef87c0',juice:'#ffd463'},
+      {answer:'飞',audio:'fly-fei',tiles:['画','飞','妈','禾'],tint:'#ffd74a',juice:'#69e6b4'},
+      {answer:'头',audio:'head-tou',tiles:['爸','竹','头','贝'],tint:'#70e4a6',juice:'#c6a9ec'},
+      // The reference did not establish the final drink's color.
+      {answer:'中',audio:'middle-zhong',tiles:['头','竹','中','禾'],tint:'#ba95f4',juice:'#ffc78d'}
+    ]
+  };
   function route(order,assessments){
     const following=new Map();
     assessments.forEach(a=>{
@@ -185,6 +198,6 @@
     <g transform="translate(763 284)"><ellipse cx="27" cy="130" rx="66" ry="14" fill="#8c70b6" opacity=".34"/><path d="M79 15l13-28" stroke="#bbbadf" stroke-width="12" stroke-linecap="round"/><ellipse cx="29" cy="87" rx="58" ry="41" fill="#fff4f3"/><path d="M-29 86q48-28 116 4l-11 13-27-3-7 21-24-19-40 5z" fill="#ef7669"/><rect x="-33" y="11" width="122" height="70" rx="35" fill="#fffbf6" stroke="#ddd3e3" stroke-width="5"/><g fill="#7e4f69"><circle cx="5" cy="31" r="10"/><circle cx="30" cy="30" r="10"/></g><g fill="#fff"><circle cx="8" cy="28" r="3.5"/><circle cx="33" cy="27" r="3.5"/></g><rect x="-8" y="49" width="60" height="16" rx="8" fill="#ed7a65"/></g>
     <g fill="#ffe68a"><use href="#ac-star" x="93" y="440"/><use href="#ac-star" x="127" y="458"/><use href="#ac-star" x="845" y="452"/><use href="#ac-star" x="880" y="430"/><use href="#ac-star" x="485" y="149"/></g>
   </svg>`;
-  root.MapAssessment={all:[five,fortyFive,fifty],five,fortyFive,fifty,pageOffsets,route,initial,answer,next,correct,record,
+  root.MapAssessment={all:[five,fortyFive,fifty,fiftyFive],five,fortyFive,fifty,fiftyFive,pageOffsets,route,initial,answer,next,correct,record,
     art,artFor:theme=>theme==='library'?libraryArt:theme==='capsule'?capsuleArt:art};
 })(typeof module==='object'?module.exports:window);

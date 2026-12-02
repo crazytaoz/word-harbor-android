@@ -742,7 +742,10 @@
     else if(s==='quiz'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()))say(quiz[0].sound);
   }
   function mapRecommendation(){
-    const next=nextMapLesson(), nextRank=mapRoute.indexOf(next.id);
+    const next=nextMapLesson();
+    // A replay fallback is not the first unfinished lesson. A newly added
+    // assessment may still follow every lesson the learner already finished.
+    const nextRank=readProgress(next.id).done?mapRoute.length:mapRoute.indexOf(next.id);
     return MapAssessment.all.find(test=>mapRoute.indexOf(test.id)<nextRank&&
       lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentProgress(test.id))||next;
   }
