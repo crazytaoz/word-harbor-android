@@ -127,6 +127,17 @@ public final class MainActivity extends Activity {
 
     private void createWebView() {
         web = new WebView(this);
+        // Keep the 2D preview visible on the Android 10 legacy WebView compositor.
+        // Leave current WebView versions and all other Android apps on their usual renderer.
+        if (Build.VERSION.SDK_INT == 29 && "studio.wordharbor.offlinepreview".equals(getPackageName())) {
+            android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
+            if (provider != null && provider.versionName != null) {
+                try {
+                    int major = Integer.parseInt(provider.versionName.split("\\.", 2)[0]);
+                    if (major < 79) web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
+                } catch (NumberFormatException ignored) {}
+            }
+        }
         final boolean demo = "studio.wordharbor.hand3d".equals(getPackageName());
         if (demo && Build.VERSION.SDK_INT >= 26) {
             android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
