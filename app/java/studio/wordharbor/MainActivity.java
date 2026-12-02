@@ -30,6 +30,8 @@ import android.widget.TextView;
 public final class MainActivity extends Activity {
     private static final String GAME = "file:///android_asset/index.html";
     private static final String TAG = "WordHarbor";
+    private static final long STARTUP_LIMIT_MS = 45000L;
+    private static final long STARTUP_HINT_MS = 12000L;
     private final Handler timer = new Handler(Looper.getMainLooper());
     private WebView web;
     private OfflineReading reading;
@@ -38,7 +40,9 @@ public final class MainActivity extends Activity {
     private LinearLayout panel;
     private TextView status;
     private Button retry;
-    private long startupDeadline;
+    private long startupStarted;
+    private boolean startupProbePending;
+    private boolean startupHintShown;
     private boolean ready;
     private boolean failed;
     private final Runnable check = new Runnable() {
@@ -105,6 +109,8 @@ public final class MainActivity extends Activity {
         closeWebView();
         ready = false;
         failed = false;
+        startupProbePending = false;
+        startupHintShown = false;
         panel.setVisibility(View.VISIBLE);
         retry.setVisibility(View.GONE);
         status.setText("字趣港湾\n正在打开离线关卡…");
@@ -177,24 +183,35 @@ public final class MainActivity extends Activity {
             }
         });
         root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
-        startupDeadline = SystemClock.uptimeMillis() + 20000;
+        startupStarted = SystemClock.uptimeMillis();
         web.loadUrl(GAME);
         timer.postDelayed(check, 400);
     }
 
     private void checkReady() {
         if (web == null || ready || failed) return;
-        if (SystemClock.uptimeMillis() >= startupDeadline) {
+        long elapsed = SystemClock.uptimeMillis() - startupStarted;
+        if (elapsed >= STARTUP_LIMIT_MS) {
+            Log.w(TAG, "Offline lesson startup timeout; localPage=" + GAME.equals(web.getUrl())
+                    + ", probePending=" + startupProbePending);
             showFailure("离线关卡启动失败。请重试；若仍失败，可将此界面截图反馈。");
             return;
         }
+        if (!startupHintShown && elapsed >= STARTUP_HINT_MS) {
+            startupHintShown = true;
+            status.setText("字趣港湾\n正在加载本地关卡，首次打开可能稍慢…");
+        }
         final WebView current = web;
-        if (GAME.equals(current.getUrl())) {
+        // Don't queue more work if a slow WebView has not returned the previous probe.
+        if (!startupProbePending && GAME.equals(current.getUrl())) {
+            startupProbePending = true;
             current.evaluateJavascript("(function(){var b=document.getElementById('start');" +
                     "return window.wordHarborReady===true&&!!b&&b.offsetWidth>0&&b.offsetHeight>0;})()",
                     new ValueCallback<String>() {
                         @Override public void onReceiveValue(String value) {
-                            if (current == web && !failed && !ready && "true".equals(value)) {
+                            if (current != web) return;
+                            startupProbePending = false;
+                            if (!failed && !ready && "true".equals(value)) {
                                 ready = true;
                                 timer.removeCallbacks(check);
                                 panel.setVisibility(View.GONE);
