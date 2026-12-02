@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   assert.equal(await old.isEnabled(),false);
   const ids=new Map(),route=new Map();
   for(let i=0;i<12;i++){
-   for(const [id,aria] of await p.locator('.maptrack [data-node]').evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.node),n.firstElementChild.getAttribute('aria-label')])))route.set(id,aria);
+   for(const [id,aria] of await p.locator('.maptrack [data-node]').evaluateAll(nodes=>nodes.filter(n=>/^\d+$/.test(n.dataset.node)).map(n=>[Number(n.dataset.node),n.firstElementChild.getAttribute('aria-label')])))route.set(id,aria);
    for(const [id,aria] of await p.locator('.maptrack button[data-lesson]').evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.lesson),n.getAttribute('aria-label')])))ids.set(id,aria);
    if(!await next.isEnabled())break;await next.tap();
   }

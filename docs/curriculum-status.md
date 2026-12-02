@@ -11,6 +11,7 @@
 | EP3 山 | 雪山和糖果山滑雪、猴子认词、举山跟读、四轮果汁和三笔；见 [reference-ep03.md](reference-ep03.md) |
 | EP4 水 | 十六株浇水、敲石开河、雪瀑布跟读、机器人四题和四笔；见 [reference-ep04.md](reference-ep04.md) |
 | EP6 月 | 太空轨道、认字、三道空间站练习和描写；原录像跳过的四镜跟读已获准改编并标明。见 [reference-moon.md](reference-moon.md) |
+| 地图测5 | 月和火之间的五题果汁测验，单独记录成绩，不计入汉字数。见 [reference-assessment-5.md](reference-assessment-5.md) |
 | EP5 火 | 四站虚构飞行救援、火锅认词、玉米地跟读、四人登船和四笔；见 [reference-ep05.md](reference-ep05.md) |
 | EP7 风 | 四档风扇、认识风扇与风车、夜间风筝跟读、帆船四题、粉色描字板；见 [reference-ep07.md](reference-ep07.md) |
 | EP8 雨 | 小河马拖浴盆接雨、雨伞认词、撑伞跟读、四轮机器人、八笔描画；见 [reference-ep08.md](reference-ep08.md) |

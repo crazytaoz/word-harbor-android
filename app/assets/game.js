@@ -326,17 +326,25 @@
     strokes:[[[71,144],[122,142],[177,139],[229,137],[280,133]],[[174,51],[175,111],[177,170],[177,224],[177,268]]],strokeNames:['横','竖']};
   const lessons={1:mouthLesson,2:CloudLesson.data,3:MountainLesson.data,4:WaterLesson.data,5:FireLesson.data,6:MoonLesson.data,7:WindLesson.data,8:RainLesson.data,9:StoneLesson.data,10:FieldLesson.data,11:PersonLesson.data,12:GeLesson.data,13:ShangLesson.data,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,28:SoilLesson.data,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson,41:woodLesson,42:eightLesson,43:NineLesson.data,44:SmallLesson.data,48:GrainLesson.data,45:tenLesson,46:ShellLesson.data,47:BambooLesson.data,49:PaintLesson.data,50:FlyLesson.data};
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>CurriculumOrder.indexOf(a)-CurriculumOrder.indexOf(b));
-  const following=id=>lessons[lessonIds[lessonIds.indexOf(id)+1]];
+  const mapTests=new Map(MapAssessment.all.map(item=>[item.id,item]));
+  const mapRoute=MapAssessment.route(CurriculumOrder,MapAssessment.all);
+  const assessmentKey=id=>'wordharbor.assessment.'+id;
+  const assessmentProgress=id=>load(assessmentKey(id),null);
+  const following=id=>{
+    const routeIndex=mapRoute.indexOf(id);
+    return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
+      item&&(!mapTests.has(item.id)||!assessmentProgress(item.id)));
+  };
   const nextMapLesson=()=>{
     const underway=lessonIds.find(id=>{const p=readProgress(id);return p.started&&!p.done;});
     const legacy=lessonIds.some(id=>id>=14&&readProgress(id).started);
     const oldPath=legacy&&lessonIds.find(id=>id>=14&&!readProgress(id).done);
     return lessons[underway||oldPath||lessonIds.find(id=>!readProgress(id).done)||lessonIds[0]];
   };
-  const mapPages=[0,5,10,15,20,25,30,35,40,43];
+  const mapPages=MapAssessment.pageOffsets(mapRoute.length);
   let lesson=muLesson, mapPage=2, walkFrom=null;
   function showTargetPage(id){
-    const position=CurriculumOrder.indexOf(id)+1;
+    const position=mapRoute.indexOf(id)+1;
     const i=mapPages.findIndex(offset=>position>offset&&position<=offset+7);
     if(i>=0)mapPage=i;
   }
@@ -455,8 +463,9 @@
     if(l===muLesson)persist();
   }
   activate(muLesson);
-  showTargetPage(nextMapLesson().id);
+  showTargetPage(mapRecommendation().id);
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
+  let activeAssessment=null, assessmentState=null, assessmentSelection='', assessmentCertificate=false, earnedAssessmentCertificate=false;
   let currentVoice=null, stageTask=null, gfx=0, readPrompt=false, recordActive=-1, heard=[], recordTimer=null;
   const notes=new Set();
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
@@ -468,6 +477,7 @@
     [l.sound,l.guide,l.win].concat(l.knowSounds,l.words.map(w=>w.sound),
       (l.readWords||[]).map(w=>w.sound),l.quiz.map(q=>q.sound)).forEach(key=>wordsSound.add(key));
   });
+  MapAssessment.all.forEach(test=>test.questions.forEach(q=>wordsSound.add(q.audio)));
   const voice=new Map();
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
   const readWindow=4000, ringLength=2*Math.PI*43;
@@ -676,6 +686,7 @@
         playReadPrompt();
       }
     }else if(scene==='read'&&assessedRead()&&!readSuccess&&nativeReadStatus==='suspended')playReadPrompt();
+    else if(scene==='assessment'&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
     else if(replayStageVoice&&!stageTask)replayStageVoice();
   }
 
@@ -694,7 +705,7 @@
   }
   function sceneTo(s,sound){
     if(s==='map'&&scene!=='map'){
-      walkFrom=lesson.id;showTargetPage(nextMapLesson().id);
+      walkFrom=lesson.id;showTargetPage(mapRecommendation().id);
     }
     if(smallFrame){cancelAnimationFrame(smallFrame);smallFrame=0;smallLast=0;}
     cancelNativeRead(); clear(); stopAudio(); scene=s;
@@ -718,20 +729,34 @@
     else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
     else if(s==='quiz'&&(isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()))say(quiz[0].sound);
   }
+  function mapRecommendation(){
+    const next=nextMapLesson(), nextRank=mapRoute.indexOf(next.id);
+    return MapAssessment.all.find(test=>mapRoute.indexOf(test.id)<nextRank&&
+      lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentProgress(test.id))||next;
+  }
   function map(){
     const mapOffset=mapPages[mapPage];
-    const total=lessonIds.filter(id=>readProgress(id).done).length, next=nextMapLesson();
+    const total=lessonIds.filter(id=>readProgress(id).done).length, next=mapRecommendation();
+    const isTest=mapTests.has(next.id);
     const progress=readProgress(next.id);
-    const label=total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
-    const activity=total===lessonIds.length?'选一个学过的字，再练一次。':
+    const label=isTest?'开始「'+next.han+'」':total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
+    const activity=isTest?'下一站：'+next.activity:total===lessonIds.length?'选一个学过的字，再练一次。':
       entryScene(next,progress)===stages[progress.high]&&progress.high>0?
         '继续「'+next.han+'」：'+stageLabel(next,progress.high):'下一关：'+next.activity;
-    return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / 50</span><h1>字趣港湾</h1>
+    return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / ${lessonIds.length}</span><h1>字趣港湾</h1>
       <p id="map-activity">${activity}</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
       <button id="start" class="pill mainbtn">${label}</button></section>
-      <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${mapOffset+7}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapOffset>=43?'disabled':''}>›</button></div>
-      <div class="maptrack">${CurriculumOrder.slice(mapOffset,mapOffset+7).map((id,i)=>{
+      <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${Math.min(mapRoute.length,mapOffset+7)}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapPage===mapPages.length-1?'disabled':''}>›</button></div>
+      <div class="maptrack">${mapRoute.slice(mapOffset,mapOffset+7).map((id,i)=>{
+        const test=mapTests.get(id);
+        if(test){
+          const result=assessmentProgress(id);
+          const desc=result?'已测 '+Math.round(100*result.best/test.questions.length)+'%':'听音选字';
+          return '<i class="maptrack-'+i+'" data-node="'+id+'"><button class="map-gem assessment-gem '+
+            (result?'passed':'fresh')+(id===next.id?' map-target':'')+'" data-assessment="'+id+'" aria-label="打开'+test.han+
+            '摸底测验">'+test.han+'<small class="map-state">'+desc+'</small></button></i>';
+        }
         const han=Curriculum[id-1], playable=lessons[id], p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
         const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
@@ -743,6 +768,74 @@
       <div class="maptoys">${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
       <div class="map-walker" aria-hidden="true" data-target="${next.id}">${Art.mascot('dog','route-dog')}</div>
       <div class="islandStep"><span>${next.han}</span><small>${next.activity}</small></div>`;
+  }
+  function openRouteItem(id){
+    if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
+    if(lessons[id])openLesson(lessons[id]);
+  }
+  function startAssessment(test){
+    clear();stopAudio();cancelNativeRead();
+    scene='assessment';activeAssessment=test;
+    assessmentState=MapAssessment.initial();assessmentSelection='';
+    assessmentCertificate=false;earnedAssessmentCertificate=false;
+    render();say(test.questions[0].audio);
+  }
+  function leaveAssessment(){
+    const id=activeAssessment.id;
+    clear();stopAudio();
+    activeAssessment=null;assessmentState=null;assessmentCertificate=false;
+    scene='map';showTargetPage(id);walkFrom=id;render();
+  }
+  function submitAssessment(selection){
+    const was=assessmentState;
+    const updated=MapAssessment.answer(activeAssessment,was,selection);
+    if(was===updated)return;
+    stopAudio();
+    assessmentState=updated;assessmentSelection=selection;
+    const matched=updated.answers[updated.index];
+    jingle(matched);render();
+    later(()=>{
+      if(scene!=='assessment'||assessmentState!==updated)return;
+      assessmentState=MapAssessment.next(activeAssessment,updated);assessmentSelection='';
+      if(assessmentState.phase==='results'){
+        const id=activeAssessment.id, total=activeAssessment.questions.length;
+        const previous=assessmentProgress(id);
+        const result=MapAssessment.record(previous,assessmentState,total);
+        earnedAssessmentCertificate=result.last===total&&(!previous||previous.best<total);
+        save(assessmentKey(id),result);
+      }
+      render();
+      if(assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
+    },matched?1280:1350);
+  }
+  function assessmentScreen(){
+    const test=activeAssessment, state=assessmentState, q=test.questions[state.index], total=test.questions.length;
+    const hasFeedback=state.phase==='feedback', matched=hasFeedback&&state.answers[state.index];
+    const pad=n=>('0'+n).slice(-2);
+    const count=state.phase==='results'?total:state.index+1;
+    const controls=`<header class="top"><button class="bubble icon" id="home" aria-label="回到地图">‹</button></header>
+      <div class="assessment-bar"><output aria-label="题目进度" class="assessment-count">${pad(count)}/${pad(total)}</output>
+      <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></div>`;
+    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?'选对啦，接果汁！':'这一题是「'+q.answer+'」'):'听声音，点正确的字'}</p>
+      <button class="assessment-cue" data-assessment-cue aria-label="再听一遍" ${hasFeedback?'disabled':''}>${speaker}</button>
+      <div class="assessment-tiles" aria-label="选字">${q.tiles.map(tile=>{
+        const feedback=!hasFeedback?'':tile===q.answer?' right':tile===assessmentSelection?' wrong':'';
+        return `<button class="assessment-tile${feedback}" data-assessment-choice="${tile}" ${hasFeedback?'disabled':''}>${tile}</button>`;
+      }).join('')}</div>`;
+    const score=MapAssessment.correct(state);
+    const panel=assessmentCertificate?
+      `<section class="assessment-result assessment-certificate" aria-label="识字小达人证书"><h1>识字小达人</h1>
+        <p>你完成了「${test.han}」！</p><button class="pill" data-assessment-next>继续学习</button>
+        ${Art.mascot('dog','route-dog')}</section>`:
+      `<section class="assessment-result" aria-label="测验成绩"><h1>测验结果</h1>
+        <p>正确率：${Math.round(100*score/total)}%${score===total?' · 获得 ★1':''}</p>
+        <ol>${test.questions.map((item,i)=>`<li class="${state.answers[i]?'':'missed'}"><span>${item.answer}</span>
+          <small aria-label="${state.answers[i]?'正确':'答错'}">${state.answers[i]?'✓':'×'}</small></li>`).join('')}</ol>
+        <button class="pill" data-assessment-next>继续学习</button>
+        <button class="assessment-retry" data-assessment-retry>再测一次</button>${Art.mascot('dog','route-dog')}</section>`;
+    return `<section class="assessment-level${matched?' assessment-pour':''}" style="--a-tint:${q.tint};--a-juice:${q.juice}">
+      ${MapAssessment.art}${controls}${state.phase==='results'?
+      '<div class="assessment-scrim">'+(score===total?petals():'')+panel+'</div>':quiz}</section>`;
   }
   function placeMapWalker(){
     const avatar=shell.querySelector('.map-walker');
@@ -2261,7 +2354,8 @@
     shell.classList.toggle('assessed-reading',scene==='read'&&assessedRead());
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
-    shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+lesson.han));
+    shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+(scene==='assessment'?activeAssessment.han:lesson.han)));
+    if(scene==='assessment'){shell.dataset.lesson='';shell.innerHTML=assessmentScreen();return;}
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
     shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isCloud()||isFly()||isPaint()||isBamboo()||isShell()||isTen()||isEight()||isWood()||isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
@@ -2535,10 +2629,26 @@
       if(muted){stopAudio();stopNotes();}
       b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;
     }
+    if(scene==='assessment'){
+      if(b.id==='home'){leaveAssessment();return;}
+      if(b.hasAttribute('data-assessment-cue'))say(activeAssessment.questions[assessmentState.index].audio);
+      if(b.dataset.assessmentChoice)submitAssessment(b.dataset.assessmentChoice);
+      if(b.hasAttribute('data-assessment-retry'))startAssessment(activeAssessment);
+      if(b.hasAttribute('data-assessment-next')&&assessmentState.phase==='results'){
+        if(earnedAssessmentCertificate&&!assessmentCertificate){
+          assessmentCertificate=true;render();return;
+        }
+        const target=following(activeAssessment.id);
+        leaveAssessment();
+        if(target)openRouteItem(target.id);
+      }
+      return;
+    }
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
-    if(b.dataset.lesson){openLesson(lessons[b.dataset.lesson]);return;}
-    if(b.id==='start'){openLesson(nextMapLesson());return;}
+    if(b.dataset.assessment){openRouteItem(b.dataset.assessment);return;}
+    if(b.dataset.lesson){openRouteItem(b.dataset.lesson);return;}
+    if(b.id==='start'){openRouteItem(mapRecommendation().id);return;}
     if(isDown()&&scene==='learn'&&b.dataset.vineFood!==undefined){advanceVine(Number(b.dataset.vineFood));return;}
     if(isDown()&&scene==='learn'&&b.hasAttribute('data-down-next')){sceneTo('know');return;}
     if(isDown()&&scene==='know'&&b.hasAttribute('data-down-vine')){squirrelStarted=true;runKnow(0);return;}

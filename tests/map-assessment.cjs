@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const A=require('../app/assets/map-assessment.js').MapAssessment;
+const {five}=A;
+assert.deepEqual(A.pageOffsets(50),[0,5,10,15,20,25,30,35,40,43]);
+for(const total of [0,1,7,8,50,51,52,300,360]){
+ const offsets=A.pageOffsets(total), seen=new Set(), display=Array.from({length:total},(_,i)=>i+1);
+ for(const offset of offsets)for(const id of display.slice(offset,offset+7))seen.add(id);
+ assert.deepEqual([...seen],display);
+ assert.equal(offsets.at(-1),Math.max(0,total-7));
+ assert.ok(offsets.every((o,i)=>i===0||o>offsets[i-1]));
+}
+const ids=[1,2,3,4,6,5,...Array.from({length:294},(_,i)=>i+7)];
+const route=A.route(ids,[five,{...five,after:50,id:'test-50'}]);
+assert.deepEqual(route.slice(0,8),[1,2,3,4,6,'test-5',5,7]);
+assert.deepEqual(route.filter(x=>typeof x==='number'),ids);
+assert.equal(route[route.indexOf(50)+1],'test-50');
+assert.equal(route.length,302);
+let state=A.initial();
+assert.strictEqual(A.answer(five,state,'耳'),state);
+assert.equal(A.record(null,state,5),null);
+const results=[true,false,true,false,true];
+five.questions.forEach((q,i)=>{
+ assert.equal(q.tiles.length,4);assert.equal(new Set(q.tiles).size,4);
+ assert.ok(fs.existsSync(path.resolve('app/assets/audio',q.audio+'.mp3')));
+ const picked=results[i]?q.answer:q.tiles.find(tile=>tile!==q.answer);
+ state=A.answer(five,state,picked);
+ assert.strictEqual(A.answer(five,state,q.answer),state);
+ state=A.next(five,state);
+});
+assert.deepEqual(state.answers,results);
+assert.equal(state.phase,'results');
+assert.deepEqual(A.record({last:5,best:5,total:5},state,5),{last:3,best:5,total:5});
+assert.equal(A.record(null,state,4),null);
+console.log('PASS assessment score/best, tap locking, 300+ route slots, unchanged original IDs');

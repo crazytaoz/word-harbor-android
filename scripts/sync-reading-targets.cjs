@@ -48,7 +48,7 @@ function build(){
  const lessonIds=new Set(), entireVoiceScript=fs.readFileSync(path.join(__dirname,'voice-lines.tsv'),'utf8');
  const voiceKeys=new Set(entireVoiceScript.split(/\r?\n/).map(l=>l.split('\t')[0]).filter(Boolean));
  for(const l of lessons){
-  if(!Number.isInteger(l.id)||l.id<1||l.id>50||lessonIds.has(l.id)||!han.test(l.han)||l.han.length!==1)
+  if(!Number.isInteger(l.id)||l.id<1||lessonIds.has(l.id)||!han.test(l.han)||l.han.length!==1)
    throw new Error('invalid lesson '+l.id);
   lessonIds.add(l.id);
   const prompts=l.readWords||l.words;
