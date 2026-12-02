@@ -46,7 +46,7 @@
 | EP40 六 | 滑板、礼物、跟读、轨道及四笔；见 [reference-ep40.md](reference-ep40.md) |
 | EP41 木 | 三轮木头人、木柴木床、木工、果园及四笔；见 [reference-ep41.md](reference-ep41.md) |
 | EP42 八 | 换装手动拍照、八戒、鱼群、四种动物搭拖车及两笔；见 [reference-ep42.md](reference-ep42.md) |
-| EP43 九 | 双赛道旋转、三道动物题已记录并试作；原录像跳过跟读，候选不开放。见 [reference-nine.md](reference-nine.md) |
+| EP43 九 | 双赛道旋转、三道动物题和两笔；原录像跳过的草地跟读已获准改编并标明。见 [reference-nine.md](reference-nine.md) |
 | EP44 小 | 缩小辣椒钻厨具、认词、单字跟读、搭书梯、三笔；见 [reference-small.md](reference-small.md) |
 | EP45 十 | 两盘畅通路口、拥堵认词、跟读放行、冰淇淋四题及两笔；见 [reference-ep45.md](reference-ep45.md) |
 | EP46 贝 | 找六只贝壳、认词、挖贝跟读、果汁四题和四笔；见 [reference-ep46.md](reference-ep46.md) |

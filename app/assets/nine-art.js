@@ -65,6 +65,15 @@ const NineArt=(()=>{
     r(38,290,206,113,20,'#9ccfba')+r(12,252,239,43,10,'#fff5d5')+
     r(782,482,133,19,8,'#8dc9b0')+spectator(835,461,'#f5c377'));
  }
+ // The source shows no prompts here. These track and car responses are an adaptation.
+ function readScene(index,done){
+  const paths=['M431 83v103q0 54-41 86','M390 272h124q46 0 42 45l-4 40',
+   'M552 357l-4 34q-3 29 30 29h68q35-1 35-39v-28'];
+  const count=index+Number(done);
+  const road=paths.slice(0,count).map((d,j)=>'<g data-nine-read-segment="'+j+'">'+l(d,'#f8e8ad',34)+l(d,'#57756d',23)+l(d,'#f5e3a8',3)+'</g>').join('');
+  const ride=done?'<g>'+car('#edb958')+'<animateMotion dur="1.25s" path="'+paths[index]+'" rotate="auto" fill="freeze"/></g>':'';
+  return readBackdrop()+frame('nine-read-reward',road+ride);
+ }
  function animal(type){
   if(type==='goose')return e(0,9,23,17,'#f8f2d9')+l('M10 1l4-45','#f9f4dc',16)+e(15,-46,10,9,'#f6efd7')+
     e(17,-48,2.4,3,'#635059')+p('M23-47l13 3-13 6Z','#e5af54')+l('M-3 21v8m9-8v8','#dbad59',3);
@@ -97,12 +106,12 @@ const NineArt=(()=>{
     '<g class="'+(leave?'nine-tractor-leaves':'')+'">'+cart+tractor+passengers+'</g>'+
     (n<roster.length?a(231,376,.92,animal(roster[n]),'data-nine-waiting="'+roster[n]+'"'):''));
  }
- function writing(count){
+ function writing(count,drawBoard=true){
    const completed=Math.max(0,Math.min(count,2));
-   return SoilLessonArt.writing(false)+frame('nine-write-board',r(329,102,342,350,28,'#fff6f2')+
+   return SoilLessonArt.writing(false)+(drawBoard?frame('nine-write-board',r(329,102,342,350,28,'#fff6f2')+
      l('M500 112v323m-156-156h312','#e9c2c3',2)+
      NineData.strokes.map((line,i)=>l(line.map(([x,y],j)=>(j?'L':'M')+(330+x*.97)+' '+(107+y*1.08)).join(' '),
-       i<completed?'#ffd36d':'#9e9a98',17)).join(''))+(completed===2?BambooArt.celebrate():'');
+       i<completed?'#ffd36d':'#9e9a98',17)).join('')):'')+(completed===2?BambooArt.celebrate():'');
  }
- return {grid,frame,car,learn,know,readBackdrop,quiz,writing};
+ return {grid,frame,car,learn,know,readBackdrop,readScene,quiz,writing};
 })();

@@ -1,0 +1,14 @@
+.nine-frame,.nine-frame>svg,.soil-frame,.soil-frame>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nine-buttons{position:absolute;left:34.7%;top:24.73%;display:grid;width:33.3%;height:59.25%;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.nine-tile{background:transparent!important;color:transparent;border:0;border-radius:0;padding:0;touch-action:manipulation}
+.nine-tile:focus-visible{outline:2px solid #fff3a1}
+.nine-hop{animation:nine-hop .7s ease-out}.nine-tractor-leaves{animation:nine-depart 1.4s ease-in forwards}
+.nine-sail{animation:nine-spin 4s infinite linear}
+@keyframes nine-hop{from{transform:translate(-130px,50px)}}
+@keyframes nine-depart{to{transform:translateX(1000px)}}
+@keyframes nine-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.nine-hop,.nine-tractor-leaves,.nine-sail{animation:none}}
+.nine-buttons{z-index:3}
+.nine-quiz .answer{background:#d7f0ff;color:#317288;border-color:#b8dce2}
+.nine-quiz .answer.right{background:#bce6a0;color:#3b734a}
+#stage[data-lesson="43"] .trace .ink{stroke:#f6cb63}
