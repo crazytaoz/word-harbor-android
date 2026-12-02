@@ -9,13 +9,24 @@
     return pages;
   }
   const five={
-    id:'test-5',han:'测5',after:6,activity:'听声音，帮五位小客人接果汁',
+    id:'test-5',han:'测5',after:6,theme:'juice',certificate:true,activity:'听声音，帮五位小客人接果汁',
     questions:[
       {answer:'口',audio:'mouth-kou',tiles:['山','口','火','风'],tint:'#ffa341',juice:'#ffa94f'},
       {answer:'云',audio:'cloud-yun',tiles:['石','口','水','云'],tint:'#ef87c0',juice:'#ffd463'},
       {answer:'山',audio:'mountain-shan',tiles:['火','风','云','山'],tint:'#ffd74a',juice:'#65ef9c'},
       {answer:'水',audio:'water-shui',tiles:['风','水','石','月'],tint:'#70e4a6',juice:'#b599ee'},
       {answer:'月',audio:'moon-yue',tiles:['田','云','水','月'],tint:'#ba95f4',juice:'#f8a7dd'}
+    ]
+  };
+  const fortyFive={
+    id:'test-45',han:'测45',after:45,theme:'library',certificate:false,returnToMap:true,
+    activity:'在太空书房听声音，选出五个汉字',
+    questions:[
+      {answer:'木',audio:'wood-mu',tiles:['足','车','女','木']},
+      {answer:'八',audio:'eight-ba',tiles:['八','六','五','刀']},
+      {answer:'九',audio:'nine-jiu',tiles:['牙','七','九','五']},
+      {answer:'小',audio:'small-xiao',tiles:['七','牙','车','小']},
+      {answer:'十',audio:'ten-shi',tiles:['九','木','小','十']}
     ]
   };
   function route(order,assessments){
@@ -97,5 +108,37 @@
     <g class="assessment-cup" transform="translate(615 323)"><path d="M0 0h34l-5 32H5z" fill="#eaf9f4" fill-opacity=".72" stroke="#fff" stroke-width="3"/><path class="assessment-cup-liquid" d="M4 15h26l-3 14H7z" fill="var(--a-juice)"/></g>
     <g fill="#a5da72"><ellipse cx="365" cy="354" rx="36" ry="18"/><ellipse cx="922" cy="350" rx="45" ry="22"/><ellipse cx="902" cy="404" rx="34" ry="23"/></g>
   </svg>`;
-  root.MapAssessment={all:[five],five,pageOffsets,route,initial,answer,next,correct,record,art};
+  const libraryArt=`<svg class="assessment-world" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="al-space" x2="0" y2="1"><stop stop-color="#1b1d50"/><stop offset="1" stop-color="#6156a0"/></linearGradient>
+      <linearGradient id="al-table" x2="0" y2="1"><stop stop-color="#f8a5c4"/><stop offset="1" stop-color="#b367b5"/></linearGradient>
+      <linearGradient id="al-dino" x2="0" y2="1"><stop stop-color="#ffec93"/><stop offset="1" stop-color="#edaa4d"/></linearGradient>
+      <linearGradient id="al-glass"><stop stop-color="#e4ebff" stop-opacity=".85"/><stop offset=".44" stop-color="#eeebfd" stop-opacity=".32"/><stop offset="1" stop-color="#a8d7f0" stop-opacity=".53"/></linearGradient>
+    </defs>
+    <path d="M0 0H960V540H0z" fill="#6b5293"/>
+    <path d="M20 360Q-4 34 256 8H698Q956 31 946 360Z" fill="url(#al-space)" stroke="#b09bdb" stroke-width="14"/>
+    <g fill="#e1e3ff">${Array.from({length:44},(_,i)=>`<circle cx="${65+i*173%836}" cy="${25+i*67%280}" r="${i%5===0?2.5:1.2}" opacity="${.36+i%5*.13}"/>`).join('')}</g>
+    <g transform="translate(192 113) rotate(-17)"><ellipse rx="67" ry="15" fill="none" stroke="#f4bcbd" stroke-width="7"/><circle r="38" fill="#c790e5"/><path d="M-65 3Q0 24 65 3" fill="none" stroke="#ffe0db" stroke-width="6"/></g>
+    <g transform="translate(532 92) rotate(14)"><circle r="27" fill="#f3c175"/><path d="M-45 0Q-48 21 9 16T45-2" fill="none" stroke="#ffe6aa" stroke-width="6"/></g>
+    <circle cx="805" cy="174" r="44" fill="#8f9ce0"/><path d="M774 146q46 21 67 18m-67 31q42 16 63 9" fill="none" stroke="#b0baf2" stroke-width="7"/>
+    <g fill="none" stroke="#b6a4df" stroke-width="12" opacity=".8"><path d="M118 360Q133 101 311 15M842 360Q825 99 649 13M19 266Q480 174 943 264M51 119Q484 306 923 119"/><path d="M480 12v325"/></g>
+    <path d="M0 331Q480 295 960 331V540H0z" fill="url(#al-table)"/><path d="M0 340Q480 307 960 340" fill="none" stroke="#f4bacd" stroke-width="7"/>
+    <g transform="translate(520 126)">
+      <path d="M48 105Q29 68 45 37Q65 9 99 37Q131 3 154 29Q155 47 145 62L171 61Q194 74 168 104z" fill="#679e71"/>
+      <path d="M93 159q103 37 168-37-4 78-118 91z" fill="#87b47a" stroke="#6b996e" stroke-width="4"/>
+      <path d="M21 168q7-53 68-70 66 8 81 63l-8 43H21z" fill="url(#al-dino)"/>
+      <path d="M23 118Q3 96 24 66Q45 40 95 43q70 6 72 56 1 32-35 45H65q-31 0-42-26z" fill="url(#al-dino)" stroke="#e4ae59" stroke-width="4"/>
+      <path class="al-eye" d="M54 91q12-14 25 0m26 0q12-14 25 0" fill="none" stroke="#755648" stroke-width="5" stroke-linecap="round"/>
+      <path d="M68 113q31 16 50-1" fill="none" stroke="#a5684d" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="46" cy="109" rx="11" ry="6" fill="#f39589"/><ellipse cx="134" cy="110" rx="11" ry="6" fill="#f39589"/>
+    </g>
+    <g transform="translate(260 228)"><ellipse cx="118" cy="97" rx="124" ry="16" fill="#9a588e" opacity=".5"/><path d="M4 86Q-4 4 57-31q60-37 124 0 58 34 51 117z" fill="url(#al-glass)" stroke="#d4e5f6" stroke-width="4"/><path d="M47 48Q88 18 115 56q34-37 77-11l-2 33q-44-13-75 7-25-20-71-9z" fill="#fff3cd" stroke="#bda37f" stroke-width="4"/><path d="M115 57v27M55 60q31-13 48 10m23 0q22-17 53-11" fill="none" stroke="#e3c292" stroke-width="3"/><rect x="0" y="84" width="237" height="14" rx="6" fill="#e7a57f"/></g>
+    <g transform="translate(61 303)"><ellipse cx="83" cy="49" rx="77" ry="16" fill="#9a588e" opacity=".53"/><path d="M13 18q-8-44 37-54 44-12 75 13 19 14 17 43z" fill="url(#al-glass)" stroke="#d8e6ff" stroke-width="4"/><rect x="28" y="12" width="100" height="31" rx="13" fill="#e8b580"/><ellipse cx="124" cy="26" rx="14" ry="16" fill="#f5d6a5"/><path d="M122 20q11-4 8 8" fill="none" stroke="#c89175" stroke-width="3"/></g>
+    <g transform="translate(790 233) rotate(4 65 72)" stroke-width="5" stroke-linejoin="round"><path d="M-7 130h135v18H-4z" fill="#eecb98" stroke="#b2ae63"/><path d="M-13 106h133v20H-5z" fill="#f5d9b4" stroke="#599495"/><path d="M3 83h128v20H-2z" fill="#ffe5bf" stroke="#83a6cb"/><path d="M-9 58h136v21H-4z" fill="#f1d8ac" stroke="#d4a05f"/><path d="M9 33h128v21H4z" fill="#fff0ca" stroke="#b36b8c"/></g>
+    <ellipse cx="493" cy="501" rx="318" ry="22" fill="#86498d" opacity=".33"/>
+    <g class="al-panel"><rect x="229" y="365" width="530" height="134" rx="30" fill="#af8937"/><rect x="229" y="354" width="530" height="127" rx="30" fill="#cee98a" stroke="#f4f3bc" stroke-width="6"/><path d="M249 407H300L325 383H673L700 412H734M249 457H315L338 433H657L681 457H734" fill="none" stroke="#9abc55" stroke-width="4"/></g>
+    <g class="al-finale"><rect x="235" y="334" width="518" height="144" rx="29" fill="#428f9a" stroke="#a4ebda" stroke-width="8"/><rect x="207" y="467" width="573" height="27" rx="14" fill="#e5b24e"/></g>
+  </svg>`;
+  root.MapAssessment={all:[five,fortyFive],five,fortyFive,pageOffsets,route,initial,answer,next,correct,record,
+    art,artFor:theme=>theme==='library'?libraryArt:art};
 })(typeof module==='object'?module.exports:window);

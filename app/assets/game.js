@@ -465,7 +465,7 @@
   activate(muLesson);
   showTargetPage(mapRecommendation().id);
   let autoTimers=[], scene='map', story=0, flash=0, read=0, round=0, correct=false, stroke=0;
-  let activeAssessment=null, assessmentState=null, assessmentSelection='', assessmentCertificate=false, earnedAssessmentCertificate=false;
+  let activeAssessment=null, assessmentState=null, assessmentSelection='', assessmentCertificate=false, earnedAssessmentStar=false;
   let currentVoice=null, stageTask=null, gfx=0, readPrompt=false, recordActive=-1, heard=[], recordTimer=null;
   const notes=new Set();
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
@@ -777,11 +777,11 @@
     clear();stopAudio();cancelNativeRead();
     scene='assessment';activeAssessment=test;
     assessmentState=MapAssessment.initial();assessmentSelection='';
-    assessmentCertificate=false;earnedAssessmentCertificate=false;
+    assessmentCertificate=false;earnedAssessmentStar=false;
     render();say(test.questions[0].audio);
   }
-  function leaveAssessment(){
-    const id=activeAssessment.id;
+  function leaveAssessment(returnTo){
+    const id=returnTo||activeAssessment.id;
     clear();stopAudio();
     activeAssessment=null;assessmentState=null;assessmentCertificate=false;
     scene='map';showTargetPage(id);walkFrom=id;render();
@@ -801,7 +801,7 @@
         const id=activeAssessment.id, total=activeAssessment.questions.length;
         const previous=assessmentProgress(id);
         const result=MapAssessment.record(previous,assessmentState,total);
-        earnedAssessmentCertificate=result.last===total&&(!previous||previous.best<total);
+        earnedAssessmentStar=result.last===total&&(!previous||previous.best<total);
         save(assessmentKey(id),result);
       }
       render();
@@ -811,16 +811,18 @@
   function assessmentScreen(){
     const test=activeAssessment, state=assessmentState, q=test.questions[state.index], total=test.questions.length;
     const hasFeedback=state.phase==='feedback', matched=hasFeedback&&state.answers[state.index];
+    const library=test.theme==='library';
     const pad=n=>('0'+n).slice(-2);
     const count=state.phase==='results'?total:state.index+1;
     const controls=`<header class="top"><button class="bubble icon" id="home" aria-label="回到地图">‹</button></header>
       <div class="assessment-bar"><output aria-label="题目进度" class="assessment-count">${pad(count)}/${pad(total)}</output>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></div>`;
-    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?'选对啦，接果汁！':'这一题是「'+q.answer+'」'):'听声音，点正确的字'}</p>
+    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?(library?'选对啦！':'选对啦，接果汁！'):'这一题是「'+q.answer+'」'):'听声音，点正确的字'}</p>
       <button class="assessment-cue" data-assessment-cue aria-label="再听一遍" ${hasFeedback?'disabled':''}>${speaker}</button>
       <div class="assessment-tiles" aria-label="选字">${q.tiles.map(tile=>{
         const feedback=!hasFeedback?'':tile===q.answer?' right':tile===assessmentSelection?' wrong':'';
-        return `<button class="assessment-tile${feedback}" data-assessment-choice="${tile}" ${hasFeedback?'disabled':''}>${tile}</button>`;
+        const hidden=library&&matched&&tile!==q.answer;
+        return `<button class="assessment-tile${feedback}${hidden?' assessment-tile-hidden':''}" data-assessment-choice="${tile}" ${hasFeedback?'disabled':''}${hidden?' aria-hidden="true"':''}>${tile}${library&&matched&&tile===q.answer?'<span class="al-check" aria-label="正确">✓</span>':''}</button>`;
       }).join('')}</div>`;
     const score=MapAssessment.correct(state);
     const panel=assessmentCertificate?
@@ -828,13 +830,14 @@
         <p>你完成了「${test.han}」！</p><button class="pill" data-assessment-next>继续学习</button>
         ${Art.mascot('dog','route-dog')}</section>`:
       `<section class="assessment-result" aria-label="测验成绩"><h1>测验结果</h1>
-        <p>正确率：${Math.round(100*score/total)}%${score===total?' · 获得 ★1':''}</p>
+        <p>正确率：${Math.round(100*score/total)}%${earnedAssessmentStar?' · 获得 ★1':''}</p>
         <ol>${test.questions.map((item,i)=>`<li class="${state.answers[i]?'':'missed'}"><span>${item.answer}</span>
           <small aria-label="${state.answers[i]?'正确':'答错'}">${state.answers[i]?'✓':'×'}</small></li>`).join('')}</ol>
         <button class="pill" data-assessment-next>继续学习</button>
         <button class="assessment-retry" data-assessment-retry>再测一次</button>${Art.mascot('dog','route-dog')}</section>`;
-    return `<section class="assessment-level${matched?' assessment-pour':''}" style="--a-tint:${q.tint};--a-juice:${q.juice}">
-      ${MapAssessment.art}${controls}${state.phase==='results'?
+    const style=library?'':` style="--a-tint:${q.tint};--a-juice:${q.juice}"`;
+    return `<section class="assessment-level assessment-${test.theme}${matched?(library?' assessment-library-match':' assessment-pour'):''}${state.phase==='results'?' assessment-ended':''}"${style}>
+      ${MapAssessment.artFor(test.theme)}${controls}${state.phase==='results'?
       '<div class="assessment-scrim">'+(score===total?petals():'')+panel+'</div>':quiz}</section>`;
   }
   function placeMapWalker(){
@@ -2635,12 +2638,13 @@
       if(b.dataset.assessmentChoice)submitAssessment(b.dataset.assessmentChoice);
       if(b.hasAttribute('data-assessment-retry'))startAssessment(activeAssessment);
       if(b.hasAttribute('data-assessment-next')&&assessmentState.phase==='results'){
-        if(earnedAssessmentCertificate&&!assessmentCertificate){
+        if(activeAssessment.certificate&&earnedAssessmentStar&&!assessmentCertificate){
           assessmentCertificate=true;render();return;
         }
         const target=following(activeAssessment.id);
-        leaveAssessment();
-        if(target)openRouteItem(target.id);
+        const toMap=activeAssessment.returnToMap;
+        leaveAssessment(toMap&&target?target.id:null);
+        if(target&&!toMap)openRouteItem(target.id);
       }
       return;
     }

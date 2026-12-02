@@ -1,4 +1,5 @@
-.map-gem.assessment-gem{background:linear-gradient(145deg,#fff1ad,#f7ba63);border-color:#fff1b1;color:#723c18}
+.maptrack i .map-gem.assessment-gem{background:linear-gradient(145deg,#fff1ad,#f7ba63);border-color:#fff1b1;color:#723c18}
+.maptrack i .map-gem.assessment-gem.passed{background:linear-gradient(145deg,#ffe9a8,#f5ab63)}
 .assessment-level{position:absolute;inset:0;isolation:isolate;color:#523d4d}
 .assessment-world{position:absolute;width:100%;height:100%;pointer-events:none}
 .assessment-bar{position:absolute;top:3%;right:4%;display:flex;align-items:center;gap:.55rem;z-index:2}
@@ -29,4 +30,15 @@
 .assessment-result .pill{background:#ffcb62;color:#593713;min-height:44px}
 .assessment-retry{display:block;margin:.35rem auto 0;border:0;background:transparent;color:#805236;text-decoration:underline;min-height:36px}
 .assessment-certificate{background:linear-gradient(160deg,#e1e5ff,#fff 40%,#fff5b8);border-color:#f6cb65;color:#7a4832}
+.assessment-library .assessment-cue{left:10%;top:67%;background:#c9f8f3;border-color:#fff}
+.assessment-library .assessment-tiles{left:28%;right:24%;bottom:12%;gap:5%}
+.assessment-library .assessment-tile{position:relative;background:linear-gradient(#ecffff,#b2e8e7);color:#286773;border:2px solid #e1fbfa}
+.assessment-library .assessment-tile.right[disabled]{background:#dffafa;color:#255961}
+.assessment-library .assessment-tile.wrong[disabled]{background:#ffe5dd}
+.assessment-library .assessment-tile-hidden{visibility:hidden}
+.al-check{position:absolute;right:-12%;bottom:-18%;display:grid;place-items:center;width:4.7vh;height:4.7vh;border-radius:50%;background:#eaffb5;color:#2e8c43;font:800 4.7vh/1 sans-serif;box-shadow:0 0 15px #e8ff96}
+.al-finale,.assessment-ended .al-panel{display:none}
+.assessment-ended .al-finale{display:block}
+.assessment-library-match .al-panel,.assessment-library-match .assessment-tiles{animation:al-lower 1.28s ease-in both}
+@keyframes al-lower{0%,55%{transform:translateY(0)}100%{transform:translateY(7vh);opacity:0}}
 @media (prefers-reduced-motion:reduce){.assessment-level *{animation-duration:.01ms!important}}

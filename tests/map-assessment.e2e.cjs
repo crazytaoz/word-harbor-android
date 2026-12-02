@@ -54,7 +54,35 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   for(let i=0;i<12&&await old.isEnabled();i++)await old.tap();
   assert.ok((await entry.innerText()).includes('已测 100%'));
   assert.ok((await p.locator('.mapcard').innerText()).includes('1 / 50'));
+  const forward=p.getByRole('button',{name:'看后面的汉字'});
+  const space=p.getByRole('button',{name:'打开测45摸底测验'});
+  const recorded=[
+   ['木',['足','车','女','木']],['八',['八','六','五','刀']],['九',['牙','七','九','五']],
+   ['小',['七','牙','车','小']],['十',['九','木','小','十']]
+  ];
+  assert.equal(await p.getByRole('button',{name:'打开测50摸底测验'}).count(),0);
+  for(let i=0;i<15&&!(await space.count())&&await forward.isEnabled();i++)await forward.tap();
+  await space.tap();
+  assert.equal(await p.locator('.assessment-library .assessment-world').count(),1);
+  await p.getByRole('button',{name:'再听一遍'}).tap();
+  for(const [i,[word,choices]] of recorded.entries()){
+   await p.getByText('0'+(i+1)+'/05',{exact:true}).waitFor();
+   assert.deepEqual(await p.locator('[data-assessment-choice]').allTextContents(),choices);
+   await p.getByRole('button',{name:word,exact:true}).tap();
+   assert.equal(await p.locator('.assessment-library-match .al-check').count(),1);
+   assert.equal(await p.locator('.assessment-tile-hidden').count(),3);
+   assert.equal(await p.locator('.assessment-pour').count(),0);
+  }
+  await p.getByRole('region',{name:'测验成绩'}).waitFor();
+  assert.ok(cues.includes('wood-mu.mp3'));
+  assert.ok((await p.locator('.assessment-result').innerText()).includes('100% · 获得 ★1'));
+  await p.getByRole('button',{name:'继续学习',exact:true}).tap();
+  await p.getByRole('button',{name:'打开贝字关卡'}).waitFor();
+  assert.equal(await p.getByRole('region',{name:'识字小达人证书'}).count(),0);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('wordharbor.assessment.test-45')),'{"last":5,"best":5,"total":5}');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('wordharbor.assessment.test-5')),'{"last":5,"best":5,"total":5}');
+  assert.ok((await p.locator('.mapcard').innerText()).includes('1 / 50'));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  console.log('PASS offline touch: map → audio → 5 questions → miss → retry → 100% → certificate → Fire; separate persistence and no network');
+  console.log('PASS offline touch: both recorded assessments, 5 questions each, audio, scoring, independent persistence, certificate only in 测5, next map/Bay, and no network');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

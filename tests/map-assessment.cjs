@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const A=require('../app/assets/map-assessment.js').MapAssessment;
-const {five}=A;
+const {five,fortyFive}=A;
 assert.deepEqual(A.pageOffsets(50),[0,5,10,15,20,25,30,35,40,43]);
 for(const total of [0,1,7,8,50,51,52,300,360]){
  const offsets=A.pageOffsets(total), seen=new Set(), display=Array.from({length:total},(_,i)=>i+1);
@@ -12,11 +12,20 @@ for(const total of [0,1,7,8,50,51,52,300,360]){
  assert.ok(offsets.every((o,i)=>i===0||o>offsets[i-1]));
 }
 const ids=[1,2,3,4,6,5,...Array.from({length:294},(_,i)=>i+7)];
-const route=A.route(ids,[five,{...five,after:50,id:'test-50'}]);
+const route=A.route(ids,[...A.all,{...five,after:50,id:'future-test'}]);
 assert.deepEqual(route.slice(0,8),[1,2,3,4,6,'test-5',5,7]);
 assert.deepEqual(route.filter(x=>typeof x==='number'),ids);
-assert.equal(route[route.indexOf(50)+1],'test-50');
-assert.equal(route.length,302);
+assert.equal(route[route.indexOf(45)+1],'test-45');
+assert.equal(route[route.indexOf(50)+1],'future-test');
+assert.equal(route.length,303);
+assert.equal(fortyFive.returnToMap,true);
+assert.equal(fortyFive.certificate,false);
+assert.deepEqual(fortyFive.questions.map(q=>q.answer),['木','八','九','小','十']);
+for(const test of A.all)for(const q of test.questions){
+ assert.equal(q.tiles.length,4);assert.equal(new Set(q.tiles).size,4);
+ assert.ok(q.tiles.includes(q.answer));
+ assert.ok(fs.existsSync(path.resolve('app/assets/audio',q.audio+'.mp3')));
+}
 let state=A.initial();
 assert.strictEqual(A.answer(five,state,'耳'),state);
 assert.equal(A.record(null,state,5),null);
