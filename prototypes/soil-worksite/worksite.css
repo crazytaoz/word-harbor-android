@@ -1,0 +1,18 @@
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:#253558;color:#303756;font:700 clamp(12px,2.1vw,25px)/1.3 sans-serif}
+main{width:min(100vw,177.7778vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#9bdfff}
+#landscape,svg{position:absolute;inset:0;width:100%;height:100%}
+.badge,.progress,.cue{position:absolute;padding:.35em .8em;border-radius:1em;background:#fff2d6;margin:0}
+.badge{top:3%;left:3%}.progress{top:3%;right:3%}.cue{bottom:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:63%;text-align:center}
+.controls{position:absolute;inset:auto 4% 5%;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+button{pointer-events:auto;font:inherit;font-size:1.55em;border:0;border-bottom:.12em solid #5249ab;touch-action:manipulation;border-radius:50%;background:#8675db;color:white;min-width:2em;min-height:2em;cursor:pointer}
+button:active{background:#a99af2}button[hidden]{display:none}
+#forward,#reset{margin-left:auto}#reset{border-radius:1em;padding:.2em .65em;font-size:1.05em}
+.arm{transform-origin:360px 265px}.dug .arm{animation:dig .52s ease-in-out}
+.moved .vehicle{animation:advance .55s ease-out}.moved .tire{animation:ride .55s ease-out;transform-origin:center;transform-box:fill-box}
+.filled .dirt{animation:fill .48s ease-out}
+@keyframes dig{0%,100%{transform:rotate(0)}30%{transform:rotate(18deg)}70%{transform:rotate(-59deg)}}
+@keyframes advance{from{transform:translateX(-47px)}to{transform:translateX(0)}}
+@keyframes ride{to{transform:rotate(45deg)}}
+@keyframes fill{from{transform:translate(-45px,-48px);opacity:.2}to{transform:translate(0,0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dug .arm,.moved .vehicle,.moved .tire,.filled .dirt{animation:none}}
