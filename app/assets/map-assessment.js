@@ -29,6 +29,19 @@
       {answer:'十',audio:'ten-shi',tiles:['九','木','小','十']}
     ]
   };
+  // Stage until the Dad lesson and its exact voice cue are available. Do not mount
+  // this in "all" after Fly: the recorded map deliberately treats them separately.
+  const fifty={
+    id:'test-50',han:'测50',after:51,theme:'capsule',certificate:false,returnToMap:true,
+    activity:'听声音，转动星际扭蛋机',
+    questions:[
+      {answer:'贝',audio:'shell-bei',tiles:['八','十','女','贝']},
+      {answer:'竹',audio:'bamboo-zhu',tiles:['八','牙','竹','九']},
+      {answer:'禾',audio:'grain-he',tiles:['贝','禾','十','六']},
+      {answer:'画',audio:'paint-hua',tiles:['牙','画','小','十']},
+      {answer:'爸',audio:'dad-ba',tiles:['八','爸','七','小']}
+    ]
+  };
   function route(order,assessments){
     const following=new Map();
     assessments.forEach(a=>{
@@ -139,6 +152,40 @@
     <g class="al-panel"><rect x="229" y="365" width="530" height="134" rx="30" fill="#af8937"/><rect x="229" y="354" width="530" height="127" rx="30" fill="#cee98a" stroke="#f4f3bc" stroke-width="6"/><path d="M249 407H300L325 383H673L700 412H734M249 457H315L338 433H657L681 457H734" fill="none" stroke="#9abc55" stroke-width="4"/></g>
     <g class="al-finale"><rect x="235" y="334" width="518" height="144" rx="29" fill="#428f9a" stroke="#a4ebda" stroke-width="8"/><rect x="207" y="467" width="573" height="27" rx="14" fill="#e5b24e"/></g>
   </svg>`;
-  root.MapAssessment={all:[five,fortyFive],five,fortyFive,pageOffsets,route,initial,answer,next,correct,record,
-    art,artFor:theme=>theme==='library'?libraryArt:art};
+  const capsuleArt=`<svg class="assessment-world" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ac-sky" x2="0" y2="1"><stop stop-color="#18164f"/><stop offset="1" stop-color="#514185"/></linearGradient>
+      <linearGradient id="ac-floor" x2="0" y2="1"><stop stop-color="#eed6fb"/><stop offset="1" stop-color="#a88adc"/></linearGradient>
+      <linearGradient id="ac-shell" x2="0" y2="1"><stop stop-color="#ff866c"/><stop offset="1" stop-color="#e75057"/></linearGradient>
+      <linearGradient id="ac-window" x2="0" y2="1"><stop stop-color="#7c6bb1"/><stop offset="1" stop-color="#ded5f5"/></linearGradient>
+      <path id="ac-star" d="M0-12 3.8-4 12-3.6 6 2 7.5 10 0 6-7.5 10-6 2-12-3.6-3.8-4Z"/>
+    </defs>
+    <path d="M0 0H960V540H0" fill="url(#ac-sky)"/>
+    <g fill="#e1d7ff">${Array.from({length:54},(_,i)=>`<circle cx="${i*91%960}" cy="${20+i*37%370}" r="${i%7===0?2.7:1.15}" opacity="${.22+i%7*.10}"/>`).join('')}</g>
+    <path d="M-25 168Q9 44 179 82T362 200Q443 254 507 132T755 60Q879 70 904 255T996 308" fill="none" stroke="#7186e8" stroke-width="25"/>
+    <path d="M-25 168Q9 44 179 82T362 200Q443 254 507 132T755 60Q879 70 904 255T996 308" fill="none" stroke="#94dbff" stroke-width="8" stroke-dasharray="14 5"/>
+    <g fill="#9cbaf6"><ellipse cx="153" cy="248" rx="64" ry="15"/><ellipse cx="744" cy="214" rx="44" ry="10"/><ellipse cx="855" cy="289" rx="63" ry="13"/></g>
+    <path d="M0 406Q104 339 454 367T960 387V540H0Z" fill="url(#ac-floor)"/>
+    <ellipse cx="495" cy="454" rx="313" ry="33" fill="#8061a9" opacity=".27"/>
+    <g class="ac-machine">
+      <path d="M374 143Q393 111 418 112H586Q624 116 639 144L679 237Q691 309 609 346H373Q290 336 291 264L305 197Z" fill="#fff1df" stroke="#d7bbd9" stroke-width="7"/>
+      <ellipse cx="484" cy="105" rx="94" ry="25" fill="#d5bddf" stroke="#ffe1f0" stroke-width="9"/>
+      <path d="M403 119l61-26 20 12 70-12m-72 14v21" fill="none" stroke="#e9cfe6" stroke-width="7"/>
+      <rect x="329" y="144" width="299" height="167" rx="40" fill="url(#ac-shell)" stroke="#ffab80" stroke-width="10"/>
+      <rect x="354" y="171" width="249" height="114" rx="25" fill="url(#ac-window)"/>
+      <g stroke="#fff1df" stroke-width="4">
+        <circle cx="394" cy="235" r="20" fill="#eca8b6"/><ellipse cx="432" cy="218" rx="22" ry="25" fill="#f3c585"/><circle cx="487" cy="233" r="27" fill="#d5c9e8"/>
+        <circle cx="537" cy="208" r="21" fill="#9bdeae"/><ellipse cx="568" cy="251" rx="20" ry="23" fill="#edb7db"/>
+        <rect x="419" y="250" width="61" height="27" rx="9" fill="#8bbaf0"/><circle cx="528" cy="263" r="18" fill="#ffd394"/>
+      </g>
+      <path d="M293 394q6-78 64-78h253q68 0 76 74l4 15q0 26-44 26H327q-46-5-42-25z" fill="url(#ac-shell)" stroke="#ff9975" stroke-width="8"/>
+      <g fill="#a9455d" stroke="#ffae7f" stroke-width="7"><circle cx="362" cy="376" r="23"/><circle cx="436" cy="376" r="23"/><circle cx="510" cy="376" r="23"/></g>
+      <g class="ac-handle"><rect x="564" y="345" width="73" height="65" rx="19" fill="#d7dbe3" stroke="#eff4fd" stroke-width="6"/><path d="M584 350q24 14 35 40" fill="none" stroke="#9c98b9" stroke-width="13" stroke-linecap="round"/><use href="#ac-star" x="606" y="378" fill="#ffe393"/></g>
+      <g class="ac-prize"><circle cx="436" cy="370" r="21" fill="#ffe7a4" stroke="#fff4d4" stroke-width="5"/><use href="#ac-star" x="436" y="370" fill="#f3a834"/></g>
+    </g>
+    <g transform="translate(763 284)"><ellipse cx="27" cy="130" rx="66" ry="14" fill="#8c70b6" opacity=".34"/><path d="M79 15l13-28" stroke="#bbbadf" stroke-width="12" stroke-linecap="round"/><ellipse cx="29" cy="87" rx="58" ry="41" fill="#fff4f3"/><path d="M-29 86q48-28 116 4l-11 13-27-3-7 21-24-19-40 5z" fill="#ef7669"/><rect x="-33" y="11" width="122" height="70" rx="35" fill="#fffbf6" stroke="#ddd3e3" stroke-width="5"/><g fill="#7e4f69"><circle cx="5" cy="31" r="10"/><circle cx="30" cy="30" r="10"/></g><g fill="#fff"><circle cx="8" cy="28" r="3.5"/><circle cx="33" cy="27" r="3.5"/></g><rect x="-8" y="49" width="60" height="16" rx="8" fill="#ed7a65"/></g>
+    <g fill="#ffe68a"><use href="#ac-star" x="93" y="440"/><use href="#ac-star" x="127" y="458"/><use href="#ac-star" x="845" y="452"/><use href="#ac-star" x="880" y="430"/><use href="#ac-star" x="485" y="149"/></g>
+  </svg>`;
+  root.MapAssessment={all:[five,fortyFive],five,fortyFive,fifty,pageOffsets,route,initial,answer,next,correct,record,
+    art,artFor:theme=>theme==='library'?libraryArt:theme==='capsule'?capsuleArt:art};
 })(typeof module==='object'?module.exports:window);

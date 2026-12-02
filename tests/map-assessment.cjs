@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const A=require('../app/assets/map-assessment.js').MapAssessment;
-const {five,fortyFive}=A;
+const {five,fortyFive,fifty}=A;
 assert.deepEqual(A.pageOffsets(50),[0,5,10,15,20,25,30,35,40,43]);
 for(const total of [0,1,7,8,50,51,52,300,360]){
  const offsets=A.pageOffsets(total), seen=new Set(), display=Array.from({length:total},(_,i)=>i+1);
@@ -21,6 +21,15 @@ assert.equal(route.length,303);
 assert.equal(fortyFive.returnToMap,true);
 assert.equal(fortyFive.certificate,false);
 assert.deepEqual(fortyFive.questions.map(q=>q.answer),['木','八','九','小','十']);
+assert.ok(!A.all.includes(fifty),'test-50 must remain hidden without Dad and its real cue');
+assert.equal(fifty.after,51);
+const extended=A.route([47,48,49,51,52,53,50],[fifty]);
+assert.deepEqual(extended,[47,48,49,51,'test-50',52,53,50]);
+assert.deepEqual(fifty.questions.map(q=>[q.answer,q.tiles]),[
+ ['贝',['八','十','女','贝']],['竹',['八','牙','竹','九']],['禾',['贝','禾','十','六']],
+ ['画',['牙','画','小','十']],['爸',['八','爸','七','小']]
+]);
+assert.equal(fifty.questions[4].audio,'dad-ba');
 for(const test of A.all)for(const q of test.questions){
  assert.equal(q.tiles.length,4);assert.equal(new Set(q.tiles).size,4);
  assert.ok(q.tiles.includes(q.answer));

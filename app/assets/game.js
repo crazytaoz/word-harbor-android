@@ -811,13 +811,13 @@
   function assessmentScreen(){
     const test=activeAssessment, state=assessmentState, q=test.questions[state.index], total=test.questions.length;
     const hasFeedback=state.phase==='feedback', matched=hasFeedback&&state.answers[state.index];
-    const library=test.theme==='library';
+    const library=test.theme==='library', capsule=test.theme==='capsule';
     const pad=n=>('0'+n).slice(-2);
     const count=state.phase==='results'?total:state.index+1;
     const controls=`<header class="top"><button class="bubble icon" id="home" aria-label="回到地图">‹</button></header>
       <div class="assessment-bar"><output aria-label="题目进度" class="assessment-count">${pad(count)}/${pad(total)}</output>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></div>`;
-    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?(library?'选对啦！':'选对啦，接果汁！'):'这一题是「'+q.answer+'」'):'听声音，点正确的字'}</p>
+    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?(library?'选对啦！':capsule?'选对啦，扭蛋出来了！':'选对啦，接果汁！'):'这一题是「'+q.answer+'」'):'听声音，点正确的字'}</p>
       <button class="assessment-cue" data-assessment-cue aria-label="再听一遍" ${hasFeedback?'disabled':''}>${speaker}</button>
       <div class="assessment-tiles" aria-label="选字">${q.tiles.map(tile=>{
         const feedback=!hasFeedback?'':tile===q.answer?' right':tile===assessmentSelection?' wrong':'';
@@ -835,8 +835,8 @@
           <small aria-label="${state.answers[i]?'正确':'答错'}">${state.answers[i]?'✓':'×'}</small></li>`).join('')}</ol>
         <button class="pill" data-assessment-next>继续学习</button>
         <button class="assessment-retry" data-assessment-retry>再测一次</button>${Art.mascot('dog','route-dog')}</section>`;
-    const style=library?'':` style="--a-tint:${q.tint};--a-juice:${q.juice}"`;
-    return `<section class="assessment-level assessment-${test.theme}${matched?(library?' assessment-library-match':' assessment-pour'):''}${state.phase==='results'?' assessment-ended':''}"${style}>
+    const style=test.theme==='juice'?` style="--a-tint:${q.tint};--a-juice:${q.juice}"`:'';
+    return `<section class="assessment-level assessment-${test.theme}${matched?(library?' assessment-library-match':capsule?' assessment-capsule-match':' assessment-pour'):''}${state.phase==='results'?' assessment-ended':''}"${style}>
       ${MapAssessment.artFor(test.theme)}${controls}${state.phase==='results'?
       '<div class="assessment-scrim">'+(score===total?petals():'')+panel+'</div>':quiz}</section>`;
   }

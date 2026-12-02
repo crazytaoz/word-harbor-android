@@ -41,4 +41,14 @@
 .assessment-ended .al-finale{display:block}
 .assessment-library-match .al-panel,.assessment-library-match .assessment-tiles{animation:al-lower 1.28s ease-in both}
 @keyframes al-lower{0%,55%{transform:translateY(0)}100%{transform:translateY(7vh);opacity:0}}
+.assessment-capsule .assessment-cue{left:10%;top:70%}
+.assessment-capsule .assessment-tile{background:linear-gradient(#edffff,#b9eded);border-color:#e0ffff}
+.assessment-capsule-match .assessment-tile:not(.right){opacity:.42;transition:opacity .24s}
+.assessment-capsule-match .assessment-tile.right{animation:ac-flip .85s ease-in both}
+.ac-prize{opacity:0}
+.assessment-capsule-match .ac-prize{animation:ac-prize 1.28s both}
+.assessment-capsule-match .ac-handle{transform-origin:601px 377px;animation:ac-handle .86s both}
+@keyframes ac-flip{0%{transform:none}65%{opacity:1}100%{transform:translateY(-20vh) rotate(-35deg) scale(.28);opacity:0}}
+@keyframes ac-prize{0%,48%{opacity:0}70%,100%{opacity:1}}
+@keyframes ac-handle{0%,32%,100%{transform:rotate(0)}65%{transform:rotate(62deg)}}
 @media (prefers-reduced-motion:reduce){.assessment-level *{animation-duration:.01ms!important}}
