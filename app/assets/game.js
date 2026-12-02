@@ -1347,7 +1347,8 @@
   function attachGrain(){
     const field=shell.querySelector('.grain-hit');let active=null;
     const visit=e=>{
-      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-grain-cell]');
+      const node=document.elementFromPoint(e.clientX,e.clientY);
+      const hit=node&&node.closest('[data-grain-cell]');
       if(hit&&field.contains(hit))grainPick(Number(hit.dataset.grainCell));
     };
     field.addEventListener('pointerdown',e=>{

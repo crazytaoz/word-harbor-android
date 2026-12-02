@@ -5,7 +5,7 @@ const GrainField=(()=>{
   ['###..','..#..','..###','..##.'],
   ['#.....','####..','.###..','.#####']
  ].map(Object.freeze));
- const cells=n=>fields[n].join('').split('').flatMap((c,i)=>c==='#'?[i]:[]);
+ const cells=n=>fields[n].join('').split('').reduce((arr,c,i)=>{if(c==='#')arr.push(i);return arr;},[]);
  const initial=(round=0)=>({round,picked:[],cut:0,phase:'select'});
  const adjacent=(a,b,w)=>Math.abs(a%w-b%w)+Math.abs(Math.floor(a/w)-Math.floor(b/w))===1;
  function pick(state,i){
