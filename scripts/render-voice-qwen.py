@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge','shang','soil','soil-main','soil-words','soil-tail','small','small-main','small-words','small-tail','grain','grain-main','grain-words','grain-tail','moon','nine','dad','head','head-sway'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge','shang','soil','soil-main','soil-words','soil-tail','small','small-main','small-words','small-tail','grain','grain-main','grain-words','grain-tail','moon','nine','dad','head','head-sway','middle','middle-polish','middle-gather'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -656,3 +656,24 @@ with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
     if args.lesson in ('head','head-sway'):
         torch.manual_seed(24812)
         render_group(tmp,('head-sway',),[default+'清晰完整地说两次“摆头”的摆，第三声 bǎi。'],tokens=240,temperature=.44,min_seconds=1.1)
+
+    if args.lesson=='middle':
+        torch.manual_seed(24051)
+        render_group(tmp,('middle-zhong',),[default+'中间的中，翘舌第一声 zhōng，两个单独的中字都念清楚。'],
+                     tokens=220,temperature=.48,min_seconds=1.2)
+        render_group(tmp,('middle-between','middle-center','middle-sentence'),
+                     [default+'中间两个字都是第一声，念清楚。',default+'中心两个字都是第一声，心的尾音清楚。',default],
+                     tokens=245,temperature=.49)
+        render_group(tmp,('middle-win',),[default],tokens=310,temperature=.53)
+    if args.lesson in ('middle','middle-polish'):
+        torch.manual_seed(61827)
+        prompt=rows['middle-gather']
+        rows['middle-gather']='集中。把面包集中起来。'
+        render_group(tmp,('middle-gather','middle-guide'),[
+          default+'重读集中两个字，集念第二声，zhōng念第一声。念完整。',default+'面包、点一下木签、从中间串起来，分开自然停顿，念完整。'
+        ],tokens=305,temperature=.48)
+        rows['middle-gather']=prompt
+    if args.lesson in ('middle','middle-polish','middle-gather'):
+        torch.manual_seed(61827)
+        render_group(tmp,('middle-gather',),[default+'自然地念完整“把面包集中起来”，集中是 jí zhōng。'],
+                     tokens=225,temperature=.48,min_seconds=1.2)

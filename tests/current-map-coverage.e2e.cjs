@@ -18,14 +18,14 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    if(!await next.isEnabled())break;await next.tap();
   }
   assert.equal(await next.isEnabled(),false);
-  const expected=Array.from({length:51},(_,i)=>i+1).concat(54);
+  const expected=Array.from({length:51},(_,i)=>i+1).concat([54,55]);
   assert.deepEqual([...ids.keys()].sort((a,b)=>a-b),expected);
   assert.deepEqual([...route.keys()].slice(0,10),[1,2,3,4,6,5,7,8,10,9]);
   assert.deepEqual([6,43,44,48].map(id=>route.get(id)),['打开月字关卡','打开九字关卡','打开小字关卡','打开禾字关卡']);
   assert.equal(ids.get(7),'打开风字关卡');assert.equal(ids.get(28),'打开土字关卡');assert.equal(ids.get(44),'打开小字关卡');
   assert.deepEqual([...route.keys()].slice(-6),[51,52,53,50,54,55]);
-  assert.equal(ids.get(54),'打开头字关卡');assert.equal(ids.has(52)||ids.has(53)||ids.has(55),false);
+  assert.equal(ids.get(54),'打开头字关卡');assert.equal(ids.get(55),'打开中字关卡');assert.equal(ids.has(52)||ids.has(53),false);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  console.log('PASS offline map: every original playable ID preserved, 52 stable IDs playable in the recorded order; Wind stays at ID 7');
+  console.log('PASS offline map: every original playable ID preserved, 53 stable IDs playable in the recorded order; Wind stays at ID 7');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {MiddleData:m}=require('../app/assets/middle-data.js');
+assert.equal(m.id,55);
+assert.equal(m.roundMs,50000);
+for(const food of ['plain','orange','purple'])assert.equal(m.judgeSkewer(food,m.targetX),'toast');
+assert.equal(m.judgeSkewer('green',m.targetX),'not-toast');
+assert.equal(m.judgeSkewer('plain',.52),'miss');
+assert.equal(m.judgeSkewer('plain',.90),'miss');
+for(const invalid of [-1,1.1,NaN,'0.73'])assert.equal(m.judgeSkewer('plain',invalid),'invalid');
+assert.equal(m.judgeSkewer('cake',m.targetX),'invalid');
+assert.deepEqual(m.known.map(c=>c.word),['中','集中','中间','面包中间有果酱。']);
+assert.deepEqual(m.reading.map(c=>[c.word,c.island]),[['中','camp'],['中间','tea'],['中心','treasure']]);
+assert.deepEqual(m.quiz.map(c=>c.tiles.join('')),['中十贝爸','伞妈中禾','飞伞中十']);
+assert.deepEqual(m.quiz.map(c=>c.robot),['red-arms','green-box','pink-bow']);
+assert.deepEqual(m.strokeNames,['竖','横折','横','竖']);
+assert.ok(m.strokes[1][3][0]<m.strokes[1][4][0]&&m.strokes[1][4][1]<m.strokes[1][5][1],'Horizontal turn is one continuous path');
+console.log('PASS Middle reference data: timed toast window, ordered reading islands, station quizzes and four strokes.');
