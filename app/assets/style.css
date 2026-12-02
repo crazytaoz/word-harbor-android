@@ -387,3 +387,8 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 .reading-actions button{pointer-events:auto;background:#fff5da;color:#345a62;padding:.48em .92em;border-radius:20px;margin:0 .35em;font-size:calc(var(--u)*1.6)}
 #stage .reading-actions{z-index:4}
 #stage.assessed-reading .read-hint{bottom:11%}
+
+/* The native APK handles this fixed local link; the game WebView remains offline. */
+.top .update-link{pointer-events:auto;background:#fff2cf;color:#6b542d;text-decoration:none;
+ border-radius:999px;padding:.44em .77em;white-space:nowrap;font-size:clamp(10px,1.8vw,15px);
+ box-shadow:0 .22em 0 #2071783b}

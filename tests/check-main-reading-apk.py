@@ -44,5 +44,10 @@ with zipfile.ZipFile(apk) as z:
 aapt2 = sdk/'build-tools/35.0.0/aapt2'
 permissions = subprocess.check_output([str(aapt2),'dump','permissions',str(apk)],text=True)
 uses = [line for line in permissions.splitlines() if line.startswith('uses-permission')]
-assert uses == ["uses-permission: name='android.permission.RECORD_AUDIO'"],permissions
-print(f'PASS: exact game and pinned runtime bytes, {len(cues)} local demo references, two ABIs, RECORD_AUDIO only.')
+names = {"android.permission.RECORD_AUDIO", "android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"}
+assert set(uses) == {f"uses-permission: name='{name}'" for name in names}, permissions
+tree = subprocess.check_output([str(aapt2),'dump','xmltree',str(apk),'--file','AndroidManifest.xml'],text=True)
+assert "usesCleartextTraffic" in tree and "studio.wordharbor.update" in tree, tree
+assert "android:grantUriPermissions" in tree and "android:exported" in tree, tree
+assert "setBlockNetworkLoads(true)" in (root/'app/java/studio/wordharbor/MainActivity.java').read_text()
+print(f'PASS: exact game and pinned runtime bytes, {len(cues)} local demo references, two ABIs, exact manual-update permissions, game WebView remains offline.')
