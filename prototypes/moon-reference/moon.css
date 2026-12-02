@@ -1,0 +1,24 @@
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#292d60;color:#433850;font:700 clamp(13px,2.4vw,25px)/1.3 sans-serif}
+main{width:min(100vw,177.8vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#85dfe4}
+.moon-frame,.moon-frame>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button{color:#513f58;background:#fff2da;border:0;border-bottom:3px solid #c99e88;border-radius:12px;padding:.4em .86em;font:inherit;touch-action:manipulation;cursor:pointer}
+.preview-title{position:absolute;margin:0;padding:.3em .6em;border-radius:999px;top:3%;left:3%;background:#fff0d6}
+.preview-status,.preview-controls{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;display:flex;gap:.45em}
+.preview-status{background:#fff0d6;padding:.35em .75em;border-radius:999px}
+.preview-controls{bottom:12%}
+.preview-card{position:absolute;left:8%;top:23%;width:35%;display:flex;gap:.35rem;flex-flow:row wrap}
+.preview-card span{background:#fff8f1;border-radius:9px;padding:.35em .8em}
+.preview-card span:first-child,.preview-card span:last-child:nth-child(4){width:100%;text-align:center}
+.moon-hit{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;display:grid;place-items:center;min-width:44px;width:10%;aspect-ratio:1;background:transparent;color:transparent;touch-action:none}
+.moon-hit:focus-visible{outline:2px solid #fff3a1}
+.preview-cue{position:absolute;left:39%;top:21%;padding:.4em .8em;background:#1e71ab;border:3px solid #47dbec;color:#ecfeff;border-radius:8px}
+#moon[data-scene=quiz] .preview-controls button{color:#f7fdff;background:#287ea9;border:2px solid #4ee2e9;font-size:1.55em}
+#moon[data-scene=quiz] .preview-controls button[aria-pressed=true]{background:#36a87a}
+.moon-bob{animation:bob 1.7s ease-in-out infinite}.moon-release{animation:launch .65s ease-out}.moon-lift-off{animation:leave 1.3s ease-in forwards}
+@keyframes bob{50%{transform:translateY(-9px)}}@keyframes launch{from{transform:translate(-172px,32px);opacity:.2}}@keyframes leave{to{transform:translateY(-400px)}}
+@media(prefers-reduced-motion:reduce){.moon-bob,.moon-release,.moon-lift-off{animation:none}}
+.moon-mover{animation:roll-moon .42s ease-out both}
+@keyframes roll-moon{from{transform:translate(var(--moon-dx),var(--moon-dy)) rotate(-20deg)}}
+@media(prefers-reduced-motion:reduce){.moon-mover{animation:none}}
+
+.bamboo-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
