@@ -105,6 +105,33 @@ public final class ReadingTargets {
 
         public int size(){return targets.size();}
 
+        /** Extend an APK catalog without mutating it or allowing downloaded cues to replace it. */
+        public Catalog plusPack(Catalog pack, String packId, Set<String> audioCues) throws IOException {
+            if (pack==null || audioCues==null || packId==null || !CUE.matcher(packId).matches()
+                    || targets.size()+pack.targets.size()>MAX_ROWS)
+                throw new IOException("invalid pack reading catalog");
+            String prefix="pack-"+packId+"-";
+            Set<String> currentCues=new HashSet<>(), addedCues=new HashSet<>();
+            for (Target item : targets.values()) currentCues.add(item.cue);
+            Map<String,Target> combined=new HashMap<>(targets);
+            Map<String,List<Target>> heard=new HashMap<>();
+            for (Map.Entry<String,List<Target>> row : heardForms.entrySet())
+                heard.put(row.getKey(),new ArrayList<>(row.getValue()));
+            for (Target item : pack.targets.values()) {
+                if (!item.cue.startsWith(prefix) || item.cue.length()>60 || currentCues.contains(item.cue)
+                        || !addedCues.add(item.cue) || !audioCues.contains(item.cue)
+                        || combined.put(key(item.word,item.cue),item)!=null)
+                    throw new IOException("pack reading cue mismatch");
+                for (String form : item.spoken) {
+                    List<Target> entries=heard.get(form);
+                    if(entries==null) { entries=new ArrayList<>();heard.put(form,entries); }
+                    entries.add(item);
+                }
+            }
+            if (!addedCues.equals(audioCues)) throw new IOException("unused pack reading cue");
+            return new Catalog(combined,heard);
+        }
+
         public Result verdict(Target target,String heard,int captureSamples,boolean speech,boolean echo) {
             // Reject forged/unbound targets (including objects loaded from another catalog).
             if(target==null||find(target.word,target.cue)!=target)return Result.UNAVAILABLE;

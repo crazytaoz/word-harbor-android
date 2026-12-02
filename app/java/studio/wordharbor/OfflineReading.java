@@ -50,6 +50,7 @@ public final class OfflineReading {
     private boolean permissionPending;
     private AlertDialog consent;
     private ReadingTargets.Catalog catalog;
+    private ReadingTargets.Catalog promptCatalog;
     private ReadingTargets.Target target;
     private MediaPlayer demo;
     private AudioRecord mic; // under micLock
@@ -119,7 +120,8 @@ public final class OfflineReading {
                     catalog = ReadingTargets.Catalog.load(input);
                 }
             }
-            target = catalog.find(word, cue);
+            promptCatalog = catalog;
+            target = promptCatalog.find(word, cue);
             if (target == null) { emit("unavailable"); return; }
             final long version = session.play();
             try (AssetFileDescriptor fd = host.getAssets().openFd("audio/"+cue+".mp3")) {
@@ -161,9 +163,10 @@ public final class OfflineReading {
         final long token = session.begin(visible,allowed());
         if (token < 0) { if (!allowed()) emit("unavailable"); return; }
         final ReadingTargets.Target selected = target;
+        final ReadingTargets.Catalog selectedCatalog = promptCatalog;
         active = token;
         emit("opening");
-        worker.execute(() -> record(token,selected));
+        worker.execute(() -> record(token,selected,selectedCatalog));
     }
 
     private boolean current(long token) { return !closed && active == token; }
@@ -192,9 +195,9 @@ public final class OfflineReading {
         stopDemo();
         synchronized(micLock) { stop(mic); }
     }
-    private void abort() { abortCapture(); ticket=0; target=null; }
+    private void abort() { abortCapture(); ticket=0; target=null; promptCatalog=null; }
 
-    private void record(long token, ReadingTargets.Target selected) {
+    private void record(long token, ReadingTargets.Target selected, ReadingTargets.Catalog selectedCatalog) {
         AudioRecord source=null;
         short[] pcm=new short[ReadingLogic.MAX], reference=null;
         float[] samples=null;
@@ -231,7 +234,7 @@ public final class OfflineReading {
             samples=new float[usable.end-usable.start];
             for (int i=0;i<samples.length;i++) samples[i]=pcm[usable.start+i]/32768f;
             String heard=decode(samples,token);
-            if (current(token)) finish(token,catalog.verdict(selected,heard,n,true,false));
+            if (current(token)) finish(token,selectedCatalog.verdict(selected,heard,n,true,false));
         } catch (IOException|RuntimeException|LinkageError failure) {
             finish(token,ReadingTargets.Result.UNAVAILABLE);
         } finally {
