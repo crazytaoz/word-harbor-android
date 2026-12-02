@@ -1,0 +1,16 @@
+.small-art,.small-art>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.small-go{position:absolute;z-index:4;right:4%;top:44%;border:0;border-bottom:5px solid #68a45c;border-radius:50%;background:#90c875;color:#fff;width:clamp(43px,8vw,91px);height:clamp(43px,8vw,91px);font-size:clamp(20px,4vw,47px);touch-action:manipulation}
+.small-go[data-near=true]{outline:4px solid #fff4ad}
+.small-go[hidden]{display:none}
+.small-hud{position:absolute;top:15%;right:5%;color:#e97594;font-size:clamp(14px,3vw,34px);margin:0;text-shadow:0 2px #fff3da}
+.small-hint{position:absolute;z-index:3;bottom:4%;left:50%;width:max-content;max-width:70%;margin:0;transform:translateX(-50%);background:#fff0d3;padding:.4em .8em;border-radius:999px;color:#664b58;text-align:center}
+.small-know-tap{position:absolute;right:9%;bottom:16%;font-size:clamp(23px,3.8vw,47px);width:2em;height:2em;border-radius:50%;border:0;background:#fff2d6;color:#725478;touch-action:manipulation}
+.small-quizdeck .answer{border-radius:8px;color:#fff;background:var(--small-book);border:4px solid #f4ead1}
+.small-quizdeck .answer.right{background:#75b794}
+.small-climb{animation:small-climb 1.65s both ease-out}
+.small-pepper-bob{animation:small-bob .6s infinite alternate ease-in-out}
+#stage[data-lesson="44"] .trace .ink{stroke:#f09368}
+#stage[data-lesson="44"] .writecard{background:#eefbf0}
+@keyframes small-climb{0%{transform:translate(302px,184px)}27%{transform:translate(223px,138px)}53%{transform:translate(158px,91px)}79%{transform:translate(95px,42px)}100%{transform:translate(0,0)}}
+@keyframes small-bob{to{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.small-climb,.small-pepper-bob{animation:none}}
