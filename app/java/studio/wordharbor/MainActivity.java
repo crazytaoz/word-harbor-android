@@ -52,8 +52,9 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        if ("studio.wordharbor".equals(getPackageName())) {
-            updater = new InAppUpdate(this);
+        String packageId = getPackageName();
+        if ("studio.wordharbor".equals(packageId)) updater = new InAppUpdate(this);
+        if ("studio.wordharbor".equals(packageId) || "studio.wordharbor.offlinepreview".equals(packageId)) {
             reading = new OfflineReading(this, (ticket, stateName) -> {
                 WebView game = web;
                 if (game != null && ready && GAME.equals(game.getUrl())) {
