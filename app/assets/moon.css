@@ -1,0 +1,19 @@
+.moon-frame,.moon-frame>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.moon-rail-hit{position:absolute;z-index:3;transform:translate(-50%,-50%);border:0;border-radius:50%;
+ min-width:56px;width:13%;height:21%;padding:0;background:transparent;color:transparent;touch-action:none}
+.moon-rail-hit:active{transform:translate(-50%,-50%)}
+.moon-rail-hit:focus-visible{outline:2px solid #fff3a1}
+.moon-bob{animation:moon-bob 1.7s ease-in-out infinite}
+.moon-release{animation:moon-launch .65s ease-out}
+.moon-lift-off{animation:moon-leave 1.3s ease-in forwards}
+.moon-mover{animation:moon-roll .42s ease-out both}
+.moon-quiz .answer{background:#deefff;border:2px solid #a9e3ea;color:#305381}
+.moon-quiz .answer.right{background:#b4edc5;color:#255a56}
+.adapted-read-note{position:absolute;z-index:4;right:4%;bottom:4%;margin:0;padding:.22em .55em;
+ background:#fff1d4;color:#614561;border-radius:999px;font-size:clamp(10px,1.3vw,14px)}
+#stage[data-lesson="6"] .trace .ink{stroke:#f5ca62}
+@keyframes moon-bob{50%{transform:translateY(-9px)}}
+@keyframes moon-launch{from{transform:translate(-172px,32px);opacity:.2}}
+@keyframes moon-leave{to{transform:translateY(-400px)}}
+@keyframes moon-roll{from{transform:translate(var(--moon-dx),var(--moon-dy)) rotate(-20deg)}}
+@media(prefers-reduced-motion:reduce){.moon-bob,.moon-release,.moon-lift-off,.moon-mover{animation:none}}

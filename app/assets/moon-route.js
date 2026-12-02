@@ -1,6 +1,5 @@
 'use strict';
-// Verified content only; keep Moon out of the playable list until its read scene
-// has evidence beyond the four blank mirrors or the user requests an adaptation.
+// Route, cards and practice questions recorded in the reference.
 const MoonRoute=(()=>{
   // Positions/timing are responsive control tuning. This is not a claim that
   // the source awards a fixed number of taps or requires this pull distance.

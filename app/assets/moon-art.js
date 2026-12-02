@@ -81,6 +81,13 @@ const MoonArt=(()=>{
       e(-66,-134,12,9,colors[j])+e(63,-135,12,9,colors[j])+e(0,-151,15,12,colors[j])+
       e(0,128,65,11,colors[j]))).join('')+a(149,433,1.33,disk(1)));
   }
+  // The reference camera skipped the activity. This feedback is our adaptation.
+  function readScene(index,done){
+    const xs=[249,417,591,760],d=['●','◐','☾','✦'];
+    return mirrors()+svg('moon-reflections',xs.map((x,j)=>j<index+Number(done)?
+      a(x,265,1,e(0,0,45,43,'#fff1c1')+'<text x="0" y="12" text-anchor="middle" fill="#9b64aa" font-size="37">'+d[j]+'</text>'):'').join('')+
+      a(xs[index],411,.57,disk(1)));
+  }
   function writing(done,board){
     const sides=[[224,401,1.27],[799,386,.92],[290,348,.54]].map(([x,y,k],i)=>a(x,y,k,e(0,9,39,9,'#555cbc44')+
       p('M-22-47q-12 60 1 77 23 14 44 0 12-22 0-77Z',i===2?'#76b7bf':'#7bafe1')+
@@ -90,5 +97,5 @@ const MoonArt=(()=>{
     return svg('moon-write',r(0,0,1000,562,0,'#9d90e8')+r(0,346,1000,216,0,'#a49bec')+sides+all)+
       (done?BambooArt.celebrate():'');
   }
-  return {svg,sky,planet,face,pod,disk,star,intro,rail,know,mirrors,writing};
+  return {svg,sky,planet,face,pod,disk,star,intro,rail,know,mirrors,readScene,writing};
 })();
