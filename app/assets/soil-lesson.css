@@ -1,0 +1,26 @@
+.soil-frame,.soil-frame>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.soil-intro-dog{position:absolute!important;left:45%;top:12%;width:13%;height:27%;transform:none!important}
+.soil-tip{position:absolute;z-index:4;bottom:4%;left:50%;max-width:64%;width:max-content;margin:0;transform:translateX(-50%);padding:.38em .8em;border-radius:1em;background:#fff2d6;color:#41334b;text-align:center;font-size:clamp(14px,2.1vw,25px)}
+.soil-counter{position:absolute;right:4%;top:16%;padding:.4em .8em;background:#fff2d6;color:#41334b;border-radius:1em;margin:0}
+.soil-control{position:absolute;z-index:5;bottom:14%;width:clamp(42px,8vw,82px);height:clamp(42px,8vw,82px);border:0;border-bottom:5px solid #625dcc;border-radius:50%;background:#9284e9;color:#fff;font-size:clamp(24px,4.2vw,42px);touch-action:manipulation}
+.soil-control[data-soil-action=soil]{left:12%}.soil-control[data-soil-action=forward]{right:12%}
+.soil-control[data-soil-action=soil]:not([disabled]):active,.soil-control[data-soil-action=forward]:not([disabled]):active{background:#a79af6}
+.soil-control[disabled]{opacity:.64}
+.soil-cards{position:absolute;z-index:3;left:5%;top:22%;width:33%;display:flex;flex-flow:row wrap;gap:.45em;justify-content:center}
+.soil-cards button{border:0;border-radius:12px;background:#fff9f0;color:#44616b;font-size:clamp(16px,2.8vw,38px);padding:.24em .55em;touch-action:manipulation}
+.soil-cards button:first-child{width:63%;font-size:clamp(32px,6.6vw,78px)}
+.soil-cards button:last-child:nth-child(4){font-size:clamp(13px,1.9vw,25px);width:100%}
+.soil-know-next{position:absolute;right:6%;bottom:21%;z-index:4;background:#fff5d8;border:3px solid #edcb89;border-radius:50%;color:#5d5750;width:2em;height:2em;font-size:clamp(22px,3.8vw,44px);touch-action:manipulation}
+.soil-arm-work{transform-origin:355px 268px;animation:soil-scoop .75s ease-in-out}
+.soil-frame .dug .arm{transform-origin:360px 265px;animation:soil-scoop .49s ease-in-out}
+.soil-frame .moved .vehicle{animation:soil-advance .5s ease-out}
+.soil-frame .moved .tire{animation:soil-wheel .55s ease-out;transform-origin:center;transform-box:fill-box}
+.soil-frame .filled .dirt{animation:soil-backfill .45s ease-out}
+.soil-read-filled .soil-tracked{animation:soil-advance .75s ease-out}
+.soil-train-leaves{animation:soil-rail-away 1.65s ease-in forwards}
+@keyframes soil-scoop{30%{transform:rotate(15deg)}65%{transform:rotate(-47deg)}}
+@keyframes soil-advance{from{transform:translateX(-78px)}}
+@keyframes soil-wheel{to{transform:rotate(45deg)}}
+@keyframes soil-backfill{from{transform:translate(-45px,-48px);opacity:.2}}
+@keyframes soil-rail-away{to{transform:translateX(1100px)}}
+@media(prefers-reduced-motion:reduce){.soil-arm-work,.soil-frame .dug .arm,.soil-frame .moved .vehicle,.soil-frame .moved .tire,.soil-frame .filled .dirt,.soil-read-filled .soil-tracked,.soil-train-leaves{animation:none}}
