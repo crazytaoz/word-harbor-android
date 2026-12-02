@@ -78,17 +78,20 @@ const MomArt=(()=>{
  const fruitColor=['#ee684b','#ef9bac','#ebbc55','#e88d4c'];
  const fruit=i=>i===2?p('M-8 2q-3-7 3-13 0-10 5-10t5 10q8 6 6 15-3 9-19 3Z',fruitColor[i])+line('M0-19l7-7','#729b59',3):
    e(0,0,12,11,fruitColor[i])+e(-4,-3,4,3,'#ffe4ae7d')+line('M0-10q4-9 10-7','#759c51',3);
- function quiz(i,ok,end){
+ const orchardFruits=['apple','peach','pear','persimmon'];
+ function quiz(i,ok,end,order=orchardFruits){
+  const fruitAt=j=>Math.max(0,orchardFruits.indexOf(order[j]));
+  const fruitNow=fruitAt(i);
   const branch=p('M463 312q24-72 10-183h34q-3 112 22 183Z','#946c55')+
     line('M489 222L401 171m88 46 92-58','#946c55',16);
-  const canopy=['#90c667','#ffd2ad','#f4ac7d','#a9cd75'][i];
+  const canopy=['#90c667','#ffd2ad','#f4ac7d','#a9cd75'][fruitNow];
   const groups=[[-85,12],[-52,-23],[-11,22],[38,-14],[73,18]];
   const tree=branch+at(496,155,1,
     e(-74,0,59,46,canopy)+e(0,-16,91,62,canopy)+e(79,0,65,41,canopy)+
-    groups.map(([x,y])=>at(x,y,1,fruit(i))).join(''));
+    groups.map(([x,y])=>at(x,y,1,fruit(fruitNow))).join(''));
   const wheel=x=>e(x,84,38,38,'#454558')+e(x,84,20,20,'#6795bf')+e(x,84,8,8,'#adbdc2');
   const cart=p('M-170 24H-34l-12 55h-108Z','#f6bb57')+rect(-174,22,148,19,4,'#ffd56d')+
-    Array.from({length:Math.min(i+(ok?1:0),4)},(_,j)=>'<g data-mom-picked="'+j+'"'+(ok&&!end&&j===i?' class="mom-picked-new"':'')+'>'+at(-147+29*j,22,.86,fruit(j))+'</g>').join('')+
+    Array.from({length:Math.min(i+(ok?1:0),order.length)},(_,j)=>'<g data-mom-picked="'+j+'"'+(ok&&!end&&j===i?' class="mom-picked-new"':'')+'>'+at(-147+29*j,22,.86,fruit(fruitAt(j)))+'</g>').join('')+
     p('M-49 57h35l27-43h107l16 33-12 30H-49Z','#f4b83a')+
     rect(33,14,98,29,8,'#ffcf55')+rect(66,42,44,31,4,'#aaac9e')+line('M70 49h32m-32 7h32m-32 7h32','#838f96',3)+
     line('M112 17v-44q0-18 15-21','#8d9198',8)+
@@ -104,7 +107,7 @@ const MomArt=(()=>{
     [0,1].map(j=>at(245+48*j,289-15*j,.87,e(0,0,23,14,'#f9f4e8')+e(17,2,9,9,'#424554')+
      line('M-12 7v12m20-11v11','#424554',3))).join('')+
     '<g class="'+(end?'mom-cart-final':ok?'':'mom-cart-drive')+'">'+at(end?478:535,320,1.23,cart)+'</g>'+
-    (ok&&!end?'<g class="mom-fruit-fall">'+at(489,220,1,fruit(i))+'</g>':''),'mom-orchard');
+    (ok&&!end?'<g class="mom-fruit-fall">'+at(489,220,1,fruit(fruitNow))+'</g>':''),'mom-orchard');
  }
  function paper(){
   return svg(rect(0,0,960,540,0,'#f7a8b8')+e(500,477,562,143,'#fbb7c0')+
