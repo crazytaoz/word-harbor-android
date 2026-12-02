@@ -1,6 +1,7 @@
 package studio.wordharbor;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -292,6 +293,10 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code,permissions,results);
         if (reading != null && code == OfflineReading.REQUEST_MIC) reading.permissionResult();
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (updater != null) updater.activityResult(requestCode);
     }
     @Override protected void onDestroy() {
         closeWebView();

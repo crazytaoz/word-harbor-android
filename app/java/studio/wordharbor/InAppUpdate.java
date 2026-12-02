@@ -196,7 +196,7 @@ final class InAppUpdate {
     private void offerInstall() {
         if (Build.VERSION.SDK_INT >= 26 && !host.getPackageManager().canRequestPackageInstalls()) {
             new AlertDialog.Builder(host).setTitle("允许安装更新")
-                    .setMessage("安装包已验证。若要安装，请在 Android 设置中允许「字趣港湾」安装应用。返回游戏后，再点一次「检查更新」继续。")
+                    .setMessage("安装包已验证。若要安装，请在 Android 设置中允许「字趣港湾」安装应用，然后返回游戏。")
                     .setNegativeButton("稍后", null).setPositiveButton("打开设置", (d, w) -> {
                         try {
                             host.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -219,6 +219,14 @@ final class InAppUpdate {
                         message("未能打开安装器", "可使用 GitHub 下载方式安装。");
                     }
                 }).show();
+    }
+
+    void activityResult(int requestCode) {
+        // Settings does not promise RESULT_OK. Read the actual capability after return.
+        if (requestCode == INSTALL_SETTINGS && pending != null && pending.isFile()
+                && Build.VERSION.SDK_INT >= 26 && host.getPackageManager().canRequestPackageInstalls()) {
+            offerInstall();
+        }
     }
 
     private AlertDialog progress(String title, String detail, AtomicBoolean cancel) {
