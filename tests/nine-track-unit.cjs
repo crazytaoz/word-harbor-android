@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const t=vm.runInNewContext(fs.readFileSync('app/assets/nine-track.js','utf8')+'\nNineTrack');
+let puzzle=t.initial();assert.equal(t.solved(puzzle),false);
+assert.strictEqual(t.turn(puzzle,-1),puzzle);
+assert.strictEqual(t.turn(puzzle,1.9),puzzle);
+const original=puzzle.join(',');
+puzzle=t.turn(puzzle,0);assert.notEqual(puzzle.join(','),original);assert.equal(puzzle[1],1);
+while(puzzle[2])puzzle=t.turn(puzzle,2);
+assert.equal(t.connected(puzzle,2),false,'far segment stays unlit when the entrance is broken');
+for(const i of [0,1])while(puzzle[i])puzzle=t.turn(puzzle,i);
+assert.equal(t.connected(puzzle,2),true);assert.equal(t.solved(puzzle),false);
+for(let i=0;i<9;i++)while(puzzle[i])puzzle=t.turn(puzzle,i);
+assert.equal(t.solved(puzzle),true);assert.strictEqual(t.turn(puzzle,0),puzzle);
+assert.equal(t.initial().join(','),original);
+console.log('PASS Nine track: true quarter turns, no broken-prefix glow, both colored routes completed, immutable state.');
