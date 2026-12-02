@@ -59,5 +59,8 @@
 | EP49 画 | 蜡笔涂色、画家画龙、三轮跟读画笔、港口登船四题、八笔；见 [reference-ep49.md](reference-ep49.md) |
 | EP50 飞 | 飞鸟峡谷、鸟家认词、送礼跟读、书本搭四层及三笔；见 [reference-ep50.md](reference-ep50.md) |
 | 头 | 稳定 ID 54：赛道按形投头盔、赛车手认词、组装机器人跟读、搭书阶喝果汁和青描五笔；见 [reference-head.md](reference-head.md) |
+| 中 | 稳定 ID 55：糖果山谷限时点木签、认「集中」「中间」、过三岛跟读、空间站放出三只机器人和金描四笔；见 [reference-middle.md](reference-middle.md) |
+
+[测55](reference-test55.md)已核实录像五题，等「妈」「伞」接入后再开放。
 
 交付检查：逐集记录所有实际出现的场景、操作、角色、道具、文字、顺序及转场；逐关验证触摸、反馈与存档；未校对分集不标为可玩。视频不能证实的识别算法或隐藏规则单独标注。程序离线，配音使用本地 Qwen Serena。

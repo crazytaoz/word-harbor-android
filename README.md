@@ -2,7 +2,7 @@
 
 离线安卓横屏识字游戏。v0.46.0 预览包含 47 个可玩的字：口、云、山、水、火、风、雨、石、田、人、个、上、目、耳、下、手、鸟、日、大、花、气、一、天、虫、二、三、牛、四、马、足、刀、五、力、女、车、牙、七、六、木、八、十、贝、竹、画、飞，及本版新增的「土」「小」。每字走过 **学 → 认 → 读 → 练 → 写 → 通关**。
 
-主线源码包含 52 字和三个独立测验，新加的「头」见[关卡分镜](docs/reference-head.md)。可覆盖旧版的 APK 仍为下方 47 字版；另有 [51 字离线预览](https://github.com/crazytaoz/word-harbor-android/releases/tag/v0.48.0-offline-preview)，与原版并存但存档独立。候选关卡和分镜见[课程进度](docs/curriculum-status.md)。「月」「九」仅跟读段为经许可的改编。候选内置[手动检查更新](docs/in-app-updates.md)。
+主线源码包含 53 字和三个独立测验，新加的「中」见[关卡分镜](docs/reference-middle.md)。公开 [52 字离线预览](https://github.com/crazytaoz/word-harbor-android/releases/tag/v0.49.0-offline-preview)含「头」，覆盖旧的独立离线预览，不影响存档独立的原版。下方 47 字 APK 仍可覆盖原版 v0.44.1。候选关卡和分镜见[课程进度](docs/curriculum-status.md)。「月」「九」仅跟读段为经许可的改编。候选内置[手动检查更新](docs/in-app-updates.md)。
 
 ## 安装与玩法
 

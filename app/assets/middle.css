@@ -1,0 +1,45 @@
+/* The Middle bakery is entirely local, with vector backgrounds independent of the moving pieces. */
+.middle-world,#middle-bake,.middle-toast-field{position:absolute;inset:0;width:100%;height:100%}
+#middle-bake{overflow:hidden;color:#734421;background:#edb678}
+.middle-world,.middle-toast-field{pointer-events:none}
+.middle-toast-field i{position:absolute;left:45%;width:10%;height:auto;display:block;will-change:transform}
+.middle-toast-field svg{width:100%;height:auto;display:block;filter:drop-shadow(0 .22em .14em #793c2737)}
+.middle-bake-clock,.middle-bake-score{position:absolute;top:3.1%;z-index:2;min-width:6%;padding:.4em .65em;border-radius:1.04em;border:2px solid #fff3c6;background:#ffda80;color:#8a4c30;font-weight:850;font-size:calc(var(--u)*2);text-align:center;box-shadow:0 .2em .5em #a7624a35}
+.middle-bake-clock{right:25%}.middle-bake-clock:before{content:'◴ ';color:#448b96}
+.middle-bake-score{right:14%}.middle-bake-score:before{content:'♨ ';color:#ae6247}
+.middle-bake-clock.middle-last-seconds{color:#fff8df;background:#d66755}
+.middle-skewer{position:absolute;z-index:2;left:66.8%;top:48%;width:12.4%;height:42%;touch-action:manipulation;cursor:pointer;background:transparent;border:0;padding:0;transform:none}
+.middle-skewer:active{transform:none}
+.middle-skewer i{display:block;position:absolute;top:16%;left:48%;height:72%;width:5.2%;border-radius:4em;background:linear-gradient(90deg,#92552e,#eab675 42%,#c78342);box-shadow:0 .1em .3em #8b5a4b60;transition:transform .12s ease-out}
+.middle-skewer span{position:absolute;left:54%;top:56%;font-size:calc(var(--u)*4);color:#aff7fd;text-shadow:0 .08em .12em #326b89;animation:middle-point 1.1s alternate infinite;pointer-events:none}
+.middle-skewer.is-ready i{box-shadow:0 0 .45em .2em #fff7c0}
+.middle-skewer.is-raised i{transform:translateY(-110%)}
+#middle-bake[data-result="toast"] .middle-skewer.is-raised i{box-shadow:0 0 .7em .5em #fff7c0}
+.middle-skewer:focus-visible{outline:2px solid #b4672c;border-radius:2em}
+.middle-bake-hint{position:absolute;z-index:2;bottom:2.1%;left:50%;transform:translateX(-50%);margin:0;max-width:90%;width:max-content;padding:.44em 1em;color:#77421f;background:#fff2cacc;border-radius:3em;font-size:calc(var(--u)*2)}
+.middle-bake-result{position:absolute;z-index:3;inset:0;display:grid;place-items:center;background:#44333680;color:#ffd778;text-shadow:0 .075em #936326;font-size:calc(var(--u)*5.5);font-weight:850}
+.middle-bake-result[hidden]{display:none}
+@keyframes middle-point {from{transform:translateX(.15em)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.middle-skewer span{animation:none}}
+.middle-skewer{-webkit-tap-highlight-color:transparent}
+.middle-toast-caught{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.middle-toast-caught i{position:absolute;left:68%;width:10%;animation:middle-caught-fly .72s ease-in both}
+.middle-toast-caught svg{width:100%;height:auto;filter:drop-shadow(0 0 .45em #fff7c0)}
+@keyframes middle-caught-fly{0%,34%{transform:translate(0,-50%);opacity:1}72%{transform:translate(-175%,65%) scale(.84);opacity:1}100%{transform:translate(-268%,135%) scale(.58);opacity:0}}
+.middle-know-toast{position:absolute;width:15%;left:61%;top:40%;pointer-events:none}
+.middle-know-toast svg{width:100%;height:auto;filter:drop-shadow(0 .3em .22em #356f7044)}
+.middle-hover{animation:middle-robot-hover 1.15s ease-in-out infinite alternate}
+@keyframes middle-robot-hover{to{transform:translateY(-13px)}}
+@media (prefers-reduced-motion:reduce){.middle-hover{animation:none}}
+.middle-know-cards{position:absolute;left:14%;top:19%;width:35%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.45em;font-size:calc(var(--u)*3)}
+.middle-know-cards button{min-width:2.7em;padding:.35em .6em;border:0;border-radius:.4em;box-shadow:0 .2em .5em #318a9228;background:#fbffed;color:#315d62}
+.middle-know-cards button:first-child{width:53%;font-size:1.55em}
+.middle-know-cards button:last-child:nth-child(4){font-size:.77em;max-width:100%}
+.middle-know-press{position:absolute;left:59%;top:40%;width:20%;height:28%;border:0;background:transparent;color:#275c64;font-size:calc(var(--u)*3);text-align:right;-webkit-tap-highlight-color:transparent}
+.middle-quiz{position:absolute;inset:0;pointer-events:none}
+.middle-quiz .cue{position:absolute;left:39%;top:27%;transform:translateX(-50%);pointer-events:auto;color:#e3ffff;background:#2c75a7;border:2px solid #6beff5}
+.middle-quiz .answers{bottom:14%;pointer-events:none}
+.middle-quiz .answer{pointer-events:auto;background:#48a3c4;color:#e1ffed;border:2px solid #74eff0;box-shadow:0 0 .45em #73def0}
+.middle-quiz .answer.right{background:#a5e0bb;color:#254d58}
+.middle-quiz .feedback{bottom:5%;color:#e4ffeb;text-shadow:0 .1em #315173}
+#stage[data-lesson="55"] .trace .ink{stroke:#f3be57}
