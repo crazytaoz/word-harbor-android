@@ -48,5 +48,29 @@ const SoilLessonArt=(()=>{
       (success?mound(673,340,.93):mound(556,312,.94))+
       g(success?222:91,31,.91,tracked(i+1)));
   }
-  return {intro,know,reading,frame};
+  function prize(i){
+    const eye=(x,y)=>c(x,y,6,'#fff9ec')+c(x+1,y,2.8,'#553e57');
+    if(i===2)return l('M-42 23H22m-44-13-5 13m28-13 5 13','#5f657e',5)+
+      oval(-14,-3,38,19,'#586bbf')+p('M12-6l50-10-4 14-35 11Z','#636bd0')+
+      p('M-53-5q6-19 35-17l10 17-11 9h-33Z','#80cbe9')+
+      l('M-17-24v-10m-29 1 57-5m44 19 24-5','#e7c46b',5);
+    const pink=i===1, color=pink?'#ef9bb6':'#f8d768';
+    return oval(0,20,33,8,'#704d3545')+(pink?n(5,k=>oval(-22+k*11,18,8,11,color)):
+      oval(-20,-24,8,10,'#ed9f4d')+oval(19,-23,8,10,'#ed9f4d'))+
+      r(-31,-24,62,48,20,color)+eye(-12,-7)+eye(12,-7)+
+      oval(-23,4,5,3,'#ec8e94')+oval(23,4,5,3,'#ec8e94')+l('M-6 2q6 8 12 0','#a26562',3);
+  }
+  function writing(done,board=false){
+    const side=g(205,414,1.15,p('M-56 2q-15-30 6-37 14-6 31 8-2-29 23-38 25-8 39 15 11 18 2 28 29-8 38 13 3 21-33 25h-75Z','#df86a5')+
+      p('M-57 14q28-37 52 3-29 10-53 3Z','#82aadd'))+
+      g(784,430,1.07,p('M-52 17q2-52 47-55 41-1 48 52-22 26-95 3Z','#b7d3a9')+
+        n(5,i=>c(-31+i*15,-18+(i*17)%32,4,'#8eaee4')));
+    const outlines=board? r(329,102,342,350,28,'#fff7f2')+
+      l('M500 112v323m-156-156h312','#e9c2c3',2)+
+      l('M441 246q63-2 117-8m-60-83v193m-105 8q113-12 223-16','#987ade',15):'';
+    return frame('soil-writing','<defs><linearGradient id="soil-write" x2="0" y2="1"><stop stop-color="#df8da4"/><stop offset="1" stop-color="#f8afc2"/></linearGradient></defs>'+
+      r(0,0,1000,562,0,'url(#soil-write)')+oval(502,457,254,31,'#af5a7b42')+side+outlines)+
+      (done?BambooArt.celebrate():'');
+  }
+  return {intro,know,reading,frame,prize,writing};
 })();

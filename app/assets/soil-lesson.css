@@ -24,3 +24,5 @@
 @keyframes soil-backfill{from{transform:translate(-45px,-48px);opacity:.2}}
 @keyframes soil-rail-away{to{transform:translateX(1100px)}}
 @media(prefers-reduced-motion:reduce){.soil-arm-work,.soil-frame .dug .arm,.soil-frame .moved .vehicle,.soil-frame .moved .tire,.soil-frame .filled .dirt,.soil-read-filled .soil-tracked,.soil-train-leaves{animation:none}}
+#stage[data-lesson="28"] .trace .ink{stroke:#9276d5}
+#stage[data-lesson="28"] .writecard{background:#fff8f5}
