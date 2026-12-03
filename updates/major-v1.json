@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "package": "studio.wordharbor.v1",
-  "versionCode": 61,
-  "version": "1.1.0",
-  "size": 93752969,
-  "sha256": "c1f09571273579dbb7d3078db6c278c607449ee4c697fffa51031654ad8f1704"
+  "versionCode": 62,
+  "version": "1.2.0",
+  "size": 93938436,
+  "sha256": "32137b5fe3c2bf02c85613ffb575f779cc68caf20848eb81cfe4f57f4c5c1ee7"
 }
