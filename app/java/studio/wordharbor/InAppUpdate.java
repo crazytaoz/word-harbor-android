@@ -31,10 +31,15 @@ final class InAppUpdate {
     private static final int META_LIMIT = 8192;
     private static final int INSTALL_SETTINGS = 882;
     private final Activity host;
+    private final UpdateChannel.Track track;
     private final AtomicBoolean busy = new AtomicBoolean();
     private File pending;
 
-    InAppUpdate(Activity host) { this.host = host; }
+    InAppUpdate(Activity host) {
+        this.host=host;
+        this.track=UpdateChannel.forPackage(host.getPackageName());
+        if(track==null)throw new IllegalArgumentException("Unknown package update track");
+    }
 
     void check() {
         if (pending != null && pending.isFile()) {
@@ -85,8 +90,8 @@ final class InAppUpdate {
         }, "WordHarbor-download").start();
     }
 
-    private static UpdateChannel metadata(AtomicBoolean cancel) throws Exception {
-        HttpURLConnection conn = open(new URL(UpdateChannel.MANIFEST));
+    private UpdateChannel metadata(AtomicBoolean cancel) throws Exception {
+        HttpURLConnection conn = open(new URL(track.manifest));
         try {
             int status = conn.getResponseCode();
             if (status == 404) return null;
@@ -101,9 +106,9 @@ final class InAppUpdate {
                 data = buf.toByteArray();
             }
             JSONObject j = new JSONObject(new String(data, StandardCharsets.UTF_8));
-            if (!"studio.wordharbor".equals(j.getString("package")) || j.getInt("schema") != 1)
+            if (!track.packageId.equals(j.getString("package")) || j.getInt("schema") != 1)
                 throw new IOException("Unrecognized metadata");
-            return new UpdateChannel(j.getInt("versionCode"), j.getString("version"),
+            return new UpdateChannel(track,j.getInt("versionCode"), j.getString("version"),
                     j.getString("sha256"), j.getLong("size"));
         } finally { conn.disconnect(); }
     }
@@ -163,7 +168,10 @@ final class InAppUpdate {
 
     private void verify(File file, UpdateChannel release) throws Exception {
         PackageManager pm = host.getPackageManager();
-        int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        // Android 10's package archive parser only collects certificates when
+        // GET_SIGNATURES is present, even when requesting modern SigningInfo.
+        int flags = PackageManager.GET_SIGNATURES;
+        if (Build.VERSION.SDK_INT >= 28) flags |= PackageManager.GET_SIGNING_CERTIFICATES;
         PackageInfo running = pm.getPackageInfo(host.getPackageName(), flags);
         PackageInfo next = pm.getPackageArchiveInfo(file.getAbsolutePath(), flags);
         if (next == null || !host.getPackageName().equals(next.packageName) || code(next) != release.code
@@ -171,9 +179,10 @@ final class InAppUpdate {
             throw new IOException("Unexpected package identity");
         Signature[] known = signers(running), proposed = signers(next);
         if (known == null || proposed == null || known.length != 1 || proposed.length != 1
-                || !known[0].equals(proposed[0])
-                || !UpdateChannel.RELEASE_SIGNER_SHA256.equals(
-                        hex(MessageDigest.getInstance("SHA-256").digest(proposed[0].toByteArray()))))
+                || !known[0].equals(proposed[0]))
+            throw new IOException("APK must have the installed app's exact single certificate");
+        if (track.expectedSigner!=null && !track.expectedSigner.equals(
+                hex(MessageDigest.getInstance("SHA-256").digest(proposed[0].toByteArray()))))
             throw new IOException("Signing certificate differs from production");
     }
 

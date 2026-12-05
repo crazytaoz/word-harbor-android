@@ -32,8 +32,11 @@ tools = Path(os.environ.get("ANDROID_SDK_ROOT", root / ".local/sdk")) / "build-t
 try:
     previous = identity(Path(sys.argv[1]))
     candidate = identity(Path(sys.argv[2]))
-    if previous[0] != candidate[0] or candidate[0] != "studio.wordharbor":
-        raise ValueError("Package name differs from the published main app")
+    expected = os.environ.get("WORDHARBOR_EXPECT_UPGRADE_PACKAGE", "studio.wordharbor")
+    if expected not in {"studio.wordharbor", "studio.wordharbor.v1", "studio.wordharbor.v2"}:
+        raise ValueError("Unknown formal package track")
+    if previous[0] != expected or candidate[0] != expected:
+        raise ValueError("Package name differs from the selected published app")
     if previous[2] != candidate[2]:
         raise ValueError("Signing certificate differs from the published app")
     if candidate[1] <= previous[1]:

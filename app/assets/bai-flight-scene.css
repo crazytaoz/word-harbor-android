@@ -1,0 +1,11 @@
+.bai-flight{position:relative;width:100%;height:100%;overflow:hidden;background:#a25e98}
+.bai-flight canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.bai-flight .bai-meter{position:absolute;left:45%;top:6%;width:22%;height:4.5%;background:#efb94f;border:3px solid #ffe4a0;border-radius:99px;box-shadow:0 2px 0 #a85f6e45;pointer-events:none}
+.bai-flight .bai-meter-fill{display:block;width:0;height:100%;background:#ffa457;border-radius:99px;transition:width .20s}
+.bai-flight.bai-full .bai-meter-fill{background:#b4d83e}
+.bai-flight .bai-meter-mark{position:absolute;left:2%;top:50%;transform:translate(-50%,-50%);border:2px solid #fff4d1;background:#7771be;color:white;border-radius:99px;width:1.55em;height:1.55em;display:grid;place-items:center;font-size:.81em;transition:left .2s}
+.bai-flight .bai-tip{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);margin:0;color:#754766;background:#fff4dbed;border-radius:99px;padding:.45em 1em;text-align:center;white-space:nowrap;pointer-events:none}
+.bai-flight .bai-tip[hidden]{display:none}
+.bai-flight .bai-compass{position:absolute;right:5%;top:4%;display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:radial-gradient(circle,#9de6f8 55%,#ffd268 57%,#ffe4a3 80%);pointer-events:none}
+.bai-flight .bai-compass i{display:block;width:.26em;height:.83em;border-radius:99px;background:linear-gradient(to bottom,#ff8f5a 48%,#fff5cf 48%);transform:rotate(42deg);box-shadow:0 0 0 1px #fff3d4}
+@media(prefers-reduced-motion:reduce){.bai-flight .bai-meter-fill,.bai-flight .bai-meter-mark{transition:none}}

@@ -324,10 +324,16 @@
     quiz:[{prompt:'♫',sound:'ten-shi',choices:['十','八','六','小']},{prompt:'♫',sound:'ten-shi',choices:['十','车','女','七']},
       {prompt:'？辆',sound:'shiliang',choices:['小','木','十','八']},{prompt:'？字',sound:'shizi',choices:['十','木','九','车']}],
     strokes:[[[71,144],[122,142],[177,139],[229,137],[280,133]],[[174,51],[175,111],[177,170],[177,224],[177,268]]],strokeNames:['横','竖']};
-  const lessons={1:mouthLesson,2:CloudLesson.data,3:MountainLesson.data,4:WaterLesson.data,5:FireLesson.data,6:MoonLesson.data,7:WindLesson.data,8:RainLesson.data,9:StoneLesson.data,10:FieldLesson.data,11:PersonLesson.data,12:GeLesson.data,13:ShangLesson.data,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,28:SoilLesson.data,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson,41:woodLesson,42:eightLesson,43:NineLesson.data,44:SmallLesson.data,48:GrainLesson.data,45:tenLesson,46:ShellLesson.data,47:BambooLesson.data,49:PaintLesson.data,50:FlyLesson.data,51:DadLesson.data,52:MomLesson.data,53:UmbrellaLesson.data,54:HeadLesson.data,55:MiddleLesson.data};
-  const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>CurriculumOrder.indexOf(a)-CurriculumOrder.indexOf(b));
-  const mapTests=new Map(MapAssessment.all.map(item=>[item.id,item]));
-  const mapRoute=MapAssessment.route(CurriculumOrder,MapAssessment.all);
+  const lessons={1:mouthLesson,2:CloudLesson.data,3:MountainLesson.data,4:WaterLesson.data,5:FireLesson.data,6:MoonLesson.data,7:WindLesson.data,8:RainLesson.data,9:StoneLesson.data,10:FieldLesson.data,11:PersonLesson.data,12:GeLesson.data,13:ShangLesson.data,14:muLesson,15:earLesson,16:downLesson,17:handLesson,18:birdLesson,19:sunLesson,20:bigLesson,21:flowerLesson,22:qiLesson,23:oneLesson,24:skyLesson,25:bugLesson,26:twoLesson,27:threeLesson,28:SoilLesson.data,29:oxLesson,30:fourLesson,31:horseLesson,32:footLesson,33:knifeLesson,34:fiveLesson,35:powerLesson,36:girlLesson,37:carLesson,38:toothLesson,39:sevenLesson,40:sixLesson,41:woodLesson,42:eightLesson,43:NineLesson.data,44:SmallLesson.data,48:GrainLesson.data,45:tenLesson,46:ShellLesson.data,47:BambooLesson.data,49:PaintLesson.data,50:FlyLesson.data,51:DadLesson.data,52:MomLesson.data,53:UmbrellaLesson.data,54:HeadLesson.data,55:MiddleLesson.data,56:GongLesson.data,57:ChangLesson.data,58:NanLesson.data};
+  const resourceLessons=ContentPackView.mount(window.WordHarborContent,CurriculumOrder,Curriculum);
+  resourceLessons.lessons.forEach(l=>{lessons[l.id]=l;});
+  const baiAvailable=BaiLesson.canMount(resourceLessons.order,lessons,BaiRelease.enabled);
+  if(baiAvailable)lessons[60]=BaiLesson.data;
+  const courseOrder=baiAvailable?resourceLessons.order.concat(60):resourceLessons.order;
+  const routeAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
+  const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
+  const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
+  const mapRoute=MapAssessment.route(courseOrder,routeAssessments);
   const assessmentKey=id=>'wordharbor.assessment.'+id;
   const assessmentProgress=id=>load(assessmentKey(id),null);
   const following=id=>{
@@ -378,6 +384,12 @@
   const isHead=()=>lesson===HeadLesson.data;
   const isUmbrella=()=>lesson===UmbrellaLesson.data;
   const isMom=()=>lesson===MomLesson.data;
+  const isChang=()=>lesson===ChangLesson.data;
+  const isNan=()=>lesson===NanLesson.data;
+  const isYu=()=>lesson.template==='yu-river-v1';
+  let yuKnow=0,yuBusy=false,yuCleanup=null,yuTrain=YuTrain.initial();
+  let nanKnow=0,nanBusy=false,nanCleanup=null;
+  const isGong=()=>lesson===GongLesson.data;
   const isMiddle=()=>lesson===MiddleLesson.data;
   const isDad=()=>lesson===DadLesson.data;
   const isNine=()=>lesson===NineLesson.data;
@@ -386,6 +398,8 @@
   const isSmall=()=>lesson===SmallLesson.data;
   let umbrellaFlight=UmbrellaFlight.fresh(),umbrellaCleanup=null,umbrellaKnown=0,umbrellaBusy=false;
   let momRound=0,momOpened=null,momKnown=0,momBusy=false,momPointer=null;
+  let changKnow=0,changBusy=false,changCleanup=null,changState=ChangCargo.base();
+  let gongKnow=0,gongBusy=false,gongCleanup=null,gongPaint=GongWall.base();
   let middleBake=MiddlePlay.fresh(),middleCleanup=null,middleKnown=0,middleBusy=false;
   let headRace=HeadPlay.fresh(),headCleanup=null,headKnown=0,headBusy=false;
   let dadStage=DadData.initial(),dadKnown=0,dadBusy=false;
@@ -416,6 +430,8 @@
   let mountainCleanup=null,mountainKnowPhase=0,mountainKnowBusy=false;
   const isCloud=()=>lesson===CloudLesson.data;
   let cloudCleanup=null,cloudKnowPhase=0,cloudKnowBusy=false;
+  const isBai=()=>lesson===BaiLesson.data;
+  let baiCleanup=null,baiFinalized=false;
   const isFly=()=>lesson===FlyLesson.data;
   let flyCleanup=null,flyKnowPhase=0,flyKnowBusy=false;
   const isPaint=()=>lesson===PaintLesson.data;
@@ -454,10 +470,11 @@
   }
   function entryScene(target,progress){
     if(!progress.done&&progress.started)return stages[progress.high];
-    return (target===earLesson||target===bigLesson||target===oneLesson||target===skyLesson||target===bugLesson||target===twoLesson||target===threeLesson||target===oxLesson||target===fourLesson||target===horseLesson||target===footLesson||target===knifeLesson||target===fiveLesson||target===powerLesson||target===girlLesson||target===carLesson||target===toothLesson||target===sevenLesson||target===mouthLesson||target===sixLesson||target===woodLesson||target===eightLesson||target===tenLesson||target===ShellLesson.data||target===BambooLesson.data||target===PaintLesson.data||target===FlyLesson.data||target===CloudLesson.data||target===MountainLesson.data||target===WaterLesson.data||target===FireLesson.data||target===WindLesson.data||target===RainLesson.data||target===StoneLesson.data||target===FieldLesson.data||target===PersonLesson.data||target===GeLesson.data||target===ShangLesson.data||target===SoilLesson.data||target===DadLesson.data||target===NineLesson.data||target===MoonLesson.data||target===GrainLesson.data||target===SmallLesson.data)?'intro':'learn';
+    return (target===earLesson||target===bigLesson||target===oneLesson||target===skyLesson||target===bugLesson||target===twoLesson||target===threeLesson||target===oxLesson||target===fourLesson||target===horseLesson||target===footLesson||target===knifeLesson||target===fiveLesson||target===powerLesson||target===girlLesson||target===carLesson||target===toothLesson||target===sevenLesson||target===mouthLesson||target===sixLesson||target===woodLesson||target===eightLesson||target===tenLesson||target===ShellLesson.data||target===BambooLesson.data||target===PaintLesson.data||target===FlyLesson.data||target===CloudLesson.data||target===MountainLesson.data||target===WaterLesson.data||target===FireLesson.data||target===WindLesson.data||target===RainLesson.data||target===StoneLesson.data||target===FieldLesson.data||target===PersonLesson.data||target===GeLesson.data||target===ShangLesson.data||target===SoilLesson.data||target===DadLesson.data||target===NineLesson.data||target===MoonLesson.data||target===GrainLesson.data||target===SmallLesson.data||target===NanLesson.data||target===ChangLesson.data||target===GongLesson.data)?'intro':'learn';
   }
   function openLesson(target){
     const startScene=entryScene(target,readProgress(target.id));
+    if(target===BaiLesson.data)baiFinalized=false;
     activate(target);
     sceneTo(startScene);
   }
@@ -481,18 +498,18 @@
   let catching=false, caughtAll=false, posterOpen=false, shown=0, readBusy=false, readSuccess=false, departing=false;
   // Keep per-lesson sound registration in the same definitions as the features
   // that use them. A new cue shouldn't require a second manual allowlist edit.
-  const wordsSound=new Set(['learn2','learn3','read','correct','again','stroke','intro','match','retry','allcaught']);
+  const wordsSound=new Set(['read-praise','learn2','learn3','read','correct','again','stroke','intro','match','retry','allcaught']);
   lessonIds.forEach(id=>{
     const l=lessons[id];
-    [l.sound,l.guide,l.win].concat(l.knowSounds,l.words.map(w=>w.sound),
+    [l.sound,l.guide,l.win].concat(l.extraCues||[],l.knowSounds,l.words.map(w=>w.sound),
       (l.readWords||[]).map(w=>w.sound),l.quiz.map(q=>q.sound)).forEach(key=>wordsSound.add(key));
   });
-  MapAssessment.all.forEach(test=>test.questions.forEach(q=>wordsSound.add(q.audio)));
+  routeAssessments.forEach(test=>test.questions.forEach(q=>wordsSound.add(q.audio)));
   const voice=new Map();
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
   const readWindow=4000, ringLength=2*Math.PI*43;
   const readingBridge=window.WordHarborReading||null;
-  let nativeReadEnabled=false,nativeReadTicket=0,nativeReadStatus='',readVerdict='';
+  let nativeReadEnabled=false,nativeReadTicket=0,nativeReadStatus='',readVerdict='',unclearReads=0;
   const assessedRead=()=>!!readingBridge&&nativeReadEnabled&&!muted;
   function cancelNativeRead(){
     if(readingBridge&&nativeReadTicket>0)readingBridge.cancel(nativeReadTicket);
@@ -500,9 +517,9 @@
     nativeReadStatus='';
   }
   function readingSettingsButton(){
-    if(!readingBridge||(scene!=='read'&&scene!=='map'))return '';
+    if(!readingBridge||scene!=='map')return '';
     return '<button id="reading-settings" class="bubble reading-settings" aria-pressed="'+nativeReadEnabled+'">'+
-      (nativeReadEnabled?'判读已开启':'家长：开启判读')+'</button>';
+      (nativeReadEnabled?'设置 · 判读已开启':'设置 · 跟读判音')+'</button>';
   }
   window.wordHarborReading=(ticket,status)=>{
     if(ticket===0){
@@ -515,8 +532,32 @@
       return;
     }
     if(!assessedRead()||ticket!==nativeReadTicket||scene!=='read'||readSuccess||inBackground())return;
+    if(status==='armed'){
+      if(nativeReadStatus!=='guard')return;
+      nativeReadStatus='opening';readPrompt=false;readBusy=true;render();
+      readingBridge.start(ticket);
+      return;
+    }
+    const tookTurn=['opening','recording','thinking'].indexOf(nativeReadStatus)>=0;
     if(status==='match'){
+      if(!tookTurn)return;
       cancelNativeRead();stopReadTimer();readBusy=false;completeRead('match');return;
+    }
+    if(status==='different'||status==='retry'){
+      if(!tookTurn)return;
+      stopReadTimer();readBusy=false;readPrompt=true;
+      unclearReads=status==='retry'?unclearReads+1:0;
+      if(unclearReads>=3){
+        cancelNativeRead();nativeReadStatus='retry-paused';render();return;
+      }
+      nativeReadStatus=status;render();
+      afterVoice('again',300,4500,()=>{
+        if(ticket!==nativeReadTicket||scene!=='read'||!assessedRead()||inBackground())return;
+        if(typeof readingBridge.retry!=='function'){playReadPrompt();return;}
+        nativeReadTicket++;nativeReadStatus='guard';render();
+        readingBridge.retry(ticket,nativeReadTicket);
+      });
+      return;
     }
     nativeReadStatus=status;
     readPrompt=status==='guard'||status==='demo';
@@ -542,7 +583,9 @@
     stopAudio();
     let a=voice.get(k);
     if(!a){
-      a=new Audio('audio/'+k+'.mp3');
+      const packed=resourceLessons.voice(k);
+      if(packed===''){if(done)done();return;}
+      a=new Audio(packed===null?'audio/'+k+'.mp3':packed);
       a.addEventListener('playing',()=>{
         const run=currentVoice;
         if(!run||run.audio!==a||a.paused)return;
@@ -687,7 +730,8 @@
       stopNotes();
       if(handPlayer)handPlayer.pause();
       if(scene==='read'&&assessedRead()&&!readSuccess){
-        cancelNativeRead();stopReadTimer();readBusy=false;readPrompt=true;
+        if(['paused','retry-paused','unavailable'].indexOf(nativeReadStatus)>=0)return;
+        cancelStageTask();cancelNativeRead();stopReadTimer();readBusy=false;readPrompt=true;
         nativeReadStatus='suspended';render();return;
       }
       if(scene==='read'&&readBusy&&!readSuccess){
@@ -696,7 +740,7 @@
         playReadPrompt();
       }
     }else if(scene==='read'&&assessedRead()&&!readSuccess&&nativeReadStatus==='suspended')playReadPrompt();
-    else if(scene==='assessment'&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
+    else if(scene==='assessment'&&activeAssessment!==BaiLesson.assessment&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
     else if(replayStageVoice&&!stageTask)replayStageVoice();
   }
 
@@ -723,30 +767,41 @@
     if(index>=0||s==='intro'){started=true;highest=Math.max(highest,index);persist();}
     if(headCleanup){headCleanup();headCleanup=null;}
     if(middleCleanup){middleCleanup();middleCleanup=null;}
-    if(s==='learn'){umbrellaFlight=UmbrellaFlight.fresh();momRound=0;momOpened=null;momPointer=null;middleBake=MiddlePlay.fresh();headRace=HeadPlay.fresh();dadStage=DadData.initial();nineRot=NineTrack.initial();moonRoute=MoonRoute.initial();grainState=GrainField.initial();smallState=SmallRun.initial();smallLast=0;soilState=SoilWorksite.initial();soilBusy=false;soilEffect='';soilNotice='';shLearnStep=0;shLearnBusy=false;shLearnTip='';geOutfit=GeWardrobe.fresh();personWalk=PersonWalk.fresh();personEvent='';personBusy=false;fieldStep=0;fieldBusy=false;stoneLoads=0;stoneBusy=false;rainState=RainCatch.fresh();windLevel=0;story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
-    if(s==='know'){umbrellaKnown=0;umbrellaBusy=false;momKnown=0;momBusy=false;middleKnown=0;middleBusy=false;headKnown=0;headBusy=false;dadKnown=0;dadBusy=false;nineKnown=0;nineBusy=false;moonKnown=0;moonBusy=false;grainStep=0;grainBusy=false;smallKnowStep=0;smallKnowBusy=false;soilKnowStep=0;soilKnowBusy=false;shKnowStep=0;shKnowBusy=false;geKnowStep=0;geKnowBusy=false;personKnowStep=0;personKnowBusy=false;fieldKnowStep=0;fieldKnowBusy=false;stoneKnowStep=0;stoneKnowBusy=false;rainKnowPhase=0;rainKnowBusy=false;windKnowPhase=0;windKnowBusy=false;fireKnowPhase=0;fireKnowBusy=false;waterKnowPhase=0;waterKnowBusy=false;waterRockTaps=0;mountainKnowPhase=0;mountainKnowBusy=false;cloudKnowPhase=0;cloudKnowBusy=false;flyKnowPhase=0;flyKnowBusy=false;paintKnowPhase=0;paintKnowBusy=false;bambooKnowPhase=0;bambooKnowBusy=false;shellKnowPhase=0;shellKnowBusy=false;tenKnowPhase=0;tenKnowBusy=false;eightKnowPhase=0;eightKnowBusy=false;woodKnowPhase=0;woodKnowBusy=false;sixKnowPhase=0;sixKnowBusy=false;mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
-    if(s==='read'){girlRepeatOffer=false;readVerdict='';read=0;readBusy=false;readSuccess=false;readPrompt=true;bugBlue=false;girlRetry=false;}
-    if(s==='quiz'){round=0;correct=false;departing=false;bugMisses.clear();}
+    if(gongCleanup){gongCleanup();gongCleanup=null;}
+    if(changCleanup){changCleanup();changCleanup=null;}
+    if(nanCleanup){nanCleanup();nanCleanup=null;}
+    if(yuCleanup){yuCleanup();yuCleanup=null;}
+    if(s==='learn'){changState=ChangCargo.base();gongPaint=GongWall.base();umbrellaFlight=UmbrellaFlight.fresh();momRound=0;momOpened=null;momPointer=null;middleBake=MiddlePlay.fresh();headRace=HeadPlay.fresh();dadStage=DadData.initial();nineRot=NineTrack.initial();moonRoute=MoonRoute.initial();grainState=GrainField.initial();smallState=SmallRun.initial();smallLast=0;soilState=SoilWorksite.initial();soilBusy=false;soilEffect='';soilNotice='';shLearnStep=0;shLearnBusy=false;shLearnTip='';geOutfit=GeWardrobe.fresh();personWalk=PersonWalk.fresh();personEvent='';personBusy=false;fieldStep=0;fieldBusy=false;stoneLoads=0;stoneBusy=false;rainState=RainCatch.fresh();windLevel=0;story=0;catching=false;caughtAll=false;posterOpen=false;recordActive=-1;heard=[];vineRunner=0;vineStep=0;vineBusy=false;vineFound=false;}
+    if(s==='know'){yuKnow=0;yuBusy=false;nanKnow=0;nanBusy=false;changKnow=0;changBusy=false;gongKnow=0;gongBusy=false;umbrellaKnown=0;umbrellaBusy=false;momKnown=0;momBusy=false;middleKnown=0;middleBusy=false;headKnown=0;headBusy=false;dadKnown=0;dadBusy=false;nineKnown=0;nineBusy=false;moonKnown=0;moonBusy=false;grainStep=0;grainBusy=false;smallKnowStep=0;smallKnowBusy=false;soilKnowStep=0;soilKnowBusy=false;shKnowStep=0;shKnowBusy=false;geKnowStep=0;geKnowBusy=false;personKnowStep=0;personKnowBusy=false;fieldKnowStep=0;fieldKnowBusy=false;stoneKnowStep=0;stoneKnowBusy=false;rainKnowPhase=0;rainKnowBusy=false;windKnowPhase=0;windKnowBusy=false;fireKnowPhase=0;fireKnowBusy=false;waterKnowPhase=0;waterKnowBusy=false;waterRockTaps=0;mountainKnowPhase=0;mountainKnowBusy=false;cloudKnowPhase=0;cloudKnowBusy=false;flyKnowPhase=0;flyKnowBusy=false;paintKnowPhase=0;paintKnowBusy=false;bambooKnowPhase=0;bambooKnowBusy=false;shellKnowPhase=0;shellKnowBusy=false;tenKnowPhase=0;tenKnowBusy=false;eightKnowPhase=0;eightKnowBusy=false;woodKnowPhase=0;woodKnowBusy=false;sixKnowPhase=0;sixKnowBusy=false;mouthKnowPhase=0;mouthKnowBusy=false;flash=0;shown=0;squirrelStarted=false;sunKnowPhase=0;sunKnowBusy=false;qiKnowPhase=0;qiKnowBusy=false;oneKnowPhase=0;oneKnowBusy=false;skyKnowPhase=0;skyKnowBusy=false;bugKnowPhase=0;bugKnowBusy=false;twoKnowPhase=0;twoKnowBusy=false;threeKnowPhase=0;threeKnowBusy=false;oxKnowPhase=0;oxKnowBusy=false;fourKnowPhase=0;fourKnowBusy=false;horseKnowPhase=0;horseKnowBusy=false;footKnowPhase=0;footKnowBusy=false;knifeKnowPhase=0;knifeKnowBusy=false;fiveKnowPhase=0;fiveKnowBusy=false;powerKnowPhase=0;powerKnowBusy=false;girlKnowPhase=0;girlKnowBusy=false;carKnowPhase=0;carKnowBusy=false;toothKnowPhase=0;toothKnowBusy=false;sevenKnowPhase=0;sevenKnowBusy=false;}
+    if(s==='read'){girlRepeatOffer=false;readVerdict='';read=0;unclearReads=0;readBusy=false;readSuccess=false;readPrompt=true;bugBlue=false;girlRetry=false;}
+    if(s==='quiz'){if(isYu())yuTrain=YuTrain.initial();round=0;correct=false;departing=false;bugMisses.clear();}
     if(s==='write')stroke=0;
     render();
+    if(isBai()&&(s==='know'||s==='quiz'||s==='write'||s==='win'))return;
     if(s==='intro')afterVoice(lesson.sound,1750,7000,()=>sceneTo('learn',null));
+    else if(s==='read')afterVoice(isNan()?'nan-maze':'read',0,5500,playReadPrompt);
+    else if(isYu()&&s==='know')say(lesson.recognize);
+    else if(isYu()&&s==='quiz')afterVoice(lesson.trainPrompt,0,5000,()=>say(quiz[0].sound));
     else if(sound)say(sound);
     else if(s==='learn')say(lesson.guide);
+    else if(s==='know'&&lesson.packPicture)say(lesson.sound);
+    else if(s==='quiz'&&lesson.packPicture)say(quiz[0].sound);
     else if(s==='know'&&isQi())say('qi');
     else if(s==='know'&&isSky()){
       skyKnowBusy=true;render();
       afterVoice('tian',1300,7400,()=>{skyKnowPhase=1;skyKnowBusy=false;render();});
     }
+    else if(s==='know'&&(isNan()||isChang())){}
+    else if(s==='know'&&isGong())say('gong-gong');
     else if(s==='know'&&!isUmbrella()&&!isMom()&&!isMiddle()&&!isHead()&&!isDad()&&!isNine()&&!isMoon()&&!isGrain()&&!isSmall()&&!isSoil()&&!isShang()&&!isGe()&&!isPerson()&&!isField()&&!isStone()&&!isRain()&&!isWind()&&!isFire()&&!isWater()&&!isMountain()&&!isDown()&&!isSun()&&!isOne()&&!isBug()&&!isTwo()&&!isThree()&&!isOx()&&!isFour()&&!isHorse()&&!isFoot()&&!isKnife()&&!isFive()&&!isPower()&&!isGirl()&&!isCar()&&!isTooth()&&!isSeven()&&!usesEarlyTrain()&&!isWood()&&!isEight()&&!isTen()&&!isShell()&&!isBamboo()&&!isPaint()&&!isFly())runKnow(0);
-    else if(s==='read')afterVoice('read',0,5500,playReadPrompt);
-    else if(s==='quiz'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()))say(quiz[0].sound);
+    else if(s==='quiz'&&(isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()))say(quiz[0].sound);
   }
   function mapRecommendation(){
     const next=nextMapLesson();
     // A replay fallback is not the first unfinished lesson. A newly added
     // assessment may still follow every lesson the learner already finished.
     const nextRank=readProgress(next.id).done?mapRoute.length:mapRoute.indexOf(next.id);
-    return MapAssessment.all.find(test=>mapRoute.indexOf(test.id)<nextRank&&
+    return routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
       lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentProgress(test.id))||next;
   }
   function map(){
@@ -769,10 +824,10 @@
           const result=assessmentProgress(id);
           const desc=result?'已测 '+Math.round(100*result.best/test.questions.length)+'%':'听音选字';
           return '<i class="maptrack-'+i+'" data-node="'+id+'"><button class="map-gem assessment-gem '+
-            (result?'passed':'fresh')+(id===next.id?' map-target':'')+'" data-assessment="'+id+'" aria-label="打开'+test.han+
+            (result?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
             '摸底测验">'+test.han+'<small class="map-state">'+desc+'</small></button></i>';
         }
-        const han=Curriculum[id-1], playable=lessons[id], p=readProgress(id);
+        const playable=lessons[id], han=playable?playable.han:Curriculum[id-1], p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
         const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
@@ -785,6 +840,7 @@
       <div class="islandStep"><span>${next.han}</span><small>${next.activity}</small></div>`;
   }
   function openRouteItem(id){
+    if(id==='test-60'&&!readProgress(60).done)return;
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
   }
@@ -793,7 +849,7 @@
     scene='assessment';activeAssessment=test;
     assessmentState=MapAssessment.initial();assessmentSelection='';
     assessmentCertificate=false;earnedAssessmentStar=false;
-    render();say(test.questions[0].audio);
+    render();if(test!==BaiLesson.assessment)say(test.questions[0].audio);
   }
   function leaveAssessment(returnTo){
     const id=returnTo||activeAssessment.id;
@@ -826,13 +882,14 @@
   function assessmentScreen(){
     const test=activeAssessment, state=assessmentState, q=test.questions[state.index], total=test.questions.length;
     const hasFeedback=state.phase==='feedback', matched=hasFeedback&&state.answers[state.index];
-    const library=test.theme==='library', capsule=test.theme==='capsule';
+    const library=test.theme==='library', capsule=test.theme==='capsule',
+      truck=test.theme==='truck', lantern=test.theme==='lantern', gondola=test.theme==='gondola';
     const pad=n=>('0'+n).slice(-2);
     const count=state.phase==='results'?total:state.index+1;
     const controls=`<header class="top"><button class="bubble icon" id="home" aria-label="回到地图">‹</button></header>
       <div class="assessment-bar"><output aria-label="题目进度" class="assessment-count">${pad(count)}/${pad(total)}</output>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></div>`;
-    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?(library?'选对啦！':capsule?'选对啦，扭蛋出来了！':'选对啦，接果汁！'):'这一题是「'+q.answer+'」'):'听声音，点正确的字'}</p>
+    const quiz=`<p class="assessment-hint" role="status">${hasFeedback?(matched?(library?'选对啦！':capsule?'选对啦，扭蛋出来了！':truck?'选对啦，车窗亮了！':lantern?'选对啦，小路亮了！':gondola?'选对啦，小乘客上车了！':'选对啦，接果汁！'):'这一题是「'+q.answer+'」'):(truck||lantern||gondola)?test.activity:'听声音，点正确的字'}</p>
       <button class="assessment-cue" data-assessment-cue aria-label="再听一遍" ${hasFeedback?'disabled':''}>${speaker}</button>
       <div class="assessment-tiles" aria-label="选字">${q.tiles.map(tile=>{
         const feedback=!hasFeedback?'':tile===q.answer?' right':tile===assessmentSelection?' wrong':'';
@@ -851,8 +908,8 @@
         <button class="pill" data-assessment-next>继续学习</button>
         <button class="assessment-retry" data-assessment-retry>再测一次</button>${Art.mascot('dog','route-dog')}</section>`;
     const style=test.theme==='juice'?` style="--a-tint:${q.tint};--a-juice:${q.juice}"`:'';
-    return `<section class="assessment-level assessment-${test.theme}${matched?(library?' assessment-library-match':capsule?' assessment-capsule-match':' assessment-pour'):''}${state.phase==='results'?' assessment-ended':''}"${style}>
-      ${MapAssessment.artFor(test.theme)}${controls}${state.phase==='results'?
+    return `<section class="assessment-level assessment-${test.theme}${matched?(library?' assessment-library-match':capsule?' assessment-capsule-match':truck||lantern?' assessment-light-match':gondola?' assessment-gondola-match':' assessment-pour'):''}${state.phase==='results'?' assessment-ended':''}"${style}${q.panel?' data-panel-palette="'+q.panel+'"':''}>
+      ${MapAssessment.artFor(test.theme,score,matched?score-1:-1,test.truckRow||q.prize,total-score+(matched?1:0))}${controls}${test.adapted?'<small class="assessment-adapted">补编测验</small>':''}${state.phase==='results'?
       '<div class="assessment-scrim">'+(score===total?petals():'')+panel+'</div>':quiz}</section>`;
   }
   function placeMapWalker(){
@@ -960,6 +1017,16 @@
       <span class="capsule-bars"></span></div>`;
   }
   function learn(){
+    if(isYu())return YuScene.learn();
+    if(isNan())return NanScene.learn();
+    if(isChang())return ChangScene.learn();
+    if(isGong())return GongScene.learn();
+    if(lesson.packPicture){
+      const source=resourceLessons.image(lesson.packPicture);
+      return '<section class="pack-card"><h1>'+lesson.han+'</h1>'+
+        (source?'<img alt="" src="'+source+'">':'')+
+        '<button class="pill" data-pack-step="know">认一认</button></section>';
+    }
     if(isEar())return earLearn();
     if(isDown())return downLearn();
     if(isHand())return HandPlay.markup();
@@ -1268,6 +1335,40 @@
     });
   }
   function know(){
+    if(isYu()){
+      const cards=lesson.words.concat([{word:lesson.sentence,sound:lesson.sentenceSound}]);
+      const acts=['点水花，看看今天的字','点鱼竿，听听它叫什么','点鱼线，钓一条鱼','听一听完整句子'];
+      const picture=yuKnow===1?resourceLessons.image(lesson.cover):'';
+      return YuWorld.recognize()+'<section class="yu-know" data-yu-step="'+yuKnow+'" aria-label="小猫钓词卡">'+
+        '<div class="yu-know-fish f1">'+YuArt.fish(3)+'</div><div class="yu-know-fish f2">'+YuArt.fish(1)+'</div>'+
+        (yuKnow?'<div class="yu-cat">'+YuWorld.cat()+'</div>':'')+
+        (yuKnow<4?'<button type="button" class="yu-fishing-action" data-yu-next aria-label="'+acts[yuKnow]+'" '+(yuBusy?'disabled':'')+'>'+(yuKnow===0?'水花':yuKnow===1?'鱼竿':yuKnow===2?'鱼线':'听句子')+'</button>':'')+
+        '<div class="yu-know-cards">'+(picture?'<img alt="" src="'+picture+'">':'')+cards.slice(0,yuKnow)
+          .map(c=>'<button data-say="'+c.sound+'" '+(yuBusy?'disabled':'')+'>'+c.word+'</button>').join('')+'</div>'+
+        '<p class="yu-know-help" role="status">'+(yuKnow<4?acts[yuKnow]:'小猫钓到鱼啦！')+'</p></section>';
+    }
+    if(isNan()){
+      const cards=lesson.words.concat([{word:lesson.sentence,sound:'nan-sentence'}]);
+      return NanStages.know(nanKnow)+'<section class="nan-know-cards" aria-label="男字词卡">'+cards.slice(0,nanKnow).map((w,i)=>
+        '<button class="'+(i===0?'nan-han':i===3?'nan-example':'')+'" data-say="'+w.sound+'" '+(nanBusy?'disabled':'')+'>'+w.word+'</button>').join('')+
+        '</section>'+(nanKnow<4?'<button class="nan-next" data-nan-next '+(nanBusy?'disabled':'')+'>'+['看男孩上篮','听一听「男人」','听一听「男声」','听完整句子'][nanKnow]+'</button>':'');
+    }
+    if(isChang()){
+      const cards=lesson.words.concat([{word:lesson.sentence,sound:'chang-sentence'}]);
+      return ChangStages.know(changKnow)+'<section class="chang-know-cards" data-chang-known="'+changKnow+'" aria-label="厂字词卡">'+cards.slice(0,changKnow).map((w,i)=>
+        '<button class="'+(i===0?'chang-han':i===3?'chang-example':'')+'" data-say="'+w.sound+'" '+(changBusy?'disabled':'')+'>'+w.word+'</button>').join('')+
+        (changKnow<4?'</section><div data-chang-known="'+changKnow+'"><button class="chang-confirm" data-chang-next '+(changBusy?'disabled':'')+'>'+['点一下厂房','打开工厂门','按下机器按钮','再按一下机器'][changKnow]+'</button></div>':'</section>');
+    }
+    if(isGong()){
+      const cards=lesson.words.concat([{word:lesson.sentence,sound:'gong-sentence'}]);
+      return GongArt.know(gongKnow)+'<section class="gong-know" aria-label="工字词卡">'+cards.slice(0,gongKnow+1).map((w,i)=>
+        '<button '+(i===3?'class="gong-known-sentence" ':'')+'data-say="'+w.sound+'">'+w.word+'</button>').join('')+
+        '</section><span class="gong-roller-known">'+GongArt.tool('#596dd2','#637cce')+'</span>'+
+        (gongKnow>=3?'':'<button class="pill" data-gong-next-known '+(gongBusy?'disabled':'')+'>点滚筒认词</button>');
+    }
+    if(lesson.packPicture)return '<section class="pack-card"><h1>认识「'+lesson.han+'」</h1><div class="pack-options">'+
+      words.map(w=>'<button class="bubble" data-say="'+w.sound+'">'+w.word+' <small>'+w.pinyin+'</small></button>').join('')+
+      '</div><button class="pill" data-pack-step="read">开始跟读</button></section>';
     if(isSun())return sunKnow();
     if(isQi())return qiKnow();
     if(isOne())return oneKnow();
@@ -2262,27 +2363,29 @@
   let girlRepeatOffer=false;
   function readPage(){
     const a=readWords[read];
-    return `<div class="hearts ${isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()?'five-hearts':''}" aria-hidden="true">${(isBamboo()||isPaint()?[0,1]:[0,1,2]).map(i=>`<span class="${i<(isBamboo()||isPaint()?Number(read>0):read)?'done':''}">♥</span>`).join('')}</div>
-      ${isUmbrella()?UmbrellaArt.read(read,readSuccess)+(UmbrellaData.read[read].adapted?adaptedReadNote():''):isMom()?MomArt.read(read,readSuccess):isMiddle()?MiddleArt.read(read,readSuccess):isHead()?HeadArt.read(read,readSuccess):isDad()?DadArt.read(read,readSuccess):isNine()?NineArt.readScene(read,readSuccess)+adaptedReadNote():isMoon()?MoonArt.readScene(read,readSuccess)+adaptedReadNote():isGrain()?GrainArt.reading(readSuccess):isSmall()?SmallArt.reading(readSuccess):isSoil()?SoilLessonArt.reading(read,readSuccess):isShang()?ShangArt.reading(read,readSuccess):isGe()?GeArt.reading(read,readSuccess):isPerson()?PersonArt.reading(read,readSuccess):isField()?FieldArt.reading(read,readSuccess):isStone()?StoneArt.read(read,readSuccess):isRain()?RainArt.read(read,readSuccess):isWind()?WindArt.reading(read,readSuccess):isFire()?FireScenes.reading(read,readSuccess):isWater()?WaterScenes.reading(read,readSuccess):isMountain()?MountainScenes.reading(read,readSuccess):isCloud()?CloudArt.snow(read,readSuccess):isFly()?FlyArt.garden(read===2&&readSuccess?3:read):isPaint()?PaintArt.reading(read,readSuccess):isBamboo()?BambooArt.reading(read,readSuccess):isShell()?ShellArt.reading(read,readSuccess):isTen()?TenArt.reading(read,readSuccess):isEight()?EightArt.reading(read,readSuccess):isWood()?WoodArt.reading(read,readSuccess):isSix()?SixArt.reading(read,readSuccess):isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
+    const hearts=isBai()?[0,1,2]:lesson.packPicture?readWords.map((_,i)=>i):(isBamboo()||isPaint()?[0,1]:[0,1,2]);
+    return `<div class="hearts ${isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()?'five-hearts':''}" aria-hidden="true">${hearts.map(i=>`<span class="${i<(isBai()?unclearReads:isBamboo()||isPaint()?Number(read>0):read)?'done':''}">♥</span>`).join('')}</div>
+      ${isBai()?'<div class="bai-kitchen-art" aria-hidden="true">'+BaiSceneArt.kitchen()+'</div>':isYu()?YuWorld.sea()+adaptedReadNote():lesson.packPicture?Art.mascot('dog','readtoy'):isUmbrella()?UmbrellaArt.read(read,readSuccess)+(UmbrellaData.read[read].adapted?adaptedReadNote():''):isMom()?MomArt.read(read,readSuccess):isNan()?NanStages.maze(read,readSuccess)+adaptedReadNote():isChang()?ChangStages.read(read,readSuccess)+adaptedReadNote():isGong()?GongArt.read(read,readSuccess)+(read>0?adaptedReadNote():''):isMiddle()?MiddleArt.read(read,readSuccess):isHead()?HeadArt.read(read,readSuccess):isDad()?DadArt.read(read,readSuccess):isNine()?NineArt.readScene(read,readSuccess)+adaptedReadNote():isMoon()?MoonArt.readScene(read,readSuccess)+adaptedReadNote():isGrain()?GrainArt.reading(readSuccess):isSmall()?SmallArt.reading(readSuccess):isSoil()?SoilLessonArt.reading(read,readSuccess):isShang()?ShangArt.reading(read,readSuccess):isGe()?GeArt.reading(read,readSuccess):isPerson()?PersonArt.reading(read,readSuccess):isField()?FieldArt.reading(read,readSuccess):isStone()?StoneArt.read(read,readSuccess):isRain()?RainArt.read(read,readSuccess):isWind()?WindArt.reading(read,readSuccess):isFire()?FireScenes.reading(read,readSuccess):isWater()?WaterScenes.reading(read,readSuccess):isMountain()?MountainScenes.reading(read,readSuccess):isCloud()?CloudArt.snow(read,readSuccess):isFly()?FlyArt.garden(read===2&&readSuccess?3:read):isPaint()?PaintArt.reading(read,readSuccess):isBamboo()?BambooArt.reading(read,readSuccess):isShell()?ShellArt.reading(read,readSuccess):isTen()?TenArt.reading(read,readSuccess):isEight()?EightArt.reading(read,readSuccess):isWood()?WoodArt.reading(read,readSuccess):isSix()?SixArt.reading(read,readSuccess):isMouth()?MouthArt.read(read,readSuccess):isBird()?BirdArt.singing(read,readSuccess):isSun()?SunArt.reading(read,readSuccess):isBig()?BigArt.factory(read,readSuccess):isFlower()?FlowerArt.practice(read,readSuccess):isQi()?QiArt.play(read,readSuccess):isOne()?OneArt.factory(read,readSuccess):isSky()?SkyArt.reading(read,readSuccess):isBug()?BugArt.reading(read,readSuccess,bugBlue):isTwo()?TwoArt.reading(read,readSuccess):isThree()?ThreeArt.reading(read,readSuccess):isOx()?OxArt.reading(read,readSuccess):isFour()?FourArt.read(read,readSuccess):isHorse()?HorseArt.read(read,readSuccess):isFoot()?FootArt.read(read,readSuccess):isKnife()?KnifeArt.read(read,readSuccess):isFive()?FiveArt.reading(read,readSuccess):isPower()?PowerArt.reading(read,readSuccess):isGirl()?GirlArt.reading(read,readSuccess&&!((read===0)&&girlRepeatOffer),girlRetry):isCar()?CarArt.reading(read,readSuccess):isTooth()?ToothArt.reading(read,readSuccess):isSeven()?SevenArt.reading(read,readSuccess):isHand()?HandArt.lab(read,readSuccess):isDown()?DownArt.forest(read,false):isEar()?EarArt.person(['hat','guitar','headphones'][read])+Art.mascot('monkey','ear-branch-monkey'):Art.mascot(followers[read],'readtoy '+(read===0?'read-reclined':''))}<span class="readstar" aria-hidden="true">✦</span>
       ${readSuccess?('<div class="read-spark read-finished" role="status">'+
-          (readVerdict==='match'?'听起来读对了！<small>只做粗略辨音。</small>':
+          (readVerdict==='match'?'👍 读得真棒！<small>听起来读对了。</small>':
            readVerdict==='skipped'?'已跳过判读<small>这次没有判断发音。</small>':'练习结束<small>不判断发音</small>')+
           '</div>'+(isGirl()&&girlRepeatOffer?'<button class="girl-repeat" data-girl-repeat>再练一次</button>':'')):`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" ${assessedRead()&&readBusy?'disabled':''} aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()&&nativeReadStatus!=='armed'?'disabled':''} aria-label="点麦克风跟读 ${a.word}">${mic}
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()?'disabled':''} aria-label="${assessedRead()?'自动跟读麦克风':'点麦克风跟读'} ${a.word}">${mic}
       ${(assessedRead()?nativeReadStatus==='recording':readBusy)?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
       <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':'点麦克风开始练习，不录音、不评分。'}</small>
       ${assessedRead()?readingActionButtons():''}`}`;
   }
   function readingStatusText(){
-    return ({demo:'先听完范读。',guard:'范读已播完，稍等一下。',armed:'现在可以点麦克风。',opening:'正在开启麦克风…',
-      recording:'正在录音（只在本机）。',thinking:'录音已停止，正在本机听辨。',different:'听起来不太一样。可以慢一点再试。',
-      retry:'这次没听清。可以慢一点再试。',unavailable:'暂时不能录音或判读，可以继续听。'})[nativeReadStatus]||'先听一听。';
+    return ({demo:'先听范读，播完自动录音。',guard:'马上开始，请准备跟读。',opening:'正在开启麦克风…',
+      recording:'现在读一遍 · 仅在本机录音',thinking:'正在本机听辨。',different:'没关系，再读一次。',
+      retry:'这次没听清，再读一次。','retry-paused':'几次都没听清，录音已暂停。可以再试或跳过。',
+      paused:'录音已暂停。',unavailable:'暂时不能录音或判读，可以重新试一下。'})[nativeReadStatus]||'先听一听。';
   }
   function readingActionButtons(){
-    if(readBusy)return '<div class="reading-actions"><button data-reading-retry>取消本次录音</button></div>';
+    const halted=['paused','retry-paused','unavailable'].indexOf(nativeReadStatus)>=0;
     return '<div class="reading-actions">'+
-      (['retry','unavailable','different'].indexOf(nativeReadStatus)>=0?'<button data-reading-retry>重听范读</button>':'')+
+      (halted?'<button data-reading-retry>再试一次</button>':'<button data-reading-pause>暂停录音</button>')+
       '<button data-reading-skip>跳过判读</button></div>';
   }
   function playReadPrompt(){
@@ -2307,10 +2410,7 @@
   }
   function readTurn(){
     if(readPrompt||readBusy||readSuccess||inBackground())return;
-    if(assessedRead()){
-      if(nativeReadStatus==='armed')readingBridge.start(nativeReadTicket);
-      return;
-    }
+    if(assessedRead())return;
     stopAudio();
     readBusy=true;render();armReadRing(()=>completeRead('practice'));
   }
@@ -2328,7 +2428,13 @@
   }
   function completeRead(verdict){
     readVerdict=verdict;
-      readSuccess=true;
+    readSuccess=true;unclearReads=0;
+    render();
+    if(verdict==='match')afterVoice('read-praise',250,4000,advanceRead);
+    else advanceRead();
+  }
+  function advanceRead(){
+      if(scene!=='read'||!readSuccess)return;
       if(isGirl()&&read===0&&!girlRetry){
         girlRepeatOffer=true;render();
         later(()=>{
@@ -2350,11 +2456,35 @@
       }
       later(()=>{
         if(read<readWords.length-1){read++;readSuccess=false;readBusy=false;playReadPrompt();}
-        else sceneTo('quiz',lesson.sound);
+        else sceneTo('quiz',lesson.packPicture?lesson.quiz[0].sound:lesson.sound);
       },isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isBig()||isFlower()||isQi()||isOne()||isSky()||isBug()||isTwo()||isThree()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()?2100:isSun()&&read===2?1780:1100);
   }
   function quizPage(){
     const q=quiz[round];
+    if(isYu())return YuTrain.board(yuTrain)+(yuTrain.mode==='castle'?petals()+'<p class="yu-castle-note">三节货车都到齐啦！一起开进城堡。</p>':
+      '<section class="yu-train-controls"><button class="cue" data-say="'+q.sound+'" aria-label="听题目">'+
+      (q.prompt==='♫'?speaker:yuTrain.mode==='collect'?q.prompt.replace('？',lesson.han):q.prompt)+'</button><div class="answers">'+
+      q.choices.map(ch=>'<button class="answer" data-yu-answer="'+ch+'" '+(yuTrain.mode==='ask'?'':'disabled')+'>'+ch+'</button>').join('')+
+      '</div><p role="status">'+(yuTrain.mode==='collect'?'答对啦，去接这节货车！':yuTrain.mode==='retry'?'再听一遍，找出正确的字。':'听题，帮小火车接货车。')+'</p></section>');
+    if(isNan())return NanStages.quiz(round,correct)+(departing?petals():
+      '<section class="nan-quiz-controls"><button class="cue" data-say="'+q.sound+'" aria-label="听题目">'+
+      (q.prompt==='♫'?speaker:correct?q.prompt.replace('？',lesson.han):q.prompt)+'</button><div class="answers">'+
+      q.choices.map(ch=>'<button class="answer '+(correct&&ch===lesson.han?'right':'')+'" data-answer="'+ch+'" '+(correct?'disabled':'')+'>'+ch+'</button>').join('')+
+      '</div><p id="feedback" role="status">'+(correct?'答对啦，机器人送来礼物！':'听题，帮机器人选对字。')+'</p></section>');
+    if(isChang())return ChangStages.quiz(round,correct)+(departing?petals():
+      '<section class="chang-quiz"><button class="cue" data-say="'+q.sound+'" aria-label="听题目">'+
+      (q.prompt==='♫'?speaker:correct?q.prompt.replace('？',lesson.han):q.prompt)+'</button><div class="answers">'+
+      q.choices.map(ch=>'<button class="answer '+(correct&&ch===lesson.han?'right':'')+'" data-answer="'+ch+'" '+(correct?'disabled':'')+'>'+ch+'</button>').join('')+
+      '</div><p id="feedback" role="status">'+(correct?'答对啦，果汁来啦！':'听题，帮小伙伴接果汁。')+'</p></section>');
+    if(isGong())return GongArt.quiz(round,correct,departing)+(departing?petals():
+      '<section class="gong-quiz-controls"><button class="cue" data-say="'+q.sound+'" aria-label="听题目">'+
+      (q.prompt==='♫'?speaker:correct?q.prompt.replace('？',lesson.han):q.prompt)+'</button><div class="answers">'+
+      q.choices.map(ch=>'<button class="answer '+(correct&&ch===lesson.han?'right':'')+'" data-answer="'+ch+'" '+(correct?'disabled':'')+'>'+ch+'</button>').join('')+
+      '</div><p id="feedback" role="status">'+(correct?'答对啦！小兔加了一勺。':'听题，帮小兔做冰淇淋。')+'</p></section>');
+    if(lesson.packPicture)return '<section class="pack-card"><h1>听音选字</h1>'+
+      '<button class="cue" data-say="'+q.sound+'" aria-label="听题目">'+speaker+'</button><div class="pack-options">'+
+      q.choices.map(g=>'<button class="answer" data-answer="'+g+'" '+(correct?'disabled':'')+'>'+g+'</button>').join('')+
+      '</div><p id="feedback" role="status">'+(correct?'选对啦！':'听一听，选出正确的字。')+'</p></section>';
     if(isUmbrella()||isMom()){
       const fruitOrder=isUmbrella()?UmbrellaData.quiz.map(row=>row.fruit):undefined;
       return MomArt.quiz(round,correct,departing,fruitOrder)+(departing?petals():
@@ -2467,7 +2597,7 @@
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
-    return (isUmbrella()?UmbrellaArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMom()?MomArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMiddle()?MiddleArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isHead()?HeadArt.write():isDad()?DadArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(stroke===strokes.length):isSoil()?SoilLessonArt.writing(stroke===strokes.length):isShang()?ShangArt.writing(stroke===strokes.length):isGe()?GeArt.writing(stroke===strokes.length):isPerson()?PersonArt.writing(stroke===strokes.length):isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
+    return (isYu()?YuWorld.writing():isNan()?NanStages.coral()+(stroke===strokes.length?BambooArt.celebrate():""):isChang()?ChangStages.coral()+(stroke===strokes.length?BambooArt.celebrate():""):isGong()?GongArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isUmbrella()?UmbrellaArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMom()?MomArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMiddle()?MiddleArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isHead()?HeadArt.write():isDad()?DadArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(stroke===strokes.length):isSoil()?SoilLessonArt.writing(stroke===strokes.length):isShang()?ShangArt.writing(stroke===strokes.length):isGe()?GeArt.writing(stroke===strokes.length):isPerson()?PersonArt.writing(stroke===strokes.length):isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
       <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${lesson.han}字描红田字格">
        <path d="M175 0V310M0 155H350" stroke="#f0b6aa" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
        ${strokes.map((p,i)=>`<path class="outline ${i<stroke?'ink':''}" d="${path(p)}"/>`).join('')}
@@ -2482,7 +2612,11 @@
   }
   function win(){
     const after=following(lesson.id);
-    if(isUmbrella()||isMom()||isMiddle())return (isUmbrella()?UmbrellaArt.paper():isMom()?MomArt.paper():MiddleArt.write())+BambooArt.celebrate()+HeadArt.reward()+petals()+
+    if(isBai())return BaiFinalArt.pencilField(true)+BaiFinalArt.mascots()+petals()+
+      '<section class="mouth-win-controls" aria-label="白字五笔完成"><h1>「白」写好了！</h1><button class="pill" data-bai-finish>继续学习</button></section>';
+    if(isYu())return YuWorld.writing()+BambooArt.celebrate()+petals()+
+      '<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关 · ★ +1</h1><button class="pill" id="replay">回到汉字地图</button></section>';
+    if(isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle())return (isNan()?NanStages.coral():isChang()?ChangStages.coral():isGong()?GongArt.write():isUmbrella()?UmbrellaArt.paper():isMom()?MomArt.paper():MiddleArt.write())+BambooArt.celebrate()+HeadArt.reward()+petals()+
       '<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" '+(after?'data-lesson="'+after.id+'"':'id="replay"')+'>'+ (after?'继续学习':'回到汉字地图')+'</button></section>';
     if(isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang())return (isHead()?HeadArt.write()+BambooArt.celebrate()+HeadArt.reward():isDad()?DadArt.write()+BambooArt.celebrate():isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(true):isSoil()?SoilLessonArt.writing(true,true):ShangArt.writing(true,true))+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
     if(isGe())return GeArt.writing(true,true)+petals()+`<section class="mouth-win-controls" aria-label="胜利过关"><h1>胜利过关</h1><button class="pill" ${after?'data-lesson="'+after.id+'"':'id="replay"'}>继续学习</button></section>`;
@@ -2527,16 +2661,48 @@
       <section class="winner"><span class="star" aria-hidden="true">★</span>${Art.mascot((isBird()||isSun()||isFlower()||isQi()||isOne()||isSky()||isBug())?'radio':'dog','wintoy')}${(isBird()||isSun()||isFlower()||isQi()||isOne()||isSky()||isBug())?'':Art.mascot('shades','win-left')+Art.mascot('monocle','win-right')}<h1>胜利过关</h1><p>你会认、会读，也会写「${lesson.han}」啦！</p>
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
-  const screens={map,intro:()=>isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
+  const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
+    if(baiCleanup){baiCleanup();baiCleanup=null;}
     if(umbrellaCleanup){umbrellaCleanup();umbrellaCleanup=null;}
     if(headCleanup){headCleanup();headCleanup=null;}
     if(middleCleanup){middleCleanup();middleCleanup=null;}
+    if(gongCleanup){gongCleanup();gongCleanup=null;}
+    if(changCleanup){changCleanup();changCleanup=null;}
+    if(nanCleanup){nanCleanup();nanCleanup=null;}
+    if(yuCleanup){yuCleanup();yuCleanup=null;}
     shell.classList.toggle('assessed-reading',scene==='read'&&assessedRead());
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+(scene==='assessment'?activeAssessment.han:lesson.han)));
-    if(scene==='assessment'){shell.dataset.lesson='';shell.innerHTML=assessmentScreen();return;}
+    if(scene==='assessment'){
+      shell.dataset.lesson='';
+      if(activeAssessment===BaiLesson.assessment){
+        shell.innerHTML='<section id="bai-test-host" aria-label="测60 缆车"></section>';
+        baiCleanup=BaiAssessmentUi.mount(by('bai-test-host'),{
+          hidden:inBackground,say,stop:stopAudio,leave:()=>leaveAssessment(),
+          record:score=>{
+            const old=assessmentProgress('test-60');
+            save(assessmentKey('test-60'),{best:Math.max(old?old.best:0,score),last:score});
+          }
+        });return;
+      }
+      shell.innerHTML=assessmentScreen();return;
+    }
+    if(isBai()&&['learn','know','quiz','write'].indexOf(scene)>=0){
+      const phase=scene;
+      shell.innerHTML=chrome()+'<section id="bai-chapter-mount" aria-label="白字关卡"></section>';
+      const root=by('bai-chapter-mount');
+      const next=name=>{if(isBai()&&scene===phase)sceneTo(name);};
+      if(phase==='learn'){
+        root.innerHTML=BaiFlightScene.html();
+        baiCleanup=BaiFlightScene.mount(root.firstElementChild,{hidden:inBackground,collect:()=>jingle(true),done:()=>next('know')});
+      }else baiCleanup=BaiChapter.mount(root,phase,{hidden:inBackground,say,done:name=>{
+        if(name==='win')baiFinalized=true;
+        next(name);
+      }});
+      return;
+    }
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
     shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isCloud()||isFly()||isPaint()||isBamboo()||isShell()||isTen()||isEight()||isWood()||isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
@@ -2555,6 +2721,41 @@
     if(isUmbrella()&&scene==='learn'){
       umbrellaCleanup=UmbrellaScene.mount(by('umbrella-flight'),umbrellaFlight,{
         hidden:inBackground,pickup:()=>jingle(true),arrival:()=>jingle(true),complete:()=>sceneTo('know')
+      });
+    }
+    if(isYu()&&scene==='learn'){
+      yuCleanup=YuScene.mount(by('yu-gate'),{hidden:inBackground,good:()=>jingle(true),retry:()=>jingle(false),
+        done:()=>{if(isYu()&&scene==='learn')sceneTo('know');}});
+    }
+    if(isYu()&&scene==='quiz'&&(yuTrain.mode==='collect'||yuTrain.mode==='castle')){
+      const castle=yuTrain.mode==='castle';
+      yuCleanup=YuTrain.ride(shell.querySelector('.yu-train-board'),yuTrain.track,()=>{
+        if(!isYu()||scene!=='quiz')return;
+        if(castle){sceneTo('write');return;}
+        yuTrain=YuTrain.settle(yuTrain);round=Math.min(yuTrain.round,quiz.length-1);render();
+        if(yuTrain.mode==='ask')say(quiz[round].sound);
+      });
+    }
+    if(isNan()&&scene==='learn'){
+      nanCleanup=NanScene.mount(by('nan-basketball'),{
+        hidden:inBackground,hit:()=>jingle(true),retry:()=>say('nan-retry'),
+        score:()=>jingle(true),done:()=>{if(isNan()&&scene==='learn')sceneTo('know');}
+      });
+    }
+    if(isChang()&&scene==='learn'){
+      changCleanup=ChangScene.mount(by('chang-cargo-game'),changState,{
+        hidden:inBackground,state:s=>{changState=s;},
+        good:()=>jingle(true),wrong:()=>jingle(false),next:cue=>say(cue),
+        done:()=>{
+          jingle(true);shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals());
+          later(()=>{if(isChang()&&scene==='learn')sceneTo('know');},850);
+        }
+      });
+    }
+    if(isGong()&&scene==='learn'){
+      gongCleanup=GongScene.mount(by('gong-workroom'),gongPaint,state=>{gongPaint=state;},phase=>say(phase==='primer'?'gong-primer':'gong-color'),()=>{
+        jingle(true);shell.querySelector('.screen').insertAdjacentHTML('beforeend',petals());
+        later(()=>{if(isGong()&&scene==='learn')sceneTo('know');},1400);
       });
     }
     if(isMiddle()&&scene==='learn'){
@@ -2749,7 +2950,7 @@
   }
   function afterCorrect(){
     if(round<quiz.length-1){
-      round++;correct=false;bugMisses.clear();render();if(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||quiz[round].prompt==='♫')say(quiz[round].sound);
+      round++;correct=false;bugMisses.clear();render();if(isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||isBig()||isOx()||isFour()||isHorse()||isFoot()||isKnife()||isFive()||isPower()||isGirl()||isCar()||isTooth()||isSeven()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||quiz[round].prompt==='♫')say(quiz[round].sound);
     }else{
       departing=true;render();
       if(isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()||isCloud())shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="quiz" role="status">★ +1</p>');
@@ -2758,6 +2959,8 @@
   }
   function celebrateCorrect(){
     correct=true;render();jingle(true);
+    if(lesson.packPicture){afterVoice('read-praise',600,3500,afterCorrect);return;}
+    if(isNan()){afterVoice('match',1850,4800,afterCorrect);return;}
     afterVoice(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||usesRobot()||usesJuice()||isBird()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()?'match':'correct',isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isPerson()||isField()||isStone()||isBird()||usesEarlyTrain()||isWood()||isEight()||isTen()||isShell()||isBamboo()||isPaint()||isFly()?2350:usesRobot()||usesJuice()?1950:1300,5200,afterCorrect);
   }
   // Preserve the first single-finger tap when leaving the tray's drag-capture scene.
@@ -2837,6 +3040,9 @@
       geTouchRelease=null;return;
     }
     const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(lesson.packPicture&&(scene==='learn'&&b.dataset.packStep==='know'||scene==='know'&&b.dataset.packStep==='read')){
+      sceneTo(b.dataset.packStep);return;
+    }
     if(b.id==='reading-settings'){if(readingBridge)readingBridge.settings();return;}
     if(b.id==='mute'){
       muted=!muted;save('wordharbor.muted',muted);
@@ -2860,6 +3066,10 @@
         leaveAssessment(toMap&&target?target.id:null);
         if(target&&!toMap)openRouteItem(target.id);
       }
+      return;
+    }
+    if(b.hasAttribute('data-bai-finish')){
+      if(isBai()&&scene==='win'&&baiFinalized){finished=true;persist();baiFinalized=false;sceneTo('map');}
       return;
     }
     if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
@@ -2905,6 +3115,52 @@
     if(isUmbrella()&&scene==='know'&&b.dataset.umbrellaSay){if(!umbrellaBusy)say(b.dataset.umbrellaSay);return;}
     if(isMom()&&scene==='know'&&b.hasAttribute('data-mom-know')){momReveal();return;}
     if(isMom()&&scene==='know'&&b.dataset.momSay){if(!momBusy)say(b.dataset.momSay);return;}
+    if(isYu()&&scene==='know'&&b.hasAttribute('data-yu-next')){
+      if(yuBusy||yuKnow>=4)return;
+      yuKnow++;yuBusy=true;render();
+      afterVoice(lesson.knowSounds[yuKnow-1],yuKnow===4?1200:460,6500,()=>{
+        yuBusy=false;if(yuKnow===4)sceneTo('read');else render();
+      });
+      return;
+    }
+    if(isYu()&&scene==='quiz'&&b.dataset.yuAnswer){
+      if(yuTrain.mode!=='ask')return;
+      yuTrain=YuTrain.answer(yuTrain,b.dataset.yuAnswer,lesson.han);
+      const accepted=yuTrain.mode==='collect';
+      jingle(accepted);render();
+      if(!accepted)afterVoice(quiz[round].sound,420,6200,()=>{
+        if(!isYu()||scene!=='quiz'||yuTrain.mode!=='retry')return;
+        yuTrain=YuTrain.settle(yuTrain);render();
+      });
+      return;
+    }
+    if(isNan()&&scene==='know'&&b.hasAttribute('data-nan-next')){
+      if(nanBusy||nanKnow>=4)return;
+      nanKnow++;nanBusy=true;render();
+      afterVoice(lesson.knowSounds[nanKnow-1],nanKnow===4?1800:550,6500,()=>{
+        nanBusy=false;
+        if(nanKnow===4)sceneTo('read');else render();
+      });
+      return;
+    }
+    if(isChang()&&scene==='know'&&b.hasAttribute('data-chang-next')){
+      if(changBusy||changKnow>=4)return;
+      changKnow++;changBusy=true;render();
+      afterVoice(lesson.knowSounds[changKnow-1],changKnow===4?2300:650,6800,()=>{
+        changBusy=false;
+        if(changKnow===4)sceneTo('read');else render();
+      });
+      return;
+    }
+    if(isGong()&&scene==='know'&&b.hasAttribute('data-gong-next-known')){
+      if(gongBusy||gongKnow>=3)return;
+      gongKnow++;gongBusy=true;render();
+      afterVoice(lesson.knowSounds[gongKnow],540,6500,()=>{
+        gongBusy=false;
+        if(gongKnow===3)sceneTo('read');else render();
+      });
+      return;
+    }
     if(isMiddle()&&scene==='know'&&b.hasAttribute('data-middle-know')){middleReveal();return;}
     if(isMiddle()&&scene==='know'&&b.dataset.middleSay){if(!middleBusy)say(b.dataset.middleSay);return;}
     if(isHead()&&scene==='know'&&b.hasAttribute('data-head-know')){headReveal();return;}
@@ -2996,11 +3252,15 @@
     if(b.hasAttribute('data-mic')&&scene==='read'){readTurn();return;}
     if(b.dataset.word!==undefined&&scene==='know'){cancelStageTask();runKnow(Number(b.dataset.word));return;}
     if(scene==='read'&&assessedRead()&&!readSuccess){
+      if(b.hasAttribute('data-reading-pause')){
+        cancelStageTask();cancelNativeRead();stopReadTimer();stopAudio();
+        readBusy=false;readPrompt=false;nativeReadStatus='paused';render();return;
+      }
       if(b.hasAttribute('data-reading-retry')||b.classList.contains('floating-word')){
-        stopReadTimer();readBusy=false;playReadPrompt();return;
+        unclearReads=0;stopReadTimer();readBusy=false;playReadPrompt();return;
       }
       if(b.hasAttribute('data-reading-skip')){
-        cancelNativeRead();stopReadTimer();stopAudio();readBusy=false;completeRead('skipped');return;
+        cancelStageTask();cancelNativeRead();stopReadTimer();stopAudio();readBusy=false;completeRead('skipped');return;
       }
     }
     if(b.dataset.say){if((scene!=='quiz'||!correct)&&(scene!=='read'||!readBusy&&!readPrompt))say(b.dataset.say);return;}

@@ -154,7 +154,10 @@ public final class ReadingTargets {
                 pronunciation=other.pinyin;
                 // Same segmental sounds with another nominal tone are not strong evidence
                 // of a different utterance; nor is a longer/shorter version of this same word.
-                if(target.atonal.equals(other.atonal)||target.word.startsWith(other.word)||other.word.startsWith(target.word))
+                if (target.atonal.equals(other.atonal)
+                        || target.word.contains(other.word) || other.word.contains(target.word)
+                        || (" " + target.atonal + " ").contains(" " + other.atonal + " ")
+                        || (" " + other.atonal + " ").contains(" " + target.atonal + " "))
                     return Result.RETRY;
             }
             return Result.DIFFERENT;

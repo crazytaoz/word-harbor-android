@@ -55,3 +55,41 @@
 
 .assessment-bar > * + *{margin-left:.55rem}
 .assessment-result li + li{margin-left:4%}
+
+.assessment-truck .assessment-tiles,.assessment-lantern .assessment-tiles{left:28%;right:25%;bottom:8%}
+.assessment-truck .assessment-cue,.assessment-lantern .assessment-cue{left:13%;top:40%}
+.assessment-adapted{position:absolute;bottom:2%;left:3%;padding:.28rem .55rem;border-radius:.5rem;background:#fff8e6;color:#625046;font-weight:600}
+.lan-lamp{fill:#637080}
+.lan-glow{opacity:0}
+.is-lit .lan-glow{opacity:1}
+.is-lit .lan-lamp{fill:#ffe9ae}
+.tr-window{fill:#ffe999;stroke:#ffcb71}
+.tr-window.is-lit{fill:url(#tr-glass);stroke:#f98065}
+.assessment-light-match .lan-post.just-lit .lan-glow{animation:al-light 1.24s ease-out both}
+.assessment-light-match .tr-window.just-lit{animation:al-light 1.24s ease-out both}
+.assessment-truck.assessment-light-match .assessment-tile.right{animation:tr-tile 1.03s ease-in both}
+.assessment-truck.assessment-ended .tr-truck{animation:tr-roll .85s ease-in both}
+.assessment-truck.assessment-ended .assessment-scrim{animation:tr-result .8s both}
+.assessment-truck.assessment-light-match .tr-eye{animation:tr-blink .75s both;transform-box:fill-box;transform-origin:center}
+@keyframes al-light{0%{opacity:.15}35%,100%{opacity:1}}
+@keyframes tr-tile{55%{transform:translateY(-9vh) rotate(-17deg)}to{opacity:0;transform:translateY(-21vh) rotate(-24deg) scale(.32)}}
+@keyframes tr-roll{to{transform:translateX(85%)}}
+@keyframes tr-result{0%,55%{opacity:0}100%{opacity:1}}
+@keyframes tr-blink{54%,66%{transform:scaleY(.21)}}
+
+.assessment-library[data-panel-palette="teal"] .al-panel rect:nth-child(2){fill:#78d0c8;stroke:#c3f6e8}
+.assessment-library[data-panel-palette="teal"] .al-panel path{stroke:#5db9bb}
+.assessment-library[data-panel-palette="pink"] .al-panel rect:nth-child(2){fill:#ffb6d2;stroke:#ffdae7}
+.assessment-library[data-panel-palette="pink"] .al-panel path{stroke:#f6a2c6}
+
+.assessment-gondola .assessment-tiles{left:28%;right:25%;bottom:8%}
+.assessment-gondola .assessment-cue{left:15%;top:36%}
+.assessment-gondola-match .assessment-tile:not(.right){opacity:.22}
+.assessment-gondola-match .ga-loading .ga-door-left{transform-origin:-3px 4px;animation:ga-left 1.28s both}
+.assessment-gondola-match .ga-loading .ga-door-right{transform-origin:3px 4px;animation:ga-right 1.28s both}
+.assessment-gondola-match .ga-boarding .ga-rider{animation:ga-board .95s both}
+.assessment-gondola-match .ga-cabin-rider{animation:ga-seated 1.28s both}
+@keyframes ga-left{0%,100%{transform:none}20%,75%{transform:rotate(34deg)}}
+@keyframes ga-right{0%,100%{transform:none}20%,75%{transform:rotate(-34deg)}}
+@keyframes ga-board{48%{transform:translate(48px,-45px);opacity:1}to{transform:translate(74px,-77px);opacity:0}}
+@keyframes ga-seated{0%,53%{opacity:0}70%,100%{opacity:1}}

@@ -1,0 +1,65 @@
+.t60-progress,.t60-map-label{position:absolute;top:3%;left:83%;background:#fff4d8;border-radius:20px;padding:.28em .65em;color:#9f653d;font-weight:800;font-variant-numeric:tabular-nums}
+.t60-map-label{left:10%}
+.t60-belt,.t60-passenger,.t60-car,.t60-riding,.t60-map-character{position:absolute;pointer-events:none}
+.t60-belt{left:0;top:0;width:100%;height:100%}
+.t60-car{width:18%;height:28%;z-index:2}
+.t60-car svg,.t60-passenger svg,.t60-map-character svg,.t60-ribbon-dog svg{width:100%;height:100%;display:block}
+.t60-car.c0{left:33%;top:-19%}.t60-car.c1{left:51%;top:7%}.t60-car.c2{left:73%;top:20%}.t60-car.c3{left:94%;top:22%}
+.t60-car .t60-glass{fill:#b5eff4;stroke:#80bac8;stroke-width:1.5;transition:transform .28s ease-out;transform-origin:84px 30px}
+.t60-car.t60-open .left{transform:rotate(54deg)}.t60-car.t60-open .right{transform:rotate(-54deg)}
+.t60-car.t60-open .t60-riding{animation:t60-in .36s .68s backwards}
+.t60-riding{width:42%;height:71%;left:28%;top:21%;filter:drop-shadow(1px 3px 1px #364c42)}
+.t60-moving{animation:t60-belt .95s ease-in both}
+@keyframes t60-belt{to{transform:translate(-20%,-13%)}} @keyframes t60-in{from{opacity:0}to{opacity:1}}
+.t60-passenger{width:9%;height:23%;margin-left:-4.5%;bottom:34%;z-index:2}
+.t60-passenger svg{animation:t60-bob 1.55s ease-in-out infinite alternate}
+.t60-passenger:nth-of-type(even) svg{animation-delay:-.71s}
+.t60-passenger.t60-boarding{animation:t60-jump .85s both}
+@keyframes t60-jump{0%,21%{transform:none;opacity:1}78%{transform:translate(36%,-116%) rotate(-12deg);opacity:1}100%{transform:translate(45%,-92%);opacity:0}}
+@keyframes t60-bob{to{transform:translateY(-5%) rotate(2deg)}}
+.bai-assessment-host .t60-speaker,.bai-assessment-host .t60-choices button{background:#e8fdff;color:#326c83;border-radius:16%;border:0;box-shadow:0 3px 1px #5fa1ac5c}
+.bai-assessment-host .t60-speaker{position:absolute;left:15%;top:29%;width:7.8%;height:17%;padding:.28em;display:flex;align-items:center;justify-content:center}
+.t60-speaker svg{width:100%;height:100%}
+.t60-no-voice{font-size:.77em;text-align:center;padding:0!important}
+.t60-choices{position:absolute;left:29%;right:25%;bottom:10%;height:18%;display:flex;justify-content:space-between}
+.bai-assessment-host .t60-choices button{width:19%;height:100%;font-size:clamp(20px,4.7vw,68px);font-family:KaiTi,'Kaiti SC','Noto Serif CJK SC',serif;padding:0;touch-action:manipulation}
+.bai-assessment-host .t60-choices button:active{transform:scale(.94);background:#fff8ba}
+.t60-scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:#111e23bb;z-index:3}
+.t60-result{position:absolute;z-index:3;left:27%;top:10%;width:46%;height:75%;text-align:center;background:#fffdfa;border:.36em solid #fd997f;border-radius:8%;color:#9e583f;box-shadow:0 .39em #bc6959;padding:.33em .2em;box-sizing:border-box}
+.t60-result h2{font-size:clamp(14px,2.4vw,36px);margin:7% 0 5%}
+.t60-result ul{padding:0;margin:0 auto 8%;width:76%;display:flex;justify-content:space-between;list-style:none}
+.t60-result li{position:relative;padding:.26em;background:#fff1eb;border-radius:10%;font-size:clamp(12px,3vw,48px)}
+.t60-result .t60-indicator{display:block;position:absolute;left:51%;top:72%;font-size:.7em}
+.t60-result .t60-indicator.correct{color:#39935e}.t60-result .t60-indicator.retry{color:#985010}
+.bai-assessment-host .t60-result button{display:block;margin:.24em auto;color:#875135}
+.bai-assessment-host .t60-result button[data-go=continue60]{background:#ffd46b;box-shadow:0 .18em #dda44b;border:0}
+.bai-assessment-host .t60-result button[data-go=retest60]{background:none;box-shadow:none;text-decoration:underline;border:0;font-size:.73em;padding:.35em}
+.t60-balloons,.t60-ribbon-dog{position:absolute;pointer-events:none}
+.t60-balloons{display:flex;width:31%;height:32%;top:4%;animation:t60-bob 1.7s ease-in-out infinite alternate}
+.t60-balloons.left{left:-22%;flex-wrap:wrap}.t60-balloons.right{right:-22%;top:1%;animation-delay:-.9s}
+.t60-balloons i{width:33%;height:83%;border-radius:49%;background:#64bcdf;box-shadow:inset -.24em -.3em #3480a852}
+.t60-balloons i:first-child{background:#ff8984;transform:translateY(-4%) scale(1.13)}.t60-balloons i:last-child{background:#71c58d;transform:translateY(17%)}
+.t60-ribbon-dog{width:30%;height:68%;right:-26%;bottom:-10%;animation:t60-bob .7s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.t60-passenger svg,.t60-balloons,.t60-ribbon-dog{animation:none}}
+
+.t60-exit-stars{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:5;overflow:hidden}
+.t60-exit-stars i{position:absolute;display:block;width:32%;height:66%;clip-path:polygon(50% 2%,65% 32%,98% 37%,74% 63%,80% 97%,50% 80%,19% 96%,25% 63%,1% 38%,36% 32%);animation:t60-cover .6s cubic-bezier(.15,.55,.42,1) both}
+@keyframes t60-cover{from{transform:translateY(50%) rotate(-18deg) scale(.1)}to{transform:translateY(0) rotate(10deg) scale(1.16)}}
+.t60-result h2,.t60-result ul,.bai-assessment-host .t60-result button{position:absolute;margin:0}
+.t60-result h2{left:10%;right:10%;top:12%;line-height:1.2}
+.t60-result ul{left:14%;width:72%;top:32%;height:24%;align-items:flex-start;pointer-events:none}
+.t60-result li{line-height:1}
+.t60-result .t60-indicator{top:79%;left:58%;pointer-events:none}
+.bai-assessment-host .t60-result button{left:50%;transform:translateX(-50%);white-space:nowrap;z-index:1}
+.bai-assessment-host .t60-result button[data-go=continue60]{top:69%}
+.bai-assessment-host .t60-result button[data-go=retest60]{top:84%}
+
+.bai-assessment-host{position:relative;width:100%;height:100%;overflow:hidden;background:#bfebbf}
+.bai-assessment-host .t60-world,.bai-assessment-host .t60-content{position:absolute;top:0;right:0;bottom:0;left:0}
+.bai-assessment-host .t60-world svg{width:100%;height:100%}
+.bai-assessment-host .t60-back{position:absolute;z-index:6;top:4%;left:3%;border:0;border-radius:25px;padding:.2em .75em;background:#fff2ce;color:#764328}
+.bai-assessment-host .t60-status{position:absolute;left:50%;top:3%;transform:translateX(-50%);margin:0;text-align:center;padding:.3em .6em;border-radius:16px;background:#fff4d8;color:#7f4e33;pointer-events:none}
+.bai-assessment-host .t60-status:empty{display:none}
+@supports not (font-size:clamp(10px,2vw,20px)){
+ .bai-assessment-host .t60-choices button{font-size:33px}.t60-result h2,.t60-result li{font-size:19px}
+}

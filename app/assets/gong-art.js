@@ -1,0 +1,49 @@
+'use strict';
+const GongArt=(()=>{
+  const svg=(id,body)=>`<svg class="gong-world gong-${id}" viewBox="0 0 960 540" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+  const eyes=(x,y,gap=16)=>[x-gap,x+gap].map(cx=>`<ellipse cx="${cx}" cy="${y}" rx="7" ry="9" fill="#fff"/><ellipse cx="${cx+1}" cy="${y+1}" rx="4" ry="5.5" fill="#59393d"/><circle cx="${cx+2}" cy="${y-1}" r="1.5" fill="#fff"/>`).join('');
+  const box=(x,y,color='#f0695e',open=false)=>`<g transform="translate(${x} ${y})"><ellipse cy="28" rx="59" ry="8" fill="#3c595d" opacity=".15"/><rect x="-53" y="-13" width="106" height="40" rx="13" fill="#e9b29a"/><path d="M-21-26h42v-11h-42z" fill="none" stroke="${color}" stroke-width="8"/><rect x="-56" y="${open?-54:-29}" width="112" height="40" rx="14" fill="${color}"/><rect x="-12" y="0" width="24" height="19" rx="4" fill="${color}"/></g>`;
+  const roller=(handle='#596dd2',ink='#637cce')=>`<path d="M-35 22H37V4H16" fill="none" stroke="#71878c" stroke-width="6"/><rect x="-39" y="12" width="78" height="24" rx="10" fill="${ink}"/><path d="M0 15V-16m-21 0h42" stroke="${handle}" fill="none" stroke-width="13" stroke-linecap="round"/>${eyes(0,-24,8)}<path d="M-4-8q4 5 8 0" fill="#d87878"/></svg>`;
+  const tool=(handle,ink)=>'<svg viewBox="-45 -38 90 81" aria-hidden="true">'+roller(handle,ink);
+  const painter=(x,y,scale)=>`<g transform="translate(${x} ${y}) scale(${scale})">
+    <ellipse cx="0" cy="106" rx="53" ry="9" fill="#53676c" opacity=".18"/><ellipse cx="-18" cy="100" rx="19" ry="9" fill="#32729d"/><ellipse cx="21" cy="100" rx="19" ry="9" fill="#32729d"/>
+    <path d="M-20 80v14m42-14v14" stroke="#fbb995" stroke-width="12"/><path d="M-32 62q0-30 30-45 40 14 36 44t-35 25q-32 0-31-24" fill="#3478a7"/>
+    <path d="M-26 35l-5 24m57-24 13 24" stroke="#fff9eb" stroke-width="13" stroke-linecap="round"/>
+    <g fill="#ffce72"><circle cx="-16" cy="44" r="4"/><circle cx="18" cy="44" r="4"/></g>
+    <circle cx="-38" cy="-2" r="11" fill="#f3a681"/><circle cx="35" cy="-1" r="10" fill="#f3a681"/><ellipse cy="-5" rx="38" ry="36" fill="#ffc39d"/>
+    <path d="M-38-11q-5-27 21-33q44-9 55 27l-10 2-4-11q-11 13-27 2-15 17-28 11Z" fill="#6c453e"/>
+    <path d="M-49-33q9-36 37-41 36-5 47 28l5 13Z" fill="#ed504e"/><path d="M-54-36q32-26 95-9l7 14q-46-17-102 5Z" fill="#df4146"/><path d="M-22-53q10-6 21 0" stroke="#ffad8b" stroke-width="4" stroke-linecap="round"/>
+    ${eyes(1,-5,13)}<path d="M-7 12q11 6 19-1-3 15-12 13-6-2-7-12" fill="#b14e52"/>
+  </g>`;
+  function room(){
+    return svg('room',`<defs><pattern id="g-brick" width="130" height="64" patternUnits="userSpaceOnUse"><rect width="130" height="64" fill="#eae9d9"/><rect x="2" y="2" width="125" height="27" rx="5" fill="#d5dacd" stroke="#f9f8e9" stroke-width="3"/><path d="M0 34h62v28H0m68-28h62v28H68" fill="#dddcd2" stroke="#f9f8e9" stroke-width="3"/></pattern>
+    <linearGradient id="g-floor" x2="0" y2="1"><stop stop-color="#f8ce9a"/><stop offset="1" stop-color="#ffebce"/></linearGradient><linearGradient id="g-window" x2="1" y2="1"><stop stop-color="#81d3e6"/><stop offset="1" stop-color="#a9edd3"/></linearGradient></defs>
+    <path d="M0 0h960v540H0z" fill="#ffcfab"/><path d="M130 45h650v370H130z" fill="#ffc872"/><path d="M145 90h620v295H145z" fill="url(#g-brick)"/>
+    <path d="M0 473l145-64h620l195 52v79H0Z" fill="url(#g-floor)"/><g stroke="#d99d81" opacity=".45">${Array.from({length:14},(_,i)=>`<path d="M${145+i*46} 409 ${i*77-60} 540"/>`).join('')}</g>
+    <path d="M0 31l141 55v322L0 492Z" fill="url(#g-window)" stroke="#dba986" stroke-width="12"/><path d="M51 58v399M104 79v349M0 173l137 45M0 324l137 3" fill="none" stroke="#96827a" stroke-width="9"/>
+    <path d="M79 51l73 32q15 72-13 144 7 66 13 179l-35 32q-18-80 2-211Q92 162 79 51Z" fill="#3dafc4"/><path d="M105 231q15 10 36-1" stroke="#60d1d2" stroke-width="10"/>
+    <ellipse cx="884" cy="194" rx="44" ry="93" fill="#afebe6" stroke="#db9e62" stroke-width="9"/><path d="M864 144l26-39m-32 80 46-68" stroke="#e9ffff" stroke-width="5" opacity=".7"/>
+    <path d="M798 519l25-258h48l28 258M821 305h53m-59 64h66m-73 63h82" fill="none" stroke="#74a7a4" stroke-width="13"/><path d="M808 257q43-10 75 4" stroke="#32a9a9" stroke-width="15" stroke-linecap="round"/>
+    <g transform="translate(837 229)"><path d="M27-7q33 42 13 78" fill="none" stroke="#bb938a" stroke-width="10" stroke-linecap="round"/><ellipse cy="9" rx="21" ry="23" fill="#d8b8a4"/><circle cy="-22" r="29" fill="#f5e3d1"/><path d="M-25-37l2-19 18 12m12-2 17-10 3 21" fill="#ba9490"/><circle cx="-8" cy="-23" r="2.7" fill="#725351"/><circle cx="10" cy="-23" r="2.7" fill="#725351"/><path d="M-4-13q5 5 10 0" fill="none" stroke="#a26772" stroke-width="3"/></g>
+    <path d="M226 520q195-28 379-19 139 5 210 39H169Z" fill="#79d7c5"/>
+    <g stroke="#ca5444" stroke-width="4"><rect x="665" y="433" width="124" height="82" rx="11" fill="#e66050"/><path d="M664 447h129" stroke="#ae4d49" stroke-width="13"/></g>
+    `);
+  }
+  const frames=`<svg class="gong-frames" viewBox="0 0 300 210" aria-label="小画框拼成工字">${[[51,22],[101,22],[151,22],[201,22],[126,78],[26,135],[76,135],[126,135],[176,135],[226,135]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><rect width="44" height="48" rx="3" fill="#eba144" stroke="#e7b749" stroke-width="6"/><rect x="5" y="6" width="34" height="36" rx="2" fill="${['#f5adc7','#98d2e7','#f7ceb4','#b0e1aa'][i%4]}"/><path d="M9 34l9-15 9 10 6-7 4 12Z" fill="#77af92"/><circle cx="28" cy="14" r="4" fill="#fff4b1"/></g>`).join('')}</svg>`;
+  const know=n=>svg('known',`<rect width="960" height="540" fill="#b8eff4"/><circle cx="752" cy="213" r="180" fill="#c6f5f5"/>${n>=1?painter(710,239,1.42):''}${n>=2?box(642,327,'#ed665a',n===2):''}${n>=2?'<path d="M520 431l35-75m0 73 37-55m11 55 21-67" stroke="#ffae65" stroke-width="10" stroke-linecap="round"/>':''}`);
+  const read=(n,ok)=>svg('islands',`<rect width="960" height="540" fill="#c5f8f2"/><path d="M0 282h960v258H0Z" fill="#3ebfcb"/><path d="M216 301C177 26 564 26 535 301h-72c8-172-202-164-177 0Z" fill="#86d8bc"/><path d="M0 377q82-55 208-18l48 181H0m409-89q74-100 218-78l29 167H385m356-100q75-99 219-77v177H716" fill="#daaa72"/><path d="M0 376q77-37 204-16m208 81q92-73 215-64m118 68q83-72 215-65" fill="none" stroke="#a3d76b" stroke-width="30" stroke-linecap="round"/>
+    <g stroke="#c5f6ef" stroke-width="5" opacity=".7"><path d="M258 344h275m126-17h252M297 427h82m300 65h61"/></g><path d="M57 340q4-37 26-38t26 36Z" fill="#fb8669"/><path d="M78 335v32" stroke="#f8e5be" stroke-width="12"/>
+    ${box(340,173,'#557cc9',ok&&n===0)}${box(612,161,'#e76961',ok&&n===1)}${box(854,192,'#e4b259',ok&&n===2)}<g class="${ok?'gong-hop':''}">${painter([146,432,713][n],313,.69)}</g>`);
+  const quiz=(n,ok,end)=>svg('icecream',`<rect width="960" height="540" fill="#d7f0cf"/><path d="M0 346q138-161 370-100 299 133 590-76v370H0Z" fill="#9bd29c"/>
+    <g fill="#f99d9c"><circle cx="73" cy="120" r="44"/><circle cx="136" cy="87" r="40" fill="#ffc46a"/><circle cx="108" cy="67" r="43" fill="#ffe38b"/></g>
+    <path d="M170 8v511m630-511v511" stroke="#62aebb" stroke-width="23"/><path d="M121 11h739v57H121Z" fill="#f9b46b"/>${Array.from({length:8},(_,i)=>`<path d="M${121+i*92} 8h46v59q-23 27-46 0Z" fill="#e97564"/>`).join('')}
+    <rect x="178" y="312" width="624" height="228" rx="21" fill="#65a8bd"/>${Array.from({length:8},(_,i)=>`<rect x="${185+78*i}" y="322" width="32" height="217" fill="#558cab"/>`).join('')}
+    <g stroke="#a47166" stroke-width="12" fill="#a5d7d9"><circle cx="186" cy="473" r="58"/><circle cx="798" cy="473" r="58"/></g><g stroke="#e3eece" stroke-width="5"><path d="M131 473h111m-56-55v111m557-56h111m-56-55v111"/></g>
+    <g transform="translate(502 215)"><ellipse cx="-24" cy="-68" rx="18" ry="42" transform="rotate(-23 -24 -68)" fill="#f290aa"/><ellipse cx="24" cy="-68" rx="18" ry="42" transform="rotate(23 24 -68)" fill="#f290aa"/><path d="M-19-58 5-100l18 42Z" fill="#dba86d" stroke="#f2bc77" stroke-width="4"/><ellipse cy="61" rx="43" ry="49" fill="#d971a3"/><ellipse cy="-6" rx="53" ry="43" fill="#ffb5c5"/>${eyes(0,-7,19)}<path d="M-6 10q6 8 12 0" fill="#b94e69"/><g class="${ok?'gong-scoop':''}"><path d="M-35 47l-102-36" stroke="#ffaac1" stroke-width="14" stroke-linecap="round"/><path d="M-121 17l-39-29" stroke="#7699bf" stroke-width="6"/><circle cx="-166" cy="-15" r="14" fill="#8fb9d8"/></g></g>
+    <rect x="138" y="311" width="708" height="58" rx="16" fill="#ffe3a7" stroke="#dfbd91" stroke-width="5"/><g>${['#f08ca4','#9dd6e2','#be8065','#f2d896'].map((c,i)=>`<ellipse cx="${216+i*63}" cy="335" rx="24" ry="12" fill="${c}" stroke="#fff4d3" stroke-width="4"/>`).join('')}</g>
+    <g transform="translate(492 325)" class="gong-sundae"><path d="M-33-3q32 47 66 0Z" fill="#ffe17a"/><path d="M0 15v20m-11 0h22" stroke="#efbf60" stroke-width="6" stroke-linecap="round"/>
+    ${['#ac775b','#ec9eb4','#99d4e4','#fff0b3'].slice(0,Math.min(4,n+(ok?2:1))).map((c,i)=>`<circle cx="${[0,-15,15,0][i]}" cy="${[-9,-12,-12,-28][i]}" r="12" fill="${c}"/>`).join('')}${end||n===2&&ok?'<circle cx="4" cy="-42" r="6" fill="#e45364"/><path d="M4-46l4-7" stroke="#56985f" stroke-width="3"/>':''}</g>
+    <g fill="#ed6a82">${Array.from({length:7},(_,i)=>`<circle cx="${620+i%4*11}" cy="${328+Math.floor(i/4)*9}" r="8"/>`).join('')}</g><path d="M714 313l7 40h-34l8-40Z" fill="#80babe" stroke="#f2eadc" stroke-width="3"/><rect x="690" y="305" width="29" height="14" rx="9" fill="#ec9cb4"/>`);
+  const write=()=>svg('write',`<rect width="960" height="540" fill="#ffc68a"/><path d="M0 475q225-92 443 7 289-82 517 7v51H0Z" fill="#ffdb9c"/><g fill="none" stroke="#8ab771" stroke-width="20" stroke-linecap="round"><path d="M153 495V343m0 116q-53 4-48-59m50 41q44 3 38-41M822 441V320m0 84q48 4 43-42m-43 50q-45 1-41-47"/></g><path d="M149 343l9-18" stroke="#fffae5" stroke-width="8" stroke-linecap="round"/>`);
+  return Object.freeze({room,frames,tool,know,read,quiz,write});
+})();

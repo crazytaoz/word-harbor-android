@@ -14,6 +14,21 @@ public final class UpdateChannelTest {
         verify(!feed.contains("/releases/latest"));
         UpdateChannel known = new UpdateChannel(52, "0.48.0", digest, 100000L);
         verify(known.assetUrl().equals("https://github.com/crazytaoz/word-harbor-android/releases/download/v0.48.0-preview/WordHarbor-0.48.0-preview.apk"));
+        UpdateChannel.Track major=UpdateChannel.forPackage("studio.wordharbor.v1");
+        verify(major!=null && major.manifest.endsWith("/main/updates/major-v1.json") && !major.manifest.equals(feed));
+        verify(new UpdateChannel(major,60,"1.0.0",digest,100000L).assetUrl().equals(
+            "https://github.com/crazytaoz/word-harbor-android/releases/download/v1.0.0/WordHarbor-1.0.0.apk"));
+        UpdateChannel.Track majorV2=UpdateChannel.forPackage("studio.wordharbor.v2");
+        verify(majorV2!=null && majorV2.manifest.endsWith("/main/updates/major-v2.json")
+            && !majorV2.manifest.equals(major.manifest) && !majorV2.manifest.equals(feed));
+        verify(majorV2.expectedSigner.matches("[a-f0-9]{64}")
+            && !majorV2.expectedSigner.equals(UpdateChannel.RELEASE_SIGNER_SHA256)
+            && !majorV2.expectedSigner.equals(major.expectedSigner));
+        verify(new UpdateChannel(majorV2,66,"2.1.0",digest,100000L).assetUrl().equals(
+            "https://github.com/crazytaoz/word-harbor-android/releases/download/v2.1.0/WordHarbor-2.1.0.apk"));
+        verify(UpdateChannel.forPackage("studio.wordharbor.offlinepreview")==null);
+        verify(UpdateChannel.forPackage("studio.wordharbor.readingpreview")==null);
+        verify(UpdateChannel.forPackage("studio.wordharbor").expectedSigner.equals(UpdateChannel.RELEASE_SIGNER_SHA256));
         for (String url : new String[] {
                 "https://release-assets.githubusercontent.com/file?signature=example",
                 "https://objects.githubusercontent.com/file"

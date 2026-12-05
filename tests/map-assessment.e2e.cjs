@@ -53,7 +53,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await p.reload();
   for(let i=0;i<12&&await old.isEnabled();i++)await old.tap();
   assert.ok((await entry.innerText()).includes('已测 100%'));
-  assert.ok((await p.locator('.mapcard').innerText()).includes('1 / 51'));
+  assert.ok((await p.locator('.mapcard').innerText()).includes('1 / 56'));
   const forward=p.getByRole('button',{name:'看后面的汉字'});
   const space=p.getByRole('button',{name:'打开测45摸底测验'});
   const recorded=[
@@ -81,7 +81,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   assert.equal(await p.getByRole('region',{name:'识字小达人证书'}).count(),0);
   assert.equal(await p.evaluate(()=>localStorage.getItem('wordharbor.assessment.test-45')),'{"last":5,"best":5,"total":5}');
   assert.equal(await p.evaluate(()=>localStorage.getItem('wordharbor.assessment.test-5')),'{"last":5,"best":5,"total":5}');
-  assert.ok((await p.locator('.mapcard').innerText()).includes('1 / 51'));
+  assert.ok((await p.locator('.mapcard').innerText()).includes('1 / 56'));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   console.log('PASS offline touch: both recorded assessments, 5 questions each, audio, scoring, independent persistence, certificate only in 测5, next map/Bay, and no network');
  }finally{await browser.close();}

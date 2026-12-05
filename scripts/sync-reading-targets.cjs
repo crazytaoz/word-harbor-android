@@ -18,7 +18,7 @@ function getLessons(){
  const marker='  const lessonIds=Object.keys(lessons)';
  const at=js.indexOf(marker);
  if(at<0||js.indexOf(marker,at+1)!==-1)throw new Error('could not isolate curriculum declarations');
- vm.runInContext(js.slice(0,at)+'\nwindow.readingCatalog=Object.values(lessons);\n})();',context,{filename:'game.js',timeout:3000});
+ vm.runInContext(js.slice(0,at)+'\nwindow.readingCatalog=Object.values(lessons).filter(l=>l.id!==60).concat(BaiRelease.enabled?[BaiLesson.data]:[]);\n})();',context,{filename:'game.js',timeout:3000});
  return env.readingCatalog;
 }
 

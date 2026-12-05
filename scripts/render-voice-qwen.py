@@ -18,7 +18,7 @@ from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1,min(8,int(os.environ.get('WORDHARBOR_TTS_THREADS','6')))))
 torch.manual_seed(24051)
 cli=argparse.ArgumentParser(description=__doc__)
-cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge','shang','soil','soil-main','soil-words','soil-tail','small','small-main','small-words','small-tail','grain','grain-main','grain-words','grain-tail','moon','nine','dad','head','head-sway','middle','middle-polish','middle-gather','mom','mom-win','umbrella','umbrella-retake'),default='all')
+cli.add_argument('--lesson',choices=('all', 'mu', 'ear', 'down', 'hand', 'hand-polish', 'hand-focus', 'ear-guide', 'bird', 'sun', 'sun-focus', 'big', 'big-focus', 'flower', 'flower-guide', 'qi', 'qi-guide', 'one', 'sky', 'bug', 'bug-win', 'two', 'three', 'ox', 'ox-retake', 'four', 'four-tail', 'horse', 'horse-main', 'horse-words', 'horse-tail', 'foot', 'foot-main', 'foot-words', 'foot-tail', 'knife', 'knife-main', 'knife-words', 'knife-tail', 'knife-sentence', 'five', 'five-main', 'five-words', 'five-tail', 'power', 'power-main', 'power-words', 'power-tail', 'girl', 'girl-main', 'girl-words', 'girl-tail', 'car', 'car-main', 'car-words', 'car-tail', 'tooth', 'tooth-main', 'tooth-words', 'tooth-tail', 'seven', 'seven-main', 'seven-words', 'seven-tail','mouth','mouth-main','mouth-words','mouth-tail','mouth-retake','six','six-main','six-words','six-tail','wood','wood-main','wood-words','wood-tail','eight','eight-main','eight-words','eight-tail','ten','ten-main','ten-words','ten-tail','ten-retake','shell','shell-main','shell-words','shell-tail','shell-retake','bamboo','bamboo-main','bamboo-words','bamboo-tail','bamboo-retake','paint','paint-main','paint-words','paint-tail','paint-win-retake','fly','fly-main','fly-words','fly-tail','fly-retake','cloud','cloud-main','cloud-words','cloud-tail','cloud-retake','mountain','mountain-retake','water','water-retake','fire','fire-retake','wind','rain','stone','field','person','person-retake','ge','shang','soil','soil-main','soil-words','soil-tail','small','small-main','small-words','small-tail','grain','grain-main','grain-words','grain-tail','moon','nine','dad','head','head-sway','middle','middle-polish','middle-gather','mom','mom-win','umbrella','umbrella-retake','gong','gong-retake','gong-coaching-retake','chang','chang-retake','nan','nan-retake','yu','yu-retake','bai'),default='all')
 cli.add_argument('--model-dir',type=Path,required=True)
 cli.add_argument('--output',type=Path,default=Path('app/assets/audio'))
 args=cli.parse_args()
@@ -85,6 +85,65 @@ def render_group(tmp,group,instructions,tokens=135,temperature=.58,min_seconds=0
     print('batch seconds',round(time.monotonic()-t,1),flush=True)
 
 with tempfile.TemporaryDirectory() as tmp,torch.inference_mode():
+    if args.lesson == 'bai':
+        torch.manual_seed(55319)
+        keys=('bai-han','bai-rabbit','bai-cabbage')
+        style=default+'白读 bái，第二声。清楚完整地读目标，别加词。'
+        render_group(tmp,keys,[style]*len(keys),tokens=128,temperature=.44,min_seconds=.33)
+        torch.manual_seed(39209)
+        keys=('bai-sentence','bai-flight-guide')
+        render_group(tmp,keys,[default]*len(keys),tokens=205,temperature=.47,min_seconds=.55)
+    if args.lesson in ('yu','yu-retake'):
+        torch.manual_seed(55317 if args.lesson=='yu' else 13299)
+        keys=('pack-main-yu-han','pack-main-yu-rod','pack-main-yu-fish')
+        voice=default+'鱼读 yú，二声，像老师清楚地示范，不加别的话。'
+        render_group(tmp,keys,[voice]*len(keys),tokens=128,temperature=.44,min_seconds=.33)
+        if args.lesson=='yu':
+            torch.manual_seed(39207)
+            keys=('pack-main-yu-sentence','pack-main-yu-guide','pack-main-yu-know','pack-main-yu-train','pack-main-yu-win')
+            render_group(tmp,keys,[default]*len(keys),tokens=205,temperature=.47,min_seconds=.55)
+    if args.lesson in ('nan','nan-retake'):
+        torch.manual_seed(55311 if args.lesson=='nan' else 13284)
+        keys=('nan-han','nan-man','nan-voice')
+        style=default+'男是 nán，第二声，收前鼻音；男人的两个字都读完整，不加别的话。'
+        render_group(tmp,keys,[style]*len(keys),tokens=128,temperature=.44,min_seconds=.33)
+        if args.lesson=='nan':
+            torch.manual_seed(39199)
+            keys=('nan-sentence','nan-guide','nan-retry','nan-maze','nan-win')
+            render_group(tmp,keys,[default]*len(keys),tokens=205,temperature=.47,min_seconds=.55)
+    if args.lesson=='chang-retake':
+        torch.manual_seed(50219)
+        keys=('chang-chang','chang-vehicle-factory')
+        style='普通话老师，慢而清晰，三声 chǎng 先降再略微上扬，发准翘舌和后鼻音。无多余文字。'
+        render_group(tmp,keys,[style]*len(keys),tokens=146,temperature=.51,min_seconds=.33)
+        torch.manual_seed(39199)
+        keys=('chang-guide','chang-win')
+        render_group(tmp,keys,[default]*len(keys),tokens=210,temperature=.44,min_seconds=.55)
+    if args.lesson=='chang':
+        torch.manual_seed(39199)
+        keys=('chang-chang','chang-factory','chang-vehicle-factory')
+        render_group(tmp,keys,[default+'只读目标；厂是 chǎng，第三声，读清韵尾。']*len(keys),
+                     tokens=126,temperature=.45,min_seconds=.33)
+        torch.manual_seed(51193)
+        keys=('chang-guide','chang-candy','chang-blocks','chang-sentence','chang-win')
+        render_group(tmp,keys,[default]*len(keys),tokens=225,temperature=.49,min_seconds=.55)
+    if args.lesson=='gong-coaching-retake':
+        torch.manual_seed(39127)
+        render_group(tmp,('gong-guide','gong-color'),[default]*2,tokens=185,temperature=.48)
+    if args.lesson=='gong-retake':
+        torch.manual_seed(39127)
+        render_group(tmp,('gong-gong',),[default+'单独朗读“工”，第一声 gōng，保持声调稳定，读完字尾，不添加其他字。'],
+                     tokens=100,temperature=.45,min_seconds=.33)
+        torch.manual_seed(60221)
+        keys=('gong-guide','gong-primer','gong-color','gong-win')
+        render_group(tmp,keys,[default]*len(keys),tokens=220,temperature=.49)
+    if args.lesson=='gong':
+        for seed,keys,limit in (
+            (60221,('gong-gong','gong-worker','gong-tool'),165),
+            (39127,('gong-sentence','gong-guide','gong-primer','gong-color','gong-win'),220),
+        ):
+            torch.manual_seed(seed)
+            render_group(tmp,keys,[default]*len(keys),tokens=limit,temperature=.51)
     if args.lesson in ('all','mu'):
         for group in groups:
             render_group(tmp,group,[styles.get(k,default) for k in group])

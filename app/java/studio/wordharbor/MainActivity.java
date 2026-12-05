@@ -32,11 +32,15 @@ public final class MainActivity extends Activity {
     private static final String GAME = "file:///android_asset/index.html";
     private static final String TAG = "WordHarbor";
     private static final long STARTUP_LIMIT_MS = 45000L;
+    // A cold legacy WebView can return its first local probe after the normal deadline.
+    private static final long LOCAL_STARTUP_LIMIT_MS = 180000L;
     private static final long STARTUP_HINT_MS = 12000L;
     private final Handler timer = new Handler(Looper.getMainLooper());
     private WebView web;
     private OfflineReading reading;
     private InAppUpdate updater;
+    private CourseContent courses;
+    private ContentPackBridge courseBridge;
     private FrameLayout root;
     private LinearLayout panel;
     private TextView status;
@@ -52,7 +56,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        if ("studio.wordharbor".equals(getPackageName())) {
+        if (UpdateChannel.forPackage(getPackageName())!=null) {
             updater = new InAppUpdate(this);
             reading = new OfflineReading(this, (ticket, stateName) -> {
                 WebView game = web;
@@ -102,7 +106,18 @@ public final class MainActivity extends Activity {
         panel.addView(retry);
         root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
-        startGame();
+        if (reading != null) {
+            courses=CourseContent.create(this,pack->{
+                reading.replaceVerifiedPack(pack);
+                courseBridge=pack==null?null:new ContentPackBridge(pack);
+                startGame();
+            });
+        }
+        if (courses!=null) {
+            retry.setVisibility(View.GONE);
+            status.setText("字趣港湾\n正在检查已安装的离线课程…");
+            courses.boot();
+        } else startGame();
         immersive();
     }
 
@@ -126,6 +141,18 @@ public final class MainActivity extends Activity {
 
     private void createWebView() {
         web = new WebView(this);
+        // The Android 10 WebView 74 compositor drops layers on our 2D map
+        // (labels and cards can disappear). Use the same narrow workaround as
+        // the offline preview; don't change the renderer for hand3d or newer WebViews.
+        if (reading != null && Build.VERSION.SDK_INT == 29) {
+            android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
+            if (provider != null && provider.versionName != null) {
+                try {
+                    int major = Integer.parseInt(provider.versionName.split("\\.", 2)[0]);
+                    if (major < 79) web.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                } catch (NumberFormatException ignored) {}
+            }
+        }
         final boolean demo = "studio.wordharbor.hand3d".equals(getPackageName());
         if (demo && Build.VERSION.SDK_INT >= 26) {
             android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
@@ -146,6 +173,7 @@ public final class MainActivity extends Activity {
         config.setAllowFileAccessFromFileURLs(false);
         config.setAllowUniversalAccessFromFileURLs(false);
         if (reading != null) web.addJavascriptInterface(reading, "WordHarborReading");
+        if (courseBridge != null) web.addJavascriptInterface(courseBridge, "WordHarborContent");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
@@ -162,7 +190,11 @@ public final class MainActivity extends Activity {
                 if ("wordharbor://updates/check".equals(url.toString()) && request.isForMainFrame()
                         && request.hasGesture() && view == web && ready && GAME.equals(web.getUrl())
                         && updater != null) {
-                    updater.check();
+                    if(courses==null)updater.check();
+                    else new android.app.AlertDialog.Builder(MainActivity.this).setTitle("检查更新")
+                        .setItems(new String[]{"下载新的离线课程","检查程序版本"},(d,which)->{
+                            if(which==0)courses.check();else updater.check();
+                        }).show();
                     return true;
                 }
                 return !GAME.equals(url.toString());
@@ -192,7 +224,7 @@ public final class MainActivity extends Activity {
     private void checkReady() {
         if (web == null || ready || failed) return;
         long elapsed = SystemClock.uptimeMillis() - startupStarted;
-        if (elapsed >= STARTUP_LIMIT_MS) {
+        if (elapsed >= (GAME.equals(web.getUrl()) ? LOCAL_STARTUP_LIMIT_MS : STARTUP_LIMIT_MS)) {
             Log.w(TAG, "Offline lesson startup timeout; localPage=" + GAME.equals(web.getUrl())
                     + ", probePending=" + startupProbePending);
             showFailure("离线关卡启动失败。请重试；若仍失败，可将此界面截图反馈。");
@@ -212,7 +244,11 @@ public final class MainActivity extends Activity {
                         @Override public void onReceiveValue(String value) {
                             if (current != web) return;
                             startupProbePending = false;
-                            if (!failed && !ready && "true".equals(value)) {
+                            // Do not strand a ready local game behind the error panel when an
+                            // already-issued probe returns late. A retry replaces the WebView
+                            // and is still protected by the identity check above.
+                            if (!ready && GAME.equals(current.getUrl()) && "true".equals(value)) {
+                                failed = false;
                                 ready = true;
                                 timer.removeCallbacks(check);
                                 panel.setVisibility(View.GONE);
@@ -299,6 +335,7 @@ public final class MainActivity extends Activity {
         if (updater != null) updater.activityResult(requestCode);
     }
     @Override protected void onDestroy() {
+        if (courses != null) { courses.close(); courses=null; }
         closeWebView();
         if (reading != null) { reading.close(); reading = null; }
         super.onDestroy();

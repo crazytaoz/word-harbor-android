@@ -1,0 +1,35 @@
+#gong-workroom,.gong-world{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.gong-world{pointer-events:none}
+.gong-paint{position:absolute;left:15.1%;top:16.7%;width:64.6%;height:54.6%;touch-action:none;cursor:crosshair}
+.gong-stain{position:absolute;width:5.7%;height:7%;transform:translate(-50%,-50%);pointer-events:none;background:#efb8ac;opacity:.76;border-radius:49% 62% 56% 41%;box-shadow:1vw -1vh #f2c0ac,-1vw 1vh #efb8a6}
+.gong-stain[hidden],.gong-cursor[hidden],.gong-wall-finish[hidden]{display:none}
+.gong-palette{position:absolute;left:15%;bottom:7%;display:flex;align-items:flex-end}
+.gong-palette button{width:7vw;height:10vh;margin-right:1vw;border:4px solid #fff4d3;border-radius:45% 45% 25% 25%;background:var(--ink);box-shadow:inset 0 0 0 3px #ffffff90,0 1vh 0 #c88d68}
+.gong-palette button[disabled]{opacity:.66}
+.gong-palette button[aria-pressed=true]{transform:translateY(-1.6vh);border-color:#ffdf62}
+.gong-tools{position:absolute;bottom:9%;left:68%;width:14%;display:flex;pointer-events:none}
+.gong-tools svg{width:38%;transform:rotate(-18deg);margin-right:-4%}
+.gong-tools svg:nth-child(2){transform:translateY(-22%) rotate(-12deg)}
+.gong-tools svg:nth-child(3){transform:rotate(15deg)}
+.gong-cursor{width:9%;position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.gong-cursor svg{width:100%;display:block}
+.gong-hint{position:absolute;top:10%;left:50%;transform:translateX(-50%);max-width:62%;margin:0;padding:.28rem .7rem;border-radius:14px;background:#fff8df;color:#674f47;pointer-events:none;font-size:3vh;white-space:nowrap}
+.gong-wall-finish{position:absolute;left:33%;top:25%;width:34%;pointer-events:none;animation:gong-popup .65s ease-out both}
+.gong-frames{width:100%}
+.gong-know{position:absolute;top:27%;left:14%;width:39%;display:flex;flex-wrap:wrap;justify-content:center;text-align:center}
+.gong-know button{background:#fffafa;min-width:36%;padding:1vh 2vw;border:0;border-radius:12px;font:5.1vh serif;color:#455d63;margin:1vh .5vw}
+.gong-know button:first-child{width:50%;margin:0 25% 1.5vh;font-size:8vh}
+.gong-know button.gong-known-sentence{min-width:85%;font-size:4vh}
+[data-gong-next-known]{position:absolute;bottom:9%;right:10%}
+.gong-roller-known{position:absolute;left:59%;top:46%;width:12%;animation:gong-popup .5s both}
+.gong-hop{animation:gong-hop .8s ease-in-out both}
+.gong-quiz-controls .cue{position:absolute;left:14%;top:34%;font:5vh serif}
+.gong-quiz-controls .answers{position:absolute;left:29%;right:27%;bottom:8%;display:grid;grid-template-columns:repeat(4,1fr)}
+.gong-quiz-controls .answer{margin:0 .7vw;min-width:0;background:#dcfaff;color:#35687f;border-radius:15px;min-height:12vh}
+.gong-quiz-controls .answer.right{background:#d6ffdd}
+.gong-quiz-controls #feedback{position:absolute;bottom:1%;width:100%;text-align:center;margin:0;color:#004b55;background:#e8fff3bb;pointer-events:none}
+.gong-scoop{transform-origin:-37px 43px;animation:gong-scoop .75s both}
+@keyframes gong-scoop{50%{transform:rotate(-32deg)}}
+@keyframes gong-hop{50%{transform:translate(12%,-10%)}100%{transform:translate(26%,0)}}
+@keyframes gong-popup{from{opacity:0;transform:scale(.62)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.gong-hop,.gong-scoop,.gong-wall-finish,.gong-roller-known{animation-duration:.01ms!important}}

@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await p.getByRole('region',{name:'测验成绩'}).waitFor();
   assert.ok((await p.locator('.assessment-result').innerText()).includes('100% · 获得 ★1'));
   await p.getByRole('button',{name:'继续学习',exact:true}).tap();
-  await p.getByRole('button',{name:'打开飞字关卡'}).waitFor();
+  await p.getByRole('button',{name:'打开妈字关卡'}).waitFor();
   assert.equal(await p.evaluate(()=>localStorage.getItem('wordharbor.assessment.test-50')),'{"last":5,"best":5,"total":5}');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   console.log('PASS live capsule quiz: Dad map anchor, five audible offline cues, touch, independent score and map continuation');

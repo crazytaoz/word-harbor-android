@@ -29,6 +29,7 @@ final class ContentPackArchive {
     private static final Pattern PACK = Pattern.compile("[a-z][a-z0-9-]{0,39}");
     private static final Pattern SHA = Pattern.compile("[a-f0-9]{64}");
     private static final Pattern AUDIO = Pattern.compile("audio/[a-z][a-z0-9-]{0,62}\\.mp3");
+    private static final Pattern ECHO = Pattern.compile("echo/[a-z][a-z0-9-]{0,62}\\.pcm");
     private static final Pattern IMAGE = Pattern.compile("images/[a-z][a-z0-9-]{0,62}\\.png");
     private static final byte[] PNG = {(byte)137,80,78,71,13,10,26,10};
     static final int ENGINE = 1;
@@ -104,6 +105,7 @@ final class ContentPackArchive {
         if ("lesson.json".equals(name)) return 96 * 1024;
         if (AUDIO.matcher(name).matches()) return 2 * 1024 * 1024;
         if (IMAGE.matcher(name).matches()) return 4 * 1024 * 1024;
+        if (ECHO.matcher(name).matches()) return 40002;
         return 0;
     }
 

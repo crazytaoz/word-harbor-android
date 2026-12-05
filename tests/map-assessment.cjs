@@ -17,7 +17,22 @@ assert.deepEqual(route.slice(0,8),[1,2,3,4,6,'test-5',5,7]);
 assert.deepEqual(route.filter(x=>typeof x==='number'),ids);
 assert.equal(route[route.indexOf(45)+1],'test-45');
 assert.equal(route[route.indexOf(50)+1],'future-test');
-assert.equal(route.length,305);
+assert.equal(route.length,ids.length+A.all.length+1);
+assert.deepEqual(A.route([10,9,11,12,13,14,15,16],[A.ten,A.fifteen]),[10,9,'test-10',11,12,13,14,15,'test-15',16]);
+assert.equal(A.ten.adapted,true);
+const browser={window:{}};
+require('node:vm').runInNewContext(fs.readFileSync('app/assets/curriculum.js','utf8'),browser);
+const installed=Array.from(browser.window.CurriculumOrder);
+assert.deepEqual(installed.slice(35,41),[36,37,40,38,39,41]);
+assert.deepEqual(A.route(installed,A.all).filter(id=>typeof id==='string'),Array.from({length:11},(_,i)=>'test-'+(i+1)*5));
+for(const quiz of A.all){
+ assert.equal(installed.indexOf(quiz.after)+1,Number(quiz.han.slice(1)),quiz.han+' uses route rank, not stable ID');
+}
+assert.deepEqual(A.route([19,20,21],[A.twenty]),[19,20,'test-20',21]);
+assert.deepEqual(A.twenty.questions.map(q=>[q.answer,q.tiles,q.panel]),[
+ ['下',['耳','下','雨','上'],'teal'],['手',['雨','个','目','手'],'lime'],['鸟',['雨','鸟','上','手'],'lime'],
+ ['日',['日','下','石','田'],'pink'],['大',['耳','人','大','日'],'pink']]);
+assert.deepEqual(A.fifteen.questions.map(q=>q.answer),['人','个','上','目','耳']);
 assert.equal(fortyFive.returnToMap,true);
 assert.equal(fortyFive.certificate,false);
 assert.deepEqual(fortyFive.questions.map(q=>q.answer),['木','八','九','小','十']);

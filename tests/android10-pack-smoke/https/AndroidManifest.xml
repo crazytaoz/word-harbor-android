@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.wordharbor.qa.https">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29"/>
+  <application android:hasCode="true" android:label="WordHarbor isolated HTTPS QA"/>
+  <instrumentation android:name=".HybridHttpsWalkthrough" android:targetPackage="studio.wordharbor.resourceqa" android:label="WordHarbor HTTPS QA"/>
+</manifest>

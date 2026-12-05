@@ -1,0 +1,60 @@
+.nan-court{position:absolute;inset:0;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#ffb58d}
+.nan-court .nan-arena{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.nan-court .nan-player,.nan-court .nan-ball{position:absolute;pointer-events:none;will-change:transform;transition:left .35s ease}
+.nan-court .nan-player{width:14%;height:43%;top:51%;left:10%}
+.nan-player svg,.nan-ball svg{width:100%;height:100%;overflow:visible}
+.nan-court .nan-ball{width:5.4%;height:13%;top:71%;left:19%;animation:nan-dribble .57s alternate infinite ease-in}
+.nan-court[data-nan-step="1"] .nan-player{left:20%}
+.nan-court[data-nan-step="1"] .nan-ball{left:29%}
+.nan-court[data-nan-step="2"] .nan-player{left:36%}
+.nan-court[data-nan-step="2"] .nan-ball{left:45%}
+.nan-court[data-nan-state="retry"] .nan-ball{left:40%;animation:nan-roll .8s forwards ease-out}
+.nan-court[data-nan-state="score"] .nan-ball{animation:nan-shot 1.53s both cubic-bezier(.36,.03,.62,.97)}
+.nan-court[data-nan-state="score"] .nan-player{animation:nan-jump 1.25s both ease}
+.nan-court[data-nan-state="score"] .nan-arena{animation:nan-cheer .6s .6s 2}
+.nan-rhythm{position:absolute;left:56%;bottom:4%;display:flex;align-items:flex-end;justify-content:space-between;width:26%}
+.nan-beat-wrap{width:30%;position:relative;text-align:center}
+.nan-beat{appearance:none;box-sizing:border-box;border:3px solid #e8e4d8;border-radius:50%;background:#a6aaa2;color:#fff4e8;padding:0;width:100%;max-width:70px;height:7.5vw;max-height:70px;font-size:4vw;font-weight:bold;box-shadow:0 4px 0 #54656b50;touch-action:manipulation}
+.nan-beat-wrap.tapped{visibility:hidden}
+.nan-beat-wrap.open .nan-beat{background:#9272e6;border-color:#ede4ff;box-shadow:0 4px 0 #6759bb,0 0 11px #fff8ac}
+.nan-time{display:none;position:absolute;bottom:108%;left:4%;width:92%;height:.7vw;min-height:5px;border-radius:1em;background:#f6bc48;border:1px solid #ffe6a0;overflow:hidden}
+.nan-beat-wrap.open .nan-time{display:block}
+.nan-time i{display:block;width:100%;height:100%;background:#a5e456;transform:scaleX(0);transform-origin:0 50%}
+.nan-prompt{position:absolute;left:29%;top:6%;margin:0;padding:.3em .8em;border-radius:1em;background:#fff2d6;color:#815c52;font-size:2.4vw;font-weight:bold}
+.nan-court[data-nan-state="score"] .nan-rhythm,.nan-court[data-nan-state="retry"] .nan-rhythm{visibility:hidden}
+@keyframes nan-dribble{from{transform:translateY(-13%)}to{transform:translateY(50%)}}
+@keyframes nan-roll{from{transform:translate(0,70%) rotate(0)}to{transform:translate(-590%,98%) rotate(-290deg)}}
+@keyframes nan-jump{0%,100%{transform:translate(0,0)}42%{transform:translate(16%,-47%) rotate(-7deg)}75%{transform:translate(29%,-14%)}}
+@keyframes nan-shot{0%{transform:translate(0,0)}47%{transform:translate(39%,-478%) rotate(150deg)}62%{transform:translate(36%,-420%) rotate(205deg)}100%{transform:translate(35%,55%) rotate(370deg)}}
+@keyframes nan-cheer{50%{filter:saturate(1.35) brightness(1.09)}}
+@media (prefers-reduced-motion:reduce){.nan-court .nan-player,.nan-court .nan-ball,.nan-court .nan-arena{animation-duration:.01ms!important}}
+.nan-know,.nan-maze,.nan-quiz-art{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.nan-know-back,.nan-maze-back,.nan-quiz-back,.nan-coral{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.nan-know-boy,.nan-know-ball,.nan-maze-boy{position:absolute;pointer-events:none}
+.nan-know-boy{left:58%;top:32%;width:17%;height:42%}
+.nan-know-boy svg,.nan-know-ball svg,.nan-maze-boy svg{width:100%;height:100%;overflow:visible}
+.nan-know[data-nan-known="0"] .nan-know-boy{top:43%;left:44%;animation:nan-jump 1.7s .2s both}
+.nan-know[data-nan-known="3"] .nan-know-boy,.nan-know[data-nan-known="4"] .nan-know-boy{left:56%;top:30%;transform:scaleX(-1)}
+.nan-know-ball{left:47%;top:47%;width:5.2%;height:11%;animation:nan-dribble .7s alternate infinite}
+.nan-know-cards{position:absolute;left:14%;top:20%;width:27%;display:flex;flex-wrap:wrap;justify-content:center;gap:.45em;color:#365b66;font-size:2.55vw;text-align:center}
+.nan-know-cards button{width:47%;padding:.28em;color:inherit;background:#f8feff;border:.06em solid #91dfe4;border-radius:.32em;line-height:1.15;font-size:inherit}
+.nan-know-cards .nan-han,.nan-know-cards .nan-example{width:100%}.nan-know-cards .nan-han{font-size:1.8em}
+.nan-next{position:absolute;left:55%;top:73%;background:#ffdf92;color:#6b535e;border:2px solid #fff4d7;border-radius:1rem;padding:.38em .7em;font-size:2.3vw}
+.nan-maze-boy{width:10%;height:23%;margin:-5% 0 0 -4%;transition:transform .65s ease}
+.nan-maze[data-nan-open] .nan-maze-boy{transform:translate(40%,23%)}
+.nan-maze-boy svg [fill="url(#nan-kit)"]{fill:#74c64f}
+.nan-quiz-art .ear-machine{left:34%;top:10%;width:37%;height:73%}
+.nan-quiz-art .ear-reward{left:23%;top:31%;width:13%;height:25%;animation:nan-toy-fly 1.7s ease both}
+.nan-quiz-art[data-nan-prize] .machine-give rect[x="147"][y="199"]{fill:#b85b4c}
+.nan-quiz-controls .cue{position:absolute;left:14%;top:30%;background:#edfcff;color:#386b88;min-width:8%;text-align:center}
+.nan-quiz-controls .answers{position:absolute;left:28%;right:26%;bottom:8%;display:flex;justify-content:space-between}
+.nan-quiz-controls .answer{width:21%;background:#ddf9ff;color:#396a83;border:1px solid #94dce7;border-radius:.23em}
+.nan-quiz-controls .answer.right{background:#fcf395}
+.nan-quiz-controls #feedback{position:absolute;left:34%;top:6%;padding:.28em .62em;background:#fdf0cd;color:#75554e;border-radius:1rem;font-weight:bold}
+@keyframes nan-toy-fly{0%{transform:translate(85%,36%) scale(.15);opacity:.2}26%,70%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(-160%,-100%) scale(.42);opacity:0}}
+
+.nan-cameo{position:absolute;left:77%;top:49%;width:13%;height:34%;opacity:0;pointer-events:none}
+.nan-cameo svg{width:100%;height:100%}
+.nan-court[data-nan-state="score"] .nan-cameo{animation:nan-cameo .8s 1.18s ease-out both}
+@keyframes nan-cameo{0%{opacity:0;transform:translate(24%,9%)}45%{opacity:1;transform:translate(-12%,-10%) rotate(-7deg)}100%{opacity:1;transform:translate(-23%,0)}}
+@media (prefers-reduced-motion:reduce){.nan-court[data-nan-state="score"] .nan-cameo{animation:none;opacity:1}}

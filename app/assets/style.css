@@ -392,3 +392,14 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 .top .update-link{pointer-events:auto;background:#fff2cf;color:#6b542d;text-decoration:none;
  border-radius:999px;padding:.44em .77em;white-space:nowrap;font-size:clamp(10px,1.8vw,15px);
  box-shadow:0 .22em 0 #2071783b}
+
+/* Bundled, data-only picture-word resource template: no CSS or markup in downloaded packs. */
+.pack-card{position:absolute;inset:auto;top:15%;bottom:12%;left:18%;right:18%;padding:1em 2em;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ border-radius:2em;background:#fff2d6;color:#184f66}
+.pack-card h1{font-size:clamp(28px,6vw,76px);margin:0 0 .23em}
+.pack-card img{max-height:51%;max-width:80%;object-fit:contain;margin:0 0 .6em;border-radius:20px}
+.pack-card .cue{position:static;width:2.4em;height:2.4em}
+.pack-options{display:flex;flex-wrap:wrap;justify-content:center;margin:.3em 0;max-width:90%}
+.pack-options button{position:static;margin:.25em;font-size:clamp(18px,3vw,34px);padding:.45em .75em;background:#e6f4f3;color:#144253}
+.pack-options small{display:block;font-size:.55em}

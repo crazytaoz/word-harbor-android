@@ -11,8 +11,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   p.on('request',r=>{if(!r.url().startsWith('file:'))network.push(r.url());});
   await c.addInitScript(()=>{
     if(!localStorage.getItem('test55-fixture')){
-      for(let id=1;id<=55;id++)localStorage.setItem('wordharbor.lesson.'+id,'{"high":4,"done":true,"started":true}');
-      for(const id of [5,45,50])localStorage.setItem('wordharbor.assessment.test-'+id,'{"last":5,"best":5,"total":5}');
+      for(let id=1;id<=56;id++)localStorage.setItem('wordharbor.lesson.'+id,'{"high":4,"done":true,"started":true}');
+      for(const id of [5,10,15,20,25,30,35,40,45,50])localStorage.setItem('wordharbor.assessment.test-'+id,'{"last":5,"best":5,"total":5}');
       localStorage.setItem('test55-fixture','ready');
     }
     const play=HTMLMediaElement.prototype.play;

@@ -12,6 +12,13 @@
 | EP4 水 | 十六株浇水、敲石开河、雪瀑布跟读、机器人四题和四笔；见 [reference-ep04.md](reference-ep04.md) |
 | EP6 月 | 太空轨道、认字、三道空间站练习和描写；原录像跳过的四镜跟读已获准改编并标明。见 [reference-moon.md](reference-moon.md) |
 | 地图测5 | 月和火之间的五题果汁测验，单独记录成绩，不计入汉字数。见 [reference-assessment-5.md](reference-assessment-5.md) |
+| 地图测10 | 石与人之间；录像缺失，雨后点灯是明确标注的补编。见 [reference-assessment-10.md](reference-assessment-10.md) |
+| 地图测15 | 耳与下之间；按原片还原热狗车、五扇窗和五题字牌。见 [reference-assessment-15.md](reference-assessment-15.md) |
+| 地图测20 | 大与花之间；原片的太空书房和三色桌面。见 [reference-assessment-20.md](reference-assessment-20.md) |
+| 地图测25 | 虫与二之间；按录像还原星空扭蛋机的五道题和对应奖品。见 [reference-assessment-25.md](reference-assessment-25.md) |
+| 地图测30 | 四与马之间；五位小顾客依次接果汁。见 [reference-assessment-30.md](reference-assessment-30.md) |
+| 地图测35 | 力与女之间；给五位乘客答题登缆车。见 [reference-assessment-35.md](reference-assessment-35.md) |
+| 地图测40 | 七与木之间；热狗车上排窗，原地图为女、车、六、牙、七。见 [reference-assessment-40.md](reference-assessment-40.md) |
 | 地图测45 | 十和贝之间的太空书房听音测验，已加入云电脑候选。见 [reference-assessment-45.md](reference-assessment-45.md) |
 | 地图测50 | 扭蛋机的五道题、配音和结算已加入云电脑候选，接在「爸」之后。见 [reference-assessment-50.md](reference-assessment-50.md) |
 | 爸 | 地图画字后新增可玩课，五阶段与实际跟读已核对，独立稳定 ID 51。见 [reference-dad.md](reference-dad.md) |
@@ -63,6 +70,8 @@
 | 头 | 稳定 ID 54：赛道按形投头盔、赛车手认词、组装机器人跟读、搭书阶喝果汁和青描五笔；见 [reference-head.md](reference-head.md) |
 | 中 | 稳定 ID 55：糖果山谷限时点木签、认「集中」「中间」、过三岛跟读、空间站放出三只机器人和金描四笔；见 [reference-middle.md](reference-middle.md) |
 
-[测55](reference-test55.md)在「中」后独立入口，使用果汁机考妈、伞、飞、头、中。旧进度已完成所有可玩字、但未做该测验时，首页会推荐测55。
+[测55](reference-test55.md)在「中」后独立入口，使用果汁机考妈、伞、飞、头、中。若先前的测验已做完，且已经学完所有可玩字但未做测55，首页会推荐测55。
 
 交付检查：逐集记录所有实际出现的场景、操作、角色、道具、文字、顺序及转场；逐关验证触摸、反馈与存档；未校对分集不标为可玩。视频不能证实的识别算法或隐藏规则单独标注。程序离线，配音使用本地 Qwen Serena。
+
+「工」排在测55后，为地图第56字。刷墙、海岛工具箱、冰淇淋摊与描红见 [reference-gong.md](reference-gong.md)。本课包含前一版本没有的交互，不能套用现有通用图片课包。

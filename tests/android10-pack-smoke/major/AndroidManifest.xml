@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.wordharbor.qa.major">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29"/>
+  <application android:hasCode="true" android:label="WordHarbor isolated major QA"/>
+  <instrumentation android:name=".MajorQuizWalkthrough" android:targetPackage="studio.wordharbor.v1" android:label="WordHarbor native major quiz QA"/>
+  <instrumentation android:name=".MajorAssessmentUpgrade" android:targetPackage="studio.wordharbor.v1" android:label="WordHarbor native backfill upgrade QA"/>
+  <instrumentation android:name=".MajorGongWalkthrough" android:targetPackage="studio.wordharbor.v1" android:label="WordHarbor native Gong course QA"/>
+  <instrumentation android:name=".MajorChangWalkthrough" android:targetPackage="studio.wordharbor.v1" android:label="WordHarbor native Chang course QA"/>
+  <instrumentation android:name=".MajorNanWalkthrough" android:targetPackage="studio.wordharbor.v1" android:label="WordHarbor native Nan course QA"/>
+</manifest>

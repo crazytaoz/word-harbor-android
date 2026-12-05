@@ -50,13 +50,36 @@ runtime="$(realpath "$runtime")"
 (cd "$runtime" && sha256sum --quiet -c SHA256SUMS)
 cmp -s "$runtime/SHA256SUMS" scripts/reading-runtime.sha256 || { echo "离线判读依赖不匹配。" >&2; exit 1; }
 [[ -d "$assets" ]] || { echo "找不到本地课程资源。" >&2; exit 1; }
+node scripts/check-bai-release.cjs "$manifest" "$assets"
 rm -rf build/runtime-assets
 mkdir -p build/runtime-assets
 cp -a "$assets"/. build/runtime-assets/
 if [[ "$assets" == 'app/assets' ]]; then
     node scripts/sync-reading-targets.cjs --check
+    node scripts/sync-pack-baseline.cjs --check
     cp -a "$runtime/assets"/. build/runtime-assets/
     python3 scripts/build-reading-echo.py "$assets" build/runtime-assets/reading/echo
+fi
+# Course data signing is separate from the Android signing certificate. A release must
+# intentionally pin the chosen publisher key, rather than picking up a local test fixture.
+course_key=${WORDHARBOR_COURSE_PUBLIC_DER:-}
+course_pin=${WORDHARBOR_EXPECT_COURSE_PUBLISHER_SHA256:-}
+if [[ -n "$course_key" || -n "$course_pin" ]]; then
+    [[ -n "$course_key" && -r "$course_key" && "$course_pin" =~ ^[a-f0-9]{64}$ ]] || {
+        echo '课程更新仅接受明确指定的发行公钥及 SHA-256 指纹。' >&2; exit 1;
+    }
+    [[ "$(wc -c < "$course_key")" -le 2048 ]] || {
+        echo '课程发行公钥超出大小限制。' >&2; exit 1;
+    }
+    [[ "$(sha256sum -- "$course_key" | cut -d' ' -f1)" == "$course_pin" ]] || {
+        echo '课程发行公钥指纹不匹配。' >&2; exit 1;
+    }
+    openssl rsa -pubin -inform DER -in "$course_key" -noout >/dev/null 2>&1 || {
+        echo '课程发行公钥不是 RSA DER。' >&2; exit 1;
+    }
+    cp -- "$course_key" build/runtime-assets/course-pack-public.der
+elif [[ -n "${WORDHARBOR_EXPECT_SIGNER_SHA256:-}" && -e build/runtime-assets/course-pack-public.der ]]; then
+    echo '正式签名构建不能隐式携带课程公钥；请单独校验公钥指纹。' >&2; exit 1
 fi
 assets=build/runtime-assets
 # Keep the ASR model and MP3s seekable for Android AssetFileDescriptor and model loading.

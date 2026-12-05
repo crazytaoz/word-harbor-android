@@ -47,10 +47,15 @@ public final class OfflineReading {
     private volatile boolean closed;
     private boolean visible;
     private int ticket;
+    private int retryTicket;
+    private static final String SETTINGS = "wordharbor_parent";
+    private static final String AUTO_READING = "auto_reading_consent_v1";
     private boolean permissionPending;
     private AlertDialog consent;
     private ReadingTargets.Catalog catalog;
     private ReadingTargets.Catalog promptCatalog;
+    private ContentPackStore.Installed<ContentPackCurriculum.Curriculum> installedPack, promptPack;
+    private ContentPackVoice packDemo;
     private ReadingTargets.Target target;
     private MediaPlayer demo;
     private AudioRecord mic; // under micLock
@@ -59,6 +64,8 @@ public final class OfflineReading {
     OfflineReading(Activity activity, Listener out) {
         host = activity;
         listener = out;
+        session.parent(host.getSharedPreferences(SETTINGS, Activity.MODE_PRIVATE)
+            .getBoolean(AUTO_READING, false) && allowed());
     }
 
     @JavascriptInterface public void settings() { ui.post(this::settingsOnUi); }
@@ -68,6 +75,9 @@ public final class OfflineReading {
         ui.post(() -> promptOnUi(key, word, cue));
     }
     @JavascriptInterface public void start(int key) { ui.post(() -> startOnUi(key)); }
+    @JavascriptInterface public void retry(int oldKey, int newKey) {
+        if (oldKey > 0 && newKey > oldKey) ui.post(() -> retryOnUi(oldKey, newKey));
+    }
     @JavascriptInterface public void cancel(int key) { ui.post(() -> { if (key == ticket) abort(); }); }
     @JavascriptInterface public void sync() { ui.post(this::sendMode); }
 
@@ -79,34 +89,49 @@ public final class OfflineReading {
     }
     private void settingsOnUi() {
         if (!visible || closed || permissionPending || consent != null) return;
-        if (session.enabled()) {
-            abort();
-            session.parent(false);
-            sendMode();
-            return;
+        final boolean on = session.enabled() && allowed();
+        AlertDialog.Builder settings = new AlertDialog.Builder(host).setTitle("设置 · 跟读判音");
+        if (on) {
+            settings.setMessage("自动判读已开启。每张跟读卡播完范读后会自动录音。")
+                .setNegativeButton("保持开启", null)
+                .setPositiveButton("关闭自动判读", (d, which) -> setMode(false));
+        } else {
+            settings.setMessage("家长开启后，每张跟读卡播放范读，再自动录音最多 4 秒；需要重读时，语音提示后会自动重录。录音只在设备内存处理，不保存、不上传。可以暂停或跳过，可在这里随时关闭。")
+                .setNegativeButton("暂不开启", null)
+                .setPositiveButton("我是家长，同意开启", (d, which) -> {
+                    if (!visible || closed) return;
+                    if (allowed()) setMode(true);
+                    else {
+                        permissionPending = true;
+                        host.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MIC);
+                    }
+                });
         }
-        consent = new AlertDialog.Builder(host).setTitle("家长确认：开启离线判读")
-            .setMessage("先听完范读，再点麦克风才会录音，最多 4 秒。声音只在本机内存处理，不保存、不上传。听不清可以重试，也可以跳过判读。只做粗略辨音，不检查声调或区分同音字。开启只在本次运行有效。")
-            .setNegativeButton("暂不开启", null)
-            .setPositiveButton("我是家长，同意开启", (d, which) -> {
-                if (!visible || closed) return;
-                if (allowed()) {
-                    session.parent(true);
-                    sendMode();
-                } else {
-                    permissionPending = true;
-                    host.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MIC);
-                }
-            }).create();
+        consent = settings.create();
         consent.setOnDismissListener(d -> consent = null);
         consent.show();
+    }
+
+    private void setMode(boolean enabled) {
+        abort();
+        session.parent(enabled);
+        host.getSharedPreferences(SETTINGS, Activity.MODE_PRIVATE).edit()
+            .putBoolean(AUTO_READING, enabled).apply();
+        sendMode();
     }
 
     void permissionResult() {
         if (!permissionPending || closed) return;
         permissionPending = false;
-        session.parent(allowed());
-        sendMode();
+        setMode(allowed());
+    }
+
+    /** Native-only entry: called with the same revision the map will expose. */
+    void replaceVerifiedPack(ContentPackStore.Installed<ContentPackCurriculum.Curriculum> pack) {
+        if (Looper.myLooper()!=Looper.getMainLooper()) throw new IllegalStateException("Pack must mount on UI thread");
+        if (closed || installedPack==pack) return;
+        abort();
+        installedPack=pack;
     }
 
     private void promptOnUi(int key, String word, String cue) {
@@ -120,16 +145,23 @@ public final class OfflineReading {
                     catalog = ReadingTargets.Catalog.load(input);
                 }
             }
-            promptCatalog = catalog;
+            ContentPackStore.Installed<ContentPackCurriculum.Curriculum> activePack=installedPack;
+            promptCatalog = activePack==null ? catalog : activePack.data.reading;
+            promptPack = activePack!=null && activePack.data.packReadingCues.contains(cue) ? activePack : null;
             target = promptCatalog.find(word, cue);
             if (target == null) { emit("unavailable"); return; }
             final long version = session.play();
-            try (AssetFileDescriptor fd = host.getAssets().openFd("audio/"+cue+".mp3")) {
+            {
                 final MediaPlayer source = new MediaPlayer();
                 demo = source;
                 source.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-                source.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                if (promptPack != null) {
+                    packDemo = new ContentPackVoice(promptPack,cue);
+                    source.setDataSource(packDemo);
+                } else try (AssetFileDescriptor fd = host.getAssets().openFd("audio/"+cue+".mp3")) {
+                    source.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                }
                 source.setOnErrorListener((mp, what, extra) -> {
                     if (demo == mp) { abortCapture(); emit("unavailable"); }
                     return true;
@@ -144,11 +176,7 @@ public final class OfflineReading {
                     if (demo != mp || !visible || key != ticket ||
                         !session.completed(version,SystemClock.elapsedRealtime())) return;
                     stopDemo();
-                    emit("guard");
-                    ui.postDelayed(() -> {
-                        if (visible && key == ticket && allowed() &&
-                            session.canArm(version,SystemClock.elapsedRealtime())) emit("armed");
-                    }, ReadingLogic.DEMO_SETTLE_MS+30);
+                    armAfterAudio(key, version);
                 });
                 source.prepareAsync();
             }
@@ -158,15 +186,35 @@ public final class OfflineReading {
         }
     }
 
+    private void armAfterAudio(int key, long version) {
+        emit("guard");
+        ui.postDelayed(() -> {
+            if (visible && key == ticket && allowed() &&
+                session.canArm(version,SystemClock.elapsedRealtime())) emit("armed");
+        }, ReadingLogic.DEMO_SETTLE_MS+30);
+    }
+
+    private void retryOnUi(int oldKey,int newKey) {
+        if (closed || !visible || !allowed() || !session.enabled() || target == null || active >= 0
+            || ticket != oldKey || retryTicket != oldKey || session.state() != ReadingLogic.State.READY) return;
+        retryTicket=0;
+        ticket=newKey;
+        // The local encouragement ended before JS requested retry. Keep an echo settling
+        // interval and the exact same target; do not re-run the original demo.
+        long version=session.play();
+        if (session.completed(version,SystemClock.elapsedRealtime())) armAfterAudio(newKey,version);
+    }
+
     private void startOnUi(int key) {
         if (closed || key != ticket || target == null || active >= 0) return;
         final long token = session.begin(visible,allowed());
         if (token < 0) { if (!allowed()) emit("unavailable"); return; }
         final ReadingTargets.Target selected = target;
         final ReadingTargets.Catalog selectedCatalog = promptCatalog;
+        final ContentPackStore.Installed<ContentPackCurriculum.Curriculum> selectedPack = promptPack;
         active = token;
         emit("opening");
-        worker.execute(() -> record(token,selected,selectedCatalog));
+        worker.execute(() -> record(token,selected,selectedCatalog,selectedPack));
     }
 
     private boolean current(long token) { return !closed && active == token; }
@@ -174,7 +222,10 @@ public final class OfflineReading {
     private void stopDemo() {
         MediaPlayer player = demo;
         demo = null;
-        if (player != null) player.release();
+        ContentPackVoice buffer=packDemo;
+        packDemo=null;
+        try { if (player != null) player.release(); }
+        finally { if (buffer!=null) buffer.close(); }
     }
     private static void stop(AudioRecord source) {
         if (source != null) {
@@ -195,15 +246,17 @@ public final class OfflineReading {
         stopDemo();
         synchronized(micLock) { stop(mic); }
     }
-    private void abort() { abortCapture(); ticket=0; target=null; promptCatalog=null; }
+    private void abort() { abortCapture(); retryTicket=0; ticket=0; target=null; promptCatalog=null; promptPack=null; }
 
-    private void record(long token, ReadingTargets.Target selected, ReadingTargets.Catalog selectedCatalog) {
+    private void record(long token, ReadingTargets.Target selected, ReadingTargets.Catalog selectedCatalog,
+                        ContentPackStore.Installed<ContentPackCurriculum.Curriculum> selectedPack) {
         AudioRecord source=null;
         short[] pcm=new short[ReadingLogic.MAX], reference=null;
         float[] samples=null;
         try {
             if (!current(token)) return;
-            reference=echoReference(selected.cueId());
+            reference=selectedPack==null ? echoReference(selected.cueId()) : ContentPackCurriculum.echo(
+                    selectedPack.assets.read("echo/"+selected.cueId()+".pcm",40002));
             if (!current(token)) return;
             int min=AudioRecord.getMinBufferSize(ReadingLogic.RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
             if (min<1) { finish(token,ReadingTargets.Result.UNAVAILABLE); return; }
@@ -281,6 +334,7 @@ public final class OfflineReading {
         ui.post(() -> {
             if (!current(token)||!session.finish(token)) return;
             active=-1;
+            retryTicket=(result==ReadingTargets.Result.DIFFERENT||result==ReadingTargets.Result.RETRY)?ticket:0;
             emit(result.name().toLowerCase(Locale.ROOT));
         });
     }
