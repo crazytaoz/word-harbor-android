@@ -1,0 +1,45 @@
+name: Word Harbor release draft probe
+
+on:
+  push:
+    branches: [qa/actions-release-probe-20261207]
+    paths: [.github/workflows/wh-actions-release-probe.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  verify-draft-asset:
+    if: github.repository == 'crazytaoz/word-harbor-android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create, verify, and remove disposable draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa/actions-release-probe-20261207
+          tag="wh-actions-probe-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          work=$(mktemp -d)
+          id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="Word Harbor Actions test (draft only)" -F draft=true --jq '.id')
+          test -n "$id"
+          cleanup() {
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          }
+          trap cleanup EXIT
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq '.draft')" = true
+          printf '%s\n' 'Word Harbor GitHub Actions release probe, not an APK.' > "$work/probe.txt"
+          gh release upload "$tag" "$work/probe.txt" --repo "$GITHUB_REPOSITORY"
+          mkdir "$work/readback"
+          gh release download "$tag" --pattern probe.txt --dir "$work/readback" --repo "$GITHUB_REPOSITORY"
+          cmp "$work/probe.txt" "$work/readback/probe.txt"
+          sha256sum "$work/probe.txt"
+          cleanup
+          trap - EXIT
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo 'Unexpected public tag; stop and inspect.' >&2
+            exit 1
+          fi
+          echo 'PASS: draft asset uploaded, read back byte-for-byte, and draft removed.'
