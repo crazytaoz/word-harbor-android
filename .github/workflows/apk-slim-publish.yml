@@ -1,5 +1,9 @@
 name: Publish verified Word Harbor 2.3.1
 on:
+  workflow_run:
+    workflows: ['Android 10 smoke test for signed 2.3.1']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       smoke_run:
@@ -13,14 +17,14 @@ permissions:
 concurrency: wordharbor-release-v2-3-1
 jobs:
   publish:
-    if: github.repository == 'crazytaoz/word-harbor-android' && github.ref == 'refs/heads/main'
+    if: github.repository == 'crazytaoz/word-harbor-android' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Require Android 10 runtime acceptance of the signed package
         env:
           GH_TOKEN: ${{ github.token }}
-          SMOKE_RUN: ${{ inputs.smoke_run }}
+          SMOKE_RUN: ${{ inputs.smoke_run || github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           [[ "$SMOKE_RUN" =~ ^[0-9]+$ ]]
