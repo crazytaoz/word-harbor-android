@@ -329,23 +329,34 @@
   resourceLessons.lessons.forEach(l=>{lessons[l.id]=l;});
   const baiAvailable=BaiLesson.canMount(resourceLessons.order,lessons,BaiRelease.enabled);
   if(baiAvailable)lessons[60]=BaiLesson.data;
-  const courseOrder=baiAvailable?resourceLessons.order.concat(60):resourceLessons.order;
+  const piAvailable=PiLesson.canMount(baiAvailable,lessons,PiRelease.enabled);
+  if(piAvailable)lessons[PiLesson.id]=PiLesson.data;
+  const baiOrder=baiAvailable?resourceLessons.order.concat(60):resourceLessons.order;
+  const courseOrder=piAvailable?baiOrder.concat(PiLesson.id):baiOrder;
   const routeAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
   const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
-  const mapRoute=MapAssessment.route(courseOrder,routeAssessments);
+  const playableMap=MapAssessment.route(courseOrder,routeAssessments);
+  const mapRoute=piAvailable?playableMap.concat(62):playableMap;
   const assessmentKey=id=>'wordharbor.assessment.'+id;
-  const assessmentProgress=id=>load(assessmentKey(id),null);
+  const assessmentProgress=id=>{
+    const v=load(assessmentKey(id),null);
+    return piAvailable&&id==='test-60'&&!PiLesson.validTest60(v)?null:v;
+  };
+  const piOpen=()=>PiLesson.canOpen(piAvailable,readProgress,assessmentProgress);
+  const piLocked=id=>id===PiLesson.id&&!piOpen();
+  let piCleanup=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
       item&&(!mapTests.has(item.id)||!assessmentProgress(item.id)));
   };
   const nextMapLesson=()=>{
-    const underway=lessonIds.find(id=>{const p=readProgress(id);return p.started&&!p.done;});
+    const eligible=lessonIds.filter(id=>!piLocked(id));
+    const underway=eligible.find(id=>{const p=readProgress(id);return p.started&&!p.done;});
     const legacy=lessonIds.some(id=>id>=14&&readProgress(id).started);
-    const oldPath=legacy&&lessonIds.find(id=>id>=14&&!readProgress(id).done);
-    return lessons[underway||oldPath||lessonIds.find(id=>!readProgress(id).done)||lessonIds[0]];
+    const oldPath=legacy&&eligible.find(id=>id>=14&&!readProgress(id).done);
+    return lessons[underway||oldPath||eligible.find(id=>!readProgress(id).done)||eligible[0]];
   };
   const mapPages=MapAssessment.pageOffsets(mapRoute.length);
   let lesson=muLesson, mapPage=2, walkFrom=null;
@@ -505,6 +516,7 @@
       (l.readWords||[]).map(w=>w.sound),l.quiz.map(q=>q.sound)).forEach(key=>wordsSound.add(key));
   });
   routeAssessments.forEach(test=>test.questions.forEach(q=>wordsSound.add(q.audio)));
+  if(PiRelease.listeningCueVerified)wordsSound.add(PiLesson.listeningCue);
   const voice=new Map();
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
   const readWindow=4000, ringLength=2*Math.PI*43;
@@ -759,7 +771,7 @@
   }
   function sceneTo(s,sound){
     if(s==='map'&&scene!=='map'){
-      walkFrom=lesson.id;showTargetPage(mapRecommendation().id);
+      walkFrom=lesson.id;showTargetPage(scene==='pi-course'?PiLesson.id:mapRecommendation().id);
     }
     if(smallFrame){cancelAnimationFrame(smallFrame);smallFrame=0;smallLast=0;}
     cancelNativeRead(); clear(); stopAudio(); scene=s;
@@ -827,7 +839,7 @@
             (result?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
             '摸底测验">'+test.han+'<small class="map-state">'+desc+'</small></button></i>';
         }
-        const playable=lessons[id], han=playable?playable.han:Curriculum[id-1], p=readProgress(id);
+        const playable=piLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(piAvailable&&id===62?'只':Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
         const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
@@ -841,6 +853,11 @@
   }
   function openRouteItem(id){
     if(id==='test-60'&&!readProgress(60).done)return;
+    if(id===PiLesson.id||id===String(PiLesson.id)){
+      if(!piOpen())return;
+      clear();stopAudio();cancelNativeRead();activate(PiLesson.data);
+      scene='pi-course';render();return;
+    }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
   }
@@ -2663,6 +2680,7 @@
   }
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
+    if(piCleanup){piCleanup();piCleanup=null;}
     if(baiCleanup){baiCleanup();baiCleanup=null;}
     if(umbrellaCleanup){umbrellaCleanup();umbrellaCleanup=null;}
     if(headCleanup){headCleanup();headCleanup=null;}
@@ -2688,6 +2706,20 @@
         });return;
       }
       shell.innerHTML=assessmentScreen();return;
+    }
+    if(scene==='pi-course'){
+      shell.innerHTML='<button id="pi-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
+        '<section id="pi-course-mount" aria-label="皮字关卡"></section>';
+      piCleanup=PiLessonUi.mount(by('pi-course-mount'),{
+        listen:PiRelease.listeningCueVerified?(done,playing)=>say(PiLesson.listeningCue,done,playing):null,
+        stopListening:stopAudio,
+        hidden:inBackground,
+        muted:()=>muted,
+        complete:()=>{
+        if(scene!=='pi-course'||lesson!==PiLesson.data||!piOpen())return;
+        highest=4;finished=true;started=true;persist();sceneTo('map');
+      }});
+      return;
     }
     if(isBai()&&['learn','know','quiz','write'].indexOf(scene)>=0){
       const phase=scene;
@@ -3072,7 +3104,8 @@
       if(isBai()&&scene==='win'&&baiFinalized){finished=true;persist();baiFinalized=false;sceneTo('map');}
       return;
     }
-    if(b.id==='home'||b.id==='replay'){sceneTo('map');return;}
+    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'){sceneTo('map');return;}
+    if(scene==='pi-course')return;
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
     if(b.dataset.assessment){openRouteItem(b.dataset.assessment);return;}
     if(b.dataset.lesson){openRouteItem(b.dataset.lesson);return;}

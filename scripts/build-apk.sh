@@ -51,6 +51,7 @@ runtime="$(realpath "$runtime")"
 cmp -s "$runtime/SHA256SUMS" scripts/reading-runtime.sha256 || { echo "离线判读依赖不匹配。" >&2; exit 1; }
 [[ -d "$assets" ]] || { echo "找不到本地课程资源。" >&2; exit 1; }
 node scripts/check-bai-release.cjs "$manifest" "$assets"
+node scripts/check-pi-release.cjs "$manifest" "$assets"
 rm -rf build/runtime-assets
 mkdir -p build/runtime-assets
 cp -a "$assets"/. build/runtime-assets/
