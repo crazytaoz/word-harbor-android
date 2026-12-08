@@ -22,7 +22,7 @@ vm.createContext(env);
 vm.runInContext(source+'\nthis.component=ZhiCourseUi;',env);
 const dispose=env.component.mount(host,env.actions), node=host.firstElementChild;
 assert.deepEqual(node.querySelector('#wh-zhi-pieces').children.map(n=>n['data-id']),['giraffe','elephant','rabbit','frog']);
-assert.equal(node.querySelector('#wh-zhi-scene').handlers.pointerdown.length,2);
+assert.equal(node.querySelector('#wh-zhi-scene').handlers.pointerdown.length,1);
 assert.match(node.querySelector('#wh-zhi-prompt').textContent,/六格都拼满/);
 node.querySelector('#wh-zhi-scene').handlers['zhi:recognized'][0]();
 assert.equal(timeline.size,1);

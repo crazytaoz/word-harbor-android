@@ -67,29 +67,10 @@
        'aria-current="'+String(q.boarding&&a==='白')+'">'+a+'</button>';}).join('')+'</div>';
    clean(q.boarding?'答对啦，小伙伴去登船':'选正确的字，帮小伙伴登船');
  }
- function drawPath(points){
-   if(!points.length)return '';
-   return points.map(function(q,j){return (j?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2);}).join('');
- }
- function write(){
-   var stroke=final.state.stroke,finished=stroke===fm.paths.length;
-   el('sceneArt').innerHTML=fa.pencilField(finished);
-   var mark=finished?'':'<circle class="bai-trace-start" cx="'+fm.paths[stroke][0][0]+'" cy="'+fm.paths[stroke][0][1]+'" r="7"/>';
-   body.innerHTML='<div class="bai-trace-board"><svg id="white-trace" viewBox="0 0 300 300" preserveAspectRatio="none" aria-label="白字五笔描红">'+
-     '<path d="M150 0V300M0 150H300" stroke="#afa8cd" stroke-width="1" stroke-dasharray="5 6" fill="none"/>'+
-     fm.paths.map(function(q,i){return '<path class="bai-trace-guide '+(i<stroke?'done':'')+'" data-stroke="'+i+'" d="'+drawPath(q)+'"/>';}).join('')+
-     '<path class="bai-trace-drawn" id="white-drawn" d=""/>'+mark+'</svg></div>'+
-     (finished?fa.mascots():'');
-   if(finished){clean('「白」写好了！');if(s.step==='write-wipe')decor.innerHTML=starfield();}
-   else clean('第 '+(stroke+1)+' / 5 笔 · '+fm.names[stroke]+'，从亮点开始');
- }
- function coords(board,e){var pt=board.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
-   var matrix=board.getScreenCTM();if(!matrix)return null;var xy=pt.matrixTransform(matrix.inverse());return {x:xy.x,y:xy.y};}
  function render(){
    decor.innerHTML='';
    if(s.name==='know')recogn();
    else if(s.name==='quiz')quiz();
-   else if(s.name==='write')write();
  }
  function finish(next){if(!stopped){dispose();events.done(next);}}
  function advance(){
@@ -101,8 +82,6 @@
      else section('quiz','question');
    }else if(s.name==='quiz'&&s.step==='onboard-party')section('quiz','onboard-wipe',.8);
    else if(s.name==='quiz'&&s.step==='onboard-wipe')finish('write');
-   else if(s.name==='write'&&s.step==='celebrate')section('write','write-wipe',.85);
-   else if(s.name==='write'&&s.step==='write-wipe')finish('win');
  }
  function action(go,which){
    if(stopped||!s||events.hidden())return;
@@ -126,24 +105,12 @@
    action(go,node.getAttribute('data-bai-answer'));
  });
  body.addEventListener('pointerdown',function(e){
-   if(s&&s.name==='write'&&!events.hidden()&&s.step==='stroke'&&e.isPrimary&&e.button===0){
-     var board=e.target.closest('#white-trace');
-     if(!board)return;
-     var xy=coords(board,e);
-     if(xy&&final.begin(e.pointerId,xy.x,xy.y)){board.setPointerCapture(e.pointerId);e.preventDefault();}
-     return;
-   }
    if(!s||events.hidden()||s.step!=='cabbage'||!e.isPrimary||e.button!==0)return;
    var node=e.target.closest('[data-go="pull-cabbage"]');if(!node)return;
    s.pointer={id:e.pointerId,x:e.clientX,y:e.clientY,node:node,didMove:false};
    node.setPointerCapture(e.pointerId);
  });
  body.addEventListener('pointermove',function(e){
-   if(s&&s.name==='write'&&final.state.trace&&!events.hidden()){
-     var board=el('white-trace'),xy=coords(board,e);
-     if(xy&&final.sample(e.pointerId,xy.x,xy.y))el('white-drawn').setAttribute('d',drawPath(final.state.trace.pts));
-     return;
-   }
    var a=s?s.pointer:null;if(!a||events.hidden()||a.id!==e.pointerId)return;
    var dx=e.clientX-a.x,dy=e.clientY-a.y;
    a.didMove=a.didMove||Math.abs(dx)+Math.abs(dy)>5;
@@ -151,18 +118,6 @@
    a.node.classList.add('held');
  });
  function pullUp(e,cancelled){
-   if(s&&s.name==='write'&&final.state.trace&&final.state.trace.id===e.pointerId){
-     var xy=coords(el('white-trace'),e);
-     if(!xy){final.cancel();return;}
-     if(final.end(e.pointerId,xy.x,xy.y,cancelled)){
-       if(final.state.stroke>=fm.paths.length)section('write','celebrate',3.3);
-       else render();
-     }else{
-       el('white-drawn').setAttribute('d','');
-       if(!cancelled)clean('从亮点起笔，顺着灰线再试一次');
-     }
-     return;
-   }
    var a=s?s.pointer:null;if(!a||a.id!==e.pointerId)return;
    s.pointer=null;a.node.style.transform='';a.node.classList.remove('held');
    if(a.didMove)ignoreCabbageClickUntil=performance.now()+320;
@@ -176,7 +131,6 @@
    if(stopped||!root.isConnected)return;
    var dt=last?Math.min(.08,(now-last)/1000):0;last=now;
    if(events.hidden()){
-     if(final.state.trace){final.cancel();var ink=el('white-drawn');if(ink)ink.setAttribute('d','');}
      if(s.pointer){s.pointer.node.style.transform='';s.pointer.node.classList.remove('held');s.pointer=null;}
    }else if(s.due>0){
      s.elapsed+=dt;
@@ -186,10 +140,9 @@
  }
  if(stage==='know')section('know','arrive',1.45);
  else if(stage==='quiz')section('quiz','question');
- else if(stage==='write')section('write','stroke');
  else throw new Error('Unsupported White scene');
  request=requestAnimationFrame(frame);
- function dispose(){stopped=true;cancelAnimationFrame(request);final.cancel();}
+ function dispose(){stopped=true;cancelAnimationFrame(request);}
  return dispose;
  }
  window.BaiChapter=Object.freeze({mount:mount});

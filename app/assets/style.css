@@ -403,3 +403,7 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 .pack-options{display:flex;flex-wrap:wrap;justify-content:center;margin:.3em 0;max-width:90%}
 .pack-options button{position:static;margin:.25em;font-size:clamp(18px,3vw,34px);padding:.45em .75em;background:#e6f4f3;color:#144253}
 .pack-options small{display:block;font-size:.55em}
+
+/* Same writing card on a scoped lesson background; only the card and demo receive input. */
+.shared-writing-host{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;--ink:#75433f;--accent:#b3564a}
+.shared-writing-host .writecard,.shared-writing-host .help{pointer-events:auto}

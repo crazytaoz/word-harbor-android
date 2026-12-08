@@ -1,7 +1,7 @@
 // Synthetic input sampling probe; not a substitute for touch testing on a device.
 const fs=require('node:fs'),vm=require('node:vm'),A=require('node:assert/strict');
 const game=fs.readFileSync('app/assets/game.js','utf8');
-const start=game.indexOf('  const distance=(a,b)'),end=game.indexOf('  function attachTrace()',start);
+const start=game.indexOf('  const distance=(a,b)'),end=game.indexOf('  // Course-specific scenes use',start);
 A.ok(start>=0&&end>start,'locate real shared validator');
 const v=vm.runInNewContext(game.slice(start,end)+'\n({traceState,tracePoint,tracePass})');
 const hook=[[124,89],[123,132],[124,163],[152,165],[206,161],[257,148],[267,155],[259,181],[249,221],[237,256],[216,242]];
