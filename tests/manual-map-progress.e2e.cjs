@@ -75,7 +75,7 @@ const manualKey='wordharbor.manual-lessons.v1';
     assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'test-10','earliest unanswered assessment is still recommended after all lessons are marked');
     const next=p.getByRole('button',{name:'看后面的汉字',exact:true}),test60=p.locator('[data-assessment="test-60"]');
     let sawTest60=false,sawLastLessons=false;
-    for(let i=0;i<14;i++){
+    for(let i=0;i<65;i++){
       if(await test60.count()){
         assert.equal(await test60.isEnabled(),true,'marked White opens the existing Test60 entry, without forging any score');
         sawTest60=true;
