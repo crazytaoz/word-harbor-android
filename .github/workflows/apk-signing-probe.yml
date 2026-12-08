@@ -1,0 +1,44 @@
+name: APK signing probe
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  sign:
+    if: github.repository == 'crazytaoz/word-harbor-android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: apk-release
+    steps:
+      - name: Fetch and verify fixed public test inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --max-time 150 'https://dl.google.com/android/repository/build-tools_r35_linux.zip' -o tools.zip
+          echo '2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc  tools.zip' | sha1sum -c
+          unzip -q tools.zip 'android-15/apksigner' 'android-15/lib/apksigner.jar'
+          curl --fail --silent --show-error --location --max-time 150 'https://github.com/crazytaoz/word-harbor-android/releases/download/v2.2.0/WordHarbor-2.2.0.apk' -o input.apk
+          echo '94b35bbd43dcc54e0ff88c51c9a5c0b1be75d0927f2981552331d4d2644673db  input.apk' | sha256sum -c
+      - name: Sign test APK and verify exact certificate on API 29
+        shell: bash
+        env:
+          APK_KEYSTORE: ${{ secrets.WORDHARBOR_APK_KEYSTORE_B64 }}
+          APK_PASSWORD: ${{ secrets.WORDHARBOR_APK_STORE_PASSWORD }}
+          APK_CERT: ${{ vars.WORDHARBOR_APK_CERT_SHA256 }}
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          : "${APK_KEYSTORE:?missing APK keystore}" "${APK_PASSWORD:?missing APK password}" "${APK_CERT:?missing APK certificate pin}"
+          [[ "$APK_CERT" == 5efdf72591d05ed06d9b34dd502dd985c890b28b35f22ad2ef7743665f2229fb ]]
+          w=$(mktemp -d "$RUNNER_TEMP/sign.XXXXXXXX")
+          trap 'rm -rf -- "$w"' EXIT
+          printf '%s' "$APK_KEYSTORE" | base64 --decode > "$w/store.p12"
+          unset APK_KEYSTORE
+          printf '%s\n' "$APK_PASSWORD" > "$w/pass"
+          unset APK_PASSWORD
+          signer="$RUNNER_TEMP/android-15/apksigner"
+          "$signer" sign --v4-signing-enabled false --ks "$w/store.p12" --ks-key-alias wordharbor --ks-pass "file:$w/pass" --out "$w/signed.apk" "$RUNNER_TEMP/input.apk"
+          actual=$("$signer" verify --min-sdk-version 29 --max-sdk-version 29 --print-certs "$w/signed.apk" | awk -F ': ' '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $2}')
+          [[ "$actual" == "$APK_CERT" ]]
+          echo 'GitHub Actions signed an APK and verified the expected certificate on API 29. Nothing was published.' >> "$GITHUB_STEP_SUMMARY"
