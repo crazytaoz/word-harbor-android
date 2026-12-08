@@ -21,7 +21,7 @@ public final class UpdateChannelTest {
         UpdateChannel.Track majorV2=UpdateChannel.forPackage("studio.wordharbor.v2");
         verify(majorV2!=null && majorV2.manifest.endsWith("/main/updates/major-v2.json")
             && !majorV2.manifest.equals(major.manifest) && !majorV2.manifest.equals(feed));
-        verify(majorV2.expectedSigner.matches("[a-f0-9]{64}")
+        verify(majorV2.expectedSigner.equals("5efdf72591d05ed06d9b34dd502dd985c890b28b35f22ad2ef7743665f2229fb")
             && !majorV2.expectedSigner.equals(UpdateChannel.RELEASE_SIGNER_SHA256)
             && !majorV2.expectedSigner.equals(major.expectedSigner));
         verify(new UpdateChannel(majorV2,66,"2.1.0",digest,100000L).assetUrl().equals(

@@ -25,7 +25,7 @@ final class UpdateChannel {
 
     private static final Track MAJOR_V2=new Track("studio.wordharbor.v2",
         "https://raw.githubusercontent.com/crazytaoz/word-harbor-android/main/updates/major-v2.json","",
-        "f0ed900dfebfcc917b89d2184241daa28ae31858e4643a0e3fb1312acf40a599");
+        "5efdf72591d05ed06d9b34dd502dd985c890b28b35f22ad2ef7743665f2229fb");
 
     static Track forPackage(String pkg) {
         if(LEGACY.packageId.equals(pkg))return LEGACY;
