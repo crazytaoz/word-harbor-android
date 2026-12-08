@@ -1,0 +1,203 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict');
+const host='https://wordharbor-map-local.test',entry=host+'/index.html';
+const ROOT=path.resolve(__dirname,'../app/assets');
+const {execFileSync}=require('node:child_process');
+const FISH=fs.mkdtempSync(path.join(os.tmpdir(),'wordharbor-zhi-fish-'));
+execFileSync('unzip',['-q',path.join(ROOT,'course-seed/main-r1.zip'),'-d',FISH]);
+const fakeBridge={};
+const fishFile=path.join(FISH,'lesson.json');
+const fishRows=JSON.parse(fs.readFileSync(fishFile,'utf8')).lessons;
+assert.equal(fishRows[0].id,59);
+for(const dir of ['audio','images'])for(const name of fs.readdirSync(path.join(FISH,dir))) {
+ const mime=dir==='audio'?'audio/mpeg':'image/png';
+ fakeBridge[dir+'/'+name]='data:'+mime+';base64,'+fs.readFileSync(path.join(FISH,dir,name),'base64');
+}
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
+ '.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const packed={rows:JSON.stringify(fishRows),files:fakeBridge};
+const allResults={last:5,best:5,total:5};
+const pkey=id=>'wordharbor.lesson.'+id, akey=id=>'wordharbor.assessment.test-'+id;
+function seed(count,readyFish=false,setup='main') {
+ const done={high:4,done:true,started:true},values={'wordharbor.progress':4,'wordharbor.finished':true};
+ for(let i=1;i<=count;i++)values[pkey(i)]=done;
+ if(!readyFish&&count===58)values[pkey(59)]={high:1,started:true,done:false};
+ for(let i=5;i<=55;i+=5)values[akey(i)]=i===20?{last:3,best:4,total:5}:allResults;
+ if(setup==='legacy'){
+   delete values[pkey(14)];
+   values['wordharbor.progress']=2;
+   values[pkey(10)]={high:3,done:false,started:true};
+   values[pkey(9)]=done;
+ }
+ return values;
+}
+const configs={executablePath:process.env.CHROMIUM_BIN,args:['--no-sandbox','--disable-gpu'],
+ viewport:{width:960,height:540},hasTouch:true,offline:true,permissions:[]};
+async function setup(context,fish,values){
+ const unexpected=[],errors=[];
+ await context.route('**/*',async r=>{
+  const u=new URL(r.request().url()),name=u.pathname.slice(1);
+  if(u.origin!==host||r.request().method()!=='GET'||!name||
+    !/^[a-zA-Z0-9._/-]+$/.test(name)||name.split('/').includes('..')){
+   unexpected.push(r.request().url());await r.abort();return;
+  }
+  if(name==='favicon.ico'){await r.fulfill({status:404,body:''});return;}
+  const file=path.join(ROOT,name),type=mime[path.extname(name)];
+  if(!type||!fs.existsSync(file)){unexpected.push(name);await r.fulfill({status:404,body:''});return;}
+  await r.fulfill({status:200,contentType:type,body:fs.readFileSync(file)});
+ });
+ await context.addInitScript(({fish,packed,values})=>{
+    if(fish)window.WordHarborContent={lessons:()=>packed.rows,media:p=>packed.files[p]||''};
+    if(values){
+      for(const [k,v] of Object.entries(values))localStorage.setItem(k,JSON.stringify(v));
+    }
+ },{fish,packed,values});
+ const page=await context.newPage();
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto(entry);
+ try{await page.waitForFunction(()=>window.wordHarborReady===true,{}, {timeout:5000});}catch(e){throw Error(JSON.stringify({errors,unexpected})+' '+e.message);}
+ return {page,unexpected,errors};
+}
+const assertTarget=(p,target)=>p.waitForFunction(target=>document.querySelector('.map-walker')?.dataset.target===String(target),target,{timeout:6000});
+const get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
+async function goLast(p) {
+ const next=p.getByRole('button',{name:'看后面的汉字'});
+ for(let i=0;i<15&&await next.isEnabled();i++)await next.tap();
+}
+async function playZhi(page,context,{full=false}={}){
+ const I=page,scene=I.locator('#wh-zhi-scene');
+ await scene.waitFor();
+ const f=page;
+ const position={x:0,y:0};
+ const cdp=await context.newCDPSession(page);
+ async function send(t,x,y){const p=t==='touchEnd'||t==='touchCancel'?[]:[await scene.evaluate((s,[x,y,ox,oy])=>{let p=s.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(s.getScreenCTM());return {x:q.x+ox,y:q.y+oy,id:1};},[x,y,position.x,position.y])];await cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:p});}
+ async function drag(x,y,u,v){await send('touchStart',x,y);for(let i=1;i<=5;i++)await send('touchMove',x+(u-x)*i/5,y+(v-y)*i/5);await send('touchEnd',u,v);}
+ const status=async(id,state,place='')=>{let p=I.locator('[data-id="'+id+'"]');assert.equal(await p.getAttribute('data-status'),state,id);assert.equal(await p.getAttribute('data-place'),place,id);};
+ async function phase(p,trip){await f.waitForFunction(([p,t])=>document.querySelector('#wh-zhi-scene').dataset.phase===p&&document.querySelector('#wh-zhi-scene').dataset.trip===String(t),[p,trip],{timeout:8000});}
+ function cell(c,r){return [383+c*75+35,107+r*75+35];}
+ async function load(x,y,c,r){await drag(x,y,...cell(c,r));}
+ function boat(x,y){return [226+x*75+35,107+y*75+35];}
+ await phase('load',1);
+ await send('touchStart',840,133);await send('touchEnd',840,133);await status('giraffe','shore');
+ await load(840,133,2,1);await status('giraffe','shore'); // too tall on the bottom
+ await send('touchStart',840,133); await send('touchMove',568,142); await send('touchCancel',568,142);await status('giraffe','shore');
+ await load(840,133,2,0);await status('giraffe','board','2,0');
+ await load(766,279,1,0);await status('elephant','shore'); // overlaps neck
+ await load(766,279,0,0);await status('elephant','board','0,0');
+ await load(801,194,0,1);await status('rabbit','board','0,1');
+ await load(854,298,1,1);await status('frog','board','1,1');await phase('unload',1);
+ await drag(...boat(2,0),433,347);await status('giraffe','board','2,0'); // water
+ await send('touchStart',...boat(0,0));await send('touchEnd',...boat(0,0));await status('elephant','board','0,0');
+ for(const [id,c,r] of [['giraffe',2,0],['elephant',0,0],['rabbit',0,1],['frog',1,1]]){await drag(...boat(c,r),116,239);await status(id,'delivered');}
+ await phase('load',2);
+ await load(826,134,2,0);await status('dino','shore');
+ await load(749,194,0,1);await status('tiger','board','0,1');
+ await load(790,299,1,1);await status('frog','board','1,1');
+ await load(865,308,2,1);await status('bird','board','2,1');
+ await load(826,134,1,0);await status('dino','shore'); // bottom cells blocked
+ await drag(...cell(2,1),...cell(0,0));await status('bird','board','0,0');
+ await drag(...cell(1,1),790,299);await status('frog','shore'); // rework puzzle, no reset
+ await load(826,134,1,0);await status('dino','board','1,0');
+ await load(790,299,2,0);await status('frog','board','2,0');await phase('unload',2);await status('frog','board','2,0'); // L concavity stays free
+ // Hit the dinosaur on its bottom-right body rather than its top-left head.
+ await drag(...boat(2,1),116,239);await status('dino','delivered');
+ for(const [id,c,r] of [['tiger',0,1],['bird',0,0],['frog',2,0]]){await drag(...boat(c,r),116,239);await status(id,'delivered');}
+ await phase('recognize',2);
+ await send('touchStart',450,218);await new Promise(r=>setTimeout(r,90));await send('touchEnd',450,218);
+ await f.waitForFunction(()=>document.querySelector('#wh-zhi-recognize-boat').classList.contains('active'));
+ const follow=I.locator('#wh-zhi-follow');
+ async function later(stage){await f.waitForFunction(s=>document.querySelector('#wh-zhi-follow').dataset.stage===s,stage,{timeout:13000});}
+ const tap=id=>follow.locator('[data-action="'+id+'"]').tap();
+ await later('words');
+ for(let i=1;i<=3;i++){await tap('boat-window'); assert.equal(await follow.getAttribute('data-words'),String(i));}
+ assert.match(await follow.textContent(),/一只小鸡落水啦！/);
+ await later('read');
+ await tap('optional-read');
+ assert.match(await follow.textContent(),/补编自读 · 不录音/);
+ assert.equal(await I.getByRole('button',{name:/录音|麦克风|判音/}).count(),0);
+ 
+ if(!full){await page.getByRole('button',{name:'回到地图'}).tap();return;}
+ await tap('read-next');
+ await later('quiz');
+ for(let i=0;i<3;i++){
+  await f.waitForFunction(q=>document.querySelector('#wh-zhi-follow').dataset.question===String(q),i);
+  if(i===0){
+   await page.evaluate(()=>{
+    window.zhiCueEnds=0;
+    const audio=window.Audio;
+    window.Audio=function(url){
+      const player=new audio(url);
+      if(url==='audio/zhi-classifier.mp3')player.addEventListener('ended',()=>window.zhiCueEnds++);
+      return player;
+    };
+   });
+   for(let j=1;j<=2;j++){
+    await tap('play-listening');
+    await page.waitForFunction(count=>window.zhiCueEnds===count,j);
+   }
+  }
+  const opts=await follow.locator('[data-action^="choice-"]').allTextContents();
+  assert.deepEqual(opts,[['皮','伞','只','男'],['白','厂','只','伞'],['只','厂','鱼','中']][i]);
+  await tap('choice-'+(i===2?3:0));assert.equal(await follow.getAttribute('data-question'),String(i));assert.equal(await follow.locator('.falling').count(),0);
+  await tap('choice-'+(i===2?0:2));assert.equal(await follow.locator('.falling').count(),5);
+ }
+ await later('write');
+ async function trace(pts, cancel=false){
+  await send('touchStart',...pts[0]);
+  for(let i=1;i<pts.length;i++)for(let j=1;j<=6;j++)await send('touchMove',pts[i-1][0]+(pts[i][0]-pts[i-1][0])*j/6,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*j/6);
+  await send(cancel?'touchCancel':'touchEnd',...pts[pts.length-1]);
+ }
+ const strokes=[[[401,113],[405,133],[410,158],[415,179]],[[403,112],[445,107],[489,103],[481,129],[472,167]],[[415,176],[444,172],[474,168]],[[421,216],[398,239],[372,260],[346,278]],[[475,213],[492,233],[508,254],[526,279]]];
+ await trace(strokes[0].slice().reverse());assert.equal(await follow.getAttribute('data-stroke'),'0');
+ await trace(strokes[0],true);assert.equal(await follow.getAttribute('data-stroke'),'0');
+ for(let i=0;i<5;i++){
+  if(i===1){await trace([strokes[i][0],[472,167]]);assert.equal(await follow.getAttribute('data-stroke'),'1','diagonal shortcut is not a horizontal fold');}
+  await trace(strokes[i]);assert.equal(await follow.getAttribute('data-stroke'),String(i+1));
+ }
+ await later('reward');
+ assert.equal(await get(page,pkey(62)),null,'five strokes without explicit continue cannot save');
+ 
+ await tap('continue');
+ await scene.waitFor({state:'detached',timeout:8500});
+}
+
+
+(async()=>{
+ const browser=await chromium.launch(configs);
+ try{
+  for(const fish of [false,true]){
+   const context=await browser.newContext(configs);
+   try{
+    const old={...seed(60,true),[akey(60)]:{best:5,last:4}};
+    const u=await setup(context,fish,old),p=u.page;
+    await goLast(p);
+    assert.equal(await p.locator('[data-node="62"]').count(),fish?1:0);
+    if(!fish)continue;
+    assert.equal(await p.locator('button[data-lesson="62"]').count(),0);
+    await assertTarget(p,61);
+    await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({high:4,done:true,started:true})),pkey(61));
+    await p.reload();
+    await assertTarget(p,62);
+    await p.locator('button[data-lesson="62"]').tap();
+    await p.getByRole('button',{name:'回到地图'}).tap();
+    assert.equal(await get(p,pkey(62)),null);
+    await p.locator('button[data-lesson="62"]').tap();
+    await playZhi(p,context,{full:true});
+    await assertTarget(p,63);
+    assert(await p.locator('#start').isDisabled());
+    assert.match(await p.locator('[data-node="63"]').innerText(),/片.*未开放/s);
+    assert.equal(await get(p,pkey(63)),null);
+    const complete={high:4,done:true,started:true};
+    assert.deepEqual(await get(p,pkey(62)),complete);
+    await p.reload();await assertTarget(p,63);
+    assert.deepEqual(await get(p,pkey(62)),complete);
+    for(const [k,v] of Object.entries(old))assert.deepEqual(await get(p,k),v,k);
+    assert.deepEqual(u.errors,[]);
+    assert.deepEqual(u.unexpected,[]);
+   }finally{await context.close();}
+  }
+  console.log('PASS production WebView assets in Chromium: Pi gate, two ferry puzzles, recognition, self-read, Serena playback/replay, quiz, strokes and explicit completion, legacy progress and locked Pian after reload. Android device acceptance remains separate.');
+ }finally{await browser.close();fs.rmSync(FISH,{recursive:true,force:true});}
+})().catch(err=>{console.error(err);process.exitCode=1;});
