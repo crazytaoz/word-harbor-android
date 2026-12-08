@@ -3234,6 +3234,7 @@
     if(scene==='map')return button.matches(
       '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
     if(scene==='map-settings'||scene==='map-progress')return button;
+    if(scene==='win'&&isBai()&&button.hasAttribute('data-bai-finish'))return button;
     return null;
   },button=>button.click());
   shell.addEventListener('click',e=>{

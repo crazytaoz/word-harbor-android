@@ -226,7 +226,14 @@ async function playBaiAndPiWriting(browser){
   await verifyCommonWriting(page,context,'白',move(bai),['撇','竖','横折','横','横']);
   await page.locator('[data-bai-finish]').waitFor();
   assert.equal((await get(page,pkey(60))).done,false,'White reward must be accepted before progress is earned');
-  await page.locator('[data-bai-finish]').tap();
+  const released=await page.locator('[data-bai-finish]').evaluate(button=>{
+    const rect=button.getBoundingClientRect();
+    const t=new Touch({identifier:1,target:button,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2});
+    const event=(type,touches)=>new TouchEvent(type,{bubbles:true,cancelable:true,touches,changedTouches:[t]});
+    button.dispatchEvent(event('touchstart',[t]));
+    return button.dispatchEvent(event('touchend',[]));
+  });
+  assert.equal(released,false,'native White reward tap consumes the duplicate browser click');
   assert.equal((await get(page,pkey(60))).done,true);
   await page.locator('button[data-lesson="61"]').tap();
   // Reach the route under test without a second run of the separately tested lantern mechanic.
