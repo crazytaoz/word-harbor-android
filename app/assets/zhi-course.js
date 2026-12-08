@@ -2,6 +2,65 @@
 const ZhiCourseUi=(()=>{
  'use strict';
  const template="<svg id=\"wh-zhi-scene\" viewBox=\"0 0 900 410\" aria-label=\"只字渡船\">\n<defs>\n<linearGradient id=\"wh-zhi-sky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#ace4fe\"/><stop offset=\"1\" stop-color=\"#fff5c3\"/></linearGradient>\n<linearGradient id=\"wh-zhi-water\" x2=\"0\" y2=\"1\"><stop stop-color=\"#78e0e6\"/><stop offset=\"1\" stop-color=\"#0d96b2\"/></linearGradient>\n<linearGradient id=\"wh-zhi-sand\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f7cf81\"/><stop offset=\"1\" stop-color=\"#d89c59\"/></linearGradient>\n</defs>\n<rect width=\"900\" height=\"410\" fill=\"url(#wh-zhi-sky)\"/>\n<g fill=\"#f3fbff\"><path d=\"M0 75Q67 27 100 74Q194 50 215 107Q151 130 0 118Z\"/><path d=\"M570 126Q598 77 643 93Q659 31 720 34Q773 29 793 79Q873 63 900 127Z\"/><path d=\"M192 162Q218 109 268 131Q334 92 349 148Q383 142 395 167Z\"/></g>\n<path d=\"M0 262Q79 171 142 220Q233 155 313 263Q391 212 443 256Q521 206 612 258Q694 171 777 257Q837 199 900 244V300H0Z\" fill=\"#91dbc5\"/>\n<rect y=\"243\" width=\"900\" height=\"167\" fill=\"url(#wh-zhi-water)\"/>\n<g id=\"wh-zhi-waves\" fill=\"none\" stroke=\"#abf4ee\" stroke-linecap=\"round\"><path d=\"M15 325Q67 299 125 320T227 322T339 327T446 323T563 325T670 321T794 325T896 322\"/><path d=\"M1 377Q53 351 111 372T213 374T325 379T432 375T549 377T656 373T780 377T882 374\"/></g>\n<path d=\"M0 241Q104 199 213 251L236 375Q134 346 0 403Z M900 212Q721 187 636 242L594 368Q722 338 900 393Z\" fill=\"url(#wh-zhi-sand)\"/>\n<path id=\"wh-zhi-left-bank\" d=\"M0 229Q106 206 198 233Q225 241 212 259Q117 289 0 278Z\" fill=\"#aede57\"/>\n<path d=\"M900 209Q753 184 650 216Q624 230 636 249Q745 278 900 250Z M900 291Q746 264 621 293Q598 306 613 324Q744 351 900 326Z\" fill=\"#aede57\"/>\n<path d=\"M106 207v41 M681 183v55\" stroke=\"#805438\" stroke-width=\"5\"/><path d=\"M78 218l25 -19v10h26v18h-26v9Z\" fill=\"#ed8260\" stroke=\"#fff4dd\" stroke-width=\"3\"/><circle cx=\"681\" cy=\"177\" r=\"22\" fill=\"#cf5141\" stroke=\"#fff4da\" stroke-width=\"4\"/><text x=\"681\" y=\"185\" text-anchor=\"middle\" fill=\"#fff9dc\" font-size=\"25\">只</text>\n<g id=\"wh-zhi-boat\"></g><g id=\"wh-zhi-pieces\"></g><g id=\"wh-zhi-effects\" aria-hidden=\"true\"></g>\n<g id=\"wh-zhi-recognition\"><rect width=\"900\" height=\"410\" fill=\"#a5e5e9\"/><g id=\"wh-zhi-recognize-area\" role=\"button\" aria-label=\"点开船窗认识只\" tabindex=\"0\"><rect width=\"900\" height=\"410\" fill=\"transparent\"/><g id=\"wh-zhi-recognize-hint\"><circle cx=\"450\" cy=\"218\" r=\"40\" fill=\"none\" stroke=\"#fff6bb\" stroke-width=\"3\"/><text x=\"450\" y=\"233\" text-anchor=\"middle\" font-size=\"37\" fill=\"#286975\">点</text></g><g id=\"wh-zhi-recognize-boat\"><path d=\"M354 120H546L530 244H369Z\" fill=\"#f9d590\"/><path d=\"M341 119q89-15 218-15l-16 23H349Z\" fill=\"#ef6c43\"/><rect x=\"381\" y=\"132\" width=\"138\" height=\"78\" rx=\"13\" fill=\"#9ddced\" stroke=\"#d19349\" stroke-width=\"7\"/><path d=\"M390 197l90-57m-66 59 92-56\" stroke=\"#dcf7ff\" stroke-width=\"5\"/><path d=\"M357 230h187l-10 21H366Z\" fill=\"#8bc55c\"/><path d=\"M383 250l-13 34m139-34 11 34\" stroke=\"#e9a549\" stroke-width=\"12\"/><circle cx=\"452\" cy=\"243\" r=\"16\" stroke=\"#fff\" stroke-width=\"7\" fill=\"none\"/><text x=\"450\" y=\"276\" text-anchor=\"middle\" fill=\"#255866\" font-size=\"147\" font-weight=\"bold\">只</text></g></g></g>\n<g id=\"wh-zhi-follow\"></g></svg><div class=\"top\"><div id=\"wh-zhi-steps\" aria-label=\"关卡阶段\"></div><span id=\"wh-zhi-trip\"></span></div><p id=\"wh-zhi-prompt\" aria-live=\"polite\"></p>";
+ const touchInput=()=>typeof TouchEvent==='function'&&typeof navigator==='object'&&navigator.maxTouchPoints>0;
+ // Android 10 WebView can cancel PointerEvents mid-gesture but still deliver the native touchend.
+ function bindMotion(node,begin,move,end){
+  const touch=touchInput();
+  let activeTouch=null,last=null;
+  node.addEventListener('pointerdown',e=>{
+   if(touch&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
+   if(begin(e)&&node.setPointerCapture){try{node.setPointerCapture(e.pointerId);}catch(_){}}
+  });
+  node.addEventListener('pointermove',move);
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])node.addEventListener(name,end);
+  if(!touch)return;
+  const event=(t,e,type)=>({target:e.target,clientX:t.clientX,clientY:t.clientY,
+    pointerId:'touch:'+t.identifier,button:0,type,preventDefault:()=>{if(e.cancelable)e.preventDefault();}});
+  const find=e=>Array.from(e.changedTouches).find(t=>t.identifier===activeTouch);
+  node.addEventListener('touchstart',e=>{
+   if(activeTouch!==null||e.touches.length!==1)return;
+   const t=e.changedTouches[0];if(!t)return;
+   const v=event(t,e,'pointerdown');
+   if(begin(v)){activeTouch=t.identifier;last=v;v.preventDefault();}
+  },{passive:false});
+  node.addEventListener('touchmove',e=>{
+   const t=find(e);if(!t)return;
+   last=event(t,e,'pointermove');last.preventDefault();move(last);
+  },{passive:false});
+  for(const name of ['touchend','touchcancel'])node.addEventListener(name,e=>{
+   const t=find(e);
+   if(activeTouch===null||!t&&name!=='touchcancel')return;
+   const v=t?event(t,e,name==='touchend'?'pointerup':'pointercancel'):
+     Object.assign({},last,{type:'pointercancel'});
+   activeTouch=null;last=null;
+   if(e.cancelable)e.preventDefault();
+   end(v);
+  },{passive:false});
+ }
+ function bindTap(node,target,activate){
+  if(!touchInput())return;
+  let tap=null;
+  node.addEventListener('touchstart',e=>{
+   const el=target(e.target),t=e.changedTouches[0];
+   tap=el&&t&&e.touches.length===1?{el,id:t.identifier,x:t.clientX,y:t.clientY}:null;
+  },{passive:true});
+  node.addEventListener('touchmove',e=>{
+   if(!tap)return;
+   const t=Array.from(e.changedTouches).find(x=>x.identifier===tap.id);
+   if(t&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>14)tap=null;
+  },{passive:true});
+  node.addEventListener('touchcancel',()=>{tap=null;});
+  node.addEventListener('touchend',e=>{
+   if(!tap)return;
+   const t=Array.from(e.changedTouches).find(x=>x.identifier===tap.id);
+   if(!t)return;
+   const saved=tap;tap=null;
+   if(target(e.target)!==saved.el||Math.hypot(t.clientX-saved.x,t.clientY-saved.y)>14)return;
+   if(!e.cancelable)return; // Let the browser provide its normal click if it owns this event.
+   e.preventDefault(); // No second compatibility click for the same tap.
+   activate(saved.el);
+  },{passive:false});
+ }
  function mount(host, options){
   options=options||{};
   host.innerHTML='<section class="wordharbor-zhi" aria-label="只字关卡">'+template+'</section>';
@@ -86,7 +145,7 @@ function begin(e){
  if(!a||a.status==='delivered'||(phase==='unload'&&a.status!=='board'))return;
  var p=point(e), pos=a.place?[gx+a.place.c*cell,gy+a.place.r*cell]:a.home;
  drag={a:a,id:e.pointerId,x:pos[0],y:pos[1],dx:p.x-pos[0],dy:p.y-pos[1],sx:p.x,sy:p.y};
- svg.setPointerCapture(e.pointerId); pieces.appendChild(g); g.classList.add('held'); e.preventDefault();
+ pieces.appendChild(g); g.classList.add('held'); e.preventDefault();return true;
 }
 function move(e){
  if(!drag||e.pointerId!==drag.id)return;
@@ -97,7 +156,7 @@ function end(e){
  if(!drag||e.pointerId!==drag.id)return;
  var d=drag, a=d.a,p=point(e), moved=Math.hypot(p.x-d.sx,p.y-d.sy)>9;
  drag=null;preview=null;a.g.classList.remove('held');
- if(e.type==='pointercancel'||!moved){render();return;}
+ if(e.type!=='pointerup'||!moved){render();return;}
  if(phase==='load'){
   var spot=candidate(a,p.x-d.dx,p.y-d.dy);
   if(spot.ok){a.place={c:spot.c,r:spot.r};a.status='board';}
@@ -141,9 +200,9 @@ function recognize(){
  svg.dispatchEvent(new CustomEvent('zhi:recognized'));
 }
 area.addEventListener('click',recognize);
-area.addEventListener('pointerup',function(e){if(e.pointerType==='touch')recognize();});
+bindTap(area,()=>area,recognize);
 area.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();recognize();}});
-svg.addEventListener('pointerdown',begin);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+bindMotion(svg,begin,move,end);
 makeShip();makeRound();
 
 })();
@@ -171,7 +230,7 @@ function card(x,y,w,h,t,size,parent){parent=parent||root;el('rect',{x:x,y:y,widt
 function button(x,y,w,h,t,action,size,id){
  var g=el('g',{'class':'follow-action',role:'button',tabindex:'0','aria-label':t,'data-action':id||''}); card(x,y,w,h,t,size||28,g);
  function run(e){if(e.type==='keydown'&&e.key!==' '&&e.key!=='Enter')return;e.preventDefault();action();}
- g.addEventListener('keydown',run);g.addEventListener('click',run);
+ g.addEventListener('keydown',run);g.addEventListener('click',run);bindTap(g,()=>g,action);
  return g;
 }
 function bg(fill){root.textContent='';el('rect',{width:900,height:410,fill:fill});}
@@ -198,7 +257,7 @@ function recognize(){stage('words',1,'点船窗，看谁上船。');bg('#a5e5e9'
   var hit=el('g',{'class':'follow-action',role:'button',tabindex:'0','data-action':'boat-window','aria-label':know===2?'点船窗抛救生圈':'点船窗看动物'});
   el('rect',{x:523,y:131,width:131,height:100,fill:'transparent'},hit);
   el('circle',{cx:585,cy:171,r:36,stroke:'#fff5c3','stroke-width':3,fill:'none','pointer-events':'none'},hit);
-  hit.addEventListener('click',onKnow);hit.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();onKnow();}});
+  hit.addEventListener('click',onKnow);bindTap(hit,()=>hit,onKnow);hit.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();onKnow();}});
  }
  if(know===1)prompt.textContent='一只小鸭上船啦。再点船窗。';
  if(know===2)prompt.textContent='三只在船上，还有一只小鸡落水了。点船窗抛救生圈。';
@@ -276,7 +335,7 @@ function sample(path){
  return result;
 }
 function down(e){if(mode!=='write'||ink||stroke===5||e.button!==0)return;var xy=p(e), targets=sample(traces[stroke]);if(dist(xy,targets[0])>23){prompt.textContent='从亮圈起笔，再跟着灰线走。';return;}
- svg.setPointerCapture(e.pointerId);ink={id:e.pointerId,targets:targets,at:0,pts:[xy],length:0,steps:0,bad:false};}
+ ink={id:e.pointerId,targets:targets,at:0,pts:[xy],length:0,steps:0,bad:false};return true;}
 function draw(e){if(!ink||e.pointerId!==ink.id)return;
  var xy=p(e), old=ink.pts[ink.pts.length-1], d=dist(old,xy);
  if(d<1)return;
@@ -305,7 +364,7 @@ function map(){
  if(typeof options.complete==='function')options.complete();
 }
 svg.addEventListener('zhi:recognized',function(){later(recognize,1550);},{once:true});
-svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',draw);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+bindMotion(svg,down,draw,up);
 
 })();
 
@@ -315,5 +374,5 @@ svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',draw
    timers.clear();frames.clear();content.remove();
   };
  }
- return Object.freeze({mount});
+ return Object.freeze({mount,bindTap});
 })();

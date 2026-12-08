@@ -3090,6 +3090,17 @@
     const b=e.target.closest(isSeven()?'[data-seven-know]':isTooth()?'[data-tooth-know]':'[data-car-know]');
     if(b&&!b.disabled){e.preventDefault();if(isSeven())nextSevenKnow();else if(isTooth())nextToothKnow();else nextCarKnow();}
   });
+  ZhiCourseUi.bindTap(shell,target=>{
+    const button=target.closest('button');
+    if(!button||button.disabled)return null;
+    if(scene==='zhi-course'&&button.id==='zhi-host-home')return button;
+    if(scene!=='map')return null;
+    return button.dataset.lesson===String(zhiLesson.id)||
+      button.id==='start'&&mapRecommendation().id===zhiLesson.id?button:null;
+  },button=>{
+    if(button.id==='zhi-host-home')sceneTo('map');
+    else openRouteItem(zhiLesson.id);
+  });
   shell.addEventListener('click',e=>{
     // A touch release can replace the palette before Chromium emits its
     // compatibility click. Do not select the next category on that same tap.
