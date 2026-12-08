@@ -2524,9 +2524,9 @@
            readVerdict==='skipped'?'已跳过判读<small>这次没有判断发音。</small>':'练习结束<small>不判断发音</small>')+
           '</div>'+(isGirl()&&girlRepeatOffer?'<button class="girl-repeat" data-girl-repeat>再练一次</button>':'')):`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" ${assessedRead()&&readBusy?'disabled':''} aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()?'disabled':''} aria-label="${assessedRead()?'自动跟读麦克风':readingAvailable?'点麦克风跟读':'开始跟读（不录音）'} ${a.word}">${mic}
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()?'disabled':''} aria-label="${assessedRead()?'自动跟读麦克风':'点麦克风跟读'} ${a.word}">${mic}
       ${(assessedRead()?nativeReadStatus==='recording':readBusy)?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
-      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':readingAvailable?'点麦克风开始练习，不录音、不评分。':'点一下开始跟读，不录音、不评分。'}</small>
+      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':readingBridge&&!readingAvailable?'点一下开始跟读，不录音、不评分。':'点麦克风开始练习，不录音、不评分。'}</small>
       ${assessedRead()?readingActionButtons():''}`}`;
   }
   function readingStatusText(){
