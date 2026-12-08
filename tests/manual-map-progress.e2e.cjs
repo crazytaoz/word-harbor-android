@@ -30,18 +30,39 @@ const manualKey='wordharbor.manual-lessons.v1';
     },{fish,earned,started,score});
     const tap=id=>p.locator('#'+id).tap();
     const tile=id=>p.locator('[data-map-progress-lesson="'+id+'"]');
+    // WebView 74 can focus a map/settings button without a compatibility click.
+    // Send only native touch events to prove the controls still act once.
+    const touchOnly=(locator,mode='tap')=>locator.evaluate((node,kind)=>{
+      const r=node.getBoundingClientRect();
+      let x=r.left+r.width/2,y=r.top+r.height/2;
+      const t=()=>new Touch({identifier:1,target:node,clientX:x,clientY:y});
+      const emit=(type,list)=>node.dispatchEvent(new TouchEvent(type,
+        {bubbles:true,cancelable:true,touches:list?[t()]:[],changedTouches:[t()]}));
+      emit('touchstart',true);
+      if(kind==='drag'){y+=30;emit('touchmove',true);}
+      return emit(kind==='cancel'?'touchcancel':'touchend',false);
+    },mode);
     const stored=key=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
     const open=async()=>{await tap('map-settings-open');await tap('map-progress-settings');};
     const back=async()=>{await tap('map-progress-back');await tap('map-settings-back');};
 
     await p.goto(app);
-    await open();
+    const settings=p.locator('#map-settings-open');
+    assert.equal(await touchOnly(settings,'drag'),true);
+    assert.equal(await p.locator('#stage').getAttribute('data-scene'),'map');
+    assert.equal(await touchOnly(settings,'cancel'),true);
+    assert.equal(await p.locator('#stage').getAttribute('data-scene'),'map');
+    assert.equal(await touchOnly(settings),false);
+    assert.equal(await touchOnly(p.locator('#map-progress-settings')),false);
     assert.equal(await p.locator('.map-progress-tile').count(),62);
     assert.equal(await tile(63).count(),0,'unreleased preview is not a markable lesson');
     assert.equal(await tile('test-60').count(),0,'assessments never appear as markable lessons');
     assert.equal(await tile(1).isEnabled(),false,'earned completion is immutable');
     assert.equal(await p.locator('#map-progress-mark').isEnabled(),false);
-    await tile(2).tap();await tile(3).tap();await tap('map-progress-mark');
+    assert.equal(await touchOnly(tile(2)),false);
+    assert.equal(await tile(2).getAttribute('aria-pressed'),'true');
+    await tile(3).tap();
+    assert.equal(await touchOnly(p.locator('#map-progress-mark')),false);
     assert.deepEqual(await stored(manualKey),[2,3]);
     assert.deepEqual(await stored('wordharbor.lesson.3'),started,'no game score or original progress is overwritten');
     assert.equal(await stored('wordharbor.lesson.2'),null,'no canonical progress is fabricated');

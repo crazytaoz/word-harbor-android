@@ -3223,17 +3223,19 @@
     const b=e.target.closest(isSeven()?'[data-seven-know]':isTooth()?'[data-tooth-know]':'[data-car-know]');
     if(b&&!b.disabled){e.preventDefault();if(isSeven())nextSevenKnow();else if(isTooth())nextToothKnow();else nextCarKnow();}
   });
+  // Android 10 WebView can focus a control on touch without delivering
+  // its compatibility click. Use the existing single-finger tap adapter
+  // for map/settings controls, while preserving the shared click actions
+  // for keyboard and assistive activation.
   ZhiCourseUi.bindTap(shell,target=>{
     const button=target.closest('button');
     if(!button||button.disabled)return null;
     if(scene==='zhi-course'&&button.id==='zhi-host-home')return button;
-    if(scene!=='map')return null;
-    return button.dataset.lesson===String(zhiLesson.id)||
-      button.id==='start'&&mapRecommendation().id===zhiLesson.id?button:null;
-  },button=>{
-    if(button.id==='zhi-host-home')sceneTo('map');
-    else openRouteItem(zhiLesson.id);
-  });
+    if(scene==='map')return button.matches(
+      '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
+    if(scene==='map-settings'||scene==='map-progress')return button;
+    return null;
+  },button=>button.click());
   shell.addEventListener('click',e=>{
     // A touch release can replace the palette before Chromium emits its
     // compatibility click. Do not select the next category on that same tap.
