@@ -69,11 +69,18 @@ jobs:
           cat webview.txt
           adb shell dumpsys package com.android.webview | grep versionName || true
           grep -E 'Current WebView package.*74\.' webview.txt
+          adb shell cmd connectivity airplane-mode enable
           adb shell svc wifi disable
           adb shell svc data disable
           adb shell input keyevent 82
+          adb shell settings get global airplane_mode_on | grep -Eq '^1[[:space:]]*$'
           adb shell settings get global wifi_on | grep -Eq '^0[[:space:]]*$'
-          adb shell settings get global mobile_data | grep -Eq '^0[[:space:]]*$'
+          for i in {1..15}; do
+            adb shell dumpsys connectivity > connectivity.txt
+            if grep -Eq '^[[:space:]]*Active default network: (none|null|-1)[[:space:]]*$' connectivity.txt; then break; fi
+            sleep 2
+          done
+          grep -E '^[[:space:]]*Active default network: (none|null|-1)[[:space:]]*$' connectivity.txt
       - name: Install and exercise the signed APK with native touches
         run: |
           set -euo pipefail
