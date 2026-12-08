@@ -144,17 +144,28 @@ async function playZhi(page,context,{full=false}={}){
   await tap('choice-'+(i===2?0:2));assert.equal(await follow.locator('.falling').count(),5);
  }
  await later('write');
- async function trace(pts, cancel=false){
-  await send('touchStart',...pts[0]);
-  for(let i=1;i<pts.length;i++)for(let j=1;j<=6;j++)await send('touchMove',pts[i-1][0]+(pts[i][0]-pts[i-1][0])*j/6,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*j/6);
-  await send(cancel?'touchCancel':'touchEnd',...pts[pts.length-1]);
+ const writing=I.locator('.shared-writing-host'), board=writing.locator('#trace');
+ assert.equal(await board.getAttribute('aria-label'),'只字描红田字格');
+ assert.equal(await writing.locator('#demo').textContent(),'看这一笔');
+ async function sendWriting(type,x,y){
+  const pt=type==='touchEnd'||type==='touchCancel'?[]:[await board.evaluate((svg,[x,y])=>{
+   const p=svg.createSVGPoint();p.x=x;p.y=y;
+   const q=p.matrixTransform(svg.getScreenCTM());return {x:q.x,y:q.y,id:1};
+  },[x,y])];
+  await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pt});
  }
- const strokes=[[[401,113],[405,133],[410,158],[415,179]],[[403,112],[445,107],[489,103],[481,129],[472,167]],[[415,176],[444,172],[474,168]],[[421,216],[398,239],[372,260],[346,278]],[[475,213],[492,233],[508,254],[526,279]]];
- await trace(strokes[0].slice().reverse());assert.equal(await follow.getAttribute('data-stroke'),'0');
- await trace(strokes[0],true);assert.equal(await follow.getAttribute('data-stroke'),'0');
+ async function trace(pts, cancel=false){
+  await sendWriting('touchStart',...pts[0]);
+  for(let i=1;i<pts.length;i++)for(let j=1;j<=6;j++)await sendWriting('touchMove',pts[i-1][0]+(pts[i][0]-pts[i-1][0])*j/6,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*j/6);
+  await sendWriting(cancel?'touchCancel':'touchEnd',...pts[pts.length-1]);
+ }
+ const strokes=[[[401,113],[405,133],[410,158],[415,179]],[[403,112],[445,107],[489,103],[481,129],[472,167]],[[415,176],[444,172],[474,168]],[[421,216],[398,239],[372,260],[346,278]],[[475,213],[492,233],[508,254],[526,279]]]
+  .map(stroke=>stroke.map(([x,y])=>[x-275,y-47]));
+ await trace(strokes[0].slice().reverse());assert.equal(await writing.getAttribute('data-stroke'),'0');
+ await trace(strokes[0],true);assert.equal(await writing.getAttribute('data-stroke'),'0');
  for(let i=0;i<5;i++){
-  if(i===1){await trace([strokes[i][0],[472,167]]);assert.equal(await follow.getAttribute('data-stroke'),'1','diagonal shortcut is not a horizontal fold');}
-  await trace(strokes[i]);assert.equal(await follow.getAttribute('data-stroke'),String(i+1));
+  if(i===1){await trace([strokes[i][0],strokes[i].at(-1)]);assert.equal(await writing.getAttribute('data-stroke'),'1','diagonal shortcut is not a horizontal fold');}
+  await trace(strokes[i]);assert.equal(await writing.getAttribute('data-stroke'),String(i+1));
  }
  await later('reward');
  assert.equal(await get(page,pkey(62)),null,'five strokes without explicit continue cannot save');
@@ -164,9 +175,94 @@ async function playZhi(page,context,{full=false}={}){
 }
 
 
+async function verifyCommonWriting(page,context,han,strokes,names,scope=null){
+ const board=page.locator('#trace'), demo=page.getByRole('button',{name:'看这一笔'});
+ const labels=page.locator('#trace-status'), cdp=await context.newCDPSession(page);
+ const count=async()=>await board.locator('.outline.ink').count();
+ assert.equal(await board.getAttribute('aria-label'),han+'字描红田字格');
+ assert.equal(await board.locator('.outline').count(),strokes.length);
+ async function send(type,x,y){
+  const pt=type==='touchEnd'||type==='touchCancel'?[]:[await board.evaluate((svg,[x,y])=>{
+   const p=svg.createSVGPoint();p.x=x;p.y=y;
+   const q=p.matrixTransform(svg.getScreenCTM());return {x:q.x,y:q.y,id:1};
+  },[x,y])];
+  await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pt});
+ }
+ async function trace(pts,cancel=false){
+  await send('touchStart',...pts[0]);
+  for(let i=1;i<pts.length;i++)for(let j=1;j<=6;j++)
+   await send('touchMove',pts[i-1][0]+(pts[i][0]-pts[i-1][0])*j/6,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*j/6);
+  await send(cancel?'touchCancel':'touchEnd',...pts.at(-1));
+ }
+ assert.equal(await labels.textContent(),'这一笔：'+names[0]);
+ await demo.tap();
+ await page.waitForFunction(([x,y])=>{
+  const d=document.querySelector('#hintDot');return d&&Math.hypot(Number(d.getAttribute('cx'))-x,Number(d.getAttribute('cy'))-y)>3;
+ },strokes[0][0]);
+ await page.waitForFunction(([x,y])=>{
+  const d=document.querySelector('#hintDot');return d&&d.getAttribute('cx')===String(x)&&d.getAttribute('cy')===String(y);
+ },strokes[0][0]);
+ assert.equal(await count(),0,'demonstration does not complete a stroke');
+ await trace(strokes[0].slice().reverse());assert.equal(await count(),0);
+ await trace(strokes[0],true);assert.equal(await count(),0);
+ for(let i=0;i<strokes.length;i++){
+  if(i>0)assert.equal(await labels.textContent(),'这一笔：'+names[i]);
+  await trace(strokes[i]);assert.equal(await count(),i+1,han+' stroke '+(i+1));
+  if(scope)assert.equal(await scope.getAttribute('data-stroke'),String(i+1));
+ }
+}
+async function playBaiAndPiWriting(browser){
+ const context=await browser.newContext(configs);
+ try {
+  const values={...seed(59,true),[pkey(60)]:{high:4,done:false,started:true},[akey(60)]:{best:5,last:4}};
+  const u=await setup(context,true,values),page=u.page;
+  await goLast(page);
+  await page.locator('button[data-lesson="60"]').tap();
+  const bai=[[ [144,45],[137,59],[125,74],[113,90],[103,116] ],
+   [[82,119],[79,147],[81,179],[83,208],[85,258]],
+   [[83,119],[118,116],[157,110],[193,101],[221,101],[214,132],[211,164],[202,197],[192,229]],
+   [[87,163],[112,161],[142,156],[175,154]],[[88,209],[117,207],[144,204],[172,203],[188,210]]];
+  const move=data=>data.map(p=>p.map(([x,y])=>[x+25,y+5]));
+  await verifyCommonWriting(page,context,'白',move(bai),['撇','竖','横折','横','横']);
+  await page.locator('[data-bai-finish]').waitFor();
+  assert.equal((await get(page,pkey(60))).done,false,'White reward must be accepted before progress is earned');
+  const released=await page.locator('[data-bai-finish]').evaluate(button=>{
+    const rect=button.getBoundingClientRect();
+    const t=new Touch({identifier:1,target:button,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2});
+    const event=(type,touches)=>new TouchEvent(type,{bubbles:true,cancelable:true,touches,changedTouches:[t]});
+    button.dispatchEvent(event('touchstart',[t]));
+    return button.dispatchEvent(event('touchend',[]));
+  });
+  assert.equal(released,false,'native White reward tap consumes the duplicate browser click');
+  assert.equal((await get(page,pkey(60))).done,true);
+  await page.locator('button[data-lesson="61"]').tap();
+  // Reach the route under test without a second run of the separately tested lantern mechanic.
+  await page.locator('#pi-stage').dispatchEvent('wordharbor:pi-lantern-complete');
+  await page.locator('#pi-reveal').tap();
+  await page.locator('#pi-recognize-next').tap();
+  await page.locator('#pi-extra-reading').tap();
+  await page.locator('#pi-read-skip').tap();
+  for(let i=0;i<3;i++)await page.getByRole('button',{name:'礼盒 皮'}).tap();
+  const pi=[[[89,104],[127,98],[162,93],[196,86],[213,86],[199,102]],
+   [[92,103],[90,127],[84,164],[74,196],[54,227],[38,245]],
+   [[150,44],[150,70],[149,104],[147,136],[143,143]],
+   [[120,147],[141,144],[163,141],[184,142],[174,165],[156,192],[136,215],[111,236]],
+   [[125,161],[142,175],[162,195],[189,220],[221,242],[255,252]]];
+  await verifyCommonWriting(page,context,'皮',move(pi),['横钩','撇','竖','横撇','捺'],page.locator('#pi-shared-writing'));
+  await page.locator('#pi-course-continue').waitFor();
+  assert.equal(await get(page,pkey(61)),null,'Pi reward must be accepted before progress is earned');
+  await page.locator('#pi-course-continue').tap();
+  assert.equal((await get(page,pkey(61))).done,true);
+  await assertTarget(page,62);
+  assert.deepEqual(u.errors,[]);assert.deepEqual(u.unexpected,[]);
+  console.log('PASS production WebView assets in Chromium: White/Pi use the shared demo, rejects reverse/cancel, five strokes, explicit reward save and unchanged next-lesson gates.');
+ } finally {await context.close();}
+}
+
 (async()=>{
  const browser=await chromium.launch(configs);
  try{
+  await playBaiAndPiWriting(browser);
   for(const fish of [false,true]){
    const context=await browser.newContext(configs);
    try{

@@ -1,7 +1,7 @@
 /* Scoped lesson preview. The formal listening cue is approved separately. */
 const PiLessonUi=(()=>{
 'use strict';
-const template="<main id=\"pi-stage\" data-stage=\"learn\"><canvas id=\"pi-field\" width=\"1000\" height=\"500\" aria-label=\"按住画面拖动手电筒，找到五只披羊皮的狼\"></canvas>\n<header><button id=\"pi-restart\" type=\"button\" aria-label=\"重玩搜寻\">↶</button><nav aria-label=\"课程阶段\"><b id=\"pi-learn\">学</b> <b id=\"pi-know\">认</b> <b id=\"pi-read-nav\">读</b> <b id=\"pi-quiz-nav\">练</b> <b id=\"pi-write-nav\">写</b></nav><div id=\"pi-count\" role=\"progressbar\" aria-label=\"找到的羊皮狼\" aria-valuemin=\"0\" aria-valuemax=\"5\" aria-valuenow=\"0\"></div><button id=\"pi-pause\" type=\"button\" aria-label=\"暂停\"><span aria-hidden=\"true\"></span></button></header>\n<p id=\"pi-hint\" role=\"status\">按住画面拖动手电筒，找出披羊皮的狼</p>\n<button type=\"button\" id=\"pi-resume\" hidden>继续搜寻</button>\n<section id=\"pi-recognition\" aria-label=\"皮字认字开场\" hidden><button type=\"button\" id=\"pi-reveal\" aria-label=\"点一点小狼\">☝</button>\n<div id=\"pi-glyph\" hidden>皮</div><div id=\"pi-vocab\" hidden><span>皮毛</span><span>皮球</span><p>小狼真顽皮。</p></div>\n<div class=\"know-sheep\" aria-hidden=\"true\" hidden><i></i><i></i></div>\n<button type=\"button\" id=\"pi-recognize-next\" aria-label=\"继续读字\" hidden>›</button></section>\n<section id=\"pi-reading\" class=\"view kitchen\" aria-label=\"厨房读字\" hidden>\n<div class=\"robot\" aria-hidden=\"true\"><div class=\"robot-eyes\">● ●</div><i></i></div><div class=\"purple\" aria-hidden=\"true\"><span>• •</span></div><div class=\"kitchen-bin\" aria-hidden=\"true\"></div><div class=\"kitchen-machine\" aria-hidden=\"true\"><i></i><i></i></div>\n<div class=\"scene-hearts\" aria-hidden=\"true\">♥ ♥ ♥</div><button id=\"pi-extra-reading\" type=\"button\">查看补编自读卡</button><div class=\"read-panel\" hidden><p id=\"pi-read-card\">皮</p><p id=\"pi-read-note\">自读预览 · 补编词卡 · 不录音、不判音</p>\n<button type=\"button\" id=\"pi-read-next\">下一张</button><button type=\"button\" id=\"pi-read-skip\">跳过自读</button></div>\n</section>\n<section id=\"pi-practice\" class=\"view city\" aria-label=\"城市旋翼礼盒\" hidden>\n<div class=\"cityscape\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"city-cafe\" aria-hidden=\"true\"></div><div class=\"city-tree\" aria-hidden=\"true\"></div><div class=\"city-back-van\" aria-hidden=\"true\"><i></i></div><div class=\"city-fence\" aria-hidden=\"true\"></div>\n<p id=\"pi-quiz-prompt\" role=\"status\"></p><button id=\"pi-quiz-listen\" type=\"button\" hidden aria-label=\"播放题目读音\"><span aria-hidden=\"true\">♫</span></button><div id=\"pi-gifts\"></div>\n<div class=\"receivers\" aria-label=\"礼物收件人\"><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"兔\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><ellipse cx=\"33\" cy=\"23\" rx=\"8\" ry=\"21\" fill=\"#f3ddd4\" transform=\"rotate(-13 33 23)\"/><ellipse cx=\"58\" cy=\"21\" rx=\"7\" ry=\"21\" fill=\"#f3ddd4\" transform=\"rotate(13 58 21)\"/><ellipse cx=\"32\" cy=\"18\" rx=\"3.5\" ry=\"13\" fill=\"#e69f9f\" transform=\"rotate(-13 32 18)\"/><ellipse cx=\"59\" cy=\"18\" rx=\"3.5\" ry=\"13\" fill=\"#e69f9f\" transform=\"rotate(13 59 18)\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#ee7894\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#f3d9d3\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#f3d9d3\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M31 86l14 5-13 7zm28 0l-14 5 13 7z\" fill=\"#f7c4c6\"/></svg></span><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"狐\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><path d=\"M60 106q34 9 29-19-10 14-29 8z\" fill=\"#d87955\"/><path d=\"M22 51L19 19 41 35H52L75 18 72 49z\" fill=\"#d87955\"/><path d=\"M23 27l14 11H25zm47-1L56 38h12z\" fill=\"#f7cca6\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#735daf\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#dc865f\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#dc865f\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M25 73L17 58q15 9 27-1l-2 17zm45 1l8-16q-15 9-26-1l3 17z\" fill=\"#ffe2b7\"/></svg></span><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"熊\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><circle cx=\"23\" cy=\"31\" r=\"13\" fill=\"#d89456\"/><circle cx=\"69\" cy=\"31\" r=\"13\" fill=\"#d89456\"/><circle cx=\"23\" cy=\"31\" r=\"6\" fill=\"#f2bc79\"/><circle cx=\"69\" cy=\"31\" r=\"6\" fill=\"#f2bc79\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#89be90\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#e7a762\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#e7a762\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M31 78Q45 88 61 76l2 9Q48 94 32 85l2 12H27z\" fill=\"#e98579\"/></svg></span><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"鹿\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><path d=\"M31 39L23 10m45 29L75 8\" stroke=\"#996950\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M30 27L16 19m55 8l12-11\" stroke=\"#996950\" stroke-width=\"5\"/><path d=\"M25 40L8 31q2 15 16 17m43-8l15-10q0 17-15 18\" fill=\"#d99a69\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#bf80ad\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#d99a69\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#d99a69\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M29 77l15 18 17-18-6 22H37z\" fill=\"#fff2d6\"/></svg></span></div>\n<p id=\"pi-quiz-feedback\" role=\"status\"></p><div id=\"pi-parcel\" aria-hidden=\"true\" hidden></div></section>\n<section id=\"pi-writing\" class=\"view desert\" aria-label=\"沙漠写皮字\" hidden>\n<div class=\"cactus left\" aria-hidden=\"true\"></div><div class=\"cactus right\" aria-hidden=\"true\"></div>\n<svg id=\"pi-board\" viewBox=\"0 0 300 300\" role=\"img\" aria-label=\"皮字田字格，按顺序描五笔\">\n<rect x=\"1\" y=\"1\" width=\"298\" height=\"298\" rx=\"22\" fill=\"#fffff2\"/>\n<path d=\"M150 0V300 M0 150H300\" stroke=\"#dedaca\" stroke-width=\"1.5\" stroke-dasharray=\"6 6\"/>\n<g id=\"pi-guides\"></g><g id=\"pi-ink\"></g><circle id=\"pi-stroke-start\" r=\"8\" fill=\"#ffb452\" stroke=\"#fff4dd\" stroke-width=\"3\"/>\n</svg><p id=\"pi-write-hint\" role=\"status\">从亮点开始描第 1 笔</p>\n<div id=\"pi-pi-reward\" hidden aria-label=\"五笔完成\">★<span>五笔写完啦！</span></div>\n</section>\n<section id=\"pi-course-finish\" class=\"view return-map\" aria-label=\"课程结束预览\" hidden>\n<div class=\"mini-route\"><span>白</span><span>测60</span><strong>皮 ✓</strong><span>只</span></div>\n<p>「皮」写好了！</p><button id=\"pi-course-continue\" type=\"button\">继续学习</button><button type=\"button\" id=\"pi-course-replay\">重玩「皮」</button>\n</section>\n<div id=\"pi-kitchen-stars\" aria-hidden=\"true\" hidden>★ ✦ ★ ✧ ★ ✦ ★</div></main>";
+const template="<main id=\"pi-stage\" data-stage=\"learn\"><canvas id=\"pi-field\" width=\"1000\" height=\"500\" aria-label=\"按住画面拖动手电筒，找到五只披羊皮的狼\"></canvas>\n<header><button id=\"pi-restart\" type=\"button\" aria-label=\"重玩搜寻\">↶</button><nav aria-label=\"课程阶段\"><b id=\"pi-learn\">学</b> <b id=\"pi-know\">认</b> <b id=\"pi-read-nav\">读</b> <b id=\"pi-quiz-nav\">练</b> <b id=\"pi-write-nav\">写</b></nav><div id=\"pi-count\" role=\"progressbar\" aria-label=\"找到的羊皮狼\" aria-valuemin=\"0\" aria-valuemax=\"5\" aria-valuenow=\"0\"></div><button id=\"pi-pause\" type=\"button\" aria-label=\"暂停\"><span aria-hidden=\"true\"></span></button></header>\n<p id=\"pi-hint\" role=\"status\">按住画面拖动手电筒，找出披羊皮的狼</p>\n<button type=\"button\" id=\"pi-resume\" hidden>继续搜寻</button>\n<section id=\"pi-recognition\" aria-label=\"皮字认字开场\" hidden><button type=\"button\" id=\"pi-reveal\" aria-label=\"点一点小狼\">☝</button>\n<div id=\"pi-glyph\" hidden>皮</div><div id=\"pi-vocab\" hidden><span>皮毛</span><span>皮球</span><p>小狼真顽皮。</p></div>\n<div class=\"know-sheep\" aria-hidden=\"true\" hidden><i></i><i></i></div>\n<button type=\"button\" id=\"pi-recognize-next\" aria-label=\"继续读字\" hidden>›</button></section>\n<section id=\"pi-reading\" class=\"view kitchen\" aria-label=\"厨房读字\" hidden>\n<div class=\"robot\" aria-hidden=\"true\"><div class=\"robot-eyes\">● ●</div><i></i></div><div class=\"purple\" aria-hidden=\"true\"><span>• •</span></div><div class=\"kitchen-bin\" aria-hidden=\"true\"></div><div class=\"kitchen-machine\" aria-hidden=\"true\"><i></i><i></i></div>\n<div class=\"scene-hearts\" aria-hidden=\"true\">♥ ♥ ♥</div><button id=\"pi-extra-reading\" type=\"button\">查看补编自读卡</button><div class=\"read-panel\" hidden><p id=\"pi-read-card\">皮</p><p id=\"pi-read-note\">自读预览 · 补编词卡 · 不录音、不判音</p>\n<button type=\"button\" id=\"pi-read-next\">下一张</button><button type=\"button\" id=\"pi-read-skip\">跳过自读</button></div>\n</section>\n<section id=\"pi-practice\" class=\"view city\" aria-label=\"城市旋翼礼盒\" hidden>\n<div class=\"cityscape\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"city-cafe\" aria-hidden=\"true\"></div><div class=\"city-tree\" aria-hidden=\"true\"></div><div class=\"city-back-van\" aria-hidden=\"true\"><i></i></div><div class=\"city-fence\" aria-hidden=\"true\"></div>\n<p id=\"pi-quiz-prompt\" role=\"status\"></p><button id=\"pi-quiz-listen\" type=\"button\" hidden aria-label=\"播放题目读音\"><span aria-hidden=\"true\">♫</span></button><div id=\"pi-gifts\"></div>\n<div class=\"receivers\" aria-label=\"礼物收件人\"><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"兔\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><ellipse cx=\"33\" cy=\"23\" rx=\"8\" ry=\"21\" fill=\"#f3ddd4\" transform=\"rotate(-13 33 23)\"/><ellipse cx=\"58\" cy=\"21\" rx=\"7\" ry=\"21\" fill=\"#f3ddd4\" transform=\"rotate(13 58 21)\"/><ellipse cx=\"32\" cy=\"18\" rx=\"3.5\" ry=\"13\" fill=\"#e69f9f\" transform=\"rotate(-13 32 18)\"/><ellipse cx=\"59\" cy=\"18\" rx=\"3.5\" ry=\"13\" fill=\"#e69f9f\" transform=\"rotate(13 59 18)\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#ee7894\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#f3d9d3\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#f3d9d3\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M31 86l14 5-13 7zm28 0l-14 5 13 7z\" fill=\"#f7c4c6\"/></svg></span><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"狐\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><path d=\"M60 106q34 9 29-19-10 14-29 8z\" fill=\"#d87955\"/><path d=\"M22 51L19 19 41 35H52L75 18 72 49z\" fill=\"#d87955\"/><path d=\"M23 27l14 11H25zm47-1L56 38h12z\" fill=\"#f7cca6\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#735daf\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#dc865f\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#dc865f\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M25 73L17 58q15 9 27-1l-2 17zm45 1l8-16q-15 9-26-1l3 17z\" fill=\"#ffe2b7\"/></svg></span><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"熊\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><circle cx=\"23\" cy=\"31\" r=\"13\" fill=\"#d89456\"/><circle cx=\"69\" cy=\"31\" r=\"13\" fill=\"#d89456\"/><circle cx=\"23\" cy=\"31\" r=\"6\" fill=\"#f2bc79\"/><circle cx=\"69\" cy=\"31\" r=\"6\" fill=\"#f2bc79\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#89be90\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#e7a762\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#e7a762\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M31 78Q45 88 61 76l2 9Q48 94 32 85l2 12H27z\" fill=\"#e98579\"/></svg></span><span><svg viewBox=\"0 0 90 132\" role=\"img\" aria-label=\"鹿\"><ellipse cx=\"46\" cy=\"125\" rx=\"33\" ry=\"5\" fill=\"#6e76644c\"/><path d=\"M31 39L23 10m45 29L75 8\" stroke=\"#996950\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M30 27L16 19m55 8l12-11\" stroke=\"#996950\" stroke-width=\"5\"/><path d=\"M25 40L8 31q2 15 16 17m43-8l15-10q0 17-15 18\" fill=\"#d99a69\"/><path d=\"M25 92V119q8 8 18 2v-18h7v17q9 8 19 0l-2-29z\" fill=\"#576e78\"/><path d=\"M27 67Q46 61 64 68L76 106Q48 118 18 106z\" fill=\"#bf80ad\"/><path d=\"M27 75q-9 3-13 13t9 11l9-15m28-8q11 1 17 13t-9 12l-9-17\" fill=\"#d99a69\"/><path d=\"M30 78 Q45 92 62 77\" stroke=\"#fff1d8\" stroke-opacity=\".6\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"53\" rx=\"27\" ry=\"26\" fill=\"#d99a69\"/><ellipse cx=\"47\" cy=\"63\" rx=\"19\" ry=\"13\" fill=\"#ffe2b7\"/><path d=\"M32 52h.1 M57 52h.1\" stroke=\"#36434d\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M45 62q4 6 8-.5\" stroke=\"#816052\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M29 77l15 18 17-18-6 22H37z\" fill=\"#fff2d6\"/></svg></span></div>\n<p id=\"pi-quiz-feedback\" role=\"status\"></p><div id=\"pi-parcel\" aria-hidden=\"true\" hidden></div></section>\n<section id=\"pi-writing\" class=\"view desert\" aria-label=\"沙漠写皮字\" hidden>\n<div class=\"cactus left\" aria-hidden=\"true\"></div><div class=\"cactus right\" aria-hidden=\"true\"></div>\n<div id=\"pi-shared-writing\" class=\"shared-writing-host\"></div>\n<div id=\"pi-pi-reward\" hidden aria-label=\"五笔完成\">★<span>五笔写完啦！</span></div>\n</section>\n<section id=\"pi-course-finish\" class=\"view return-map\" aria-label=\"课程结束预览\" hidden>\n<div class=\"mini-route\"><span>白</span><span>测60</span><strong>皮 ✓</strong><span>只</span></div>\n<p>「皮」写好了！</p><button id=\"pi-course-continue\" type=\"button\">继续学习</button><button type=\"button\" id=\"pi-course-replay\">重玩「皮」</button>\n</section>\n<div id=\"pi-kitchen-stars\" aria-hidden=\"true\" hidden>★ ✦ ★ ✧ ★ ✦ ★</div></main>";
 function mount(root, options){
  if(!root||root.childNodes.length)throw Error('Pi mount requires an empty host');
  root.classList.add('pi-host');root.innerHTML=template;
@@ -230,13 +230,12 @@ const strokes=[
  [[150,44],[150,70],[149,104],[147,136],[143,143]],
  [[120,147],[141,144],[163,141],[184,142],[174,165],[156,192],[136,215],[111,236]],
  [[125,161],[142,175],[162,195],[189,220],[221,242],[255,252]]
-];
+].map(stroke=>stroke.map(([x,y])=>[x+25,y+5]));
+const strokeNames=['横钩','撇','竖','横撇','捺'];
 const receivers=[...stage.querySelectorAll('.receivers span')];
-let kitchenRun=0, seq=0, cards=0, q=0, gifts=0, busy=false, written=0, pointer=null, drawn=[], index=0, finished=0;
-const ns='http://www.w3.org/2000/svg';
-function line(points,css){
- const e=document.createElementNS(ns,'polyline');e.setAttribute('points',points.map(v=>v.join(',')).join(' '));
- if(css)e.setAttribute('class',css);return e;
+let kitchenRun=0, seq=0, cards=0, q=0, gifts=0, busy=false, written=false, finished=0, writingCleanup=null;
+function stopWriting(){
+ if(writingCleanup){writingCleanup();writingCleanup=null;}
 }
 const timers=new Set();
 function later(ms,f){
@@ -338,78 +337,31 @@ function choose(ch,button){
   }else{busy=false;renderQuiz();}
  });
 }
-const board=by('board'), marker=by('stroke-start'), ink=by('ink');
-function densify(path,d){
- const out=[path[0]];
- for(let n=1;n<path.length;n++){
-  let a=path[n-1],b=path[n],k=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/d);
-  for(let i=1;i<=k;i++)out.push([a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]);
- }return out;
-}
-const detailed=strokes.map(p=>densify(p,8));
 function startWrite(){
- view('writing');written=0;pointer=null;drawn=[];index=0;ink.textContent='';by('guides').textContent='';
- for(const p of strokes)by('guides').appendChild(line(p));
- by('pi-reward').hidden=true;hintWrite();
+ view('writing');written=false;stopWriting();
+ by('pi-reward').hidden=true;
+ writingCleanup=options.writing(by('shared-writing'),'皮',strokes,strokeNames,()=>{
+  written=true;by('pi-reward').hidden=false;
+  later(1600,()=>{finished++;stopWriting();view('course-finish');});
+ });
 }
-function hintWrite(){
- const p=strokes[written][0];marker.hidden=false;marker.style.display='';marker.setAttribute('cx',p[0]);marker.setAttribute('cy',p[1]);
- by('write-hint').textContent='从亮点开始描第 '+(written+1)+' 笔';
-}
-function pt(e){let r=board.getBoundingClientRect(),size=Math.min(r.width,r.height);
- return [(e.clientX-r.left-(r.width-size)/2)*300/size,(e.clientY-r.top-(r.height-size)/2)*300/size];}
-function near(a,b,d){return Math.hypot(a[0]-b[0],a[1]-b[1])<=d;}
-function preview(){
- let p=ink.querySelector('.preview');if(p)p.remove();
- if(drawn.length>1)ink.appendChild(line(drawn,'preview'));
-}
-board.addEventListener('pointerdown',e=>{
- if(stage.dataset.stage!=='write'||written>=strokes.length||pointer!==null)return;
- let v=pt(e);if(!near(v,strokes[written][0],18)){by('write-hint').textContent='先从亮点起笔，再沿笔画拖动';return;}
- pointer=e.pointerId;board.setPointerCapture(pointer);drawn=[v];index=0;
-});
-board.addEventListener('pointermove',e=>{
- if(pointer!==e.pointerId)return;
- let v=pt(e),p=detailed[written],last=drawn[drawn.length-1];
- for(const x of densify([last,v],6).slice(1)){
-  if(!near(x,p[index],31)&&!(index+1<p.length&&near(x,p[index+1],26))){reject();return;}
-  while(index+1<p.length&&near(x,p[index+1],13))index++;
- }
- drawn.push(v);preview();
-});
-function reject(){
- pointer=null;drawn=[];index=0;preview();
- by('write-hint').textContent='沿灰色笔画拖到底，再试一次';
-}
-board.addEventListener('pointerup',e=>{
- if(pointer!==e.pointerId)return;
- const p=detailed[written];
- if(index<p.length-2||!near(pt(e),p[p.length-1],19)){reject();return;}
- pointer=null;drawn=[];preview();ink.appendChild(line(strokes[written]));written++;
- if(written<strokes.length)hintWrite();
- else{
-  marker.style.display='none';by('pi-reward').hidden=false;by('write-hint').textContent='描完五笔啦！';
-  later(1600,()=>{finished++;view('course-finish');});
- }
-});
-for(const k of ['pointercancel','lostpointercapture'])board.addEventListener(k,e=>{if(pointer===e.pointerId)reject();});
 by('restart').addEventListener('click',()=>{
  stopListening();
  kitchenRun++;by('kitchen-stars').hidden=true;seq++;views.forEach(k=>by(k).hidden=true);stage.dataset.revealed='false';by('parcel').hidden=true;
- pointer=null;busy=false;written=0;cards=0;q=0;gifts=0;
+ stopWriting();busy=false;written=false;cards=0;q=0;gifts=0;
 });
 by('course-replay').addEventListener('click',()=>by('restart').click());
 
 let confirmed=false;
 by('course-continue').addEventListener('click',()=>{
-  if(confirmed||disposed||written!==strokes.length||finished<1||stage.dataset.stage!=='done')return;
+  if(confirmed||disposed||!written||finished<1||stage.dataset.stage!=='done')return;
   confirmed=true;
   if(options&&typeof options.complete==='function')options.complete();
 });
 return {dispose:function(){
   stopListening();
   for(const timer of timers)clearTimeout(timer);
-  timers.clear();seq++;pointer=null;
+  timers.clear();seq++;stopWriting();
 }};
 })();
  return function(){

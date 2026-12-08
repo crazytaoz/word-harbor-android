@@ -33,7 +33,7 @@ public final class MajorQuizWalkthrough extends Instrumentation {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity=startActivitySync(launch);
         await("!!document.querySelector('.kicker')&&document.querySelector('.kicker').textContent.includes('/ 55')"+
-            "&&!!document.querySelector('#reading-settings[aria-pressed=false]')&&!!document.querySelector('.update-link')",120000,
+            "&&!!document.querySelector('#map-settings-open[data-reading-enabled=false]')&&!!document.querySelector('.update-link')",120000,
             "formal 55-course map with updates and opt-in reading");
         eval("(function(){window.test50Cues=[];var play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){"+
             "this.addEventListener('ended',function(){window.test50Cues.push(this.src.split('/').pop());},{once:true});"+

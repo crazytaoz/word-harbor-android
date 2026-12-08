@@ -65,7 +65,7 @@ const ZhiCourseUi=(()=>{
   options=options||{};
   host.innerHTML='<section class="wordharbor-zhi" aria-label="只字关卡">'+template+'</section>';
   const content=host.firstElementChild, timers=new Set(), frames=new Set();
-  let active=true;
+  let active=true, writingCleanup=null;
   const by=id=>content.querySelector('#wh-zhi-'+id);
   function later(fn,ms){const id=setTimeout(()=>{timers.delete(id);if(active)fn();},ms);timers.add(id);return id;}
   function cancelLater(id){clearTimeout(id);timers.delete(id);}
@@ -209,7 +209,7 @@ makeShip();makeRound();
 (function(){
 var svg=by('scene'), root=by('follow');
 var prompt=by('prompt'), steps=by('steps'), trip=by('trip');
-var NS=svg.namespaceURI, mode='', know=0, question=0, busy=false, stroke=0, ink=null, completed=[], written=null;
+var NS=svg.namespaceURI, mode='', know=0, question=0, busy=false, written=false;
 var colors=['#ee8791','#f5c950','#ef8650'], fruitNames=['桃子','梨','柿子'];
 var qs=[['皮','伞','只','男'],['白','厂','只','伞'],['只','厂','鱼','中']];
 var traces=[
@@ -218,7 +218,7 @@ var traces=[
  [[415,176],[444,172],[474,168]],
  [[421,216],[398,239],[372,260],[346,278]],
  [[475,213],[492,233],[508,254],[526,279]]
-], names=['竖','横折','横','撇','点'];
+].map(stroke=>stroke.map(([x,y])=>[x-275,y-47])), names=['竖','横折','横','撇','点'];
 function stage(m,label,tip){
  mode=m; root.dataset.stage=m;
  steps.innerHTML=['学','认','读','练','写'].map(function(s,i){return label===i?'<b>'+s+'</b>':s;}).join('　');
@@ -314,43 +314,16 @@ function pick(c){
  prompt.textContent=fruitNames[q]+'落进车斗啦！';
  later(function(){question++;busy=false;orchard();},1100);
 }
-function linePath(p){return 'M'+p.map(function(v){return v[0]+' '+v[1];}).join('L');}
 function writeStage(){
- stage('write',4,'按顺序描五笔。第 '+(stroke+1)+' 笔：'+names[stroke]+'。');bg('#ed9e93');root.dataset.stroke=String(stroke);
+ stage('write',4,'');bg('#ed9e93');
  deco('<path d="M166 300q5-40 42-20q28-43 57 2q20 41-15 48h-78Z" fill="#c87470"/><path d="M672 330q13-49 61-41q33 6 42 46Z" fill="#93cc9a"/><circle cx="181" cy="326" r="13" fill="#9f89c8"/><circle cx="752" cy="309" r="6" fill="#9187c7"/>');
- el('rect',{x:290,y:52,width:320,height:304,rx:28,fill:'#fdf3ed'});
- el('path',{d:'M290 202h320M450 52v304',stroke:'#dcbcb3','stroke-width':2,'stroke-dasharray':'7 8'});
- traces.forEach(function(p){el('path',{d:linePath(p),stroke:'#8f9792','stroke-width':16,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});});
- completed.forEach(function(p){el('path',{d:linePath(p),stroke:'#44bcb1','stroke-width':16,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});});
- written=el('path',{stroke:'#44bcb1','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
- if(stroke<5)el('circle',{cx:traces[stroke][0][0],cy:traces[stroke][0][1],r:12,fill:'none',stroke:'#f9ba54','stroke-width':4});
- if(stroke===5){root.dataset.stroke='5';prompt.textContent='五笔都写完啦！';later(winner,750);}
-}
-function p(e){var a=svg.createSVGPoint();a.x=e.clientX;a.y=e.clientY;a=a.matrixTransform(svg.getScreenCTM().inverse());return [a.x,a.y];}
-function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
-function sample(path){
- var result=[path[0]];
- for(var i=1;i<path.length;i++){var a=path[i-1],b=path[i],n=Math.ceil(dist(a,b)/10);
- for(var j=1;j<=n;j++)result.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}
- return result;
-}
-function down(e){if(mode!=='write'||ink||stroke===5||e.button!==0)return;var xy=p(e), targets=sample(traces[stroke]);if(dist(xy,targets[0])>23){prompt.textContent='从亮圈起笔，再跟着灰线走。';return;}
- ink={id:e.pointerId,targets:targets,at:0,pts:[xy],length:0,steps:0,bad:false};return true;}
-function draw(e){if(!ink||e.pointerId!==ink.id)return;
- var xy=p(e), old=ink.pts[ink.pts.length-1], d=dist(old,xy);
- if(d<1)return;
- ink.pts.push(xy);ink.length+=d;ink.steps++;written.setAttribute('d',linePath(ink.pts));
- var t=ink.targets, chunks=Math.ceil(d/6);
- for(var n=1;n<=chunks;n++){var a=[old[0]+(xy[0]-old[0])*n/chunks,old[1]+(xy[1]-old[1])*n/chunks];
-  while(ink.at+1<t.length&&dist(a,t[ink.at+1])<dist(a,t[ink.at])&&dist(a,t[ink.at+1])<=21)ink.at++;
-  if(dist(a,t[ink.at])>26)ink.bad=true;
- }
-}
-function up(e){
- if(!ink||e.pointerId!==ink.id)return; if(e.type==='pointerup')draw(e);var a=ink;ink=null;
- if(e.type==='pointerup'&&!a.bad&&a.steps>=2&&a.length>=24&&a.at>=a.targets.length-2&&dist(p(e),a.targets[a.targets.length-1])<=23){
-  completed.push(traces[stroke]);stroke++;writeStage();
- }else {written.removeAttribute('d');prompt.textContent='这一笔还没描完，从亮圈再试一次。';}
+ const writing=document.createElement('div');
+ writing.className='shared-writing-host';
+ content.appendChild(writing);
+ writingCleanup=options.writing(writing,'只',traces,names,()=>{
+  if(!active||mode!=='write')return;
+  written=true;later(()=>{writingCleanup();writingCleanup=null;writing.remove();winner();},750);
+ });
 }
 function winner(){
  stage('reward',4,'原片的奖励页之后回到地图。');bg('#805e60');
@@ -359,19 +332,17 @@ function winner(){
  button(357,308,186,53,'继续学习',map,24,'continue');
 }
 function map(){
- if(mode!=='reward'||stroke!==5)return;
+ if(mode!=='reward'||!written)return;
  mode='complete';
  if(typeof options.complete==='function')options.complete();
 }
 svg.addEventListener('zhi:recognized',function(){later(recognize,1550);},{once:true});
-bindMotion(svg,down,draw,up);
-
 })();
 
   return function dispose(){
    if(!active)return;
    active=false;timers.forEach(id=>clearTimeout(id));frames.forEach(id=>cancelAnimationFrame(id));
-   timers.clear();frames.clear();content.remove();
+   timers.clear();frames.clear();if(writingCleanup)writingCleanup();content.remove();
   };
  }
  return Object.freeze({mount,bindTap});

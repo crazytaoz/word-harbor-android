@@ -151,6 +151,13 @@ button.wing-mic:not([disabled]):active{transform:none}
 @keyframes photo-to-board{0%{transform:translateY(30%) rotate(-6deg);opacity:0}25%,57%{transform:translate(0,0) rotate(1deg);opacity:1}100%{transform:translate(-145%,9%) scale(.59) rotate(1deg);opacity:0}}
 
 /* Animated route and EP15 reference mini-games. */
+.mapcard{max-height:51%;overflow:hidden;pointer-events:none}
+/* Keep Continue in the upper controls, independent of wrapping summary text
+   and well above the hit areas of all seven map characters. */
+.map-resume{position:absolute;z-index:3;top:26%;right:4%;height:12.5%;max-height:56px;
+  min-width:15%;max-width:32%;padding:0 calc(var(--u)*1.5);font-size:calc(var(--u)*1.95);
+  overflow:hidden;text-overflow:ellipsis}
+.map-resume:disabled{opacity:.55}
 .map-pager{position:absolute;right:4%;top:16%;z-index:3;display:flex;align-items:center;gap:.52em;color:#286369;font-size:calc(var(--u)*1.66);font-weight:850}
 .map-pager button{width:2em;height:1.8em;font-size:1.3em}.map-pager button:disabled{opacity:.46}
 .maptrack{animation:map-arrive .37s ease-out both}
@@ -383,6 +390,45 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 #stage[data-lesson="18"] .dock-away{animation:none}
 .reading-settings{position:absolute;top:0;right:5.7em;font-size:calc(var(--u)*1.45);padding:.8em 1.15em;color:#205963;background:#fff2d6;white-space:nowrap}
 .reading-settings[aria-pressed="true"]{background:#dff4e3}
+.top .map-settings-open{flex:none;padding:.55em .85em;border-radius:999px;
+ font-size:calc(var(--u)*1.6);line-height:1.28;color:#205963;background:#e8f6df;white-space:nowrap}
+#stage[data-scene="map-progress"],#stage[data-scene="map-settings"]{background:#e2f3ea}
+.map-settings-panel,.map-progress-panel{height:100%;margin:auto;width:88%;padding:calc(var(--u)*2) 0;color:#205963}
+.map-settings-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-gap:calc(var(--u)*1.5);margin-top:calc(var(--u)*2.5)}
+.map-settings-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ min-height:calc(var(--u)*10);padding:calc(var(--u)*1.5);border-radius:calc(var(--u)*1.6);
+ background:#faf9ef;color:#254d58}
+.map-settings-item b{font-size:calc(var(--u)*2.55)}
+.map-settings-item small{font-size:calc(var(--u)*1.75);margin-top:.4em}
+.map-settings-item[aria-pressed="true"]{background:#dff4e3}
+.map-progress-panel{
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;
+ grid-gap:calc(var(--u)*.8)}
+.map-progress-heading{display:flex;align-items:center}
+.map-progress-heading h1{font-size:calc(var(--u)*3.1);line-height:1.2}
+.map-progress-heading button{margin-right:1em}
+.map-progress-heading .bubble,.map-progress-actions .bubble{min-height:calc(var(--u)*4.5);
+ padding:.55em .85em;border-radius:.72em;white-space:nowrap;color:#204e57;
+ font-size:calc(var(--u)*1.75)}
+.map-progress-help,.map-progress-notice{margin:0;font-size:calc(var(--u)*1.65);line-height:1.4}
+.map-progress-notice{min-height:1.4em;font-weight:700}
+.map-progress-grid{min-height:0;overflow:auto;overscroll-behavior:contain;color:#264957;
+ touch-action:pan-y;padding:calc(var(--u)*.65);border-radius:calc(var(--u)*1.25);
+ background:#c9e6d9;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));
+ grid-gap:calc(var(--u)*.65);align-content:start}
+.map-progress-tile{min-width:0;min-height:calc(var(--u)*7.5);padding:.25em .08em;
+ background:#faf9ef;border:2px solid transparent;border-radius:calc(var(--u)*.75);
+ text-align:center;line-height:1.13}
+.map-progress-tile b,.map-progress-tile small{display:block}
+.map-progress-tile b{font-size:calc(var(--u)*2.65)}
+.map-progress-tile small{margin-top:.25em;font-size:calc(var(--u)*1.35);white-space:nowrap}
+.map-progress-tile.earned{color:#2c6548;background:#dff4dc}
+.map-progress-tile.manual{color:#235378;background:#def0fc}
+.map-progress-tile[aria-pressed="true"]{border-color:#286294;box-shadow:inset 0 0 0 1px #286294}
+.map-progress-actions{display:flex;justify-content:space-between}
+.map-progress-actions button:disabled{opacity:.55}
+#map-progress-mark{background:#b8e4ba}
 .reading-actions{position:absolute;bottom:2.4%;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
 .reading-actions button{pointer-events:auto;background:#fff5da;color:#345a62;padding:.48em .92em;border-radius:20px;margin:0 .35em;font-size:calc(var(--u)*1.6)}
 #stage .reading-actions{z-index:4}
@@ -403,3 +449,7 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 .pack-options{display:flex;flex-wrap:wrap;justify-content:center;margin:.3em 0;max-width:90%}
 .pack-options button{position:static;margin:.25em;font-size:clamp(18px,3vw,34px);padding:.45em .75em;background:#e6f4f3;color:#144253}
 .pack-options small{display:block;font-size:.55em}
+
+/* Same writing card on a scoped lesson background; only the card and demo receive input. */
+.shared-writing-host{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;--ink:#75433f;--accent:#b3564a}
+.shared-writing-host .writecard,.shared-writing-host .help{pointer-events:auto}

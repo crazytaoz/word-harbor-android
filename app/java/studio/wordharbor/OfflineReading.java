@@ -68,6 +68,7 @@ public final class OfflineReading {
             .getBoolean(AUTO_READING, false) && allowed());
     }
 
+    @JavascriptInterface public boolean available() { return true; }
     @JavascriptInterface public void settings() { ui.post(this::settingsOnUi); }
     @JavascriptInterface public void prompt(int key, String word, String cue) {
         if (key <= 0 || word == null || word.length() > 24 || cue == null ||

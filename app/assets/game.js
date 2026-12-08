@@ -480,19 +480,31 @@
   const load=(k,f)=>{try{const value=JSON.parse(localStorage.getItem(k));return value===null?f:value;}catch(err){return f;}};
   const save=(k,v)=>{try{ localStorage.setItem(k,JSON.stringify(v)); }catch(err){} };
   const progressKey=(id)=>'wordharbor.lesson.'+id;
-  function readProgress(id){
+  // Keep a parent's map marks separate from the learner's genuine course record.
+  const manualProgressKey='wordharbor.manual-lessons.v1';
+  const storedManualProgress=load(manualProgressKey,[]);
+  let manualMarks=new Set((Array.isArray(storedManualProgress)?storedManualProgress:[]).filter(id=>
+    Number.isSafeInteger(id)&&id>=1&&id<=300));
+  const manualSelection=new Set();
+  let manualNotice='';
+  function readPlayedProgress(id){
     const p=load(progressKey(id),null);
     if(p&&typeof p==='object')return {high:Math.max(0,Math.min(4,Number(p.high)||0)),done:p.done===true,started:p.started===true||p.high>0||p.done===true};
     if(id===muLesson.id)return {high:Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0)),
       done:load('wordharbor.finished',false)===true,started:Number(load('wordharbor.progress',0))>0||load('wordharbor.finished',false)===true};
     return {high:0,done:false,started:false};
   }
+  function readProgress(id){
+    const played=readPlayedProgress(id);
+    if(!played.done&&lessons[id]&&manualMarks.has(Number(id)))return {...played,done:true,manual:true};
+    return played;
+  }
   function entryScene(target,progress){
     if(!progress.done&&progress.started)return stages[progress.high];
     return (target===earLesson||target===bigLesson||target===oneLesson||target===skyLesson||target===bugLesson||target===twoLesson||target===threeLesson||target===oxLesson||target===fourLesson||target===horseLesson||target===footLesson||target===knifeLesson||target===fiveLesson||target===powerLesson||target===girlLesson||target===carLesson||target===toothLesson||target===sevenLesson||target===mouthLesson||target===sixLesson||target===woodLesson||target===eightLesson||target===tenLesson||target===ShellLesson.data||target===BambooLesson.data||target===PaintLesson.data||target===FlyLesson.data||target===CloudLesson.data||target===MountainLesson.data||target===WaterLesson.data||target===FireLesson.data||target===WindLesson.data||target===RainLesson.data||target===StoneLesson.data||target===FieldLesson.data||target===PersonLesson.data||target===GeLesson.data||target===ShangLesson.data||target===SoilLesson.data||target===DadLesson.data||target===NineLesson.data||target===MoonLesson.data||target===GrainLesson.data||target===SmallLesson.data||target===NanLesson.data||target===ChangLesson.data||target===GongLesson.data)?'intro':'learn';
   }
   function openLesson(target){
-    const startScene=entryScene(target,readProgress(target.id));
+    const startScene=entryScene(target,readPlayedProgress(target.id));
     if(target===BaiLesson.data)baiFinalized=false;
     activate(target);
     sceneTo(startScene);
@@ -505,7 +517,7 @@
   function activate(l){
     lesson=l;
     words=l.words;readWords=l.readWords||l.words;quiz=l.quiz;knowSounds=l.knowSounds;strokes=l.strokes;strokeNames=l.strokeNames;
-    const p=readProgress(l.id);highest=p.high;finished=p.done;started=p.started;
+    const p=readPlayedProgress(l.id);highest=p.high;finished=p.done;started=p.started;
     if(l===muLesson)persist();
   }
   activate(muLesson);
@@ -529,21 +541,28 @@
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
   const readWindow=4000, ringLength=2*Math.PI*43;
   const readingBridge=window.WordHarborReading||null;
+  // The lean Android build keeps Settings and the native update entry, but
+  // has no recorder, recognition model or permission. Older/full bridges
+  // may omit this capability method.
+  const readingAvailable=!!readingBridge&&
+    (typeof readingBridge.available!=='function'||readingBridge.available()===true);
   let nativeReadEnabled=false,nativeReadTicket=0,nativeReadStatus='',readVerdict='',unclearReads=0;
-  const assessedRead=()=>!!readingBridge&&nativeReadEnabled&&!muted;
+  const assessedRead=()=>readingAvailable&&nativeReadEnabled&&!muted;
   function cancelNativeRead(){
-    if(readingBridge&&nativeReadTicket>0)readingBridge.cancel(nativeReadTicket);
+    if(readingAvailable&&nativeReadTicket>0)readingBridge.cancel(nativeReadTicket);
     nativeReadTicket++;
     nativeReadStatus='';
   }
   function readingSettingsButton(){
-    if(!readingBridge||scene!=='map')return '';
-    return '<button id="reading-settings" class="bubble reading-settings" aria-pressed="'+nativeReadEnabled+'">'+
-      (nativeReadEnabled?'设置 · 判读已开启':'设置 · 跟读判音')+'</button>';
+    if(!readingBridge||scene!=='map-settings')return '';
+    if(!readingAvailable)return '<button id="reading-settings" type="button" class="bubble map-settings-item">'+
+      '<b>开启判音</b><small>暂未开放，做到 100 个字后统一补上</small></button>';
+    return '<button id="reading-settings" type="button" class="bubble map-settings-item" aria-pressed="'+nativeReadEnabled+'">'+
+      '<b>跟读判音</b><small>'+(nativeReadEnabled?'已开启':'未开启')+'</small></button>';
   }
   window.wordHarborReading=(ticket,status)=>{
     if(ticket===0){
-      const on=status==='enabled';
+      const on=readingAvailable&&status==='enabled';
       if(nativeReadEnabled===on)return;
       nativeReadEnabled=on;
       if(scene==='read'&&!readSuccess&&!inBackground()){
@@ -772,9 +791,9 @@
   }
   function chrome(){
     if(scene==='intro')return '<header class="top"><button id="home" class="bubble icon" aria-label="回到地图">‹</button></header>';
-    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span>${readingSettingsButton()}${window.WordHarborReading?'<a class="update-link" href="wordharbor://updates/check">检查更新</a>':''}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
+    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="map-settings-open" class="bubble map-settings-open" data-reading-enabled="${nativeReadEnabled}">设置</button>${window.WordHarborReading?'<a class="update-link" href="wordharbor://updates/check">检查更新</a>':''}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
-      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>${readingSettingsButton()}
+      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
   }
   function sceneTo(s,sound){
@@ -797,7 +816,7 @@
     if(s==='quiz'){if(isYu())yuTrain=YuTrain.initial();round=0;correct=false;departing=false;bugMisses.clear();}
     if(s==='write')stroke=0;
     render();
-    if(isBai()&&(s==='know'||s==='quiz'||s==='write'||s==='win'))return;
+    if(isBai()&&(s==='know'||s==='quiz'||s==='win'))return;
     if(s==='intro')afterVoice(lesson.sound,1750,7000,()=>sceneTo('learn',null));
     else if(s==='read')afterVoice(isNan()?'nan-maze':'read',0,5500,playReadPrompt);
     else if(isYu()&&s==='know')say(lesson.recognize);
@@ -826,6 +845,106 @@
     if(due)return due;
     return zhiOpen()&&lessonIds.every(id=>readProgress(id).done)?pianPreview:next;
   }
+  function manualProgressChoices(){
+    return lessonIds.filter(id=>!readPlayedProgress(id).done);
+  }
+  function manualCounts(){
+    const ids=manualProgressChoices().filter(id=>manualSelection.has(id));
+    const undo=ids.filter(id=>manualMarks.has(id)).length;
+    return {mark:ids.length-undo,undo};
+  }
+  function updateManualActions(){
+    const n=manualCounts();
+    const mark=by('map-progress-mark'), undo=by('map-progress-undo'), clear=by('map-progress-clear');
+    if(!mark||!undo||!clear)return;
+    mark.disabled=!n.mark;
+    undo.disabled=!n.undo;
+    clear.disabled=!n.mark&&!n.undo;
+    mark.textContent='标为已学'+(n.mark?'（'+n.mark+'）':'');
+    undo.textContent='撤销手动标记'+(n.undo?'（'+n.undo+'）':'');
+  }
+  function mapProgressScreen(){
+    const n=manualCounts();
+    const cells=lessonIds.map(id=>{
+      const earned=readPlayedProgress(id).done, manual=!earned&&manualMarks.has(id);
+      const status=earned?'已通关':manual?'手动已学':'未学';
+      const han=lessons[id].han;
+      return `<button type="button" class="map-progress-tile${earned?' earned':manual?' manual':''}" data-map-progress-lesson="${id}" aria-pressed="${manualSelection.has(id)}" aria-label="${han}，${status}" ${earned?'disabled':''}><b>${han}</b><small>${status}</small></button>`;
+    }).join('');
+    return `<main class="map-progress-panel" aria-labelledby="map-progress-title">
+      <header class="map-progress-heading"><button id="map-progress-back" type="button" class="bubble">返回设置</button><h1 id="map-progress-title">地图进度管理</h1></header>
+      <p class="map-progress-help">选一个或多个字，可直接标为已学。测验成绩不变，测验解锁规则照旧。</p>
+      <div class="map-progress-grid" id="map-progress-grid" role="group" aria-label="已上线的字">${cells}</div>
+      <p id="map-progress-notice" class="map-progress-notice" role="status">${manualNotice||'只可撤销手动标记，不会清除通关或学习进度。'}</p>
+      <footer class="map-progress-actions">
+        <button id="map-progress-select-all" type="button" class="bubble" ${manualProgressChoices().some(id=>!manualMarks.has(id))?'':'disabled'}>选全部未学</button>
+        <button id="map-progress-clear" type="button" class="bubble" ${n.mark||n.undo?'':'disabled'}>清空选择</button>
+        <button id="map-progress-mark" type="button" class="bubble" ${n.mark?'':'disabled'}>标为已学${n.mark?'（'+n.mark+'）':''}</button>
+        <button id="map-progress-undo" type="button" class="bubble" ${n.undo?'':'disabled'}>撤销手动标记${n.undo?'（'+n.undo+'）':''}</button>
+      </footer></main>`;
+  }
+  function closeMapProgress(){
+    manualSelection.clear();manualNotice='';showMapSettings('map-progress-settings');
+  }
+  function showMapSettings(focus){
+    scene='map-settings';render();
+    focusControl(focus||'map-settings-back');
+  }
+  function focusControl(id){
+    const control=by(id);
+    if(control&&control.focus)control.focus();
+  }
+  function closeMapSettings(){
+    scene='map';render();focusControl('map-settings-open');
+  }
+  function mapSettingsScreen(){
+    return `<main class="map-settings-panel" aria-labelledby="map-settings-title">
+      <header class="map-progress-heading"><button id="map-settings-back" type="button" class="bubble">返回地图</button><h1 id="map-settings-title">设置</h1></header>
+      <div class="map-settings-items">${readingSettingsButton()}
+        <button id="map-progress-settings" type="button" class="bubble map-settings-item"><b>地图进度管理</b><small>将课程字手动标为已学</small></button>
+      </div></main>`;
+  }
+  function handleMapProgress(button){
+    if(button.id==='map-progress-back'){closeMapProgress();return;}
+    const grid=by('map-progress-grid');
+    if(button.dataset.mapProgressLesson!==undefined){
+      const id=Number(button.dataset.mapProgressLesson);
+      if(!manualProgressChoices().includes(id))return;
+      if(manualSelection.has(id))manualSelection.delete(id);else manualSelection.add(id);
+      button.setAttribute('aria-pressed',String(manualSelection.has(id)));
+      updateManualActions();return;
+    }
+    if(button.id==='map-progress-select-all'||button.id==='map-progress-clear'){
+      manualSelection.clear();
+      if(button.id==='map-progress-select-all')manualProgressChoices().forEach(id=>{
+        if(!manualMarks.has(id))manualSelection.add(id);
+      });
+      if(grid)grid.querySelectorAll('[data-map-progress-lesson]').forEach(tile=>
+        tile.setAttribute('aria-pressed',String(manualSelection.has(Number(tile.dataset.mapProgressLesson)))));
+      updateManualActions();return;
+    }
+    const undo=button.id==='map-progress-undo';
+    if(!undo&&button.id!=='map-progress-mark')return;
+    const change=manualProgressChoices().filter(id=>manualSelection.has(id)&&manualMarks.has(id)===undo);
+    if(!change.length)return;
+    const next=new Set(manualMarks);
+    change.forEach(id=>{if(undo)next.delete(id);else next.add(id);});
+    try{
+      localStorage.setItem(manualProgressKey,JSON.stringify(Array.from(next).sort((a,b)=>a-b)));
+    }catch(error){
+      const status=by('map-progress-notice');
+      if(status)status.textContent='没能保存标记，请重试。地图进度未改变。';
+      return;
+    }
+    manualMarks=next;
+    change.forEach(id=>manualSelection.delete(id));
+    manualNotice=(undo?'已撤销 ':'已标为已学：')+change.length+' 个字。';
+    const scroll=grid?grid.scrollTop:0;
+    render();
+    const replacement=by('map-progress-grid');
+    if(replacement)replacement.scrollTop=scroll;
+    focusControl('map-progress-back');
+  }
   function map(){
     const mapOffset=mapPages[mapPage];
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=mapRecommendation();
@@ -838,8 +957,8 @@
         '继续「'+next.han+'」：'+stageLabel(next,progress.high):'下一关：'+next.activity;
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / ${lessonIds.length}</span><h1>字趣港湾</h1>
       <p id="map-activity">${activity}</p>
-      <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
-      <button id="start" class="pill mainbtn" ${lockedNext?'disabled':''}>${label}</button></section>
+      <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div></section>
+      <button id="start" class="pill map-resume" ${lockedNext?'disabled':''}>${label}</button>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${Math.min(mapRoute.length,mapOffset+7)}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapPage===mapPages.length-1?'disabled':''}>›</button></div>
       <div class="maptrack">${mapRoute.slice(mapOffset,mapOffset+7).map((id,i)=>{
         const test=mapTests.get(id);
@@ -852,7 +971,7 @@
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===pianPreview.id?pianPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
-        const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
+        const stateName=!playable?'未开放':p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
         return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
           '<button data-lesson="'+id+'" '+(id===14?'id="lesson-marker" ':'')+'class="map-gem '+state+(id===next.id?' map-target':'')+'" aria-label="打开'+han+'字关卡" aria-describedby="map-status-'+id+'">'+han+chip+'</button>':
@@ -2407,7 +2526,7 @@
       <button class="floating-word" data-say="${a.sound}" ${assessedRead()&&readBusy?'disabled':''} aria-label="播放 ${a.word} 的读音">${a.word}</button>
       <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()?'disabled':''} aria-label="${assessedRead()?'自动跟读麦克风':'点麦克风跟读'} ${a.word}">${mic}
       ${(assessedRead()?nativeReadStatus==='recording':readBusy)?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
-      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':'点麦克风开始练习，不录音、不评分。'}</small>
+      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':readingBridge&&!readingAvailable?'点一下开始跟读，不录音、不评分。':'点麦克风开始练习，不录音、不评分。'}</small>
       ${assessedRead()?readingActionButtons():''}`}`;
   }
   function readingStatusText(){
@@ -2631,19 +2750,22 @@
   }
   function path(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
   function writePage(){
-    return (isYu()?YuWorld.writing():isNan()?NanStages.coral()+(stroke===strokes.length?BambooArt.celebrate():""):isChang()?ChangStages.coral()+(stroke===strokes.length?BambooArt.celebrate():""):isGong()?GongArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isUmbrella()?UmbrellaArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMom()?MomArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMiddle()?MiddleArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isHead()?HeadArt.write():isDad()?DadArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(stroke===strokes.length):isSoil()?SoilLessonArt.writing(stroke===strokes.length):isShang()?ShangArt.writing(stroke===strokes.length):isGe()?GeArt.writing(stroke===strokes.length):isPerson()?PersonArt.writing(stroke===strokes.length):isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+`<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(stroke+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${lesson.han}」</strong></div>
-      <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${lesson.han}字描红田字格">
+    return (isBai()?BaiFinalArt.pencilField(stroke===strokes.length):isYu()?YuWorld.writing():isNan()?NanStages.coral()+(stroke===strokes.length?BambooArt.celebrate():""):isChang()?ChangStages.coral()+(stroke===strokes.length?BambooArt.celebrate():""):isGong()?GongArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isUmbrella()?UmbrellaArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMom()?MomArt.paper()+(stroke===strokes.length?BambooArt.celebrate():""):isMiddle()?MiddleArt.write()+(stroke===strokes.length?BambooArt.celebrate():""):isHead()?HeadArt.write():isDad()?DadArt.write()+(stroke===strokes.length?BambooArt.celebrate():''):isNine()?NineArt.writing(scene==='win'?2:0,scene==='win'):isMoon()?MoonArt.writing(scene==='win',scene==='win'):isGrain()?GrainArt.writing(scene==='win'):isSmall()?SmallArt.writing(stroke===strokes.length):isSoil()?SoilLessonArt.writing(stroke===strokes.length):isShang()?ShangArt.writing(stroke===strokes.length):isGe()?GeArt.writing(stroke===strokes.length):isPerson()?PersonArt.writing(stroke===strokes.length):isField()||isStone()||isRain()||isWind()?WindArt.write(isRain()||isPerson()||isField())+(stroke===strokes.length?BambooArt.celebrate():""):isFire()?FireScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isWater()?WaterScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isMountain()?MountainScenes.write()+(stroke===strokes.length?BambooArt.celebrate():""):isCloud()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isFly()?FlyArt.desert()+(stroke===strokes.length?BambooArt.celebrate():""):isPaint()?PaintArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isBamboo()?BambooArt.writing()+(stroke===strokes.length?BambooArt.celebrate():""):isShell()?ShellArt.writing():isTen()?TenArt.writing():isEight()?EightArt.writing():isSix()||isWood()?SixArt.writing():isMouth()?MouthArt.writing():isTooth()?ToothArt.writing():isCar()?CarArt.writing():(isFive()||isPower()||isGirl()||isSeven())?FiveArt.writing():isKnife()?OneArt.writing():(isHorse()||isFoot())?TwoArt.writing():(isOx()||isFour())?BugArt.writing():isThree()?ThreeArt.writing():isTwo()?TwoArt.writing():isBug()?BugArt.writing():(isOne()||isSky())?OneArt.writing():'')+writingCard(lesson.han,strokes,strokeNames,stroke)+`${(isBird()||isBig()||isQi())?BirdArt.paper():isSun()?SunArt.paper():isFlower()?FlowerArt.paper():isHand()?HandArt.paper():isDown()?DownArt.water():isEar()||isBamboo()||isPaint()||isFly()||isCloud()||isMountain()||isWater()||isFire()||isWind()||isRain()||isStone()||isField()||isPerson()||isShang()||isSoil()||isSmall()?'':Art.mascot('swing','writetoy')}`+writingDemo;
+  }
+  function writingCard(han,strokes,strokeNames,index){
+    return `<section class="writecard"><div class="writebar"><span class="kicker">第 ${Math.min(index+1,strokes.length)} / ${strokes.length} 笔</span><strong>沿着亮点描「${han}」</strong></div>
+      <svg id="trace" class="trace" viewBox="0 0 350 310" role="img" aria-label="${han}字描红田字格">
        <path d="M175 0V310M0 155H350" stroke="#f0b6aa" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
-       ${strokes.map((p,i)=>`<path class="outline ${i<stroke?'ink':''}" d="${path(p)}"/>`).join('')}
+       ${strokes.map((p,i)=>`<path class="outline ${i<index?'ink':''}" d="${path(p)}"/>`).join('')}
        <path id="drawn" class="ink" fill="none"/>
-       <circle id="hintDot" cx="${strokes[Math.min(stroke,strokes.length-1)][0][0]}" cy="${strokes[Math.min(stroke,strokes.length-1)][0][1]}" r="10" class="hintDot"/>
-       <g id="hintHand" class="hintHand" transform="translate(${strokes[Math.min(stroke,strokes.length-1)][0].join(' ')})">
+       <circle id="hintDot" cx="${strokes[Math.min(index,strokes.length-1)][0][0]}" cy="${strokes[Math.min(index,strokes.length-1)][0][1]}" r="10" class="hintDot"/>
+       <g id="hintHand" class="hintHand" transform="translate(${strokes[Math.min(index,strokes.length-1)][0].join(' ')})">
         <path d="M0 1c2-3 5-3 7 0l14 14 1-4c2-2 5-1 6 0l6 8 2-1c3-1 6 2 9 7l3 7c4 10-3 19-13 19l-8-1c-4-1-6-5-11-10L7 30c-2-3 2-6 5-4l9 7L0 6c-1-2-1-4 0-5Z" fill="#fffaf5" stroke="#cee7f0" stroke-width="3"/>
        </g>
       </svg>
-      <p id="trace-status" role="status">${stroke<strokes.length?'这一笔：'+strokeNames[stroke]:'写好啦！'}</p></section>
-      ${(isBird()||isBig()||isQi())?BirdArt.paper():isSun()?SunArt.paper():isFlower()?FlowerArt.paper():isHand()?HandArt.paper():isDown()?DownArt.water():isEar()||isBamboo()||isPaint()||isFly()||isCloud()||isMountain()||isWater()||isFire()||isWind()||isRain()||isStone()||isField()||isPerson()||isShang()||isSoil()||isSmall()?'':Art.mascot('swing','writetoy')}<button class="bubble help" id="demo">看这一笔</button>`;
+      <p id="trace-status" role="status">${index<strokes.length?'这一笔：'+strokeNames[index]:'写好啦！'}</p></section>`;
   }
+  const writingDemo='<button class="bubble help" type="button" id="demo">看这一笔</button>';
   function win(){
     const after=following(lesson.id);
     if(isBai())return BaiFinalArt.pencilField(true)+BaiFinalArt.mascots()+petals()+
@@ -2710,6 +2832,14 @@
     shell.classList.toggle('assessed-reading',scene==='read'&&assessedRead());
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
+    if(scene==='map-settings'){
+      shell.setAttribute('aria-label','字趣港湾 · 设置');
+      shell.innerHTML=mapSettingsScreen();return;
+    }
+    if(scene==='map-progress'){
+      shell.setAttribute('aria-label','字趣港湾 · 地图进度管理');
+      shell.innerHTML=mapProgressScreen();return;
+    }
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+(scene==='assessment'?activeAssessment.han:lesson.han)));
     if(scene==='assessment'){
       shell.dataset.lesson='';
@@ -2731,6 +2861,7 @@
       piCleanup=PiLessonUi.mount(by('pi-course-mount'),{
         listen:PiRelease.listeningCueVerified?(done,playing)=>say(PiLesson.listeningCue,done,playing):null,
         stopListening:stopAudio,
+        writing:mountSharedWriting,
         hidden:inBackground,
         muted:()=>muted,
         complete:()=>{
@@ -2744,6 +2875,7 @@
         '<section id="zhi-course-mount" aria-label="只字关卡"></section>';
       zhiCleanup=ZhiCourseUi.mount(by('zhi-course-mount'),{
         listen:()=>say('zhi-classifier'),
+        writing:mountSharedWriting,
         complete:()=>{
           if(scene!=='zhi-course'||lesson!==zhiLesson||!zhiOpen())return;
           highest=4;finished=true;started=true;persist();sceneTo('map');
@@ -2751,7 +2883,7 @@
       });
       return;
     }
-    if(isBai()&&['learn','know','quiz','write'].indexOf(scene)>=0){
+    if(isBai()&&['learn','know','quiz'].indexOf(scene)>=0){
       const phase=scene;
       shell.innerHTML=chrome()+'<section id="bai-chapter-mount" aria-label="白字关卡"></section>';
       const root=by('bai-chapter-mount');
@@ -2759,16 +2891,24 @@
       if(phase==='learn'){
         root.innerHTML=BaiFlightScene.html();
         baiCleanup=BaiFlightScene.mount(root.firstElementChild,{hidden:inBackground,collect:()=>jingle(true),done:()=>next('know')});
-      }else baiCleanup=BaiChapter.mount(root,phase,{hidden:inBackground,say,done:name=>{
-        if(name==='win')baiFinalized=true;
-        next(name);
-      }});
+      }else baiCleanup=BaiChapter.mount(root,phase,{hidden:inBackground,say,done:next});
       return;
     }
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
     shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isCloud()||isFly()||isPaint()||isBamboo()||isShell()||isTen()||isEight()||isWood()||isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
     if(scene==='map')placeMapWalker();
-    if(scene==='write')attachTrace();
+    if(scene==='write')attachTrace(shell,strokes,stroke,()=>{
+      stroke++;jingle(true);render();
+      if(stroke!==strokes.length)return;
+      if(isBai()){
+        baiFinalized=true;
+        later(()=>sceneTo('win'),650);
+        return; // As before, White records completion when its reward is accepted.
+      }
+      finished=true;persist();
+      if(isTen()||isShell()||isBamboo()||isPaint()||isFly()||isCloud())shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="write" role="status">★ +1</p>');
+      later(()=>{sceneTo('win',lesson.win);jingle(true);},650);
+    });
     if(scene==='learn'&&isGrain())attachGrain();
     if(scene==='learn'&&isMoon())attachMoon();
     if(isDown()&&scene==='learn')attachVine();
@@ -3090,17 +3230,20 @@
     const b=e.target.closest(isSeven()?'[data-seven-know]':isTooth()?'[data-tooth-know]':'[data-car-know]');
     if(b&&!b.disabled){e.preventDefault();if(isSeven())nextSevenKnow();else if(isTooth())nextToothKnow();else nextCarKnow();}
   });
+  // Android 10 WebView can focus a control on touch without delivering
+  // its compatibility click. Use the existing single-finger tap adapter
+  // for map/settings controls, while preserving the shared click actions
+  // for keyboard and assistive activation.
   ZhiCourseUi.bindTap(shell,target=>{
     const button=target.closest('button');
     if(!button||button.disabled)return null;
     if(scene==='zhi-course'&&button.id==='zhi-host-home')return button;
-    if(scene!=='map')return null;
-    return button.dataset.lesson===String(zhiLesson.id)||
-      button.id==='start'&&mapRecommendation().id===zhiLesson.id?button:null;
-  },button=>{
-    if(button.id==='zhi-host-home')sceneTo('map');
-    else openRouteItem(zhiLesson.id);
-  });
+    if(scene==='map')return button.matches(
+      '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
+    if(scene==='map-settings'||scene==='map-progress')return button;
+    if(scene==='win'&&isBai()&&button.hasAttribute('data-bai-finish'))return button;
+    return null;
+  },button=>button.click());
   shell.addEventListener('click',e=>{
     // A touch release can replace the palette before Chromium emits its
     // compatibility click. Do not select the next category on that same tap.
@@ -3113,10 +3256,17 @@
       geTouchRelease=null;return;
     }
     const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(scene==='map-progress'){handleMapProgress(b);return;}
+    if(scene==='map-settings'){
+      if(b.id==='map-settings-back')closeMapSettings();
+      if(b.id==='map-progress-settings'){scene='map-progress';render();focusControl('map-progress-back');}
+      if(b.id==='reading-settings'&&readingBridge)readingBridge.settings();
+      return;
+    }
+    if(scene==='map'&&b.id==='map-settings-open'){showMapSettings();return;}
     if(lesson.packPicture&&(scene==='learn'&&b.dataset.packStep==='know'||scene==='know'&&b.dataset.packStep==='read')){
       sceneTo(b.dataset.packStep);return;
     }
-    if(b.id==='reading-settings'){if(readingBridge)readingBridge.settings();return;}
     if(b.id==='mute'){
       muted=!muted;save('wordharbor.muted',muted);
       if(scene==='read'&&nativeReadEnabled&&!readSuccess){
@@ -3364,14 +3514,30 @@
     s.last=p;return true;
   }
   function tracePass(s){return s.started&&s.bad<=7&&s.step===s.points.length-1&&distance(s.last,s.points[s.step])<=26;}
-  function attachTrace(){
-    const canvas=by('trace'), dst=by('drawn'), status=by('trace-status'), hint=by('hintDot'), hand=by('hintHand');
+  // Course-specific scenes use the original trace card and engine, supplying just their stroke data.
+  function mountSharedWriting(root,han,strokes,names,complete){
+    let index=0,stopped=false;
+    const paint=()=>{
+      root.innerHTML=writingCard(han,strokes,names,index)+writingDemo;
+      root.dataset.stroke=String(index);
+      if(index===strokes.length){complete();return;}
+      attachTrace(root,strokes,index,()=>{
+        if(stopped||!root.isConnected)return;
+        index++;jingle(true);paint();
+      });
+    };
+    paint();
+    return ()=>{stopped=true;root.textContent='';};
+  }
+  function attachTrace(root,strokes,index,onStroke){
+    const find=id=>root.querySelector('#'+id);
+    const canvas=find('trace'), dst=find('drawn'), status=find('trace-status'), hint=find('hintDot'), hand=find('hintHand');
     let active=null, pointer=null, trail=[], anim=null, playingDemo=false;
     const point=e=>{const pt=canvas.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(canvas.getScreenCTM().inverse());return [q.x,q.y];};
     const reset=()=>{active=null;pointer=null;trail=[];dst.setAttribute('d','');hint.classList.remove('invisible');hand.classList.remove('invisible');};
     const down=e=>{
-      if(stroke>=strokes.length||active||playingDemo)return;
-      const s=traceState(strokes[stroke]), p=point(e);
+      if(index>=strokes.length||active||playingDemo||inBackground())return;
+      const s=traceState(strokes[index]), p=point(e);
       if(!tracePoint(s,p)){status.textContent='先从亮点开始哦。';return;}
       active=s; pointer=e.pointerId; trail=[p]; hint.classList.add('invisible');hand.classList.add('invisible');
       try{if(canvas.setPointerCapture)canvas.setPointerCapture(pointer);}catch(err){}
@@ -3379,47 +3545,54 @@
     };
     const move=e=>{
       if(!active||e.pointerId!==pointer)return;
+      if(inBackground()){reset();return;}
       const p=point(e);tracePoint(active,p);trail.push(p);dst.setAttribute('d',path(trail));
       if(active.bad>7){reset();status.textContent='慢一点，沿着灰色笔画再试。';}
     };
     const up=e=>{
       if(!active||e.pointerId!==pointer)return;
+      if(inBackground()){reset();return;}
       tracePoint(active,point(e));
       const ok=tracePass(active);reset();
       if(!ok){status.textContent='再试一次，沿着灰色笔画写到末尾。';jingle(false);return;}
-      stroke++;jingle(true);render();
-      if(stroke===strokes.length){finished=true;persist();
-        if(isTen()||isShell()||isBamboo()||isPaint()||isFly()||isCloud())shell.querySelector('.screen').insertAdjacentHTML('beforeend','<p class="eight-reward" data-stage-star="write" role="status">★ +1</p>');
-        later(()=>{sceneTo('win',lesson.win);jingle(true);},650);}
+      onStroke();
     };
+    // On API29 WebView real touches can lose the PointerEvent mid-stroke.
+    // Prefer native touch when supported, retaining mouse and pen events.
+    const nativeTouch=!window.PointerEvent||typeof TouchEvent==='function'&&navigator.maxTouchPoints>0;
     if(window.PointerEvent){
-      canvas.addEventListener('pointerdown',down);
+      canvas.addEventListener('pointerdown',e=>{if((!nativeTouch||e.pointerType!=='touch')&&e.button===0)down(e);});
       canvas.addEventListener('pointermove',move);
       canvas.addEventListener('pointerup',up);
-      canvas.addEventListener('pointercancel',reset);
-      canvas.addEventListener('lostpointercapture',reset);
-    }else{
-      // Some Android 7 devices originally shipped a WebView without Pointer Events.
-      const handleTouch=fn=>e=>{
+      const cancel=e=>{if(e.pointerId===pointer)reset();};
+      canvas.addEventListener('pointercancel',cancel);
+      canvas.addEventListener('lostpointercapture',cancel);
+    }
+    if(nativeTouch){
+      const handleTouch=(fn,begin)=>e=>{
+        if(begin&&(active||e.touches.length!==1))return;
         const touches=e.changedTouches;
         for(let i=0;i<touches.length;i++){
-          const touch=touches[i];
-          if(pointer===null||touch.identifier===pointer){
-            e.preventDefault();
-            fn({pointerId:touch.identifier,clientX:touch.clientX,clientY:touch.clientY,
-              preventDefault:()=>{}});
+          const touch=touches[i], id='touch:'+touch.identifier;
+          if(begin||id===pointer){
+            if(e.cancelable)e.preventDefault();
+            fn({pointerId:id,clientX:touch.clientX,clientY:touch.clientY,preventDefault:()=>{}});
             break;
           }
         }
       };
-      canvas.addEventListener('touchstart',handleTouch(down),{passive:false});
+      canvas.addEventListener('touchstart',handleTouch(down,true),{passive:false});
       canvas.addEventListener('touchmove',handleTouch(move),{passive:false});
       canvas.addEventListener('touchend',handleTouch(up),{passive:false});
-      canvas.addEventListener('touchcancel',handleTouch(reset),{passive:false});
+      const cancelTouch=handleTouch(reset);
+      canvas.addEventListener('touchcancel',e=>{
+        if(!e.changedTouches.length&&typeof pointer==='string')reset();
+        else cancelTouch(e);
+      },{passive:false});
     }
-    by('demo').onclick=()=>{
-      if(active||stroke>=strokes.length||playingDemo)return;
-      const pts=strokes[stroke], p=canvas.querySelectorAll('.outline')[stroke],len=p.getTotalLength();
+    find('demo').onclick=()=>{
+      if(active||index>=strokes.length||playingDemo)return;
+      const pts=strokes[index], p=canvas.querySelectorAll('.outline')[index],len=p.getTotalLength();
       playingDemo=true; const start=performance.now();
       const tick=(now)=>{
         if(!document.documentElement.contains(canvas))return;
@@ -3431,7 +3604,7 @@
       if(anim)cancelAnimationFrame(anim);jingle(true);anim=requestAnimationFrame(tick);
     };
   }
-  window.wordHarborBack=()=>{if(scene!=='map')sceneTo('map');};
+  window.wordHarborBack=()=>{if(scene==='map-progress')closeMapProgress();else if(scene==='map-settings')closeMapSettings();else if(scene!=='map')sceneTo('map');};
   window.wordHarborPauseAudio=()=>{nativePaused=true;syncVoiceVisibility();};
   window.wordHarborResumeAudio=()=>{nativePaused=false;syncVoiceVisibility();};
   document.addEventListener('visibilitychange',syncVoiceVisibility);

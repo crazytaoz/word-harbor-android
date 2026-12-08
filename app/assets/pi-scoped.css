@@ -88,17 +88,11 @@
 .pi-host #pi-parcel.launch-3{transform:translate(230%,250%)}
 .pi-host .city.celebrate:after{content:'✦  ✦  ★  ✧  ✦  ✧  ★';position:absolute;left:15%;top:10%;color:#fbdb5a;text-shadow:0 2px #e8948a;font-size:5vw;animation:pi-reward .8s alternate infinite;pointer-events:none}
 .pi-host .desert{background:linear-gradient(170deg,#ffb76b,#ffd09a 64%,#f8b96d)}
-.pi-host #pi-board{position:absolute;width:37%;height:77%;left:31.5%;top:14%;touch-action:none;user-select:none;filter:drop-shadow(0 6px 6px #c57d4662)}
-.pi-host #pi-guides polyline,.pi-host #pi-ink polyline{fill:none;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.pi-host #pi-guides polyline{stroke:#92938c}
-.pi-host #pi-ink polyline{stroke:#55c9b9}
-.pi-host #pi-ink .preview{stroke:#55c9b999}
 .pi-host .cactus{position:absolute;bottom:12%;width:5%;height:31%;border-radius:50px 50px 10px 10px;background:#a0b35e;box-shadow:inset 6px 0 #c6cd74}
 .pi-host .cactus:before,.pi-host .cactus:after{content:'';position:absolute;bottom:31%;width:48%;height:49%;border:solid #a0b35e;border-width:0 0 11px 11px;border-radius:0 0 0 50%;left:-46%;transform:rotate(-12deg)}
 .pi-host .cactus:after{left:78%;transform:scaleX(-1) rotate(-12deg)}
 .pi-host .cactus.left{left:16%}
 .pi-host .cactus.right{right:16%;height:23%;bottom:19%}
-.pi-host #pi-write-hint{left:50%;bottom:3%;transform:translateX(-50%);width:max-content;max-width:95%;font-size:2vw}
 .pi-host #pi-pi-reward{position:absolute;left:20%;right:20%;top:27%;text-align:center;font-size:12vw;color:#ffe27a;text-shadow:0 4px #f4a445;animation:pi-reward .65s alternate infinite;pointer-events:none}
 .pi-host #pi-pi-reward span{display:block;font-size:.23em;color:#784d4e;text-shadow:none}
 @keyframes pi-reward{from{transform:scale(.92)}to{transform:scale(1.07)}}

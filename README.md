@@ -6,11 +6,11 @@
 
 ## 安装与玩法
 
-下载 [v0.46.0 预览 APK（47 字，可覆盖 v0.44.1）](https://github.com/crazytaoz/word-harbor-android/releases/download/v0.46.0-preview/WordHarbor-0.46.0-preview.apk)（[历史版本](https://github.com/crazytaoz/word-harbor-android/releases)），适用于 Android 7.0 及以上的 64 位 ARM（ARM64）或 x86_64 设备，使用系统 WebView 绘制。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网或登录；离线判读为可选功能，需要家长开启及麦克风权限。v0.28.0 是一次性更换签名的版本。若已安装 v0.27.0 或更早的旧签名版，安卓无法覆盖升级；仅在确认旧进度不需要保留时，先卸载旧版再安装。以后使用新签名的版本可正常覆盖。地图的推荐按钮和高亮字卡会从未完成的字上次到达的阶段继续。
+下载 [v0.46.0 预览 APK（47 字，可覆盖 v0.44.1）](https://github.com/crazytaoz/word-harbor-android/releases/download/v0.46.0-preview/WordHarbor-0.46.0-preview.apk)（[历史版本](https://github.com/crazytaoz/word-harbor-android/releases)），适用于 Android 7.0 及以上的 64 位 ARM（ARM64）或 x86_64 设备，使用系统 WebView 绘制。安卓可能要求为下载文件的浏览器开启「安装未知应用」权限。应用为横屏体验，不需要联网或登录；历史完整判读版曾提供家长可选的麦克风判读。当前主线构建暂缓判音，普通范读不受影响。v0.28.0 是一次性更换签名的版本。若已安装 v0.27.0 或更早的旧签名版，安卓无法覆盖升级；仅在确认旧进度不需要保留时，先卸载旧版再安装。以后使用新签名的版本可正常覆盖。地图的推荐按钮和高亮字卡会从未完成的字上次到达的阶段继续。
 
 - 学：对照左侧通缉照，点街上紫色墨镜、黄色独眼、红色耳机的角色。答对飞行舱抓人，自动换照片。
 - 认：逐张出现「目」「目光」「眉目」和例句，点画面上的卡片可再听。
-- 读：每张词卡先自动播完范读，再点翼形麦克风跟读。黄色环走完表示练习时间结束，不代表发音正确。默认模式不使用麦克风、不录音、不打分。家长也可以开启[离线判读](docs/offline-reading-main.md)。
+- 读：每张词卡先自动播完范读，再点翼形麦克风跟读。黄色环走完表示练习时间结束，不代表发音正确。默认模式不使用麦克风、不录音、不打分。设置保留「开启判音」入口，课程做满 100 个字后再统一补上[离线判读](docs/offline-reading-main.md)。
 - 练：按原录像四组选项答题，乘客逐个登船；答完开船进入描红。
 - 写：按五笔在田字格描金色笔迹，完成后自动出通关画面并保存进度。
 
@@ -40,13 +40,12 @@
 
 ```bash
 export ANDROID_SDK_ROOT=/你的/Android/sdk
-bash scripts/prepare-reading-runtime.sh
 ./scripts/build-apk.sh
 ```
 
 如果只有 JRE，可用 Eclipse ECJ 3.38.0，设置 `ECJ_JAR` 为其 JAR 路径。脚本会在忽略目录创建测试签名文件并将预览 APK 放在 `out/`。不同签名不能相互覆盖安装，不要把自己的密钥提交到 Git。
 
-合成语音已随源码提供，构建不需要 Qwen 合成模型。构建前的准备脚本会获取和校验 APK 所需的离线识别模型与运行库。只有重生成配音时才需准备 [Qwen3-TTS-12Hz-1.7B-CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) 的本地模型目录（此次固定修订 `0c0e3051f131929182e2c023b9537f8b1c68adfe`），FFmpeg 和 `qwen-tts==0.1.1` 的 CPU 环境。运行 `python scripts/render-voice-qwen.py --model-dir /你的/模型目录` 可本地生成基础语音；「日」「大」「花」的音轨分别用 `--lesson sun`、`--lesson big`、`--lesson flower`。Qwen 合成模型和第三方试听文件不随 APK 发布。
+合成语音已随源码提供，构建不需要 Qwen 合成模型。默认构建不准备或打包离线识别模型与运行库，也不请求录音权限。已有的离线判读源码和完整模式的调试构建方式见[离线判读文档](docs/offline-reading-main.md)。只有重生成配音时才需准备 [Qwen3-TTS-12Hz-1.7B-CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) 的本地模型目录（此次固定修订 `0c0e3051f131929182e2c023b9537f8b1c68adfe`），FFmpeg 和 `qwen-tts==0.1.1` 的 CPU 环境。运行 `python scripts/render-voice-qwen.py --model-dir /你的/模型目录` 可本地生成基础语音；「日」「大」「花」的音轨分别用 `--lesson sun`、`--lesson big`、`--lesson flower`。Qwen 合成模型和第三方试听文件不随 APK 发布。
 
 用于发布时，必须指定签名密钥库、别名和受保护的密码文件，并核对 [公开签名证书指纹](docs/release-certificate.sha256)。任何生成的测试签名都不是发布签名。
 

@@ -38,7 +38,7 @@ public final class ReadingWalkthrough extends Instrumentation {
         require(launch!=null,"missing target launch entry");
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity=startActivitySync(launch);
-        await("!!document.querySelector('#reading-settings[aria-pressed=true]')",110000,"cold relaunch persisted consent");
+        await("!!document.querySelector('#map-settings-open[data-reading-enabled=true]')",110000,"cold relaunch persisted consent");
         info("persisted settings verified after process and emulator restart");
         // Seed ordinary progress for a lesson already unlocked, only in the disposable test app.
         eval("localStorage.setItem('wordharbor.lesson.14',JSON.stringify({high:2,started:true,done:false})); true");
@@ -60,9 +60,11 @@ public final class ReadingWalkthrough extends Instrumentation {
             SystemClock.sleep(350);
         }
         // Verify opt-out, reopen same reading stage, and confirm only non-recorded practice.
-        eval("document.getElementById('reading-settings').click();true");
+        tap("#map-settings-open");
+        tap("#reading-settings");
         awaitNativeDialogOff();
         await("!!document.querySelector('#reading-settings[aria-pressed=false]')",25000,"global setting disabled");
+        tap("#map-settings-back");
         eval("document.getElementById('start').click();true");
         await("document.querySelector('.read-hint') && document.querySelector('.read-hint').textContent.includes('不录音、不评分')",40000,"disabled mode remains manual and unrecorded");
         awaitNativeIdle(5000);
