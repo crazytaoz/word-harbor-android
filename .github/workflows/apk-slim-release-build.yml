@@ -26,7 +26,11 @@ jobs:
           [[ "$(git rev-parse HEAD^{tree})" == b73c9cacaa61c6f0c5ae5780091c3fbd30b8ccb2 ]]
           sdk=${ANDROID_HOME:?runner Android SDK not available}
           export ANDROID_SDK_ROOT="$sdk"
-          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          if [[ ! -x "$sdk/build-tools/35.0.0/aapt2" || ! -r "$sdk/platforms/android-35/android.jar" ]]; then
+            manager=$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+            [[ -x "$manager" ]]
+            "$manager" --sdk_root="$sdk" --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
           export WORDHARBOR_BUILD_MANIFEST=app/AndroidManifest.major-v2.xml
           export WORDHARBOR_ENABLE_PRONUNCIATION=0
           export WORDHARBOR_COURSE_PUBLIC_DER="$PWD/docs/release/course-publisher-public.der"
