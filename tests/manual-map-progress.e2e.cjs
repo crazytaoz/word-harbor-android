@@ -73,10 +73,19 @@ const manualKey='wordharbor.manual-lessons.v1';
     assert.equal(await p.evaluate(()=>window.readingOpened),true,'old native reading setting coexists');
     await p.evaluate(()=>window.wordHarborBack());
     assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'test-10','earliest unanswered assessment is still recommended after all lessons are marked');
-    const next=p.getByRole('button',{name:'看后面的汉字',exact:true});
-    for(let i=0;i<12&&await next.isEnabled();i++)await next.tap();
-    assert.equal(await p.locator('[data-lesson="61"], [data-lesson="62"], [data-lesson="63"]').count(),0,'manual marks do not skip original Test60 gate or open future lessons');
-    assert.equal(await p.locator('[data-assessment="test-60"]').isEnabled(),true,'marked White opens the existing Test60 entry, without forging any score');
+    const next=p.getByRole('button',{name:'看后面的汉字',exact:true}),test60=p.locator('[data-assessment="test-60"]');
+    let sawTest60=false,sawLastLessons=false;
+    for(let i=0;i<14;i++){
+      if(await test60.count()){
+        assert.equal(await test60.isEnabled(),true,'marked White opens the existing Test60 entry, without forging any score');
+        sawTest60=true;
+      }
+      if(await p.locator('.maptrack [data-node="63"]').count())sawLastLessons=true;
+      assert.equal(await p.locator('[data-lesson="61"], [data-lesson="62"], [data-lesson="63"]').count(),0,'manual marks do not skip original Test60 gate or open future lessons');
+      if(!await next.isEnabled())break;
+      await next.tap();
+    }
+    assert.ok(sawTest60&&sawLastLessons,'visited pages showing the real assessment and locked future slot');
     assert.deepEqual(await stored('wordharbor.assessment.test-5'),score);
     assert.deepEqual(errors,[]);
     assert.deepEqual(network,[]);
