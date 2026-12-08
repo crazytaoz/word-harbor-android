@@ -541,21 +541,28 @@
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
   const readWindow=4000, ringLength=2*Math.PI*43;
   const readingBridge=window.WordHarborReading||null;
+  // The lean Android build keeps Settings and the native update entry, but
+  // has no recorder, recognition model or permission. Older/full bridges
+  // may omit this capability method.
+  const readingAvailable=!!readingBridge&&
+    (typeof readingBridge.available!=='function'||readingBridge.available()===true);
   let nativeReadEnabled=false,nativeReadTicket=0,nativeReadStatus='',readVerdict='',unclearReads=0;
-  const assessedRead=()=>!!readingBridge&&nativeReadEnabled&&!muted;
+  const assessedRead=()=>readingAvailable&&nativeReadEnabled&&!muted;
   function cancelNativeRead(){
-    if(readingBridge&&nativeReadTicket>0)readingBridge.cancel(nativeReadTicket);
+    if(readingAvailable&&nativeReadTicket>0)readingBridge.cancel(nativeReadTicket);
     nativeReadTicket++;
     nativeReadStatus='';
   }
   function readingSettingsButton(){
     if(!readingBridge||scene!=='map-settings')return '';
+    if(!readingAvailable)return '<button id="reading-settings" type="button" class="bubble map-settings-item">'+
+      '<b>开启判音</b><small>暂未开放，做到 100 个字后统一补上</small></button>';
     return '<button id="reading-settings" type="button" class="bubble map-settings-item" aria-pressed="'+nativeReadEnabled+'">'+
       '<b>跟读判音</b><small>'+(nativeReadEnabled?'已开启':'未开启')+'</small></button>';
   }
   window.wordHarborReading=(ticket,status)=>{
     if(ticket===0){
-      const on=status==='enabled';
+      const on=readingAvailable&&status==='enabled';
       if(nativeReadEnabled===on)return;
       nativeReadEnabled=on;
       if(scene==='read'&&!readSuccess&&!inBackground()){
@@ -2517,9 +2524,9 @@
            readVerdict==='skipped'?'已跳过判读<small>这次没有判断发音。</small>':'练习结束<small>不判断发音</small>')+
           '</div>'+(isGirl()&&girlRepeatOffer?'<button class="girl-repeat" data-girl-repeat>再练一次</button>':'')):`<div class="read-shade"></div>
       <button class="floating-word" data-say="${a.sound}" ${assessedRead()&&readBusy?'disabled':''} aria-label="播放 ${a.word} 的读音">${a.word}</button>
-      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()?'disabled':''} aria-label="${assessedRead()?'自动跟读麦克风':'点麦克风跟读'} ${a.word}">${mic}
+      <button class="wing-mic ${readBusy?'mic-busy':''}" data-mic ${readBusy||readPrompt||assessedRead()?'disabled':''} aria-label="${assessedRead()?'自动跟读麦克风':readingAvailable?'点麦克风跟读':'开始跟读（不录音）'} ${a.word}">${mic}
       ${(assessedRead()?nativeReadStatus==='recording':readBusy)?'<svg class="mic-countdown" viewBox="0 0 100 100" aria-hidden="true"><circle class="mic-track" cx="50" cy="50" r="43"></circle><circle id="mic-progress" cx="50" cy="50" r="43" stroke-dasharray="'+ringLength+'" stroke-dashoffset="0"></circle></svg>':''}</button>
-      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':'点麦克风开始练习，不录音、不评分。'}</small>
+      <small class="read-hint" role="status">${assessedRead()?readingStatusText():readPrompt?'先听一听。':readBusy?'现在自己念一遍（不录音）。':readingAvailable?'点麦克风开始练习，不录音、不评分。':'点一下开始跟读，不录音、不评分。'}</small>
       ${assessedRead()?readingActionButtons():''}`}`;
   }
   function readingStatusText(){
