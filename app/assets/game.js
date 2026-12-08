@@ -838,8 +838,8 @@
         '继续「'+next.han+'」：'+stageLabel(next,progress.high):'下一关：'+next.activity;
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / ${lessonIds.length}</span><h1>字趣港湾</h1>
       <p id="map-activity">${activity}</p>
-      <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
-      <button id="start" class="pill mainbtn" ${lockedNext?'disabled':''}>${label}</button></section>
+      <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div></section>
+      <button id="start" class="pill map-resume" ${lockedNext?'disabled':''}>${label}</button>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${Math.min(mapRoute.length,mapOffset+7)}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapPage===mapPages.length-1?'disabled':''}>›</button></div>
       <div class="maptrack">${mapRoute.slice(mapOffset,mapOffset+7).map((id,i)=>{
         const test=mapTests.get(id);

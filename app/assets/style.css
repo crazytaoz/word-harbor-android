@@ -151,6 +151,13 @@ button.wing-mic:not([disabled]):active{transform:none}
 @keyframes photo-to-board{0%{transform:translateY(30%) rotate(-6deg);opacity:0}25%,57%{transform:translate(0,0) rotate(1deg);opacity:1}100%{transform:translate(-145%,9%) scale(.59) rotate(1deg);opacity:0}}
 
 /* Animated route and EP15 reference mini-games. */
+.mapcard{max-height:51%;overflow:hidden;pointer-events:none}
+/* Keep Continue in the upper controls, independent of wrapping summary text
+   and well above the hit areas of all seven map characters. */
+.map-resume{position:absolute;z-index:3;top:26%;right:4%;height:12.5%;max-height:56px;
+  min-width:15%;max-width:32%;padding:0 calc(var(--u)*1.5);font-size:calc(var(--u)*1.95);
+  overflow:hidden;text-overflow:ellipsis}
+.map-resume:disabled{opacity:.55}
 .map-pager{position:absolute;right:4%;top:16%;z-index:3;display:flex;align-items:center;gap:.52em;color:#286369;font-size:calc(var(--u)*1.66);font-weight:850}
 .map-pager button{width:2em;height:1.8em;font-size:1.3em}.map-pager button:disabled{opacity:.46}
 .maptrack{animation:map-arrive .37s ease-out both}
