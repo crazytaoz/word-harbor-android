@@ -57,16 +57,23 @@ jobs:
             if timeout 4 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' | grep -qx 1; then booted=1; break; fi
             sleep 2
           done
+          set -x
           [[ "$booted" == 1 ]]
-          adb shell wm size 720x1280
-          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 29 ]]
-          adb shell dumpsys webviewupdate | tee webview.txt
+          adb shell getprop ro.build.version.sdk | tee api-level.txt
+          grep -Eq '^29[[:space:]]*$' api-level.txt
+          for i in {1..18}; do
+            adb shell dumpsys webviewupdate > webview.txt
+            if grep -Fq 'Current WebView package' webview.txt && ! grep -Fq 'Current WebView package is null' webview.txt; then break; fi
+            sleep 2
+          done
+          cat webview.txt
+          adb shell dumpsys package com.android.webview | grep versionName || true
           grep -E 'Current WebView package.*74\.' webview.txt
           adb shell svc wifi disable
           adb shell svc data disable
           adb shell input keyevent 82
-          [[ "$(adb shell settings get global wifi_on | tr -d '\r')" == 0 ]]
-          [[ "$(adb shell settings get global mobile_data | tr -d '\r')" == 0 ]]
+          adb shell settings get global wifi_on | grep -Eq '^0[[:space:]]*$'
+          adb shell settings get global mobile_data | grep -Eq '^0[[:space:]]*$'
       - name: Install and exercise the signed APK with native touches
         run: |
           set -euo pipefail
@@ -74,7 +81,7 @@ jobs:
           adb install candidate/WordHarbor-2.3.1.apk
           adb shell dumpsys package studio.wordharbor.v2 > results/package.txt
           grep -F 'versionCode=69' results/package.txt
-          ! grep -Fq android.permission.RECORD_AUDIO results/package.txt
+          if grep -Fq android.permission.RECORD_AUDIO results/package.txt; then exit 1; fi
           adb shell am start -W -n studio.wordharbor.v2/.MainActivity
           python3 - <<'PY'
           import re, subprocess as s, time, xml.etree.ElementTree as ET
