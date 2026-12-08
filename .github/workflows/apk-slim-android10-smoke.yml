@@ -34,7 +34,13 @@ jobs:
           sudo apt-get install -y --no-install-recommends libpulse0 libxcb-cursor0 libx11-xcb1
           image='system-images;android-29;default;x86_64'
           "$manager" --sdk_root="$sdk" --install "$image" emulator platform-tools
-          printf 'no\n' | "$(dirname "$manager")/avdmanager" create avd --force --name wh-api29 --package "$image"
+          export ANDROID_SDK_ROOT="$sdk"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/wh-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | "$(dirname "$manager")/avdmanager" create avd --force --name wh-api29 --package "$image" --path "$ANDROID_AVD_HOME/wh-api29.avd"
+          test -s "$ANDROID_AVD_HOME/wh-api29.ini"
+          "$sdk/emulator/emulator" -list-avds | grep -Fx wh-api29
           export PATH="$sdk/platform-tools:$sdk/emulator:$PATH"
           printf '%s\n' "$sdk/platform-tools" >> "$GITHUB_PATH"
           emulator="$sdk/emulator/emulator"
