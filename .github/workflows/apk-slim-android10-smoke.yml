@@ -118,6 +118,7 @@ jobs:
                           adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
                       return
                   time.sleep(1)
+              Path('results/last-ui.xml').write_text(xml if 'xml' in locals() else '',encoding='utf-8')
               raise AssertionError('Not found through Android UI: ' + needle)
           def shot(name):
               Path('results',name+'.png').write_bytes(adb('exec-out','screencap','-p',raw=True))
@@ -131,8 +132,8 @@ jobs:
           shot('02-reading-paused')
           adb('shell','input','keyevent','4')
           ui('返回地图',tap=True,exact=True)
-          ui('出发认字',tap=True,exact=True)
-          ui('绿衣黄帽')
+          ui('打开口字关卡',tap=True)
+          ui('青辣椒')
           shot('03-old-lesson-opens')
           print('PASS: offline install, map settings, paused pronunciation, and native touch into the original lesson')
           PY
