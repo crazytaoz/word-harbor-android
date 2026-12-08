@@ -89,7 +89,67 @@ jobs:
           adb shell dumpsys package studio.wordharbor.v2 > results/package.txt
           grep -F 'versionCode=69' results/package.txt
           if grep -Fq android.permission.RECORD_AUDIO results/package.txt; then exit 1; fi
-          adb shell am start -W -n studio.wordharbor.v2/.MainActivity
+          entry=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p studio.wordharbor.v2 | tail -n 1 | tr -d '\r')
+          [[ "$entry" == studio.wordharbor.v2/* ]]
+          adb shell am start -W -n "$entry" | tee results/launch.txt
+          grep -Eq '^Status: ok[[:space:]]*
+          python3 - <<'PY'
+          import re, subprocess as s, time, xml.etree.ElementTree as ET
+          from pathlib import Path
+          app = 'studio.wordharbor.v2'
+          def adb(*args, raw=False):
+              return s.check_output(['adb', *args], text=not raw, timeout=30)
+          def ui(needle, tap=False, exact=False):
+              for _ in range(12):
+                  try:
+                      adb('shell','uiautomator','dump','/sdcard/wh-ui.xml')
+                      xml = adb('shell','cat','/sdcard/wh-ui.xml')
+                      tree = ET.fromstring(xml)
+                  except (s.SubprocessError, ET.ParseError):
+                      time.sleep(1)
+                      continue
+                  for n in tree.iter('node'):
+                      fields = [n.get(k,'') for k in ('text','content-desc')]
+                      if n.get('package') != app or not any(needle == x if exact else needle in x for x in fields):
+                          continue
+                      coords = list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+                      if len(coords)!=4 or coords[2]<=coords[0] or coords[3]<=coords[1]:
+                          continue
+                      if tap:
+                          x,y,r,b = coords
+                          adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
+                      return
+                  time.sleep(1)
+              raise AssertionError('Not found through Android UI: ' + needle)
+          def shot(name):
+              Path('results',name+'.png').write_bytes(adb('exec-out','screencap','-p',raw=True))
+          ui('设置',tap=True,exact=True)
+          ui('地图进度管理',tap=True)
+          ui('标为已学')
+          shot('01-map-progress')
+          ui('返回设置',tap=True,exact=True)
+          ui('开启判音',tap=True)
+          ui('课程做满 100 个字后会统一补上')
+          shot('02-reading-paused')
+          adb('shell','input','keyevent','4')
+          ui('返回地图',tap=True,exact=True)
+          ui('出发认字',tap=True,exact=True)
+          ui('绿衣黄帽')
+          shot('03-old-lesson-opens')
+          print('PASS: offline install, map settings, paused pronunciation, and native touch into the original lesson')
+          PY
+          cp webview.txt candidate/SHA256SUMS results/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: wordharbor-2.3.1-api29-smoke
+          path: |
+            results/
+            webview.txt
+            ${{ runner.temp }}/wh-emulator.log
+          if-no-files-found: warn
+          retention-days: 7
+ results/launch.txt
           python3 - <<'PY'
           import re, subprocess as s, time, xml.etree.ElementTree as ET
           from pathlib import Path
