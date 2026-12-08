@@ -480,19 +480,31 @@
   const load=(k,f)=>{try{const value=JSON.parse(localStorage.getItem(k));return value===null?f:value;}catch(err){return f;}};
   const save=(k,v)=>{try{ localStorage.setItem(k,JSON.stringify(v)); }catch(err){} };
   const progressKey=(id)=>'wordharbor.lesson.'+id;
-  function readProgress(id){
+  // Keep a parent's map marks separate from the learner's genuine course record.
+  const manualProgressKey='wordharbor.manual-lessons.v1';
+  const storedManualProgress=load(manualProgressKey,[]);
+  let manualMarks=new Set((Array.isArray(storedManualProgress)?storedManualProgress:[]).filter(id=>
+    Number.isSafeInteger(id)&&id>=1&&id<=300));
+  const manualSelection=new Set();
+  let manualNotice='';
+  function readPlayedProgress(id){
     const p=load(progressKey(id),null);
     if(p&&typeof p==='object')return {high:Math.max(0,Math.min(4,Number(p.high)||0)),done:p.done===true,started:p.started===true||p.high>0||p.done===true};
     if(id===muLesson.id)return {high:Math.max(0,Math.min(4,Number(load('wordharbor.progress',0))||0)),
       done:load('wordharbor.finished',false)===true,started:Number(load('wordharbor.progress',0))>0||load('wordharbor.finished',false)===true};
     return {high:0,done:false,started:false};
   }
+  function readProgress(id){
+    const played=readPlayedProgress(id);
+    if(!played.done&&lessons[id]&&manualMarks.has(Number(id)))return {...played,done:true,manual:true};
+    return played;
+  }
   function entryScene(target,progress){
     if(!progress.done&&progress.started)return stages[progress.high];
     return (target===earLesson||target===bigLesson||target===oneLesson||target===skyLesson||target===bugLesson||target===twoLesson||target===threeLesson||target===oxLesson||target===fourLesson||target===horseLesson||target===footLesson||target===knifeLesson||target===fiveLesson||target===powerLesson||target===girlLesson||target===carLesson||target===toothLesson||target===sevenLesson||target===mouthLesson||target===sixLesson||target===woodLesson||target===eightLesson||target===tenLesson||target===ShellLesson.data||target===BambooLesson.data||target===PaintLesson.data||target===FlyLesson.data||target===CloudLesson.data||target===MountainLesson.data||target===WaterLesson.data||target===FireLesson.data||target===WindLesson.data||target===RainLesson.data||target===StoneLesson.data||target===FieldLesson.data||target===PersonLesson.data||target===GeLesson.data||target===ShangLesson.data||target===SoilLesson.data||target===DadLesson.data||target===NineLesson.data||target===MoonLesson.data||target===GrainLesson.data||target===SmallLesson.data||target===NanLesson.data||target===ChangLesson.data||target===GongLesson.data)?'intro':'learn';
   }
   function openLesson(target){
-    const startScene=entryScene(target,readProgress(target.id));
+    const startScene=entryScene(target,readPlayedProgress(target.id));
     if(target===BaiLesson.data)baiFinalized=false;
     activate(target);
     sceneTo(startScene);
@@ -505,7 +517,7 @@
   function activate(l){
     lesson=l;
     words=l.words;readWords=l.readWords||l.words;quiz=l.quiz;knowSounds=l.knowSounds;strokes=l.strokes;strokeNames=l.strokeNames;
-    const p=readProgress(l.id);highest=p.high;finished=p.done;started=p.started;
+    const p=readPlayedProgress(l.id);highest=p.high;finished=p.done;started=p.started;
     if(l===muLesson)persist();
   }
   activate(muLesson);
@@ -537,9 +549,9 @@
     nativeReadStatus='';
   }
   function readingSettingsButton(){
-    if(!readingBridge||scene!=='map')return '';
-    return '<button id="reading-settings" class="bubble reading-settings" aria-pressed="'+nativeReadEnabled+'">'+
-      (nativeReadEnabled?'设置 · 判读已开启':'设置 · 跟读判音')+'</button>';
+    if(!readingBridge||scene!=='map-settings')return '';
+    return '<button id="reading-settings" type="button" class="bubble map-settings-item" aria-pressed="'+nativeReadEnabled+'">'+
+      '<b>跟读判音</b><small>'+(nativeReadEnabled?'已开启':'未开启')+'</small></button>';
   }
   window.wordHarborReading=(ticket,status)=>{
     if(ticket===0){
@@ -772,9 +784,9 @@
   }
   function chrome(){
     if(scene==='intro')return '<header class="top"><button id="home" class="bubble icon" aria-label="回到地图">‹</button></header>';
-    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span>${readingSettingsButton()}${window.WordHarborReading?'<a class="update-link" href="wordharbor://updates/check">检查更新</a>':''}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
+    if(scene==='map')return `<header class="top"><span class="flag">字趣港湾</span><button id="map-settings-open" class="bubble map-settings-open" data-reading-enabled="${nativeReadEnabled}">设置</button>${window.WordHarborReading?'<a class="update-link" href="wordharbor://updates/check">检查更新</a>':''}<button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
     return `<header class="top"><button id="home" class="bubble icon" aria-label="回到地图"><span aria-hidden="true">‹</span></button>
-      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>${readingSettingsButton()}
+      <nav aria-label="闯关阶段">${names.map((n,i)=>`<button data-stage="${i}" class="tab tab${i} ${stages[i]===scene||i===4&&scene==='win'?'here':''}" aria-label="${stageLabel(lesson,i)}" ${i>highest?'disabled':''} ${stages[i]===scene?'aria-current="step"':''}>${n}</button>`).join('')}</nav>
       <button id="mute" class="bubble icon" aria-label="${muted?'打开声音':'关闭声音'}">${muted?'静音':speaker}</button></header>`;
   }
   function sceneTo(s,sound){
@@ -826,6 +838,106 @@
     if(due)return due;
     return zhiOpen()&&lessonIds.every(id=>readProgress(id).done)?pianPreview:next;
   }
+  function manualProgressChoices(){
+    return lessonIds.filter(id=>!readPlayedProgress(id).done);
+  }
+  function manualCounts(){
+    const ids=manualProgressChoices().filter(id=>manualSelection.has(id));
+    const undo=ids.filter(id=>manualMarks.has(id)).length;
+    return {mark:ids.length-undo,undo};
+  }
+  function updateManualActions(){
+    const n=manualCounts();
+    const mark=by('map-progress-mark'), undo=by('map-progress-undo'), clear=by('map-progress-clear');
+    if(!mark||!undo||!clear)return;
+    mark.disabled=!n.mark;
+    undo.disabled=!n.undo;
+    clear.disabled=!n.mark&&!n.undo;
+    mark.textContent='标为已学'+(n.mark?'（'+n.mark+'）':'');
+    undo.textContent='撤销手动标记'+(n.undo?'（'+n.undo+'）':'');
+  }
+  function mapProgressScreen(){
+    const n=manualCounts();
+    const cells=lessonIds.map(id=>{
+      const earned=readPlayedProgress(id).done, manual=!earned&&manualMarks.has(id);
+      const status=earned?'已通关':manual?'手动已学':'未学';
+      const han=lessons[id].han;
+      return `<button type="button" class="map-progress-tile${earned?' earned':manual?' manual':''}" data-map-progress-lesson="${id}" aria-pressed="${manualSelection.has(id)}" aria-label="${han}，${status}" ${earned?'disabled':''}><b>${han}</b><small>${status}</small></button>`;
+    }).join('');
+    return `<main class="map-progress-panel" aria-labelledby="map-progress-title">
+      <header class="map-progress-heading"><button id="map-progress-back" type="button" class="bubble">返回设置</button><h1 id="map-progress-title">地图进度管理</h1></header>
+      <p class="map-progress-help">选一个或多个字，可直接标为已学。测验成绩不变，测验解锁规则照旧。</p>
+      <div class="map-progress-grid" id="map-progress-grid" role="group" aria-label="已上线的字">${cells}</div>
+      <p id="map-progress-notice" class="map-progress-notice" role="status">${manualNotice||'只可撤销手动标记，不会清除通关或学习进度。'}</p>
+      <footer class="map-progress-actions">
+        <button id="map-progress-select-all" type="button" class="bubble" ${manualProgressChoices().some(id=>!manualMarks.has(id))?'':'disabled'}>选全部未学</button>
+        <button id="map-progress-clear" type="button" class="bubble" ${n.mark||n.undo?'':'disabled'}>清空选择</button>
+        <button id="map-progress-mark" type="button" class="bubble" ${n.mark?'':'disabled'}>标为已学${n.mark?'（'+n.mark+'）':''}</button>
+        <button id="map-progress-undo" type="button" class="bubble" ${n.undo?'':'disabled'}>撤销手动标记${n.undo?'（'+n.undo+'）':''}</button>
+      </footer></main>`;
+  }
+  function closeMapProgress(){
+    manualSelection.clear();manualNotice='';showMapSettings('map-progress-settings');
+  }
+  function showMapSettings(focus){
+    scene='map-settings';render();
+    focusControl(focus||'map-settings-back');
+  }
+  function focusControl(id){
+    const control=by(id);
+    if(control&&control.focus)control.focus();
+  }
+  function closeMapSettings(){
+    scene='map';render();focusControl('map-settings-open');
+  }
+  function mapSettingsScreen(){
+    return `<main class="map-settings-panel" aria-labelledby="map-settings-title">
+      <header class="map-progress-heading"><button id="map-settings-back" type="button" class="bubble">返回地图</button><h1 id="map-settings-title">设置</h1></header>
+      <div class="map-settings-items">${readingSettingsButton()}
+        <button id="map-progress-settings" type="button" class="bubble map-settings-item"><b>地图进度管理</b><small>将课程字手动标为已学</small></button>
+      </div></main>`;
+  }
+  function handleMapProgress(button){
+    if(button.id==='map-progress-back'){closeMapProgress();return;}
+    const grid=by('map-progress-grid');
+    if(button.dataset.mapProgressLesson!==undefined){
+      const id=Number(button.dataset.mapProgressLesson);
+      if(!manualProgressChoices().includes(id))return;
+      if(manualSelection.has(id))manualSelection.delete(id);else manualSelection.add(id);
+      button.setAttribute('aria-pressed',String(manualSelection.has(id)));
+      updateManualActions();return;
+    }
+    if(button.id==='map-progress-select-all'||button.id==='map-progress-clear'){
+      manualSelection.clear();
+      if(button.id==='map-progress-select-all')manualProgressChoices().forEach(id=>{
+        if(!manualMarks.has(id))manualSelection.add(id);
+      });
+      if(grid)grid.querySelectorAll('[data-map-progress-lesson]').forEach(tile=>
+        tile.setAttribute('aria-pressed',String(manualSelection.has(Number(tile.dataset.mapProgressLesson)))));
+      updateManualActions();return;
+    }
+    const undo=button.id==='map-progress-undo';
+    if(!undo&&button.id!=='map-progress-mark')return;
+    const change=manualProgressChoices().filter(id=>manualSelection.has(id)&&manualMarks.has(id)===undo);
+    if(!change.length)return;
+    const next=new Set(manualMarks);
+    change.forEach(id=>{if(undo)next.delete(id);else next.add(id);});
+    try{
+      localStorage.setItem(manualProgressKey,JSON.stringify(Array.from(next).sort((a,b)=>a-b)));
+    }catch(error){
+      const status=by('map-progress-notice');
+      if(status)status.textContent='没能保存标记，请重试。地图进度未改变。';
+      return;
+    }
+    manualMarks=next;
+    change.forEach(id=>manualSelection.delete(id));
+    manualNotice=(undo?'已撤销 ':'已标为已学：')+change.length+' 个字。';
+    const scroll=grid?grid.scrollTop:0;
+    render();
+    const replacement=by('map-progress-grid');
+    if(replacement)replacement.scrollTop=scroll;
+    focusControl('map-progress-back');
+  }
   function map(){
     const mapOffset=mapPages[mapPage];
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=mapRecommendation();
@@ -852,7 +964,7 @@
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===pianPreview.id?pianPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
-        const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
+        const stateName=!playable?'未开放':p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
         return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
           '<button data-lesson="'+id+'" '+(id===14?'id="lesson-marker" ':'')+'class="map-gem '+state+(id===next.id?' map-target':'')+'" aria-label="打开'+han+'字关卡" aria-describedby="map-status-'+id+'">'+han+chip+'</button>':
@@ -2713,6 +2825,14 @@
     shell.classList.toggle('assessed-reading',scene==='read'&&assessedRead());
     shell.dataset.scene=scene;
     shell.dataset.lesson=lesson.id;
+    if(scene==='map-settings'){
+      shell.setAttribute('aria-label','字趣港湾 · 设置');
+      shell.innerHTML=mapSettingsScreen();return;
+    }
+    if(scene==='map-progress'){
+      shell.setAttribute('aria-label','字趣港湾 · 地图进度管理');
+      shell.innerHTML=mapProgressScreen();return;
+    }
     shell.setAttribute('aria-label','字趣港湾'+(scene==='map'?'':' · '+(scene==='assessment'?activeAssessment.han:lesson.han)));
     if(scene==='assessment'){
       shell.dataset.lesson='';
@@ -3126,10 +3246,17 @@
       geTouchRelease=null;return;
     }
     const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(scene==='map-progress'){handleMapProgress(b);return;}
+    if(scene==='map-settings'){
+      if(b.id==='map-settings-back')closeMapSettings();
+      if(b.id==='map-progress-settings'){scene='map-progress';render();focusControl('map-progress-back');}
+      if(b.id==='reading-settings'&&readingBridge)readingBridge.settings();
+      return;
+    }
+    if(scene==='map'&&b.id==='map-settings-open'){showMapSettings();return;}
     if(lesson.packPicture&&(scene==='learn'&&b.dataset.packStep==='know'||scene==='know'&&b.dataset.packStep==='read')){
       sceneTo(b.dataset.packStep);return;
     }
-    if(b.id==='reading-settings'){if(readingBridge)readingBridge.settings();return;}
     if(b.id==='mute'){
       muted=!muted;save('wordharbor.muted',muted);
       if(scene==='read'&&nativeReadEnabled&&!readSuccess){
@@ -3467,7 +3594,7 @@
       if(anim)cancelAnimationFrame(anim);jingle(true);anim=requestAnimationFrame(tick);
     };
   }
-  window.wordHarborBack=()=>{if(scene!=='map')sceneTo('map');};
+  window.wordHarborBack=()=>{if(scene==='map-progress')closeMapProgress();else if(scene==='map-settings')closeMapSettings();else if(scene!=='map')sceneTo('map');};
   window.wordHarborPauseAudio=()=>{nativePaused=true;syncVoiceVisibility();};
   window.wordHarborResumeAudio=()=>{nativePaused=false;syncVoiceVisibility();};
   document.addEventListener('visibilitychange',syncVoiceVisibility);
