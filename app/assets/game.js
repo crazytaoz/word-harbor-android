@@ -332,12 +332,18 @@
   const piAvailable=PiLesson.canMount(baiAvailable,lessons,PiRelease.enabled);
   if(piAvailable)lessons[PiLesson.id]=PiLesson.data;
   const baiOrder=baiAvailable?resourceLessons.order.concat(60):resourceLessons.order;
-  const courseOrder=piAvailable?baiOrder.concat(PiLesson.id):baiOrder;
+  const piOrder=piAvailable?baiOrder.concat(PiLesson.id):baiOrder;
+  const zhiLesson=Object.freeze({id:62,han:'只',activity:'拼满船舱，把动物送到对岸',
+    extraCues:['zhi-classifier'],words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
+  const pianPreview=Object.freeze({id:63,han:'片'});
+  const zhiAvailable=piAvailable&&!lessons[zhiLesson.id];
+  if(zhiAvailable)lessons[zhiLesson.id]=zhiLesson;
+  const courseOrder=zhiAvailable?piOrder.concat(zhiLesson.id):piOrder;
   const routeAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
   const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
   const playableMap=MapAssessment.route(courseOrder,routeAssessments);
-  const mapRoute=piAvailable?playableMap.concat(62):playableMap;
+  const mapRoute=zhiAvailable?playableMap.concat(pianPreview.id):playableMap;
   const assessmentKey=id=>'wordharbor.assessment.'+id;
   const assessmentProgress=id=>{
     const v=load(assessmentKey(id),null);
@@ -345,14 +351,16 @@
   };
   const piOpen=()=>PiLesson.canOpen(piAvailable,readProgress,assessmentProgress);
   const piLocked=id=>id===PiLesson.id&&!piOpen();
-  let piCleanup=null;
+  const zhiOpen=()=>zhiAvailable&&piOpen()&&readProgress(PiLesson.id).done;
+  const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen();
+  let piCleanup=null,zhiCleanup=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
       item&&(!mapTests.has(item.id)||!assessmentProgress(item.id)));
   };
   const nextMapLesson=()=>{
-    const eligible=lessonIds.filter(id=>!piLocked(id));
+    const eligible=lessonIds.filter(id=>!scopedLocked(id));
     const underway=eligible.find(id=>{const p=readProgress(id);return p.started&&!p.done;});
     const legacy=lessonIds.some(id=>id>=14&&readProgress(id).started);
     const oldPath=legacy&&eligible.find(id=>id>=14&&!readProgress(id).done);
@@ -771,7 +779,7 @@
   }
   function sceneTo(s,sound){
     if(s==='map'&&scene!=='map'){
-      walkFrom=lesson.id;showTargetPage(scene==='pi-course'?PiLesson.id:mapRecommendation().id);
+      walkFrom=lesson.id;showTargetPage(scene==='pi-course'&&!zhiOpen()?PiLesson.id:mapRecommendation().id);
     }
     if(smallFrame){cancelAnimationFrame(smallFrame);smallFrame=0;smallLast=0;}
     cancelNativeRead(); clear(); stopAudio(); scene=s;
@@ -813,22 +821,25 @@
     // A replay fallback is not the first unfinished lesson. A newly added
     // assessment may still follow every lesson the learner already finished.
     const nextRank=readProgress(next.id).done?mapRoute.length:mapRoute.indexOf(next.id);
-    return routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
-      lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentProgress(test.id))||next;
+    const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
+      lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentProgress(test.id));
+    if(due)return due;
+    return zhiOpen()&&lessonIds.every(id=>readProgress(id).done)?pianPreview:next;
   }
   function map(){
     const mapOffset=mapPages[mapPage];
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=mapRecommendation();
     const isTest=mapTests.has(next.id);
     const progress=readProgress(next.id);
-    const label=isTest?'开始「'+next.han+'」':total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
-    const activity=isTest?'下一站：'+next.activity:total===lessonIds.length?'选一个学过的字，再练一次。':
+    const lockedNext=next===pianPreview;
+    const label=lockedNext?'「片」尚未开放':isTest?'开始「'+next.han+'」':total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
+    const activity=lockedNext?'下一站是「片」，课程尚未开放。':isTest?'下一站：'+next.activity:total===lessonIds.length?'选一个学过的字，再练一次。':
       entryScene(next,progress)===stages[progress.high]&&progress.high>0?
         '继续「'+next.han+'」：'+stageLabel(next,progress.high):'下一关：'+next.activity;
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / ${lessonIds.length}</span><h1>字趣港湾</h1>
       <p id="map-activity">${activity}</p>
       <div class="notches"><span>学</span><span>认</span><span>读</span><span>练</span><span>写</span></div>
-      <button id="start" class="pill mainbtn">${label}</button></section>
+      <button id="start" class="pill mainbtn" ${lockedNext?'disabled':''}>${label}</button></section>
       <div class="map-pager"><button class="bubble" data-map-move="-1" aria-label="看前面的汉字" ${mapOffset===0?'disabled':''}>‹</button><span>${mapOffset+1}–${Math.min(mapRoute.length,mapOffset+7)}</span><button class="bubble" data-map-move="1" aria-label="看后面的汉字" ${mapPage===mapPages.length-1?'disabled':''}>›</button></div>
       <div class="maptrack">${mapRoute.slice(mapOffset,mapOffset+7).map((id,i)=>{
         const test=mapTests.get(id);
@@ -839,7 +850,7 @@
             (result?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
             '摸底测验">'+test.han+'<small class="map-state">'+desc+'</small></button></i>';
         }
-        const playable=piLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(piAvailable&&id===62?'只':Curriculum[id-1]), p=readProgress(id);
+        const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===pianPreview.id?pianPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
         const stateName=!playable?'未开放':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
@@ -857,6 +868,11 @@
       if(!piOpen())return;
       clear();stopAudio();cancelNativeRead();activate(PiLesson.data);
       scene='pi-course';render();return;
+    }
+    if(id===zhiLesson.id||id===String(zhiLesson.id)){
+      if(!zhiOpen())return;
+      clear();stopAudio();cancelNativeRead();activate(zhiLesson);
+      scene='zhi-course';render();return;
     }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
@@ -931,7 +947,8 @@
   }
   function placeMapWalker(){
     const avatar=shell.querySelector('.map-walker');
-    const target=shell.querySelector('[data-node="'+avatar.dataset.target+'"] .map-gem');
+    const target=shell.querySelector('[data-node="'+avatar.dataset.target+'"] .map-gem')||
+      (avatar.dataset.target===String(pianPreview.id)?shell.querySelector('[data-node="'+pianPreview.id+'"] > span'):null);
     const previous=walkFrom===null?null:shell.querySelector('[data-node="'+walkFrom+'"]');
     walkFrom=null;
     if(!target){avatar.hidden=true;return;}
@@ -2681,6 +2698,7 @@
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
     if(piCleanup){piCleanup();piCleanup=null;}
+    if(zhiCleanup){zhiCleanup();zhiCleanup=null;}
     if(baiCleanup){baiCleanup();baiCleanup=null;}
     if(umbrellaCleanup){umbrellaCleanup();umbrellaCleanup=null;}
     if(headCleanup){headCleanup();headCleanup=null;}
@@ -2719,6 +2737,18 @@
         if(scene!=='pi-course'||lesson!==PiLesson.data||!piOpen())return;
         highest=4;finished=true;started=true;persist();sceneTo('map');
       }});
+      return;
+    }
+    if(scene==='zhi-course'){
+      shell.innerHTML='<button id="zhi-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
+        '<section id="zhi-course-mount" aria-label="只字关卡"></section>';
+      zhiCleanup=ZhiCourseUi.mount(by('zhi-course-mount'),{
+        listen:()=>say('zhi-classifier'),
+        complete:()=>{
+          if(scene!=='zhi-course'||lesson!==zhiLesson||!zhiOpen())return;
+          highest=4;finished=true;started=true;persist();sceneTo('map');
+        }
+      });
       return;
     }
     if(isBai()&&['learn','know','quiz','write'].indexOf(scene)>=0){
@@ -3060,6 +3090,17 @@
     const b=e.target.closest(isSeven()?'[data-seven-know]':isTooth()?'[data-tooth-know]':'[data-car-know]');
     if(b&&!b.disabled){e.preventDefault();if(isSeven())nextSevenKnow();else if(isTooth())nextToothKnow();else nextCarKnow();}
   });
+  ZhiCourseUi.bindTap(shell,target=>{
+    const button=target.closest('button');
+    if(!button||button.disabled)return null;
+    if(scene==='zhi-course'&&button.id==='zhi-host-home')return button;
+    if(scene!=='map')return null;
+    return button.dataset.lesson===String(zhiLesson.id)||
+      button.id==='start'&&mapRecommendation().id===zhiLesson.id?button:null;
+  },button=>{
+    if(button.id==='zhi-host-home')sceneTo('map');
+    else openRouteItem(zhiLesson.id);
+  });
   shell.addEventListener('click',e=>{
     // A touch release can replace the palette before Chromium emits its
     // compatibility click. Do not select the next category on that same tap.
@@ -3104,8 +3145,8 @@
       if(isBai()&&scene==='win'&&baiFinalized){finished=true;persist();baiFinalized=false;sceneTo('map');}
       return;
     }
-    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'){sceneTo('map');return;}
-    if(scene==='pi-course')return;
+    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'){sceneTo('map');return;}
+    if(scene==='pi-course'||scene==='zhi-course')return;
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
     if(b.dataset.assessment){openRouteItem(b.dataset.assessment);return;}
     if(b.dataset.lesson){openRouteItem(b.dataset.lesson);return;}
