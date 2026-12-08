@@ -1,0 +1,65 @@
+name: Publish verified Word Harbor 2.3.1
+on:
+  workflow_dispatch:
+    inputs:
+      smoke_run:
+        description: Android 10 smoke-test run ID
+        required: true
+        default: '48170876221'
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency: wordharbor-release-v2-3-1
+jobs:
+  publish:
+    if: github.repository == 'crazytaoz/word-harbor-android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Require Android 10 runtime acceptance of the signed package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SMOKE_RUN: ${{ inputs.smoke_run }}
+        run: |
+          set -euo pipefail
+          [[ "$SMOKE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SMOKE_RUN" > smoke.json
+          jq -e '.head_branch=="main" and .event=="workflow_dispatch" and .conclusion=="success" and .path==".github/workflows/apk-slim-android10-smoke.yml"' smoke.json
+          gh run download "$SMOKE_RUN" --repo "$GITHUB_REPOSITORY" --name wordharbor-2.3.1-api29-smoke --dir smoke
+          gh run download 48170416347 --repo "$GITHUB_REPOSITORY" --name wordharbor-2.3.1-signed-candidate --dir candidate
+          report=$(find smoke -type f -path '*/results/SHA256SUMS')
+          test -s "$(dirname "$report")/03-old-lesson-opens.png"
+          cmp "$report" candidate/SHA256SUMS
+          cd candidate
+          sha256sum --strict -c SHA256SUMS
+          [[ "$(cat SOURCE_COMMIT)" == e57a97fb5cba36c061fe57e93bf0f33650f1ac7a ]]
+      - name: Verify the release draft assets, publish, and download anonymously
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=v2.3.1
+          source=e57a97fb5cba36c061fe57e93bf0f33650f1ac7a
+          assets=(WordHarbor-2.3.1.apk WordHarbor-2.3.1-source.zip SHA256SUMS)
+          if ! gh release view "$version" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > release.json; then
+            gh release create "$version" --repo "$GITHUB_REPOSITORY" --draft --target "$source" --title 'v2.3.1 · 地图修复与安装包瘦身' --notes '「继续学」移开，不再挡地图选字；「白、皮、只」恢复旧版描红。设置新增「地图进度管理」，可批量标已学或撤销。本版暂缓自动判音，保留普通范读和设置入口。包沿用 v2.3.0 的签名。' "candidate/${assets[0]}" "candidate/${assets[1]}" "candidate/${assets[2]}"
+            gh release view "$version" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > release.json
+          fi
+          jq -e --arg sha "$source" '.targetCommitish==$sha' release.json
+          if [[ "$(jq -r .isDraft release.json)" == true ]]; then
+            mkdir draft
+            for file in "${assets[@]}"; do
+              gh release download "$version" --repo "$GITHUB_REPOSITORY" --pattern "$file" --dir draft
+              cmp "candidate/$file" "draft/$file"
+            done
+            gh release edit "$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
+          mkdir published
+          for file in "${assets[@]}"; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120 "https://github.com/$GITHUB_REPOSITORY/releases/download/$version/$file" --output "published/$file"
+            cmp "candidate/$file" "published/$file"
+          done
+          (cd published; sha256sum --strict -c SHA256SUMS)
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$version" --jq .object.sha | grep -Fx "$source"
+          printf 'Published and anonymously byte-verified %s from %s.\n' "$version" "$source" >> "$GITHUB_STEP_SUMMARY"
