@@ -167,6 +167,13 @@ async function playZuo(p,c,width){
    await scene(p,'zuo-course');await playZuo(p,c,width);
    assert.deepEqual(await snap(p),before,'one new lesson key only, with no reward or assessment write');
    await p.reload();assert.deepEqual(await get(p,zuo),done);
+   if(width===823){
+    await settings(p);await tile(p,66).tap();await btn(p,'map-progress-undo');await leave(p);
+    assert.deepEqual(await get(p,mark),[]);
+    assert.equal(await gem(p,67).count(),0,'undoing the only prerequisite relocks the route');
+    assert.deepEqual(await get(p,zuo),done,'undo never deletes real 坐 completion');
+    assert.deepEqual(await get(p,akey(65)),{last:0,best:0,total:5});
+   }
    assert.equal(await get(p,'wordharbor.stars'),null);
    assert.equal(await p.evaluate(()=>window.clips.some(a=>a.key.startsWith('zuo-'))),false);
    assert.deepEqual(await p.evaluate(()=>window.signals),[]);

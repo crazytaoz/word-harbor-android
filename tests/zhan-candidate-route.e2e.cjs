@@ -105,15 +105,16 @@ async function locked(p){
      await status(p,'map');assert.deepEqual(await get(p,zhan),done);
      assert.deepEqual(await snapshot(p),before,'claim changes only the real 站 lesson, never the grade, manual mark or rewards');
      assert.equal(await get(p,'wordharbor.stars'),null);
-     await assertTarget(p,67);assert(await p.locator('#start').isDisabled());
-     assert.equal(await p.locator('[data-node="67"] > span').count(),1);
+     await assertTarget(p,67);assert(await p.locator('#start').isEnabled());
+     assert(await p.locator('button[data-lesson="67"]').isEnabled());
+     assert.equal(await p.locator('[data-node="68"] > span').count(),1);
     },
     remount:async()=>{await goLast(p);await zhanButton(p).tap();await status(p,'zhan-course');},
     exit:async()=>{await pause(p,'Pause');await tap(p,'zhan-host-home');await pause(p,'Resume');},
     checkAfterExit:async()=>{await status(p,'map');assert.deepEqual(await get(p,zhan),done);}
    });
    await p.reload();assert.deepEqual(await get(p,zhan),done);
-   await goLast(p);assert.equal(await p.locator('button[data-lesson="67"]').count(),0);
+   await goLast(p);assert(await p.locator('button[data-lesson="67"]').isEnabled());
    if(width===823){
     // Complete a genuine run independently of the already recorded real 站 lesson.
     await runExam(p);
