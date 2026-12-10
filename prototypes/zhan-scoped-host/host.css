@@ -1,0 +1,4 @@
+html,body,#zhan-host{width:100%;height:100%;margin:0;background:#33495a;color:#fff4db}
+#zhan-controls{position:absolute;top:8px;left:8px;z-index:5;pointer-events:none}
+#zhan-controls button{pointer-events:auto;min-height:44px;border-radius:8px;padding:6px;background:#fff2ce}
+#zhan-completed{display:block;color:white}
