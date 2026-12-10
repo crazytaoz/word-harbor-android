@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const assets=path.resolve(__dirname,'../app/assets');
 const file=name=>fs.readFileSync(path.join(assets,name),'utf8');
 const scripts=[...file('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,da=false,zhan=false,test60=true,test65=null,marks=[]}={}){
+function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,da=false,zhan=false,zuo=false,test60=true,test65=null,marks=[]}={}){
  const storage=new Map();
  for(let i=1;i<=59;i++)storage.set('wordharbor.lesson.'+i,JSON.stringify({done:true,started:true,high:4}));
  for(let i=5;i<=55;i+=5)storage.set('wordharbor.assessment.test-'+i,JSON.stringify({best:5,last:5}));
@@ -16,6 +16,7 @@ function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,da=
  if(duo)storage.set('wordharbor.lesson.64',done);
  if(da)storage.set('wordharbor.lesson.65',done);
  if(zhan)storage.set('wordharbor.lesson.66',done);
+ if(zuo)storage.set('wordharbor.lesson.67',done);
  if(marks.length)storage.set('wordharbor.manual-lessons.v1',JSON.stringify(marks));
  if(test65!==null)storage.set('wordharbor.assessment.test-65',JSON.stringify(test65));
  const shell={innerHTML:'',dataset:{},setAttribute(){},addEventListener(){},classList:{toggle(){}},
@@ -91,6 +92,15 @@ assert.match(stale,/data-target="65"/);
 assert.doesNotMatch(stale,/data-lesson="66"/);
 const afterZhan=boot({...prerequisites,da:true,zhan:true,test65:legal});
 assert.match(afterZhan,/data-target="67"/);
-assert.match(afterZhan,/id="start"[^>]*disabled[^>]*>「坐」尚未开放/);
-assert.doesNotMatch(afterZhan,/data-lesson="67"/);
-console.log('PASS ordinary map boot: old gates, eligible Test65, real/manual 站 route with prerequisite guard, and inert 坐.');
+assert.match(afterZhan,/id="start"[^>]*>继续学「坐」/);
+assert.match(afterZhan,/data-lesson="67"/);
+const afterManualZhan=boot({...prerequisites,da:true,test65:legal,marks:[66]});
+assert.match(afterManualZhan,/data-target="67"/);
+assert.match(afterManualZhan,/data-lesson="67"/);
+const withoutZhan=boot({...prerequisites,da:true,test65:legal,marks:[67]});
+assert.doesNotMatch(withoutZhan,/data-lesson="67"/);
+const afterZuo=boot({...prerequisites,da:true,zhan:true,zuo:true,test65:legal});
+assert.match(afterZuo,/data-target="68"/);
+assert.match(afterZuo,/id="start"[^>]*disabled[^>]*>「开」尚未开放/);
+assert.doesNotMatch(afterZuo,/data-lesson="68"/);
+console.log('PASS ordinary map boot: old gates, eligible Test65, real/manual 站 route with prerequisite guard, earned/reversible 站 → 坐, inert 开.');
