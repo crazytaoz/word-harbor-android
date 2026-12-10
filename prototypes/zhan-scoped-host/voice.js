@@ -63,6 +63,8 @@
    mute.setAttribute('aria-pressed',String(isMuted()));
   }
   function play(){
+   // Each requested playback must qualify this hearing on its own.
+   heard=false;
    text.hidden=true;text.textContent='';gateReady();
    voice.play(scope,()=>{heard=true;gateReady();});
   }
