@@ -112,9 +112,10 @@ const manualKey='wordharbor.manual-lessons.v1';
     const showTest60=async()=>{
       // With the added assessment and gray Zhan, the legacy Test60 is not
       // necessarily one of the seven visible tiles on the final page.
-      for(let i=0;i<20&&!await test60.count()&&await pageForward.isEnabled();i++)await pageForward.tap();
-      for(let i=0;i<20&&!await test60.count()&&await pageBack.isEnabled();i++)await pageBack.tap();
-      assert.equal(await test60.count(),1);
+      const both=async()=>await test60.count()&&await p.locator('[data-node="61"]').count();
+      for(let i=0;i<20&&!await both()&&await pageForward.isEnabled();i++)await pageForward.tap();
+      for(let i=0;i<20&&!await both()&&await pageBack.isEnabled();i++)await pageBack.tap();
+      assert(await both(),'check the Test60 route and Pi gate on their shared visible map page');
     };
     await showTest60();
     assert.match(await test60.innerText(),/手动已完成/);
