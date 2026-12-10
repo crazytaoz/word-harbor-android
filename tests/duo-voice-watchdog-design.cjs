@@ -35,25 +35,34 @@ function setup(){
  const {g,runs}=setup();
  g.media('play-intent',3750,true);
  g.media('play-intent',8000,true); // Replay cannot reset the initial native intent.
- g.media('canplay',9990,true);g.media('canplay',11000,true);g.media('loadedmetadata',11200,true);
- assert.equal(g.snapshot().deadline,12750,'canplay cannot extend twice and overrun startup cap');
- g.tick(12749,true);assert.deepEqual(runs,[]);
- g.tick(12750,true);assert.deepEqual(runs,['startup-timeout']);
+ g.media('canplay',12740,true);g.media('canplay',13600,true);g.media('loadedmetadata',14200,true);
+ assert.equal(g.snapshot().deadline,15750,'canplay cannot extend twice and overrun startup cap');
+ g.tick(15749,true);assert.deepEqual(runs,[]);
+ g.tick(15750,true);assert.deepEqual(runs,['startup-timeout']);
 }
 {
  const {g,runs}=setup();
  g.media('play-intent',3700,true);g.media('canplay',3850,true);
- assert.equal(g.snapshot().deadline,9950,'early ready cannot reduce normal time to start');
- g.tick(9949,true);assert.deepEqual(runs,[]);
- g.tick(9950,true);assert.deepEqual(runs,['startup-timeout']);
+ assert.equal(g.snapshot().deadline,12700,'early ready cannot reduce normal time to start');
+ g.tick(12699,true);assert.deepEqual(runs,[]);
+ g.tick(12700,true);assert.deepEqual(runs,['startup-timeout']);
 }
 {
  const {g,runs}=setup();
- g.media('play-intent',3999,true);g.media('canplay',10200,true);g.media('playing',12998,true);
- g.media('playing',13800,true);
- assert.equal(g.snapshot().deadline,21198);
- g.tick(21197,true);assert.deepEqual(runs,[]);
- g.tick(21198,true);assert.deepEqual(runs,['finish-timeout']);
+ g.media('play-intent',3999,true);g.media('canplay',12990,true);g.media('playing',15998,true);
+ g.media('playing',16400,true);
+ assert.equal(g.snapshot().deadline,24198);
+ g.tick(24197,true);assert.deepEqual(runs,[]);
+ g.tick(24198,true);assert.deepEqual(runs,['finish-timeout']);
+}
+{
+ const {g,runs}=setup();
+ g.media('play-intent',100,true);
+ // d396 native observed waiting at +6492ms and old timeout at +6936ms, no readiness.
+ g.media('waiting',6592,true);g.tick(7036,true);assert.deepEqual(runs,[]);
+ // Subsequent exact native cold latency was not measured: this is a bounded test fixture.
+ g.media('canplay',8570,true);g.media('playing',9540,true);g.media('ended',16348,true);
+ assert.deepEqual(runs,['ended']);
 }
 {
  const {g,runs}=setup();
@@ -94,5 +103,5 @@ for(const type of ['muted','unavailable','interrupted']){
  assert.deepEqual(runs,['finish-timeout'],'an overdue EOF is fail-open, not a qualified ending');
 }
 assert(budget.hard>=budget.construct+budget.maxStartup+budget.playingToEnded);
-assert.equal(budget.hard,21200);
+assert.equal(budget.hard,24200);
 console.log('PASS Duo foreground play-intent anchoring, native timing stress, bounded construct/start/finish, stale/replay/skip/background/error.');

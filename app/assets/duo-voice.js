@@ -2,7 +2,7 @@
 const DuoVoice=(()=>{
  'use strict';
  const packaged=new Set(['duo-kitchen-guide','duo-plate-guide','duo-write-guide','duo-han']);
- function mount(root,{hidden,muted,toggleMute}){
+ function mount(root,{preparedGuide=null,hidden,muted,toggleMute}){
   let active=true,cue=null,run=null,status='idle',qualified=false,textHelp=false;
   const panel=document.createElement('section');
   panel.className='duo-voice';panel.hidden=true;panel.setAttribute('aria-label','多关语音');
@@ -34,7 +34,7 @@ const DuoVoice=(()=>{
      interrupted:'声音中断。请重听或选文字帮助。',idle:'请点喇叭听题。'};
     message.textContent=textHelp?'文字帮助：找「'+cue.text+'」。':labels[status]||labels.idle;
     if(cue.update)cue.update(mayChoose());
-   }else message.textContent=guide?(cue.text+(cue.skip&&status==='loading'?' 正在准备语音，也可以先开始。':'')):'';
+   }else message.textContent=guide?(cue.text+(cue.skip&&status==='loading'?' 🔊 正在准备语音，也可以先开始。':'')):'';
   }
   function report(type){
    if(active&&cue&&cue.report)cue.report(type);
@@ -44,32 +44,47 @@ const DuoVoice=(()=>{
    if(!old)return;
    clearTimeout(old.timeout);
    for(const [name,handler] of old.handlers)old.audio.removeEventListener(name,handler);
-   old.audio.pause();old.audio.removeAttribute('src');old.audio.load();
+   DuoAudioPrewarm.release(old.audio);
   }
   function stop(){
    cue=null;status='idle';qualified=false;textHelp=false;
    stopAudio();paint();
   }
+  function dropPrepared(){
+   const old=preparedGuide;preparedGuide=null;
+   if(old)DuoAudioPrewarm.release(old.audio);
+  }
   function play(){
    stopAudio();textHelp=false;qualified=false;
-   if(!active||!cue)return;
-   if(muted()){status='muted';paint();report('muted');return;}
-   if(hidden()){status='interrupted';paint();return;}
-   if(!listenable()){status='unavailable';paint();report('unavailable');return;}
+   if(!active||!cue){dropPrepared();return;}
+   if(muted()){dropPrepared();status='muted';paint();report('muted');return;}
+   if(hidden()){dropPrepared();status='interrupted';paint();return;}
+   if(!listenable()){dropPrepared();status='unavailable';paint();report('unavailable');return;}
    status='loading';paint();
-   const owner={audio:null,handlers:[],timeout:null,played:false};
+   const owner={audio:null,handlers:[],timeout:null,played:false,intent:null};
    function finish(next){
     if(run!==owner)return;
     const heard=next==='heard';
     stopAudio();qualified=heard;status=next;paint();report(heard?'ended':next);
    }
    try{
-    const audio=owner.audio=new Audio('audio/'+cue.key+'.mp3');
+    let warm=null;
+    if(cue.key==='duo-kitchen-guide'&&cue.skip){
+     warm=preparedGuide;preparedGuide=null; // Only the first intro can borrow it.
+    }else dropPrepared();
+    if(warm&&(warm.audio.error||warm.audio.paused!==true||warm.audio.currentTime!==0||warm.audio.ended)){
+     DuoAudioPrewarm.release(warm.audio);warm=null;
+    }
+    const audio=owner.audio=warm?warm.audio:new Audio('audio/'+cue.key+'.mp3');
     run=owner;
+    if(cue.audioOwner)cue.audioOwner({warm:!!warm,readyState:audio.readyState,startedAt:warm&&warm.startedAt});
+    if(audio.error){finish('unavailable');return;}
     const sound=()=>!audio.muted&&audio.volume>0&&!audio.seeking;
     const bind=(type,fn)=>{
      const handler=event=>{
-      if(!event.isTrusted||run!==owner)return;
+      if(!event.isTrusted||run!==owner||owner.intent===null)return;
+      // Do not hand off queued previous-load events as this run's playback.
+      if(event.timeStamp>0&&event.timeStamp+5<owner.intent)return;
       if(hidden())finish('interrupted');else if(muted())finish('muted');else fn();
      };
      owner.handlers.push([type,handler]);audio.addEventListener(type,handler);
@@ -87,7 +102,8 @@ const DuoVoice=(()=>{
     for(const type of ['error','abort','emptied','seeking'])bind(type,()=>finish('unavailable'));
     if(!cue.skip)owner.timeout=setTimeout(()=>finish('unavailable'),15000);
     // Match the native-validated staging clock: sample only at the actual play call, after setup.
-    if(cue&&cue.playIntent)cue.playIntent(performance.now());
+    owner.intent=performance.now();
+    if(cue&&cue.playIntent)cue.playIntent(owner.intent);
     if(run!==owner)return; // A synchronous outer deadline may cancel before actually calling play.
     const started=audio.play();
     if(started&&typeof started.catch==='function')started.catch(()=>finish('unavailable'));
@@ -130,10 +146,13 @@ const DuoVoice=(()=>{
    sync(){
     if(!active)return;
     if(cue&&cue.visibility)cue.visibility();
-    if(hidden()&&run){stopAudio();qualified=false;status='interrupted';}
+    if(hidden()){
+     dropPrepared();
+     if(run){stopAudio();qualified=false;status='interrupted';}
+    }
     paint();
    },
-   dispose(){active=false;cue=null;stopAudio();panel.remove();mute.remove();}
+   dispose(){active=false;cue=null;dropPrepared();stopAudio();panel.remove();mute.remove();}
   });
  }
  return Object.freeze({mount});

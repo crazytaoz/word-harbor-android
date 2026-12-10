@@ -9,7 +9,9 @@ const {setup,seed,get,configs,pkey,akey,allResults,assertTarget,cleanup}=require
  try{
   for(const kind of ['cold-mute','missing-cue','active-replay']){
    const context=await browser.newContext({...configs,viewport:{width:640,height:360}});
-   await context.addInitScript(()=>{
+   await context.addInitScript(kind=>{
+    // Isolate actual cold decode failure; the new dedicated test covers map warm and transfer.
+    if(kind==='missing-cue'){window.requestIdleCallback=()=>1;window.cancelIdleCallback=()=>{};}
     window.mediaEdges=[];
     const Audio=window.Audio;
     window.Audio=function(url){
@@ -20,7 +22,7 @@ const {setup,seed,get,configs,pkey,akey,allResults,assertTarget,cleanup}=require
      }
      return a;
     };
-   });
+   },kind);
    const old=seed(63,true);old[akey(60)]=allResults;
    if(kind==='cold-mute')old['wordharbor.muted']=true;
    const {page,errors,unexpected}=await setup(context,true,old,{readyTimeout:24000});

@@ -460,6 +460,12 @@ const DuoCourseUi=(()=>{
     options.cueVoice.show({kind:'guide',lane:'kitchen',key:'duo-kitchen-guide',
       text:'只把盘子里的肉片拖到小怪物嘴里。虾不要喂哦。',
       report:status=>pre.media(status,performance.now(),!isHidden()),
+      audioOwner:media=>{
+        if(svg.hasAttribute('data-preroll-audio-owner'))return;
+        svg.dataset.prerollAudioOwner=media.warm?'map-prewarmed':'fresh';
+        svg.dataset.prerollInitialReadyState=String(media.readyState);
+        if(media.warm)svg.dataset.prerollMapWarmAt=String(media.startedAt);
+      },
       playIntent:when=>{
         if(!active||phase!=='preroll'||isHidden())return;
         if(!svg.hasAttribute('data-preroll-intent-at'))svg.dataset.prerollIntentAt=String(when);

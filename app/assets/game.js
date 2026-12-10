@@ -624,6 +624,16 @@
     if(status==='recording')armReadRing(null);
   };
   const inBackground=()=>nativePaused||document.hidden;
+  // Only a genuinely selectable Duo route may silently hold its one local guide.
+  const duoMapVisible=()=>scene==='map'&&!inBackground()&&!muted&&!currentVoice&&typeof Audio==='function'&&duoOpen()&&
+    (shell.querySelector('[data-lesson="64"]:not(:disabled)')||
+     shell.querySelector('.map-walker[data-target="64"]')&&shell.querySelector('#start:not(:disabled)'));
+  const duoWarm=DuoAudioPrewarm.create({
+    eligible:duoMapVisible,makeMedia:url=>new Audio(url),now:()=>performance.now(),
+    schedule:task=>typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function'
+      ?{idle:true,id:window.requestIdleCallback(task)}:{idle:false,id:setTimeout(task,240)},
+    cancel:job=>{if(job){if(job.idle)window.cancelIdleCallback(job.id);else clearTimeout(job.id);}}
+  });
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
     if(!run||currentVoice!==run)return;
@@ -778,6 +788,7 @@
   }
   function cancelStageTask(){stageTask=null;replayStageVoice=null;}
   function syncVoiceVisibility(){
+    duoWarm.sync();
     if(pianVoice)pianVoice.sync();
     if(duoVoice)duoVoice.sync();
     if(inBackground()){
@@ -1034,8 +1045,9 @@
     }
     if(duoAvailable&&(id===duoLesson.id||id===String(duoLesson.id))){
       if(!duoOpen())return;
+      const prepared=duoWarm.take(); // Transfer before render changes the map owner.
       clear();stopAudio();cancelNativeRead();activate(duoLesson);
-      scene='duo-course';render();return;
+      scene='duo-course';render(prepared);return;
     }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
@@ -2862,7 +2874,8 @@
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
-  function render(){
+  function render(preparedDuoGuide=null){
+    if(scene!=='map')duoWarm.clear();
     if(duoVoice){duoVoice.dispose();duoVoice=null;}
     if(duoCleanup){duoCleanup();duoCleanup=null;}
     if(pianVoice){pianVoice.dispose();pianVoice=null;}
@@ -2954,7 +2967,7 @@
     if(scene==='duo-course'){
       shell.innerHTML='<button id="duo-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
         '<section id="duo-course-mount" aria-label="多字关卡"></section>';
-      duoVoice=DuoVoice.mount(shell,{hidden:inBackground, muted:()=>muted, toggleMute:()=>{
+      duoVoice=DuoVoice.mount(shell,{preparedGuide:preparedDuoGuide,hidden:inBackground, muted:()=>muted, toggleMute:()=>{
         muted=!muted;save('wordharbor.muted',muted);
       }});
       duoCleanup=DuoCourseUi.mount(by('duo-course-mount'),{
@@ -2983,7 +2996,7 @@
     }
     shell.classList.toggle('ear-playing',isEar()&&scene==='learn'&&recordActive>=0);
     shell.innerHTML=((isQi()||isOne()||isBug()||isThree())&&scene==='quiz'?QiArt.quiz():scene!=='map'&&(isUmbrella()||isMom()||isMiddle()||isHead()||isDad()||isNine()||isMoon()||isGrain()||isSmall()||isSoil()||isShang()||isGe()||isPerson()||isField()||isStone()||isRain()||isWind()||isFire()||isWater()||isMountain()||isCloud()||isFly()||isPaint()||isBamboo()||isShell()||isTen()||isEight()||isWood()||isSix()||isMouth()||isSeven()||isTooth()||isCar()||isGirl()||isPower()||isFive()||isKnife()||isFoot()||isHorse()||isFour()||isOx()||isQi()||isOne()||isBug()||isThree()||usesJuice()||isBird()||isBig()&&scene!=='quiz')?'':isEar()&&scene!=='map'?EarArt.backdrop(scene):Art.scene(scene==='win'?'write':scene))+chrome()+`<div class="screen">${screens[scene]()}</div>`;
-    if(scene==='map')placeMapWalker();
+    if(scene==='map'){placeMapWalker();duoWarm.sync();}
     if(scene==='write')attachTrace(shell,strokes,stroke,()=>{
       stroke++;jingle(true);render();
       if(stroke!==strokes.length)return;
@@ -3361,6 +3374,7 @@
         clear();stopAudio();stopNotes();stopReadTimer();readBusy=false;playReadPrompt();return;
       }
       if(muted){stopAudio();stopNotes();}
+      if(scene==='map')duoWarm.sync();
       b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;
     }
     if(scene==='assessment'){
@@ -3696,6 +3710,7 @@
   window.wordHarborPauseAudio=()=>{nativePaused=true;syncVoiceVisibility();};
   window.wordHarborResumeAudio=()=>{nativePaused=false;syncVoiceVisibility();};
   document.addEventListener('visibilitychange',syncVoiceVisibility);
+  if(typeof window.addEventListener==='function')window.addEventListener('pagehide',duoWarm.clear);
   render();
   window.wordHarborReady=true;
 })();
