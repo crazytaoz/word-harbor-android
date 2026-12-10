@@ -138,4 +138,45 @@ touch('touchstart',center,[center]);touch('touchend',center);
 stationary(f,'practice-jump');
 touch('touchend',center);stationary(f,'practice-jump');
 f.course.close();
+// Exact phase crossing: trusted EOF updates the look of ready, not its arrow gesture.
+function readyWhilePlaying(){
+ const course=fixture({nativeTouch:true});
+ course.advance(1400);
+ course.calls[0].receive({type:'playing',isTrusted:true});
+ assert.equal(course.stage.dataset.primer,'waiting');
+ return course;
+}
+function finishOpening(f){
+ f.calls[0].receive({type:'ended',isTrusted:true});
+ stationary(f,'ready');assert.equal(f.stage.dataset.primer,'heard');
+ assert.match(f.begin.textContent,/开始跑/);
+}
+f=readyWhilePlaying();
+touch('touchstart',center,[center]);finishOpening(f);touch('touchend',center);
+stationary(f,'practice-jump');
+f.advance(955);assert.equal(f.stage.dataset.phase,'run');assert.equal(f.stage.dataset.launchReason,'landed');
+assert.equal(f.stage.dataset.jumps,0);assert.equal(f.stage.dataset.hearts,3);
+touch('touchend',center);assert.equal(f.stage.dataset.jumps,0,'duplicate UP cannot jump after landing');
+f.course.close();
+for(const invalid of ['cancel','drag','foreign-up','hidden','skip','replay']){
+ f=readyWhilePlaying();touch('touchstart',center,[center]);
+ if(invalid==='cancel')touch('touchcancel',center);
+ if(invalid==='drag')touch('touchmove',outside,[outside]);
+ const other={...center,identifier:9};
+ if(invalid==='hidden'){
+  f.doc.hidden=true;f.course.visibility();f.doc.hidden=false;f.course.visibility();
+ }else if(invalid==='skip'){
+  f.begin.fire('click');stationary(f,'practice-ready');
+ }else if(invalid==='replay'){
+  finishOpening(f);f.replay.fire('click');
+  f.calls.at(-1).receive({type:'playing',isTrusted:true});
+  f.calls.at(-1).receive({type:'ended',isTrusted:true});
+ }else finishOpening(f);
+ touch('touchend',invalid==='foreign-up'?other:center);
+ stationary(f,invalid==='hidden'||invalid==='skip'?'practice-ready':'ready');f.course.close();
+}
+f=readyWhilePlaying();touch('touchstart',center,[center]);f.course.close();
+f.calls[0].receive({type:'ended',isTrusted:true});touch('touchend',center);f.advance(1800);
+stationary(f,'ready');assert.equal(f.frames.size,0);
+
 console.log('PASS mounted Zuo: motionless symbol practice on unavailable/mute/error/skip/timeout; historic heard path, abort and reduced-motion behavior.');

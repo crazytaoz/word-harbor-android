@@ -63,6 +63,44 @@ async function stopOrder(p,start,phase){
 }
 
 
+async function crossOpeningEof(p,c,width){
+ const scope=id=>'[data-zuo-id="'+id+'"]', by=id=>p.locator(scope(id)), stage=by('stage'), arrow=by('action');
+ const wait=(data,value)=>p.waitForFunction(([selector,data,value])=>
+  document.querySelector(selector)?.dataset[data]===value,[scope('stage'),data,value],{timeout:17000});
+ const state=()=>stage.evaluate(n=>Object.fromEntries(['phase','primer','range','jumps','hearts','launchReason']
+  .map(k=>[k,n.dataset[k]||null])));
+ await assertTarget(p,67);await goLast(p);await gem(p,67).tap();await scene(p,'zuo-course');
+ await wait('phase','ready');
+ await arrow.evaluate(n=>{
+  window.arrowEvents=[];
+  for(const name of ['touchstart','touchend','touchcancel'])n.addEventListener(name,e=>
+   window.arrowEvents.push({name,trust:e.isTrusted,at:performance.now()}),true);
+ });
+ const first=await heard(p,'zuo-jump-guide','playing');
+ const r=await arrow.boundingBox();
+ const cdp=await c.newCDPSession(p);
+ try{
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:4}]});
+  const ended=await full(p,first);await wait('primer','heard');
+  assert.deepEqual(await state(),{phase:'ready',primer:'heard',range:'900',jumps:'0',hearts:'3',launchReason:null});
+  assert.match(await by('start-run').textContent(),/开始跑/);
+  const home=await snap(p);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await wait('phase','practice-jump');
+  assert.deepEqual(await state(),{phase:'practice-jump',primer:'practice-jump',range:'900',jumps:'0',hearts:'3',launchReason:null});
+  await wait('phase','run');
+  assert.equal((await state()).launchReason,'landed');
+  assert.equal((await state()).jumps,'0');
+  const events=await p.evaluate(()=>window.arrowEvents);
+  assert.deepEqual(events.map(x=>[x.name,x.trust]),[['touchstart',true],['touchend',true]]);
+  assert(first.at<=events[0].at&&events[0].at<ended.at&&ended.at<events[1].at);
+  assert.equal(await get(p,zuo),null);assert.deepEqual(await snap(p),home);
+  await btn(p,'zuo-host-home');await scene(p,'map');
+  console.log(JSON.stringify({width,id:first.id,playing:first.at,touchDown:events[0].at,
+   ended:ended.at,touchUp:events[1].at,span:ended.duration,stationary:true,unscored:true}));
+ }finally{await cdp.detach();}
+}
+
 async function locked(p){
  await goLast(p);
  assert.equal(await gem(p,67).count(),0);
@@ -275,7 +313,13 @@ async function playZuo(p,c,width,entryFrom){
    const c=await browser.newContext({...configs,viewport:{width,height},reducedMotion:width===640?'reduce':'no-preference'});
    await capture(c);
    const v={...seed(65,true),[akey(60)]:{best:5,last:4},[akey(65)]:{last:0,best:0,total:5}};
+   const eofOnly=process.env.ZUO_EOF_TOUCH_ONLY==='1';
+   if(eofOnly)v[zhan]=done; // Isolate only the gesture/EOF interaction in the real mounted course.
    const {page:p,unexpected,errors}=await setup(c,true,v,{readyTimeout:24000});
+   if(eofOnly){
+    await crossOpeningEof(p,c,width);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+    await c.close();continue;
+   }
    await locked(p);
    if(width===640){
     await assertTarget(p,66);await gem(p,66).tap();

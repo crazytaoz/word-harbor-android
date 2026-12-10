@@ -500,12 +500,16 @@ const ZuoRecognition=(()=>{
    const start=by('start-run'), cue=by('jump-primer-art');
    const practice=state.phase==='practice-ready'||state.phase==='practice-jump';
    const listening=state.phase==='waiting'||state.phase==='heard';
+   // EOF redraws the same arrow; it must not cancel an in-progress touch.
+   // Replay, phase changes and lifecycle interrupts still cancel it normally.
+   const readyEof=mode==='ready'&&stage.dataset.primer==='waiting'&&state.phase==='heard';
    stage.dataset.primer=state.phase;cue.hidden=!practice&&!listening;
    start.hidden=state.phase!=='waiting'&&state.phase!=='heard';
    if(state.phase==='waiting'||state.phase==='heard'){
      const waiting=state.phase==='waiting';
      start.textContent=waiting?'▶ 跳过提示':'▶ 开始跑';
-     phase('ready',waiting?'先听提示，也可以跳过。':'准备好再点开始跑。跑起来后，点紫色箭头跳跃。');
+     const message=waiting?'先听提示，也可以跳过。':'准备好再点开始跑。跑起来后，点紫色箭头跳跃。';
+     if(readyEof)note(message);else phase('ready',message);
    }else if(state.phase==='practice-ready'){
      phase('practice-ready','点一下紫色箭头，先试跳。落地后再往前跑。');
    }else if(state.phase==='practice-jump'){
