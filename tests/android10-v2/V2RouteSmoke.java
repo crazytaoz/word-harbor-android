@@ -121,8 +121,27 @@ public final class V2RouteSmoke extends Instrumentation {
         }
         milestone("Pi lantern counted all five wolves");
         tap("#pi-reveal"); tap("#pi-recognize-next"); tap("#pi-extra-reading"); tap("#pi-read-skip");
+        eval("(function(){window.qaPiListen={events:[],play:[]};var b=document.querySelector('#pi-quiz-listen'),r=b.getBoundingClientRect();"+
+             "var hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);qaPiListen.hit=hit&&[hit.id,hit.tagName,b.contains(hit)];"+
+             "['touchstart','touchend','touchcancel','click'].forEach(function(n){document.addEventListener(n,function(e){"+
+             "var h=e.target,t=e.changedTouches?e.changedTouches[0]:e;"+
+             "if(t&&qaPiListen.events.length<24)qaPiListen.events.push([n,h.id,h.tagName,b.contains(h),t.clientX,t.clientY,e.cancelable]);},true);});"+
+             "var old=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){var a=this;"+
+             "if(!/\\/pi-han\\.mp3(?:$|[?#])/.test(a.src))return old.apply(a,arguments);"+
+             "function state(n){qaPiListen.play.push([n,a.readyState,a.paused,a.currentTime,a.error&&a.error.code]);}"+
+             "state('play-called');['playing','ended','error'].forEach(function(n){a.addEventListener(n,function(){state(n);},{once:true});});"+
+             "a.addEventListener('timeupdate',function progress(){if(a.currentTime<=0)return;state('progress');"+
+             "a.removeEventListener('timeupdate',progress);});"+
+             "var p=old.apply(a,arguments);if(p&&p.then)p.then(function(){state('resolved');},function(e){state(e.name);});return p;};return true;})()");
         tap("#pi-quiz-listen");
-        await("document.querySelector('#pi-quiz-listen').getAttribute('aria-label')==='再听一遍'", "Pi offline listening cue");
+        try {
+            await("document.querySelector('#pi-quiz-listen').getAttribute('aria-label')==='再听一遍'&&"+
+                  "qaPiListen.play.some(function(p){return p[0]==='playing'||p[0]==='progress';})", "Pi offline listening cue");
+        } catch(AssertionError failure) {
+            throw new AssertionError(failure.getMessage()+"; "+eval("(function(){var b=document.querySelector('#pi-quiz-listen');"+
+                "return JSON.stringify({stage:document.querySelector('#pi-stage').dataset.stage,disabled:b.disabled,"+
+                "hidden:document.hidden,muted:localStorage.getItem('wordharbor.muted'),trace:qaPiListen});})()"),failure);
+        }
         for(int i=0;i<3;i++){
             tap("#pi-gifts button[aria-label='礼盒 皮']:enabled");
             final int count=i+1;
