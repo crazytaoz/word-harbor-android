@@ -37,7 +37,7 @@ async function run(browser,width,height){
   const v={...seed(66,true),[akey(60)]:{best:5,last:4},[akey(65)]:{last:0,best:0,total:5},
    'wordharbor.muted':width===640};
   const {page:p,unexpected,errors}=await setup(c,true,v,{readyTimeout:24000});
-  const scope=id=>'[data-zuo-id="'+id+'"]', by=id=>p.locator(scope(id)), stage=by('stage'), arrow=by('action'), cue=by('practice-cue');
+  const scope=id=>'[data-zuo-id="'+id+'"]', by=id=>p.locator(scope(id)), stage=by('stage'), arrow=by('action'), cue=by('jump-primer-art');
   const attr=name=>stage.getAttribute('data-'+name);
   const phase=name=>p.waitForFunction(([selector,name])=>document.querySelector(selector)?.dataset.phase===name,[scope('stage'),name]);
   const home=()=>p.locator('#zuo-host-home').tap();
@@ -65,7 +65,7 @@ async function run(browser,width,height){
      input.contains(document.elementFromPoint(a.left+a.width*x,a.top+a.height*y)));
     return {gap:Number((a.left-h.right).toFixed(2)),hot:[a.width,a.height],probes,
      passThrough:[hint,...hint.querySelectorAll('svg,path')].every(e=>getComputedStyle(e).pointerEvents==='none')};
-   },[scope('practice-cue'),scope('action')]);
+   },[scope('jump-primer-art'),scope('action')]);
   }
   if(width===823){await attachFixture(p);await p.evaluate(()=>{window.__primerCueMode='unavailable';});}
   await enter();

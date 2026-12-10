@@ -63,9 +63,9 @@
 #zuo-host-home{position:absolute;top:12%;left:1%;z-index:6;min-width:44px;min-height:44px}
 
 /* The tutorial art sits to the left of the real purple hit target and never intercepts input. */
-.wh-zuo [data-zuo-id="practice-cue"]{position:absolute;z-index:2;right:calc(11.6% + 24px);top:30%;width:14%;height:25%;pointer-events:none}
-.wh-zuo [data-zuo-id="practice-cue"] svg{pointer-events:none}
-.wh-zuo [data-zuo-id="practice-cue"][hidden]{display:none}
+.wh-zuo [data-zuo-id="jump-primer-art"]{position:absolute;z-index:2;right:calc(11.6% + 24px);top:30%;width:14%;height:25%;pointer-events:none}
+.wh-zuo [data-zuo-id="jump-primer-art"] svg{pointer-events:none}
+.wh-zuo [data-zuo-id="jump-primer-art"][hidden]{display:none}
 .wh-zuo [data-zuo-id="stage"][data-phase="practice-ready"] [data-zuo-id="action"]{
  box-shadow:0 .15em #56468e,0 0 0 3px #fff5a8;
 }

@@ -104,7 +104,7 @@ async function playZuo(p,c,width,entryFrom){
   assert(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,JSON.stringify({id,a,b}));
  };
  await wait('ready');
- const arrow=by('action'), cue=by('practice-cue');
+ const arrow=by('action'), cue=by('jump-primer-art');
  assert(await fitting(arrow));await fitsNext('action');
  assert.equal(await attr('range'),'900');assert.equal(await attr('jumps'),'0');
  const first=await heard(p,'zuo-jump-guide','playing',entryFrom);

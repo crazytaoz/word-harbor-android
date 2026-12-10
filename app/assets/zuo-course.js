@@ -497,7 +497,7 @@ const ZuoRecognition=(()=>{
    openingCue.request('zuo-jump-guide');
  }
  function renderPrimer(state){
-   const start=by('start-run'), cue=by('practice-cue');
+   const start=by('start-run'), cue=by('jump-primer-art');
    const practice=state.phase==='practice-ready'||state.phase==='practice-jump';
    const listening=state.phase==='waiting'||state.phase==='heard';
    stage.dataset.primer=state.phase;cue.hidden=!practice&&!listening;

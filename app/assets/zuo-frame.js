@@ -56,7 +56,7 @@ const ZuoFrame=`<div id="stage" data-phase="intro" data-seats="0" data-hearts="3
 
 <button id="start-run" class="zuo-continue" type="button" hidden>开始跑</button>
 <button id="guide-replay" type="button" aria-label="重听操作提示" hidden>🔊</button>
-<div id="practice-cue" aria-hidden="true" hidden>
+<div id="jump-primer-art" aria-hidden="true" hidden>
  <svg viewBox="0 0 124 98" aria-hidden="true" focusable="false">
   <path d="M12 69c13-41 39-48 59-10 M59 50l13 11 4-16" fill="none" stroke="#382859" stroke-width="8" opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M12 69c13-41 39-48 59-10 M59 50l13 11 4-16" fill="none" stroke="#ffed81" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

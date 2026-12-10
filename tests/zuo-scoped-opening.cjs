@@ -48,7 +48,7 @@ function fixture({audio=true,reducedMotion=false,muted=false,nativeTouch=false}=
   }
  }
  return {doc,course,advance,frames,intervals,stage:known.get('stage'),begin:known.get('start-run'),calls,
-  arrow:known.get('action'),cue:known.get('practice-cue'),ghost:known.get('practice-ghost'),runner:known.get('a'),replay:known.get('guide-replay')};
+  arrow:known.get('action'),cue:known.get('jump-primer-art'),ghost:known.get('practice-ghost'),runner:known.get('a'),replay:known.get('guide-replay')};
 }
 let f=fixture();
 f.advance(1400);

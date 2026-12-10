@@ -15,6 +15,9 @@ const expected={
  'zuo-han':['3bfee019f4978f54204fd45d0a9b966c0cdc7858af5c50d5c54e58f064f57de7',1.320]
 };
 assert.deepEqual(Voice.keys,Object.keys(expected));
+const tab=fs.readFileSync(path.resolve(__dirname,'../app/assets/zuo-frame.js'),'utf8');
+assert(tab.includes('id="jump-primer-art"'));
+assert(!tab.includes('id="practice-cue"'),'the persistent primer must not reuse the dynamically mounted quiz id');
 for(const [k,[sha,duration]] of Object.entries(expected)){
  const file=path.resolve(__dirname,'../app/assets/audio',k+'.mp3');
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),sha);
