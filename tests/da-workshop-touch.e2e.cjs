@@ -162,9 +162,9 @@ async function playDa(p,c,{listen=null,guide=null}={}){
    assert.deepEqual(await fixture.get(p,fixture.pkey(65)),genuine);
    assert.equal(await fixture.get(p,fixture.akey(65)),null,'inert assessment must never store a score');
    assert.equal(await fixture.get(p,'wordharbor.stars'),null,'no synthetic star balance is recorded');
-   assert.equal(await p.locator('button[data-assessment="test-65"],[data-node="66"]').count(),0);
-   assert.match(await p.locator('[data-node="test-65"]').innerText(),/测65.*未开放/s);
-   assert(await p.locator('#start').isDisabled());
+   assert(await p.locator('button[data-assessment="test-65"]').isEnabled());
+   assert.match(await p.locator('[data-node="66"]').innerText(),/站.*未开放/s);
+   assert(await p.locator('#start').isEnabled());
   }
 }
 module.exports={playDa};
@@ -257,7 +257,8 @@ if(require.main===module)(async()=>{
   const back=async()=>{await page.locator('#map-progress-back').tap();await page.locator('#map-settings-back').tap();};
   await fixture.assertTarget(page,64);await fixture.goLast(page);
   assert.match(await page.locator('[data-node="65"]').innerText(),/打.*待解锁/s);
-  assert.equal(await page.locator('button[data-lesson="65"],[data-node="test-65"] button,[data-node="66"]').count(),0);
+  assert.equal(await page.locator('button[data-lesson="65"],[data-node="66"] button').count(),0);
+  assert(await page.locator('[data-assessment="test-65"]').isDisabled());
   if(width===640){
    await playDuo(page,c,{listen:async p=>{
     await p.waitForFunction(()=>document.querySelector('#wh-duo-books [data-choice]')?.getAttribute('aria-disabled')==='false');
@@ -295,7 +296,7 @@ if(require.main===module)(async()=>{
   assert.equal(await fixture.get(page,'wordharbor.stars'),null);
   for(const [k,v] of Object.entries(old))assert.deepEqual(await fixture.get(page,k),v,k);
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
-  console.log(width+'×'+height+': Da ordinary route, authentic workshop/nail/quiz/writing, explicit award, Test65 unchanged.');
+  console.log(width+'×'+height+': Da ordinary route, authentic workshop/nail/quiz/writing, explicit award, earned Test65 available.');
   await c.close();
  }}finally{await browser.close();fixture.cleanup();cleanupZhiFixture();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

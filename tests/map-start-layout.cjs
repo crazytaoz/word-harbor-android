@@ -18,7 +18,8 @@ const configs=[
  {name:'片',count:62,expected:63,after60:true,enabled:true,scene:'pian-course'},
  {name:'多',count:63,expected:64,after60:true,enabled:true,scene:'duo-course'},
  {name:'打',count:64,expected:65,after60:true,enabled:true,scene:'da-course'},
- {name:'锁定测65',count:65,expected:'test-65',after60:true,enabled:false}
+ {name:'测65',count:65,expected:'test-65',after60:true,enabled:true,scene:'assessment'},
+ {name:'锁定站',count:65,expected:66,after60:true,completed65:true,enabled:false}
 ];
 const sizes=[[568,320],[640,360],[915,412],[360,640]];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -115,6 +116,7 @@ async function main(){
        for(let i=1;i<=config.count;i++)localStorage.setItem('wordharbor.lesson.'+i,JSON.stringify(done));
        for(let i=5;i<=55;i+=5)localStorage.setItem('wordharbor.assessment.test-'+i,JSON.stringify(testResult));
        if(config.after60)localStorage.setItem('wordharbor.assessment.test-60',JSON.stringify(testResult));
+       if(config.completed65)localStorage.setItem('wordharbor.assessment.test-65',JSON.stringify({last:0,best:0,total:5}));
        window.WordHarborContent={lessons:()=>JSON.stringify(fish),media:()=>''};
       }`})).identifier;
      await c('Page.navigate',{url});
@@ -145,16 +147,16 @@ async function main(){
        if(!await pageEnabled('next'))break;
        await tap(next);
       }
-      for(const id of ['1','test-5','60','test-60','61','62','63','64','65','test-65'])assert(seen.has(id),id);
+      for(const id of ['1','test-5','60','test-60','61','62','63','64','65','test-65','66'])assert(seen.has(id),id);
      }
      if(config.count===62){
       if(canStart)assert.equal(await js("document.querySelector('[data-node=\"63\"] > button')!==null"),true);
       else assert.equal(await js("document.querySelector('[data-node=\"63\"] > span .map-state').textContent"),'未开放');
      }
      if(config.scene){
-      await tap(`[data-lesson="${config.expected}"]`);
+      await tap(`[data-${config.scene==='assessment'?'assessment':'lesson'}="${config.expected}"]`);
       await until(`document.getElementById('stage').dataset.scene===${JSON.stringify(config.scene)}`);
-      await tap({['zhi-course']:'#zhi-host-home',['pi-course']:'#pi-host-home',['pian-course']:'#pian-host-home',['duo-course']:'#duo-host-home',['da-course']:'#da-host-home'}[config.scene]);
+      await tap({['zhi-course']:'#zhi-host-home',['pi-course']:'#pi-host-home',['pian-course']:'#pian-host-home',['duo-course']:'#duo-host-home',['da-course']:'#da-host-home',assessment:'#t65-home'}[config.scene]);
       await until("document.getElementById('stage').dataset.scene==='map'");
       await checkLayout();
       await tap('#start');
@@ -163,7 +165,7 @@ async function main(){
     }catch(error){throw Error(`${config.name} ${width}×${height}\n${error.stack}`);}
    }
   }
-  console.log('PASS Android asset geometry and CDP touch: 4 viewports, every page, 白/测60/皮/只/片/多/打和锁定测65; direct character and Continue open the same lessons.');
+  console.log('PASS Android asset geometry and CDP touch: 4 viewports, every page, 白/测60/皮/只/片/多/打/测65和锁定站; direct character and Continue open the same lessons.');
  }finally{chrome.kill();await sleep(150);fs.rmSync(profile,{force:true,recursive:true});}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

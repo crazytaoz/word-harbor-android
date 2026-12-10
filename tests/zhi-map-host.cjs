@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const assets=path.resolve(__dirname,'../app/assets');
 const file=name=>fs.readFileSync(path.join(assets,name),'utf8');
 const scripts=[...file('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,da=false,test60=true}={}){
+function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,da=false,test60=true,test65=null}={}){
  const storage=new Map();
  for(let i=1;i<=59;i++)storage.set('wordharbor.lesson.'+i,JSON.stringify({done:true,started:true,high:4}));
  for(let i=5;i<=55;i+=5)storage.set('wordharbor.assessment.test-'+i,JSON.stringify({best:5,last:5}));
@@ -15,6 +15,7 @@ function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,da=
  if(pian)storage.set('wordharbor.lesson.63',done);
  if(duo)storage.set('wordharbor.lesson.64',done);
  if(da)storage.set('wordharbor.lesson.65',done);
+ if(test65!==null)storage.set('wordharbor.assessment.test-65',JSON.stringify(test65));
  const shell={innerHTML:'',dataset:{},setAttribute(){},addEventListener(){},classList:{toggle(){}},
   querySelector(sel){return sel==='.map-walker'?{dataset:{target:'x'}}:null;}};
  const env={document:{getElementById(id){return id==='stage'?shell:null;},addEventListener(){}},
@@ -65,6 +66,14 @@ assert.match(afterDuo,/id="start"[^>]*>继续学「打」/);
 assert.match(afterDuo,/data-lesson="65"/);
 const afterDa=boot({pi:true,zhi:true,pian:true,duo:true,da:true});
 assert.match(afterDa,/data-target="test-65"/);
-assert.match(afterDa,/id="start"[^>]*disabled[^>]*>「测65」尚未开放/);
-assert.doesNotMatch(afterDa,/data-assessment="test-65"|data-node="66"/);
-console.log('PASS ordinary map boot: original gates, earned Pian/Duo/Da and inert Test65.');
+assert.match(afterDa,/id="start"[^>]*>开始「测65」/);
+assert.equal((afterDa.match(/data-node="test-65"/g)||[]).length,1);
+assert.match(afterDa,/data-assessment="test-65"/);
+assert.doesNotMatch(afterDa,/data-lesson="66"/);
+const badTest65=boot({pi:true,zhi:true,pian:true,duo:true,da:true,test65:{last:4,best:5,total:8}});
+assert.match(badTest65,/data-target="test-65"/);
+const completed65=boot({pi:true,zhi:true,pian:true,duo:true,da:true,test65:{last:0,best:0,total:5}});
+assert.match(completed65,/data-target="66"/);
+assert.match(completed65,/id="start"[^>]*disabled[^>]*>「站」尚未开放/);
+assert.doesNotMatch(completed65,/data-lesson="66"|test65-recorded passed/);
+console.log('PASS ordinary map boot: old gates, earned Da and Test65 with valid score/deferred pass, inactive Zhan.');
