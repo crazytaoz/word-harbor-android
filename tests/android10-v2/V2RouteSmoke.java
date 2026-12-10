@@ -72,9 +72,20 @@ public final class V2RouteSmoke extends Instrumentation {
     }
     private void pi() throws Exception {
         await(has("#pi-stage[data-stage='learn']"),"Pi lantern scene");
+        eval("(function(){window.qaPiTouch=[];var c=document.querySelector('#pi-field');"+
+             "['touchstart','touchmove','touchend','pointerdown','pointermove','pointercancel','pointerup'].forEach(function(n){"+
+             "c.addEventListener(n,function(e){var p=e.changedTouches?e.changedTouches[0]:e;"+
+             "qaPiTouch.push([n,Math.round(p.clientX),Math.round(p.clientY)]);if(qaPiTouch.length>64)qaPiTouch.shift();},true);});return true;})()");
+        int found=0;
         for (int[] p:new int[][]{{179,216},{559,151},{877,213},{390,344},{815,378}}) {
-            JSONArray pts=transform("#pi-field","[["+(p[0]-19)+","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
-            gesture(pts,650);
+            JSONArray pts=transform("#pi-field","[["+(p[0]-65)+","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
+            gesture(pts,1000);
+            final int expected=++found;
+            try {
+                await("document.querySelector('#pi-count').getAttribute('aria-valuenow')==='"+expected+"'", "Pi lantern wolf "+expected);
+            } catch (AssertionError failure) {
+                throw new AssertionError(failure.getMessage()+"; canvas events: "+eval("JSON.stringify(window.qaPiTouch)"),failure);
+            }
             SystemClock.sleep(780);
         }
         tap("#pi-reveal"); tap("#pi-recognize-next"); tap("#pi-extra-reading"); tap("#pi-read-skip");
