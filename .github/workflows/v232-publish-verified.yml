@@ -1,0 +1,85 @@
+name: Publish tested Word Harbor v2.3.2
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        type: string
+        required: true
+        description: Run ID of the approved main-branch sign-only workflow
+      accepted_apk_sha256:
+        type: string
+        required: true
+        description: Exact signed APK SHA-256 independently verified on Android 10
+permissions: {}
+concurrency: wordharbor-v232-official-publish
+env:
+  VERSION: '2.3.2'
+  PREVIOUS_TAG: 'v2.3.1'
+  SOURCE_SHA: 'f92398e1237c83d44840ad4f7668c3c499ce6373'
+jobs:
+  publish:
+    if: github.repository == 'crazytaoz/word-harbor-android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Fetch and verify the exact reviewed candidate without executing its source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.candidate_run }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          ACCEPTED_APK_SHA: ${{ inputs.accepted_apk_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ACCEPTED_APK_SHA" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg trusted "$WORKFLOW_SHA" '
+            .head_repository.full_name == $repo and .head_branch == "main" and .head_sha == $trusted and
+            .event == "workflow_dispatch" and .conclusion == "success" and
+            .path == ".github/workflows/v232-sign-only.yml"
+          ' run.json
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name wordharbor-v232-signed-candidate --dir candidate
+          (
+            cd candidate
+            [[ "$(wc -l < SHA256SUMS)" == 2 ]]
+            printf '%s\n' "WordHarbor-$VERSION.apk" "WordHarbor-$VERSION-source.zip" | sort > "$RUNNER_TEMP/names"
+            awk '{print $2}' SHA256SUMS | sort | cmp - "$RUNNER_TEMP/names"
+            ! find . -type l -print | grep -q .
+            sha256sum --strict -c SHA256SUMS
+            [[ "$(sha256sum "WordHarbor-$VERSION.apk" | cut -d' ' -f1)" == "$ACCEPTED_APK_SHA" ]]
+            [[ "$(cat SOURCE_COMMIT)" == "$SOURCE_SHA" ]]
+          )
+      - name: Stage a new draft and verify every file before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          assets=("WordHarbor-$VERSION.apk" "WordHarbor-$VERSION-source.zip" SHA256SUMS)
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" == "$PREVIOUS_TAG" ]]
+          # Fail closed on any existing release, tag, or lookup error other than a confirmed 404.
+          untouched() {
+            local expected_path=$1 response status
+            response=$(curl -sS --max-time 30 --output /dev/null --write-out '%{http_code}'               -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json'               "https://api.github.com/repos/$GITHUB_REPOSITORY/$expected_path")
+            [[ "$response" == 404 ]]
+          }
+          untouched "releases/tags/$tag"
+          untouched "git/ref/tags/$tag"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$SOURCE_SHA"             --title 'v2.3.2 · 白字描红与测验进度管理'             --notes '调整「白」正楷描红并修正「皮」触控；设置可手动标记每五字测验，不写入成绩。保留普通范读，不启用录音或判音。'             "candidate/${assets[0]}" "candidate/${assets[1]}" "candidate/${assets[2]}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish |
+            jq -e --arg sha "$SOURCE_SHA" '.isDraft and .targetCommitish == $sha'
+          mkdir draft
+          for name in "${assets[@]}"; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir draft
+            cmp "candidate/$name" "draft/$name"
+          done
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          mkdir published
+          for name in "${assets[@]}"; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120               "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name" --output "published/$name"
+            cmp "candidate/$name" "published/$name"
+          done
+          (cd published; sha256sum --strict -c SHA256SUMS)
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha | grep -Fx "$SOURCE_SHA"
