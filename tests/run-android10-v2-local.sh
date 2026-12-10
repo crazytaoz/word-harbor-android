@@ -2,6 +2,25 @@
 # Launch a fresh disposable emulator. Never attach to a caller's existing device or clear its data.
 set -euo pipefail
 cd "$(dirname -- "$0")/.."
+# Development worktrees share one emulator slot. Hold the lock outside the
+# launcher so its ADB daemon and emulator cannot inherit the descriptor.
+if [[ "${WORDHARBOR_V2_EMULATOR_LOCKED:-}" != 1 ]]; then
+  if common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+    lock_dir="$(dirname -- "$common")/build"
+  else
+    lock_dir="$PWD/build"
+  fi
+  mkdir -p "$lock_dir"
+  export WORDHARBOR_V2_EMULATOR_LOCKED=1
+  flock -n -E 75 --close "$lock_dir/.android10-v2-emulator.lock" "$BASH" "$PWD/tests/run-android10-v2-local.sh" "$@" || {
+    status=$?
+    if [[ "$status" == 75 ]]; then
+      echo 'Another Word Harbor Android 10 emulator test holds the shared slot.' >&2
+    fi
+    exit "$status"
+  }
+  exit 0
+fi
 sdk=$(realpath "${ANDROID_SDK_ROOT:-"$PWD/.local/sdk"}")
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 adb="$sdk/platform-tools/adb"
