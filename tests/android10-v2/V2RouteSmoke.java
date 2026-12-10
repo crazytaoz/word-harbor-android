@@ -97,27 +97,35 @@ public final class V2RouteSmoke extends Instrumentation {
              "if(qaPiTouch.length>64)qaPiTouch.shift();});});return true;})()");
         int found=0;
         for (int[] p:new int[][]{{179,216},{559,151},{877,213},{390,344},{815,378}}) {
-            JSONArray pts=transform("#pi-field","[["+(p[0]-65)+","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
+            JSONArray pts=transform("#pi-field","[["+ (p[0]-65) +","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
             JSONArray startPoint=pts.getJSONArray(0), target=pts.getJSONArray(1);
-            long down=SystemClock.uptimeMillis();
-            send(MotionEvent.ACTION_DOWN,down,startPoint.getDouble(0),startPoint.getDouble(1));
-            for(int step=1;step<=6;step++) {
-                send(MotionEvent.ACTION_MOVE,down,startPoint.getDouble(0)+(target.getDouble(0)-startPoint.getDouble(0))*step/6,target.getDouble(1));
-                SystemClock.sleep(45);
-            }
             final int expected=++found;
-            try {
-                // Observe the actual WebView update before lifting the finger; CPU-only emulators can coalesce queued move events.
-                await("document.querySelector('#pi-count').getAttribute('aria-valuenow')==='"+expected+"'", "Pi lantern wolf "+expected);
-            } catch (AssertionError failure) {
-                throw new AssertionError(failure.getMessage()+"; before finger lift: "+eval(
-                    "JSON.stringify({rect:qaPiBox(),touch:typeof TouchEvent==='function'&&'ontouchstart' in window&&navigator.maxTouchPoints>0,"+
-                    "hidden:document.hidden,paused:!document.querySelector('#pi-resume').hidden,events:qaPiTouch,"+
-                    "timeline:qaPiTimeline,now:performance.now(),errors:qaPiErrors})"),failure);
-            } finally {
-                send(MotionEvent.ACTION_UP,down,target.getDouble(0),target.getDouble(1));
+            String earned="document.querySelector('#pi-count').getAttribute('aria-valuenow')==='"+expected+"'";
+            String cancelled="(function(){var s=qaPiTouch.find(function(e){return e[0]==='touchstart';});"+
+                "return !!s&&qaPiTouch.some(function(e){return e[0]==='touchcancel'&&e[2]===s[2];});})()";
+            boolean counted=false;
+            for(int attempt=1;attempt<=3&&!counted;attempt++){
+                eval("qaPiTouch.length=0;true");
+                long down=SystemClock.uptimeMillis();
+                send(MotionEvent.ACTION_DOWN,down,startPoint.getDouble(0),startPoint.getDouble(1));
+                // Establish the press before moving; old software WebViews may otherwise coalesce the drag.
+                SystemClock.sleep(90);
+                for(int step=1;step<=6;step++){
+                    send(MotionEvent.ACTION_MOVE,down,startPoint.getDouble(0)+(target.getDouble(0)-startPoint.getDouble(0))*step/6,target.getDouble(1));
+                    SystemClock.sleep(45);
+                }
+                try {
+                    await("("+earned+")||"+cancelled, "Pi lantern wolf "+expected);
+                    counted="true".equals(eval(earned));
+                    if(!counted)milestone("Pi wolf "+expected+" attempt "+attempt+": Android cancelled the active touch; retrying real input.");
+                } catch(AssertionError failure){
+                    throw new AssertionError(failure.getMessage()+"; before finger lift: "+piTrace(),failure);
+                } finally {
+                    send(MotionEvent.ACTION_UP,down,target.getDouble(0),target.getDouble(1));
+                }
+                SystemClock.sleep(counted?780:600);
             }
-            SystemClock.sleep(780);
+            if(!counted)throw new AssertionError("Android cancelled three attempts at Pi wolf "+expected+"; "+piTrace());
         }
         milestone("Pi lantern counted all five wolves");
         tap("#pi-reveal"); tap("#pi-recognize-next"); tap("#pi-extra-reading"); tap("#pi-read-skip");
@@ -149,6 +157,11 @@ public final class V2RouteSmoke extends Instrumentation {
         }
         write("皮");
         await("!"+saved(61),"Pi does not save before reward"); tap("#pi-course-continue");
+    }
+    private String piTrace() throws Exception {
+        return eval("JSON.stringify({rect:qaPiBox(),touch:typeof TouchEvent==='function'&&'ontouchstart' in window&&navigator.maxTouchPoints>0,"+
+            "hidden:document.hidden,paused:!document.querySelector('#pi-resume').hidden,events:qaPiTouch,"+
+            "timeline:qaPiTimeline,now:performance.now(),errors:qaPiErrors})");
     }
     private void zhi() throws Exception {
         phase("load",1);
