@@ -395,16 +395,22 @@
     typeof JiFlow!=='undefined'&&typeof JiVoice!=='undefined'&&typeof JiFrame!=='undefined';
   if(jiAvailable)lessons[jiLesson.id]=jiLesson;
   const courseOrder=jiAvailable?guanOrder.concat(jiLesson.id):guanOrder;
-  const nextPreview=jiAvailable?test70Preview:guanAvailable?jiPreview:kaiAvailable?guanPreview:zuoAvailable?kaiPreview:zhanAvailable?zuoPreview:test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
+  // Future QA only: neither URL parameters nor saved data can enable this candidate.
+  const test70Available=jiAvailable&&typeof window!=='undefined'&&window.__WORD_HARBOR_LOCAL_TEST70__===true&&
+    typeof Test70Core!=='undefined'&&typeof Test70Course!=='undefined'&&typeof Test70Audio!=='undefined';
+  const test70Data=test70Available?Test70Core.data:null;
+  const nextPreview=test70Available?diPreview:jiAvailable?test70Preview:guanAvailable?jiPreview:kaiAvailable?guanPreview:zuoAvailable?kaiPreview:zhanAvailable?zuoPreview:test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
   const previousAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
-  const routeAssessments=test65Available?previousAssessments.concat(test65Data):previousAssessments;
+  const completedRouteAssessments=test65Available?previousAssessments.concat(test65Data):previousAssessments;
+  const routeAssessments=test70Available?completedRouteAssessments.concat(test70Data):completedRouteAssessments;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
   const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
   const playableMap=MapAssessment.route(courseOrder,routeAssessments);
-  const mapRoute=pianAvailable?playableMap.concat(jiAvailable?[test70Preview.id,diPreview.id]:[nextPreview.id]):playableMap;
+  const mapRoute=pianAvailable?playableMap.concat(jiAvailable&&!test70Available?[test70Preview.id,diPreview.id]:[nextPreview.id]):playableMap;
   const assessmentKey=id=>'wordharbor.assessment.'+id;
   const assessmentProgress=id=>{
     const v=load(assessmentKey(id),null);
+    if(id===test70Preview.id)return test70Available&&Test70Core.validResult(v)?v:null;
     if(id===test65Preview.id)return test65Available&&Test65Core.validResult(v)?v:null;
     return piAvailable&&id==='test-60'&&!PiLesson.validTest60(v)?null:v;
   };
@@ -424,13 +430,14 @@
   const kaiOpen=()=>kaiAvailable&&zuoOpen()&&readProgress(zuoLesson.id).done;
   const guanOpen=()=>guanAvailable&&kaiOpen()&&readProgress(kaiLesson.id).done;
   const jiOpen=()=>jiAvailable&&guanOpen()&&readProgress(guanLesson.id).done;
-  const mapPrerequisites=id=>id===test65Preview.id?test65Open():id===zhanLesson.id?zhanOpen():
+  const test70Open=()=>test70Available&&jiOpen()&&readProgress(jiLesson.id).done;
+  const mapPrerequisites=id=>id===test70Preview.id?test70Open():id===test65Preview.id?test65Open():id===zhanLesson.id?zhanOpen():
     id===zuoLesson.id?zuoOpen():id===kaiLesson.id?kaiOpen():id===guanLesson.id?guanOpen():id===jiLesson.id?jiOpen():true;
-  const gatedProgress=id=>id===test65Preview.id||id===zhanLesson.id||id===zuoLesson.id||id===kaiLesson.id||id===guanLesson.id||id===jiLesson.id;
+  const gatedProgress=id=>id===test70Preview.id||id===test65Preview.id||id===zhanLesson.id||id===zuoLesson.id||id===kaiLesson.id||id===guanLesson.id||id===jiLesson.id;
   const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen()||pianAvailable&&id===pianLesson.id&&!pianOpen()||
     duoAvailable&&id===duoLesson.id&&!duoOpen()||daAvailable&&id===daLesson.id&&!daOpen()||
     zhanAvailable&&id===zhanLesson.id&&!zhanOpen()||zuoAvailable&&id===zuoLesson.id&&!zuoOpen()||kaiAvailable&&id===kaiLesson.id&&!kaiOpen()||guanAvailable&&id===guanLesson.id&&!guanOpen()||jiAvailable&&id===jiLesson.id&&!jiOpen();
-  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null,test65Ui=null,zhanUi=null,zuoUi=null,kaiUi=null,guanUi=null,jiUi=null;
+  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null,test65Ui=null,zhanUi=null,zuoUi=null,kaiUi=null,guanUi=null,jiUi=null,test70Ui=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
@@ -864,6 +871,7 @@
   function syncVoiceVisibility(){
     duoWarm.sync();
     if(test65Ui)test65Ui.sync();
+    if(test70Ui)test70Ui.sync();
     if(pianVoice)pianVoice.sync();
     if(duoVoice)duoVoice.sync();
     if(daVoice)daVoice.sync();
@@ -892,7 +900,7 @@
         playReadPrompt();
       }
     }else if(scene==='read'&&assessedRead()&&!readSuccess&&nativeReadStatus==='suspended')playReadPrompt();
-    else if(scene==='assessment'&&activeAssessment!==BaiLesson.assessment&&activeAssessment!==test65Data&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
+    else if(scene==='assessment'&&activeAssessment!==BaiLesson.assessment&&activeAssessment!==test65Data&&activeAssessment!==test70Data&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
     else if(replayStageVoice&&!stageTask)replayStageVoice();
   }
 
@@ -954,7 +962,7 @@
     // assessment may still follow every lesson the learner already finished.
     const nextRank=readProgress(next.id).done?mapRoute.length:mapRoute.indexOf(next.id);
     const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
-      (test!==test65Data||test65Open())&&lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
+      (test!==test65Data||test65Open())&&(test!==test70Data||test70Open())&&lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
     if(due)return due;
     return (jiAvailable?jiOpen():guanAvailable?guanOpen():kaiAvailable?kaiOpen():zuoAvailable?zuoOpen():zhanAvailable?zhanOpen():daAvailable?daOpen():duoAvailable?duoOpen():pianOpen())&&
       lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
@@ -1098,11 +1106,11 @@
         if(test){
           const result=assessmentProgress(id);
           const done=assessmentCleared(id);
-          const isTest65=test===test65Data;
-          const blocked=isTest65?!test65Open():id==='test-60'&&!readProgress(60).done;
-          const desc=blocked&&isTest65?'完成「打」后解锁':result?
-            (isTest65?'最佳 ':'已测 ')+Math.round(100*result.best/test.questions.length)+'%':done?'手动已完成':'听音选字';
-          const gemState=isTest65?(blocked?'locked':result?'test65-recorded':done?'manually-marked':'fresh'):(done?'passed':'fresh');
+          const isTest65=test===test65Data,isTest70=test===test70Data,scopedTest=isTest65||isTest70;
+          const blocked=isTest70?!test70Open():isTest65?!test65Open():id==='test-60'&&!readProgress(60).done;
+          const desc=blocked&&scopedTest?'完成「'+(isTest70?'鸡':'打')+'」后解锁':result?
+            (scopedTest?'最佳 ':'已测 ')+Math.round(100*result.best/test.questions.length)+'%':done?'手动已完成':'听音选字';
+          const gemState=scopedTest?(blocked?'locked':result?'test65-recorded':done?'manually-marked':'fresh'):(done?'passed':'fresh');
           return '<i class="maptrack-'+i+'" data-node="'+id+'"><button class="map-gem assessment-gem '+
             gemState+(id===next.id?' map-target':'')+'" '+(blocked?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
             '摸底测验" aria-describedby="map-status-'+id+'">'+test.han+'<small class="map-state" id="map-status-'+id+'">'+desc+'</small></button></i>';
@@ -1121,7 +1129,7 @@
       <div class="islandStep"><span>${next.han}</span><small>${next.activity}</small></div>`;
   }
   function openRouteItem(id){
-    if(jiAvailable&&(String(id)===test70Preview.id||String(id)===String(diPreview.id)))return;
+    if(jiAvailable&&(String(id)===test70Preview.id&&!test70Open()||String(id)===String(diPreview.id)))return;
     if(id==='test-60'&&!readProgress(60).done||id===test65Preview.id&&!test65Open())return;
     if(id===PiLesson.id||id===String(PiLesson.id)){
       if(!piOpen())return;
@@ -1180,12 +1188,12 @@
     if(lessons[id])openLesson(lessons[id]);
   }
   function startAssessment(test){
-    if(test===test65Data&&!test65Open())return;
+    if(test===test65Data&&!test65Open()||test===test70Data&&!test70Open())return;
     clear();stopAudio();cancelNativeRead();
     scene='assessment';activeAssessment=test;
     assessmentState=MapAssessment.initial();assessmentSelection='';
     assessmentCertificate=false;earnedAssessmentStar=false;
-    render();if(test!==BaiLesson.assessment&&test!==test65Data)say(test.questions[0].audio);
+    render();if(test!==BaiLesson.assessment&&test!==test65Data&&test!==test70Data)say(test.questions[0].audio);
   }
   function leaveAssessment(returnTo){
     const id=returnTo||activeAssessment.id;
@@ -3005,6 +3013,7 @@
   function render(duoEntry=null){
     if(scene!=='map')duoWarm.clear();
     if(jiUi){jiUi.close();jiUi=null;}
+    if(test70Ui){test70Ui.close();test70Ui=null;}
     if(guanUi){guanUi.close();guanUi=null;}
     if(kaiUi){kaiUi.close();kaiUi=null;}
     if(zuoUi){zuoUi.close();zuoUi=null;}
@@ -3048,6 +3057,23 @@
             const old=assessmentProgress('test-60');
             save(assessmentKey('test-60'),{best:Math.max(old?old.best:0,score),last:score});
           }
+        });return;
+      }
+      if(activeAssessment===test70Data){
+        shell.innerHTML='<section id="test70-course-mount" aria-label="测70 书桌听音">'+
+          '<img class="test70-art" src="test70-book.svg" aria-hidden="true" alt=""><div id="test70-preview"></div></section>';
+        const key=assessmentKey(test70Data.id), audio=Test70Audio.create();
+        const readLatest=()=>assessmentProgress(test70Data.id);
+        // Only the mounted ledger possesses a valid single-use receipt; this closure never
+        // accepts a bare result from the UI, map, manual mark or legacy assessment code.
+        const book=Test70Core.ledger(readLatest(),{readLatest,commit:result=>{
+          if(scene!=='assessment'||activeAssessment!==test70Data||!test70Open())return false;
+          try{localStorage.setItem(key,JSON.stringify(result));return true;}catch(_){return false;}
+        }});
+        test70Ui=Test70Course.mount(by('test70-preview'),{
+          ...audio,book,visible:()=>!inBackground(),initialMuted:muted,manualMarked:manualMarks.has(test70Data.id),
+          changeMute:value=>{muted=value;save('wordharbor.muted',muted);},
+          leave:()=>leaveAssessment()
         });return;
       }
       if(activeAssessment===test65Data){
@@ -3624,7 +3650,7 @@
       b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;
     }
     if(scene==='assessment'){
-      if(activeAssessment===test65Data)return;
+      if(activeAssessment===test65Data||activeAssessment===test70Data)return;
       if(b.id==='home'){leaveAssessment();return;}
       if(b.hasAttribute('data-assessment-cue'))say(activeAssessment.questions[assessmentState.index].audio);
       if(b.dataset.assessmentChoice)submitAssessment(b.dataset.assessmentChoice);
@@ -3953,7 +3979,7 @@
       if(anim)cancelAnimationFrame(anim);jingle(true);anim=requestAnimationFrame(tick);
     };
   }
-  window.wordHarborBack=()=>{if(scene==='map-progress')closeMapProgress();else if(scene==='map-settings')closeMapSettings();else if(scene==='assessment'&&activeAssessment===test65Data)leaveAssessment();else if(scene!=='map')sceneTo('map');};
+  window.wordHarborBack=()=>{if(scene==='map-progress')closeMapProgress();else if(scene==='map-settings')closeMapSettings();else if(scene==='assessment'&&(activeAssessment===test65Data||activeAssessment===test70Data))leaveAssessment();else if(scene!=='map')sceneTo('map');};
   window.wordHarborPauseAudio=()=>{nativePaused=true;syncVoiceVisibility();};
   window.wordHarborResumeAudio=()=>{nativePaused=false;syncVoiceVisibility();};
   document.addEventListener('visibilitychange',syncVoiceVisibility);

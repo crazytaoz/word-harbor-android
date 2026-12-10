@@ -1,0 +1,23 @@
+#test70-course-mount{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#9c7295;color:#3d3045}
+#test70-course-mount .test70-art{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
+#test70-course-mount .test70-art{display:block;width:100%;height:100%}
+#test70-preview{position:relative;min-height:280px;padding:7px 12px;text-align:center;margin:2% auto;width:76%;border:3px solid #fff6d1;border-radius:18px;background:#a2e8deef}
+#test70-preview[data-color="lime"]{background:#e2ec88f3}
+#test70-preview[data-color="pink"]{background:#efadc8f4}
+#test70-preview[data-color="result"]{background:#ffefd6}
+#test70-preview p,#test70-preview h1{margin:3px 0}#test70-preview h1{font-size:20px}
+#test70-preview .history,#test70-preview .manual,#test70-preview .count,#test70-preview .status{font-size:14px;min-height:19px}
+#test70-preview .manual{font-weight:bold}
+#test70-preview button{min-width:44px;min-height:44px;margin:3px 4px;padding:4px 10px;border:1px solid #8f694f;border-radius:14px;background:#fff5da;color:#433149;font:inherit;font-weight:bold;cursor:pointer;touch-action:manipulation}
+#test70-preview button[disabled]{opacity:.65;cursor:default}
+#test70-preview .tiles,#test70-preview .results{display:flex;justify-content:center;flex-wrap:wrap;padding:0;margin:2px 0;list-style:none}
+#test70-preview .tile{font-size:23px;min-width:50px}
+#test70-preview .tile[data-answer="correct"]{background:#f9fff0;border-color:#47825e}
+#test70-preview .tile[data-answer="wrong"]{background:#f9e0d6}
+#test70-preview .results li{padding:5px}#test70-preview .results li[data-right="yes"]{color:#206247}
+#test70-preview .begin-icon,#test70-preview .sound-icon{font-size:22px;line-height:1;vertical-align:middle}
+#test70-preview .listen{position:relative;min-width:96px}
+#test70-preview .listen[data-invite="yes"]{outline:3px solid #66538c;box-shadow:0 0 0 4px #fff6d1}
+#test70-preview .listen-hand{position:absolute;top:-9px;right:1px;line-height:1;pointer-events:none;animation:t70-listen-invite 1.15s ease-in-out infinite alternate;font-size:19px}
+@keyframes t70-listen-invite{from{transform:translateY(-2px)}to{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){#test70-preview .listen-hand{animation:none}}#test70-preview button[hidden]{display:none}

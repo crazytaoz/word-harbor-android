@@ -14,7 +14,7 @@ function span(begin,end){
 const code=`
  let guanUi=null,scene='map',lesson=null,highest=0,finished=false,started=false,muted=false;
  const progressKey=id=>'wordharbor.lesson.'+id,muLesson={id:1},lessons={},manualMarks=marks;
- const test65Preview={id:'test-65'},zhanLesson={id:66},zuoLesson={id:67},kaiLesson=lessons[68]={id:68};
+ const test65Preview={id:'test-65'},test70Preview={id:'test-70'},zhanLesson={id:66},zuoLesson={id:67},kaiLesson=lessons[68]={id:68};
  const zhiLesson={id:62},pianLesson={id:63},duoLesson={id:64},daLesson={id:65};
  const guanPreview={id:69,han:'关'},jiPreview={id:70,han:'鸡'},jiLesson={id:70},kaiPreview={id:68},zuoPreview={id:67},zhanPreview={id:66},daPreview={id:65},duoPreview={id:64};
  const kaiOrder=[61,62,63,64,65,66,67,68];
@@ -76,5 +76,5 @@ function fixture(){
 }
 assert.match(game,/window\.wordHarborBack=.*else if\(scene!=='map'\)sceneTo\('map'\)/);
 assert.match(game,/if\(guanUi\)\{guanUi\.close\(\);guanUi=null;\}/);
-assert.match(index,/<script src="kai-course\.js"><\/script><script src="guan-frame\.js"><\/script><script src="guan-flow\.js"><\/script><script src="guan-voice\.js"><\/script><script src="guan-course\.js"><\/script>(?:<script src="ji-[\w-]+\.js"><\/script>)*<script src="game\.js">/);
+assert.match(index,/<script src="kai-course\.js"><\/script><script src="guan-frame\.js"><\/script><script src="guan-flow\.js"><\/script><script src="guan-voice\.js"><\/script><script src="guan-course\.js"><\/script>(?:<script src="ji-[\w-]+\.js"><\/script>)*(?:<script src="test70-[\w-]+\.js"><\/script>)*<script src="game\.js">/);
 console.log('PASS actual Guan host: recorded or reversible manual 68 plus old chain, normal claim writes only lesson69, 鸡 gray, old results untouched.');

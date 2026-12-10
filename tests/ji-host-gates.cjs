@@ -81,5 +81,5 @@ function fixture(){
 }
 assert.match(game,/window\.wordHarborBack=.*else if\(scene!=='map'\)sceneTo\('map'\)/);
 assert.match(game,/if\(jiUi\)\{jiUi\.close\(\);jiUi=null;\}/);
-assert.match(index,/<script src="guan-course\.js"><\/script><script src="ji-frame\.js"><\/script><script src="ji-flow\.js"><\/script><script src="ji-voice\.js"><\/script><script src="ji-course\.js"><\/script><script src="game\.js">/);
+assert.match(index,/<script src="guan-course\.js"><\/script><script src="ji-frame\.js"><\/script><script src="ji-flow\.js"><\/script><script src="ji-voice\.js"><\/script><script src="ji-course\.js"><\/script><script src="test70-contract\.js">.*<script src="test70-course\.js"><\/script><script src="game\.js">/);
 console.log('PASS actual Ji host: recorded or reversible manual 69 plus old chain; only lesson70 saved; Test70 and 地 inert; old results untouched.');
