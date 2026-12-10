@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create,budgets}=require('../app/assets/zuo-cue-window');
+let eligible=true;
+const seen=[],leases=[];
+const cue=create({
+ eligible:()=>eligible,publish:s=>seen.push(s),
+ prepare(key,emit){const owned={key,emit,stopped:0};leases.push(owned);
+  return ()=>{owned.stopped++;owned.emit({type:'ended',isTrusted:true});};}
+});
+const status=()=>seen.at(-1), active=()=>leases.at(-1);
+const msg=(type,isTrusted=true)=>active().emit({type,isTrusted});
+create({publish:s=>seen.push(s)}).request('zuo-jump-guide');
+assert.equal(status(),'unavailable','absence of bundled media emits no fake success');
+cue.request('zuo-jump-guide');
+const opening=active();assert.equal(status(),'pending');
+msg('playing',false);assert.equal(status(),'pending');
+cue.tick(budgets.start-20);msg('playing');
+assert.equal(status(),'playing');
+cue.tick(budgets.playing-40);msg('ended');
+assert.equal(status(),'heard');assert.equal(opening.stopped,1);
+cue.request('zuo-jump-guide');
+const pending=active();cue.tick(budgets.start);
+assert.equal(status(),'timeout');assert.equal(pending.stopped,1);
+pending.emit({type:'playing',isTrusted:true});pending.emit({type:'ended',isTrusted:true});
+assert.equal(status(),'timeout','late EOF after timeout does not report hearing');
+cue.request('zuo-jump-guide');const skipped=active();
+cue.clear();assert.equal(skipped.stopped,1);
+skipped.emit({type:'ended',isTrusted:true});assert.equal(status(),'pending','stop simply revokes the lease');
+cue.request('zuo-jump-guide');cue.tick(budgets.start-1);
+msg('playing');cue.tick(budgets.playing);
+assert.equal(status(),'timeout','after-start and overall bounds');
+cue.request('zuo-jump-guide');msg('error');assert.equal(status(),'unavailable');
+cue.request('zuo-han');msg('ended');assert.equal(status(),'unavailable','EOF without audible playing never qualifies');
+cue.request('zuo-han');msg('playing');eligible=false;cue.interrupt();assert.equal(status(),'interrupted');
+eligible=true;cue.request('zuo-han');
+msg('playing');msg('ended');assert.equal(status(),'heard');
+create({publish:s=>seen.push(s),prepare(_key,emit){emit({type:'error',isTrusted:true});
+ return ()=>seen.push('canceled-after-error');}}).request('zuo-jump-guide');
+assert.deepEqual(seen.slice(-3),['pending','unavailable','canceled-after-error']);
+console.log('PASS Zuo bounded cue ownership: missing, on-time/same lease, timeout, immediate interruption/skip, stale, silent and error.');
