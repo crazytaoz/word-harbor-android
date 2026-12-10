@@ -13,3 +13,15 @@
 2. 用 Android 模拟器通过 ADB 安装并运行：验证离线启动、本次关卡完整触屏流程、上下关解锁及退出重回地图；另用正式签名候选包测试覆盖升级保留进度。用 `tests/verify-apk-upgrade.py` 校验包名、递增 versionCode 和正式签名，覆盖测试不得用卸载替代。正式 v2.3.1 APK 的 SHA-256 已对照发布清单；用 `apksigner` 验证的证书与 `docs/release/major-v2-android-certificate.sha256` 一致。根目录 `docs/release-certificate.sha256` 是旧预览线的证书指纹，不能用于这条 v2 发行线。
 3. 同一候选产物应绑定源码提交、递增版本、正式签名和 SHA-256。只在全部通过后发布新标签，附 APK、源码归档及校验清单；再从公开链接重新下载核对，不覆盖历史 Release。若需要更新应用内清单，必须在同签名与公开下载校验之后。
 4. 现有签名、模拟器和发布工作流固定到 v2.3.1，不要用旧工作流发布下一版。新版本应沿用 `apk-release` 的原签名（不导出密钥），且只在目标仓库授权和保护规则允许的范围内执行。过去的探测成功不能证明下一版已经能够无人值守。权限、签名或验证缺失时停止，不绕过保护。
+
+### 本地原生回归
+
+已安装 SDK 35、构建工具 35.0.0、Platform Tools、Android Emulator 和 Android 10 (`system-images;android-29;default;x86_64`) 后，可运行：
+
+```bash
+./scripts/build-major-v2-local-test.sh
+./tests/build-android10-v2-smoke.sh
+./tests/run-android10-v2-local.sh
+```
+
+脚本新建独立模拟器，用测试签名构建，检查离线状态并运行原生触屏回归。它不会清除已连接设备的存档。初始测试历史只预置旧课和「测60」；新取得的「白」「皮」「只」完成记录应由实际操作产生。正式签名 APK 的覆盖升级仍是独立的发版验收。
