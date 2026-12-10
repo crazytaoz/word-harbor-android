@@ -1,0 +1,45 @@
+/* Explicit offsets preserve the full stage on Android 10 WebView 74. */
+#duo-course-mount{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;background:#542f36}
+#duo-host-home{position:absolute;left:1%;top:12%;z-index:6}
+.wordharbor-duo{position:relative;width:100%;margin:auto;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+.wordharbor-duo #wh-duo-stage{display:block;width:100%;touch-action:none}
+.wordharbor-duo #wh-duo-stage text{font-weight:800;font-size:26px}
+.wordharbor-duo #wh-duo-stage #wh-duo-glyph{font-size:80px}
+.wordharbor-duo #wh-duo-stage #wh-duo-total{font-size:89px}
+.wordharbor-duo .duo-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.wordharbor-duo .food{cursor:grab}
+.wordharbor-duo [role=button]{cursor:pointer}
+.wordharbor-duo .lessonLayer text,.wordharbor-duo .lessonLayer use{pointer-events:none}
+.wordharbor-duo [visibility=hidden]{pointer-events:none}
+.wordharbor-duo .lessonLayer[visibility=hidden]{display:none}
+.wordharbor-duo #wh-duo-redScene{transform-origin:480px 268px;transition:transform .7s ease}
+.wordharbor-duo #wh-duo-redScene.rightTable{transform:translate(192px,8px) scale(.8)}
+.wordharbor-duo #wh-duo-topMonster{transform-origin:480px 255px}
+.wordharbor-duo .monsterEntered{animation:duo-tiny-enter .85s both ease-out}
+.wordharbor-duo .monsterHappy{animation:duo-tiny-happy .65s 3 ease-in-out}
+@keyframes duo-tiny-enter{from{transform:translateX(310px)}to{transform:translateX(0)}}
+@keyframes duo-tiny-happy{50%{transform:translateY(-8px) rotate(4deg)}}
+.wordharbor-duo #wh-duo-tapRipple{transform-origin:510px 268px;animation:duo-ripple 1.35s infinite}
+@keyframes duo-ripple{from{opacity:.86;transform:scale(.62)}to{opacity:.08;transform:scale(1.38)}}
+.wordharbor-duo .spoonKid{transform-origin:480px 340px;animation:duo-swish 2.4s ease-in-out infinite}
+@keyframes duo-swish{50%{transform:rotate(-5deg) translateY(-10px)}}
+.wordharbor-duo .bookFly{animation:duo-book-fly .65s both ease-in}
+@keyframes duo-book-fly{35%{transform:var(--arc)}to{transform:var(--land)}}
+.wordharbor-duo .blueHop{animation:duo-blue-hop 1.45s both ease-in-out}
+@keyframes duo-blue-hop{27%{transform:translate(-91px,-67px)}40%{transform:translate(-99px,-18px)}63%{transform:translate(-148px,-101px)}75%{transform:translate(-175px,-45px)}to{transform:translate(-291px,-111px)}}
+.wordharbor-duo .mistake{animation:duo-wobble .32s ease}
+@keyframes duo-wobble{30%{transform:translateX(-8px)}70%{transform:translateX(8px)}}
+.wordharbor-duo .splitMeat{animation:duo-split-meat .78s both ease-out;transform-origin:480px 218px}
+@keyframes duo-split-meat{from{opacity:.3;transform:translateY(45px) scale(.67)}to{opacity:1;transform:translateY(0) scale(1)}}
+.wordharbor-duo[data-stage=write]{background:#63cfb1}
+.wordharbor-duo #wh-duo-writing{--accent:#398b72;--ink:#355950}
+.wordharbor-duo #wh-duo-writing[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){
+ .wordharbor-duo *{animation-duration:.01ms!important;animation-iteration-count:1!important}
+ /* Only the moving table has a transition. A duration on every node can briefly
+    keep an inherited 'hidden' on an already-open SVG scene and its touch hitbox. */
+ .wordharbor-duo #wh-duo-redScene{transition:none}
+}
+.wordharbor-duo #wh-duo-stage #wh-duo-quizFeedback{pointer-events:none}
+.wordharbor-duo #wh-duo-stage #wh-duo-speaker{cursor:pointer}
+.wordharbor-duo #wh-duo-stage [role=button]:focus rect{stroke:#467984;stroke-width:3}

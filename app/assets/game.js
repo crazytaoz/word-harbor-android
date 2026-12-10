@@ -338,17 +338,24 @@
   const pianLesson=Object.freeze({id:63,han:'片',activity:'给女孩试戴配饰，再拍一张照片',
     words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
   const duoPreview=Object.freeze({id:64,han:'多'});
+  const duoLesson=Object.freeze({id:64,han:'多',activity:'拖肉片给小怪吃，再认字写字',
+    words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
+  const daPreview=Object.freeze({id:65,han:'打'});
   const zhiAvailable=piAvailable&&!lessons[zhiLesson.id];
   if(zhiAvailable)lessons[zhiLesson.id]=zhiLesson;
   const pianAvailable=zhiAvailable&&!lessons[pianLesson.id]&&typeof PianCourseUi!=='undefined'&&typeof PianVoice!=='undefined';
   if(pianAvailable)lessons[pianLesson.id]=pianLesson;
   const zhiOrder=zhiAvailable?piOrder.concat(zhiLesson.id):piOrder;
-  const courseOrder=pianAvailable?zhiOrder.concat(pianLesson.id):zhiOrder;
+  const duoAvailable=pianAvailable&&!lessons[duoLesson.id]&&typeof DuoCourseUi!=='undefined'&&typeof DuoVoice!=='undefined';
+  if(duoAvailable)lessons[duoLesson.id]=duoLesson;
+  const pianOrder=pianAvailable?zhiOrder.concat(pianLesson.id):zhiOrder;
+  const courseOrder=duoAvailable?pianOrder.concat(duoLesson.id):pianOrder;
+  const nextPreview=duoAvailable?daPreview:duoPreview;
   const routeAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
   const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
   const playableMap=MapAssessment.route(courseOrder,routeAssessments);
-  const mapRoute=pianAvailable?playableMap.concat(duoPreview.id):playableMap;
+  const mapRoute=pianAvailable?playableMap.concat(nextPreview.id):playableMap;
   const assessmentKey=id=>'wordharbor.assessment.'+id;
   const assessmentProgress=id=>{
     const v=load(assessmentKey(id),null);
@@ -359,8 +366,10 @@
   const piLocked=id=>id===PiLesson.id&&!piOpen();
   const zhiOpen=()=>zhiAvailable&&piOpen()&&readProgress(PiLesson.id).done;
   const pianOpen=()=>pianAvailable&&zhiOpen()&&readProgress(zhiLesson.id).done;
-  const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen()||pianAvailable&&id===pianLesson.id&&!pianOpen();
-  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null;
+  const duoOpen=()=>duoAvailable&&pianOpen()&&readProgress(pianLesson.id).done;
+  const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen()||pianAvailable&&id===pianLesson.id&&!pianOpen()||
+    duoAvailable&&id===duoLesson.id&&!duoOpen();
+  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
@@ -770,6 +779,7 @@
   function cancelStageTask(){stageTask=null;replayStageVoice=null;}
   function syncVoiceVisibility(){
     if(pianVoice)pianVoice.sync();
+    if(duoVoice)duoVoice.sync();
     if(inBackground()){
       // Pausing is not completion. Disarm the old deadline and keep the
       // current cue to replay when both the app and the page are visible.
@@ -854,7 +864,7 @@
     const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
       lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
     if(due)return due;
-    return pianOpen()&&lessonIds.every(id=>readProgress(id).done)?duoPreview:next;
+    return (duoAvailable?duoOpen():pianOpen())&&lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
   }
   const progressEntries=mapRoute.filter(id=>mapTests.has(id)||lessonIds.includes(id));
   const genuinelyDone=id=>mapTests.has(id)?!!assessmentProgress(id):readPlayedProgress(id).done;
@@ -972,9 +982,9 @@
     const total=lessonIds.filter(id=>readProgress(id).done).length, next=mapRecommendation();
     const isTest=mapTests.has(next.id);
     const progress=readProgress(next.id);
-    const lockedNext=next===duoPreview;
-    const label=lockedNext?'「多」尚未开放':isTest?'开始「'+next.han+'」':total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
-    const activity=lockedNext?'下一站是「多」，课程尚未开放。':isTest?'下一站：'+next.activity:total===lessonIds.length?'选一个学过的字，再练一次。':
+    const lockedNext=next===nextPreview;
+    const label=lockedNext?'「'+next.han+'」尚未开放':isTest?'开始「'+next.han+'」':total===lessonIds.length?'再玩一次':next.id===14?(progress.started?'继续学习':'出发认字'):'继续学「'+next.han+'」';
+    const activity=lockedNext?'下一站是「'+next.han+'」，课程尚未开放。':isTest?'下一站：'+next.activity:total===lessonIds.length?'选一个学过的字，再练一次。':
       entryScene(next,progress)===stages[progress.high]&&progress.high>0?
         '继续「'+next.han+'」：'+stageLabel(next,progress.high):'下一关：'+next.activity;
     return `<section class="mapcard"><span class="kicker">启蒙识字 · 已完成 ${total} / ${lessonIds.length}</span><h1>字趣港湾</h1>
@@ -992,9 +1002,9 @@
             (done?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
             '摸底测验" aria-describedby="map-status-'+id+'">'+test.han+'<small class="map-state" id="map-status-'+id+'">'+desc+'</small></button></i>';
         }
-        const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===duoPreview.id?duoPreview.han:Curriculum[id-1]), p=readProgress(id);
+        const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===nextPreview.id?nextPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
-        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':id===pianLesson.id&&pianAvailable?'完成「只」后解锁':'';
+        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':id===pianLesson.id&&pianAvailable?'完成「只」后解锁':id===duoLesson.id&&duoAvailable?'完成「片」后解锁':'';
         const stateName=!playable?(prereq?'待解锁':'未开放'):p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
         return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
@@ -1021,6 +1031,11 @@
       if(!pianOpen())return;
       clear();stopAudio();cancelNativeRead();activate(pianLesson);
       scene='pian-course';render();return;
+    }
+    if(duoAvailable&&(id===duoLesson.id||id===String(duoLesson.id))){
+      if(!duoOpen())return;
+      clear();stopAudio();cancelNativeRead();activate(duoLesson);
+      scene='duo-course';render();return;
     }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
@@ -1096,7 +1111,7 @@
   function placeMapWalker(){
     const avatar=shell.querySelector('.map-walker');
     const target=shell.querySelector('[data-node="'+avatar.dataset.target+'"] .map-gem')||
-      (avatar.dataset.target===String(duoPreview.id)?shell.querySelector('[data-node="'+duoPreview.id+'"] > span'):null);
+      (avatar.dataset.target===String(nextPreview.id)?shell.querySelector('[data-node="'+nextPreview.id+'"] > span'):null);
     const previous=walkFrom===null?null:shell.querySelector('[data-node="'+walkFrom+'"]');
     walkFrom=null;
     if(!target){avatar.hidden=true;return;}
@@ -2848,6 +2863,8 @@
   }
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(){
+    if(duoVoice){duoVoice.dispose();duoVoice=null;}
+    if(duoCleanup){duoCleanup();duoCleanup=null;}
     if(pianVoice){pianVoice.dispose();pianVoice=null;}
     if(pianCleanup){pianCleanup();pianCleanup=null;}
     if(piCleanup){piCleanup();piCleanup=null;}
@@ -2929,6 +2946,23 @@
           WordHarborWriting.mount(root,han,strokes,names,complete,{hidden:inBackground,feedback:jingle}),
         complete:()=>{
           if(scene!=='pian-course'||lesson!==pianLesson||!pianOpen())return;
+          highest=4;finished=true;started=true;persist();sceneTo('map');
+        }
+      });
+      return;
+    }
+    if(scene==='duo-course'){
+      shell.innerHTML='<button id="duo-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
+        '<section id="duo-course-mount" aria-label="多字关卡"></section>';
+      duoVoice=DuoVoice.mount(shell,{hidden:inBackground, muted:()=>muted, toggleMute:()=>{
+        muted=!muted;save('wordharbor.muted',muted);
+      }});
+      duoCleanup=DuoCourseUi.mount(by('duo-course-mount'),{
+        cueVoice:duoVoice,hidden:inBackground,
+        writing:(root,han,strokes,names,complete)=>
+          WordHarborWriting.mount(root,han,strokes,names,complete,{hidden:inBackground,feedback:jingle}),
+        complete:()=>{
+          if(scene!=='duo-course'||lesson!==duoLesson||!duoOpen())return;
           highest=4;finished=true;started=true;persist();sceneTo('map');
         }
       });
@@ -3290,7 +3324,7 @@
   ZhiCourseUi.bindTap(shell,target=>{
     const button=target.closest('button');
     if(!button||button.disabled)return null;
-    if(scene==='zhi-course'&&button.id==='zhi-host-home'||scene==='pian-course'&&button.id==='pian-host-home')return button;
+    if(scene==='zhi-course'&&button.id==='zhi-host-home'||scene==='pian-course'&&button.id==='pian-host-home'||scene==='duo-course'&&button.id==='duo-host-home')return button;
     if(scene==='pi-course'&&(button.id==='pi-host-home'||button.closest('#pi-stage')))return button;
     if(scene==='map')return button.matches(
       '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
@@ -3349,8 +3383,8 @@
       if(isBai()&&scene==='win'&&baiFinalized){finished=true;persist();baiFinalized=false;sceneTo('map');}
       return;
     }
-    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'||b.id==='pian-host-home'&&scene==='pian-course'){sceneTo('map');return;}
-    if(scene==='pi-course'||scene==='zhi-course'||scene==='pian-course')return;
+    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'||b.id==='pian-host-home'&&scene==='pian-course'||b.id==='duo-host-home'&&scene==='duo-course'){sceneTo('map');return;}
+    if(scene==='pi-course'||scene==='zhi-course'||scene==='pian-course'||scene==='duo-course')return;
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
     if(b.dataset.assessment){openRouteItem(b.dataset.assessment);return;}
     if(b.dataset.lesson){openRouteItem(b.dataset.lesson);return;}

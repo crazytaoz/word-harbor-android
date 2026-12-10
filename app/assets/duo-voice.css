@@ -1,0 +1,14 @@
+.duo-voice{position:absolute;z-index:5;left:34%;top:3%;width:32%;text-align:center;color:#244f62;font-size:12px}
+.duo-voice[data-kind=target]{left:auto;right:3%;top:16%;width:36%}
+.duo-voice[data-lane=write]{left:2%;top:30%;width:16%}
+.duo-voice[hidden],.duo-voice button[hidden],.duo-voice p:empty{display:none!important}
+.duo-voice-controls{display:flex;justify-content:center;flex-wrap:wrap}
+.duo-voice button,.duo-voice-mute{font:inherit;min-height:44px;min-width:44px;padding:4px 8px;border:2px solid #c5b07d;border-radius:12px;background:#fff2ce;color:#245461;touch-action:manipulation;cursor:pointer}
+.duo-voice button{margin:0 2px 2px}
+.duo-voice .duo-skip{background:#ffde84;color:#7a4918}
+.duo-voice p{background:#fff2ce;padding:4px 7px;border-radius:8px;margin:2px 0;word-wrap:break-word}
+.duo-voice-mute{position:absolute;z-index:6;top:3%;right:3%;font-size:12px}
+.wordharbor-duo [role=button][aria-disabled=true]{cursor:default}
+@media(min-height:380px){.duo-voice,.duo-voice-mute{font-size:13px}}
+/* Keep the kitchen's upper-right running count and its clock unobscured. */
+.duo-voice[data-lane=kitchen] ~ .duo-voice-mute{top:23%;right:2%}

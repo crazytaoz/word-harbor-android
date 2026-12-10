@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const assets=path.resolve(__dirname,'../app/assets');
 const file=name=>fs.readFileSync(path.join(assets,name),'utf8');
 const scripts=[...file('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,test60=true}={}){
+function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,duo=false,test60=true}={}){
  const storage=new Map();
  for(let i=1;i<=59;i++)storage.set('wordharbor.lesson.'+i,JSON.stringify({done:true,started:true,high:4}));
  for(let i=5;i<=55;i+=5)storage.set('wordharbor.assessment.test-'+i,JSON.stringify({best:5,last:5}));
@@ -13,6 +13,7 @@ function boot({enable=true,fish=true,pi=false,zhi=false,pian=false,test60=true}=
  if(pi)storage.set('wordharbor.lesson.61',done);
  if(zhi)storage.set('wordharbor.lesson.62',done);
  if(pian)storage.set('wordharbor.lesson.63',done);
+ if(duo)storage.set('wordharbor.lesson.64',done);
  const shell={innerHTML:'',dataset:{},setAttribute(){},addEventListener(){},classList:{toggle(){}},
   querySelector(sel){return sel==='.map-walker'?{dataset:{target:'x'}}:null;}};
  const env={document:{getElementById(id){return id==='stage'?shell:null;},addEventListener(){}},
@@ -55,6 +56,10 @@ assert.match(completed,/id="start"[^>]*>继续学「片」/);
 assert.match(completed,/data-lesson="63"/);
 const after=boot({pi:true,zhi:true,pian:true});
 assert.match(after,/data-target="64"/);
-assert.match(after,/id="start"[^>]*disabled[^>]*>「多」尚未开放/);
-assert.doesNotMatch(after,/data-lesson="64"|data-node="65"|data-node="test-65"/);
-console.log('PASS production map boot: original Fish/Test60/Pi/Zhi gates, earned Pian 63, unavailable Duo 64.');
+assert.match(after,/id="start"[^>]*>继续学「多」/);
+assert.match(after,/data-lesson="64"/);
+const afterDuo=boot({pi:true,zhi:true,pian:true,duo:true});
+assert.match(afterDuo,/data-target="65"/);
+assert.match(afterDuo,/id="start"[^>]*disabled[^>]*>「打」尚未开放/);
+assert.doesNotMatch(afterDuo,/data-lesson="65"|data-node="test-65"|data-node="66"/);
+console.log('PASS production map boot: original Fish/Test60/Pi/Zhi gates, earned Pian and Duo, inert Da.');

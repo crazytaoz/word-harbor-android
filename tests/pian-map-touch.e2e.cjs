@@ -120,8 +120,8 @@ async function playPian(page,c,{listen,guide}={}){
   await next('reward');assert.equal(await get(page,pkey(63)),null);
   await tapFollow('continue');await assertTarget(page,64);
   assert.deepEqual(await get(page,pkey(63)),completed);
-  assert(await page.locator('#start').isDisabled());
-  assert.match(await page.locator('[data-node="64"]').innerText(),/多.*未开放/s);
+  assert(await page.locator('#start').isEnabled());
+  assert.match(await page.locator('[data-node="64"]').innerText(),/多.*未学/s);
 }
 module.exports={playPian};
 
@@ -267,7 +267,8 @@ if(require.main===module)(async()=>{
   await assertTarget(page,63);
   await goLast(page);
   try{await playPian(page,c,{listen,guide});}catch(error){console.error({unexpected,errors});throw error;}
-  assert.equal(await page.locator('button[data-lesson="64"],[data-node="65"],[data-node="test-65"]').count(),0);
+  assert(await page.locator('button[data-lesson="64"]').isEnabled());
+  assert.equal(await page.locator('button[data-lesson="65"],[data-node="test-65"]').count(),0);
   assert.equal(await page.locator('.pian-voice, .pian-voice-mute').count(),0);
   assert.equal(await page.evaluate(()=>window.deviceCalls),0);
   assert(await page.evaluate(()=>window.mediaProof.every(e=>!e.rate||e.rate===1)));
@@ -276,7 +277,7 @@ if(require.main===module)(async()=>{
   for(const [k,v] of Object.entries(old))assert.deepEqual(await get(page,k),v,k);
   assert.equal(await get(page,pkey(64)),null);assert.equal(await get(page,akey(65)),null);
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
-  console.log(viewport.width+'x'+viewport.height+' PASS: ordinary earned Pian, guides, explicit reading, playback-gated quiz, writing/reward, durable progress and locked subsequent courses.');
+  console.log(viewport.width+'x'+viewport.height+' PASS: ordinary earned Pian, guides, explicit reading, playback-gated quiz, writing/reward, durable progress and earned Duo, locked Da and assessment.');
   await c.close();
  }}finally{await browser.close();cleanup();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
