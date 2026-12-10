@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {setup,seed,assertTarget,get,goLast,configs,pkey,akey,cleanup}=require('./map-touch-fixture.cjs');
-const {capture,playZhan}=require('./zhan-scoped-host-touch.e2e.cjs');
+const {playZhan}=require('./zhan-scoped-host-touch.e2e.cjs');
+const fs=require('node:fs');
 const {cleanupZhiFixture}=require('./zhi-map-touch.e2e.cjs');
 const zhan=pkey(66), zuo=pkey(67), mark='wordharbor.manual-lessons.v1';
 const done={high:4,done:true,started:true};
@@ -15,6 +16,52 @@ const leave=async p=>{await btn(p,'map-progress-back');await btn(p,'map-settings
 const tile=(p,id)=>p.locator('[data-map-progress-lesson="'+id+'"]');
 const snap=p=>p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().filter(k=>
  k!=='wordharbor.lesson.67').map(k=>[k,localStorage.getItem(k)])));
+const keys=['zuo-jump-guide','zuo-sit-guide','zuo-soil-guide','zuo-car-guide','zuo-han'];
+const since=p=>p.evaluate(()=>window.clips.length);
+async function heard(p,key,event,from=0,id=null){
+ await p.waitForFunction(([key,event,from,id])=>window.clips.slice(from).some(x=>
+  x.key===key&&x.event===event&&x.trust&&(id===null||x.id===id)),[key,event,from,id],{timeout:19000});
+ return p.evaluate(([key,event,from,id])=>window.clips.slice(from).find(x=>
+  x.key===key&&x.event===event&&x.trust&&(id===null||x.id===id)),[key,event,from,id]);
+}
+async function capture(context){
+ await context.addInitScript(()=>{
+  window.clips=[];window.signals=[];
+  const NativeAudio=window.Audio, active=new Set();let id=0;
+  window.Audio=function(url){
+   const key=String(url).split('/').pop().replace(/\.mp3$/,'');
+   const a=new NativeAudio(url),own=++id;
+   const log=(event,trust)=>window.clips.push({id:own,key,event,trust,rate:a.playbackRate,
+    at:performance.now(),point:a.currentTime,duration:a.duration,multiple:active.size,
+    phase:document.querySelector('[data-zuo-id="stage"]')?.dataset.phase,
+    range:document.querySelector('[data-zuo-id="stage"]')?.dataset.range,
+    target:!!document.querySelector('[data-zuo-id="rec-soil-button"],[data-zuo-id="rec-car-button"]')});
+   const play=a.play.bind(a),pause=a.pause.bind(a);
+   a.play=()=>{log('play-call',false);return play();};
+   a.pause=()=>{active.delete(own);log('pause-call',false);return pause();};
+   log('new',false);
+   for(const event of ['playing','ended','error','pause'])a.addEventListener(event,e=>{
+    if(event==='playing'&&e.isTrusted)active.add(own);
+    if(event!=='playing')active.delete(own);
+    log(event,e.isTrusted);
+   });
+   return a;
+  };
+  if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>{window.signals.push('mic');throw Error('mic');};
+  window.addEventListener('message',()=>window.signals.push('message'));
+ });
+}
+async function full(p,start){
+ const finish=await heard(p,start.key,'ended',0,start.id);
+ assert(finish.point>=finish.duration-.05&&finish.duration>0&&finish.rate===1,JSON.stringify(finish));
+ return finish;
+}
+async function stopOrder(p,start,phase){
+ const stop=await p.evaluate(id=>window.clips.find(x=>x.id===id&&x.event==='pause-call'),start.id);
+ assert(stop&&stop.phase===phase&&stop.at>=start.at,JSON.stringify({start,stop,phase}));
+ return stop;
+}
+
 
 async function locked(p){
  await goLast(p);
@@ -27,7 +74,7 @@ async function locked(p){
  await scene(p,'map');assert.equal(await get(p,zuo),null);
 }
 
-async function playZuo(p,c,width){
+async function playZuo(p,c,width,entryFrom){
  const scope=id=>'[data-zuo-id="'+id+'"]', by=id=>p.locator(scope(id)), stage=by('stage'), svg=by('scene');
  const wait=(expected)=>p.waitForFunction(([selector,expected])=>
   document.querySelector(selector)?.dataset.phase===expected,[scope('stage'),expected],{timeout:18000});
@@ -49,50 +96,72 @@ async function playZuo(p,c,width){
    [[.5,.5],[.22,.5],[.78,.5],[.5,.22],[.5,.78]].every(([fx,fy])=>
     e.contains(document.elementFromPoint(b.left+b.width*fx,b.top+b.height*fy)));
  });
- await wait('practice-ready');
+ const fitsNext=async id=>{
+  const ui=by(id), speaker=by('guide-replay');
+  assert(await speaker.isVisible());
+  const [a,b]=await Promise.all([speaker.boundingBox(),ui.boundingBox()]);
+  assert(a.width>=44&&a.height>=44);
+  assert(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,JSON.stringify({id,a,b}));
+ };
+ await wait('ready');
  const arrow=by('action'), cue=by('practice-cue');
- assert(await fitting(arrow));
- assert.equal(await arrow.textContent(),'↑');
- assert.equal(await by('start-run').isVisible(),false,'the silent route does not require reading a start label');
- assert.equal(await attr('opening-cue'),'unavailable','this candidate has no new audio transport');
- assert.equal(await cue.isVisible(),true);assert.equal(await cue.evaluate(n=>getComputedStyle(n).pointerEvents),'none');
- const [hintBox,buttonBox]=await Promise.all([cue.boundingBox(),arrow.boundingBox()]);
- assert(hintBox.x+hintBox.width<buttonBox.x,'gesture art stays clear of the actual purple arrow');
- assert.equal(await attr('range'),'900');
- await cancel(arrow);
- await arrow.evaluate(n=>n.click());
- await p.evaluate(()=>window.wordHarborPauseAudio());
- await p.waitForTimeout(330);
- await p.evaluate(()=>window.wordHarborResumeAudio());
- await p.waitForTimeout(2350); // Longer than the old first hazard deadline.
- assert.equal(await attr('phase'),'practice-ready');assert.equal(await attr('range'),'900');
- assert.equal(await attr('jumps'),'0');assert.equal(await get(p,zuo),null);
+ assert(await fitting(arrow));await fitsNext('action');
+ assert.equal(await attr('range'),'900');assert.equal(await attr('jumps'),'0');
+ const first=await heard(p,'zuo-jump-guide','playing',entryFrom);
+ assert.equal(first.phase,'ready');assert.equal(first.range,'900');
+ assert.equal(await cue.evaluate(n=>getComputedStyle(n).pointerEvents),'none');
+ await cancel(arrow);assert.equal(await attr('range'),'900');
  await stage.evaluate(s=>{
-  window.primerStates=[];
-  const observer=new MutationObserver(()=>{
-   window.primerStates.push({phase:s.dataset.primer,range:s.dataset.range,
-    jumps:s.dataset.jumps,hearts:s.dataset.hearts,
-    reduced:s.querySelector('[data-zuo-id="practice-ghost"]').getAttribute('visibility')==='visible'});
-   if(s.dataset.primer==='run')observer.disconnect();
+  window.__zuoFrames=[];
+  const obs=new MutationObserver(()=>{
+   const {phase,range,jumps,hearts,launchReason}=s.dataset;
+   if(!window.__zuoFrames.some(f=>f.phase===phase)&&['practice-jump','run'].includes(phase)){
+    window.__zuoFrames.push({phase,range,jumps,hearts,launchReason,at:performance.now()});
+   }
+   if(phase==='run'&&Number(range)<=523){
+    window.__zuoFrames.push({phase:'first-hazard',range,at:performance.now()});obs.disconnect();
+   }
   });
-  observer.observe(s,{attributes:true,attributeFilter:['data-primer']});
+  obs.observe(s,{attributes:true,attributeFilter:['data-phase','data-range']});
  });
- await arrow.tap();
+ if(width===640){
+  await full(p,first);
+  await p.waitForFunction(()=>document.querySelector('[data-zuo-id="stage"]').dataset.openingCue==='heard');
+  assert.equal(await attr('phase'),'ready','true EOF enables ▶ but never starts motion');
+  assert.equal(await attr('range'),'900');
+  const before=await since(p);await by('guide-replay').tap();
+  const second=await heard(p,'zuo-jump-guide','playing',before);
+  assert.notEqual(second.id,first.id);assert.equal(await attr('primer'),'waiting');
+  await full(p,second);assert.equal(await attr('phase'),'ready');
+  assert.equal(await attr('range'),'900');await by('start-run').tap();
+ }else{
+  await arrow.tap();await wait('practice-jump');await stopOrder(p,first,'ready');
+  assert.equal(await attr('range'),'900');assert.equal(await attr('jumps'),'0');
+ }
  await wait('run');
- assert.equal(await attr('launched'),'true');assert.equal(await attr('launch-reason'),'landed');
+ assert.equal(await attr('launch-reason'),width===640?'heard':'landed');
  assert.equal(await cue.isVisible(),false);assert(await fitting(arrow));
- assert.deepEqual(await p.evaluate(()=>window.primerStates),[
-  {phase:'practice-jump',range:'900',jumps:'0',hearts:'3',reduced:width===640},
-  {phase:'run',range:'900',jumps:'0',hearts:'3',reduced:false}
- ]);
  assert.equal(await get(p,zuo),null);
- await by('action').tap();
+ await arrow.tap();
  await p.waitForFunction(selector=>document.querySelector(selector)?.dataset.jumps==='1',scope('stage'),{timeout:5000});
+ await p.waitForFunction(()=>window.__zuoFrames.some(x=>x.phase==='first-hazard'));
+ const movement=await p.evaluate(()=>window.__zuoFrames);
+ const run=movement.find(x=>x.phase==='run'),hazard=movement.find(x=>x.phase==='first-hazard');
+ const firstGap=Math.round(hazard.at-run.at);
+ assert.deepEqual([run.range,run.jumps,run.hearts],['900','0','3']);
+ assert(firstGap>=2080&&firstGap<6500,JSON.stringify({firstGap,movement}));
+ if(width===823)assert.deepEqual(movement.filter(x=>x.phase==='practice-jump').map(x=>[x.range,x.jumps,x.hearts]),[['900','0','3']]);
  for(let i=0;i<3;i++){
   await wait('seat-ready');
   assert.equal(await attr('seats'),String(i));assert.equal(await attr('hearts'),'3');
   assert.equal(await by('action').textContent(),'坐');
   await cancel(by('action'));assert.equal(await attr('phase'),'seat-ready');
+  await fitsNext('action');
+  if(i===0){
+   const sit=await heard(p,'zuo-sit-guide','playing',entryFrom);
+   assert.equal(sit.phase,'seat-ready');
+   if(width===640)await full(p,sit);
+  }else assert.equal(await attr('guide-state'),'idle','only the first seat narrates automatically');
   await by('action').tap();await wait('seated');
   assert.equal(await attr('seats'),String(i+1));
   assert.equal(await by('combined').getAttribute('visibility'),'visible');
@@ -100,9 +169,19 @@ async function playZuo(p,c,width){
  await wait('rec-soil');assert.equal(await attr('ribbon'),'split');
  assert.equal(await attr('hearts'),'3','visual splashes do not infer heart loss');
  assert.equal(await attr('splashes'),'1');
- await tap(810,118);await tap(480,209,'touchCancel');assert.equal(await attr('phase'),'rec-soil');
+ await fitsNext('rec-soil-button');
+ const soil=await heard(p,'zuo-soil-guide','playing',entryFrom);
+ assert.equal(soil.phase,'rec-soil');assert(soil.target);
+ if(width===640){
+  await full(p,soil);await tap(810,118);await tap(480,209,'touchCancel');assert.equal(await attr('phase'),'rec-soil');
+ }
  await tap(480,209);await wait('rec-sit');assert.equal(await by('rec-big-zuo').textContent(),'坐');
- await wait('rec-car');await tap(535,271,'touchCancel');assert.equal(await attr('phase'),'rec-car');
+ const soilStopped=await stopOrder(p,soil,'rec-soil');
+ await wait('rec-car');await fitsNext('rec-car-button');
+ const car=await heard(p,'zuo-car-guide','playing',entryFrom);
+ assert.equal(car.phase,'rec-car');assert(car.target);assert(car.at>=soilStopped.at);
+ if(width===640)await full(p,car);
+ await tap(535,271,'touchCancel');assert.equal(await attr('phase'),'rec-car');
  await tap(535,271);await wait('rec-passengers');assert.equal(await attr('inside'),'2');
  await wait('rec-complete');
  assert.deepEqual(await by('rec-cards').locator('text').allTextContents(),['坐','坐下','坐车','我们坐车回家了。']);
@@ -111,13 +190,26 @@ async function playZuo(p,c,width){
  assert.equal(await attr('phase'),'read-opening','the read picture cannot grade or skip forward automatically');
  assert(await fitting(by('continue-read')));await by('continue-read').tap();
  await wait('practice-question');
- assert.equal(await attr('quiz-cue'),'unavailable');assert.equal(await attr('answer-ready'),'false');
+ assert.equal(await attr('answer-ready'),'false');
  assert.equal(await by('text-answer').isVisible(),false);
- assert.equal(await by('listen').isVisible(),false);
+ assert(await fitting(by('listen')));assert(await fitting(by('text-help')));
  assert.doesNotMatch(await by('practice-cue').textContent(),/找「坐」|文字提示：坐/);
+ const cards=by('practice').locator('[data-juice-choice]');
+ const area=await by('listen-controls').boundingBox();
+ for(const b of await cards.all()){
+  const bb=await b.boundingBox();assert(area.y+area.height<bb.y,'listen/help do not cover the real cards');
+ }
+ const han=await heard(p,'zuo-han','playing',entryFrom);
  await tap(310,375);assert.equal(await attr('phase'),'practice-question');
- assert(await fitting(by('text-help')));await by('text-help').tap();
- assert.equal(await by('text-answer').textContent(),'文字提示：坐。');
+ await full(p,han);
+ await p.waitForFunction(()=>document.querySelector('[data-zuo-id="stage"]').dataset.answerReady==='true');
+ const from=await since(p);await by('listen').tap();
+ const replay=await heard(p,'zuo-han','playing',from);
+ assert.notEqual(replay.id,han.id);assert.equal(await attr('answer-ready'),'false');
+ await tap(310,375);assert.equal(await attr('phase'),'practice-question');
+ await full(p,replay);
+ await p.waitForFunction(()=>document.querySelector('[data-zuo-id="stage"]').dataset.answerReady==='true');
+ assert.equal(await by('text-answer').isVisible(),false);
  const choices=by('practice').locator('[data-juice-choice]');
  for(const [i,[words,right]] of [['坐 站 片 多',0],['厂 白 只 坐',3],['片 多 坐 鱼',2]].entries()){
   await wait('practice-question');assert.equal(await attr('question'),String(i));
@@ -152,13 +244,34 @@ async function playZuo(p,c,width){
  await assertTarget(p,68);
  assert(await p.locator('#start').isDisabled());assert.equal(await gem(p,68).count(),0);
  await cdp.detach();
- console.log(width+': actual ready/start, jump/seats, 土/car, 3 questions, seven real strokes and genuine claim.');
+ const clips=await p.evaluate(from=>window.clips.slice(from),entryFrom);
+ const actual=clips.filter(x=>keys.includes(x.key)&&x.event==='playing');
+ assert(keys.every(k=>actual.some(x=>x.key===k&&x.trust)));
+ assert(actual.every(x=>x.multiple===1&&x.rate===1));
+ assert(actual.every(x=>clips.some(y=>y.id===x.id&&y.event==='play-call'&&y.point===0)));
+ assert.equal(actual.filter(x=>x.key==='zuo-sit-guide').length,1);
+ if(width===640)assert(keys.every(k=>clips.some(x=>x.key===k&&x.event==='ended'&&x.trust)));
+ if(width===823)assert(!clips.some(x=>x.id===first.id&&x.event==='ended'));
+ console.log(JSON.stringify({width,firstGap,starts:actual.map(({key,id,phase})=>[key,id,phase]),
+  full:clips.filter(x=>keys.includes(x.key)&&x.event==='ended'&&x.trust).map(x=>x.key),
+  unscored:'practice and microphone absent',actualCommit:true}));
 }
 
 (async()=>{
- const browser=await chromium.launch(configs);
+ const floor=Number(process.env.ZUO_GUARD_KIB||3565158);
+ const free=()=>Number(fs.readFileSync('/proc/meminfo','utf8').match(/^MemAvailable:\s+(\d+)/m)?.[1]);
+ let minimum=free(),browser,watch,guarded=false;
+ const guard=()=>{
+  const now=free();minimum=Math.min(minimum,now);
+  if(!guarded&&now<floor){
+   guarded=true;console.error('PARKED own Chromium at '+now+' KiB below '+floor);
+   if(browser)void browser.close();
+  }
+ };
  try{
-  for(const [width,height] of [[640,360],[823,393]].filter(v=>!process.env.ZUO_WIDTH||String(v[0])===process.env.ZUO_WIDTH)){
+  guard();if(guarded){process.exitCode=2;return;}
+  browser=await chromium.launch(configs);watch=setInterval(guard,300);
+  for(const [width,height] of [[823,393],[640,360]].filter(v=>!process.env.ZUO_WIDTH||String(v[0])===process.env.ZUO_WIDTH)){
    const c=await browser.newContext({...configs,viewport:{width,height},reducedMotion:width===640?'reduce':'no-preference'});
    await capture(c);
    const v={...seed(65,true),[akey(60)]:{best:5,last:4},[akey(65)]:{last:0,best:0,total:5}};
@@ -184,8 +297,9 @@ async function playZuo(p,c,width){
    await gem(p,67).tap();await scene(p,'zuo-course');await btn(p,'zuo-host-home');
    assert.equal(await get(p,zuo),null);
    const before=await snap(p);
+   const entryFrom=await since(p);
    if(width===640)await btn(p,'start');else await gem(p,67).tap();
-   await scene(p,'zuo-course');await playZuo(p,c,width);
+   await scene(p,'zuo-course');await playZuo(p,c,width,entryFrom);
    assert.deepEqual(await snap(p),before,'one new lesson key only, with no reward or assessment write');
    await p.reload();assert.deepEqual(await get(p,zuo),done);
    if(width===823){
@@ -196,10 +310,11 @@ async function playZuo(p,c,width){
     assert.deepEqual(await get(p,akey(65)),{last:0,best:0,total:5});
    }
    assert.equal(await get(p,'wordharbor.stars'),null);
-   assert.equal(await p.evaluate(()=>window.clips.some(a=>a.key.startsWith('zuo-'))),false);
+
    assert.deepEqual(await p.evaluate(()=>window.signals),[]);
    assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
    await c.close();
   }
- }finally{await browser.close();cleanup();cleanupZhiFixture();}
+   console.log('Minimum observed MemAvailable: '+minimum+' KiB; guard floor: '+floor);
+ }finally{if(watch)clearInterval(watch);if(browser)await browser.close();cleanup();cleanupZhiFixture();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

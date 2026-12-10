@@ -48,7 +48,7 @@ function fixture({audio=true,reducedMotion=false,muted=false,nativeTouch=false}=
   }
  }
  return {doc,course,advance,frames,intervals,stage:known.get('stage'),begin:known.get('start-run'),calls,
-  arrow:known.get('action'),cue:known.get('practice-cue'),ghost:known.get('practice-ghost'),runner:known.get('a')};
+  arrow:known.get('action'),cue:known.get('practice-cue'),ghost:known.get('practice-ghost'),runner:known.get('a'),replay:known.get('guide-replay')};
 }
 let f=fixture();
 f.advance(1400);
@@ -63,6 +63,9 @@ assert.equal(f.stage.dataset.range,900,'the starting hazard remains outside whil
 f.calls[0].receive({type:'ended',isTrusted:true});
 assert.equal(f.stage.dataset.openingCue,'heard');
 f.advance(1000);assert.equal(f.stage.dataset.phase,'ready');assert.equal(f.stage.dataset.range,900);
+f.replay.fire('click');assert.equal(f.stage.dataset.openingCue,'pending');assert.match(f.begin.textContent,/跳过/);
+f.calls.at(-1).receive({type:'playing',isTrusted:true});f.calls.at(-1).receive({type:'ended',isTrusted:true});
+assert.equal(f.stage.dataset.openingCue,'heard');
 f.begin.fire('click',{isTrusted:false});assert.equal(f.stage.dataset.phase,'ready');
 f.begin.fire('click');
 assert.equal(f.stage.dataset.phase,'run');assert.equal(f.stage.dataset.range,900);
@@ -116,6 +119,12 @@ jump(f);f.course.close();assert.equal(f.frames.size,0);assert.equal(f.intervals.
 f.advance(20000);assert.notEqual(f.stage.dataset.phase,'run','leaving the course cannot finish a pending tutorial jump');
 f=fixture();f.advance(1400);
 f.calls[0].receive({type:'error',isTrusted:true});stationary(f,'practice-ready');f.course.close();
+f=fixture();f.advance(1400);
+f.calls[0].receive({type:'playing',isTrusted:true});
+assert.equal(f.arrow.disabled,false,'the spoken arrow already accepts real input while the camera is frozen');
+jump(f);stationary(f,'practice-jump');assert.equal(f.calls[0].stopped,1);
+f.calls[0].receive({type:'ended',isTrusted:true});stationary(f,'practice-jump');
+f.course.close();
 f=fixture({audio:false,nativeTouch:true});f.advance(1600);
 const center={identifier:3,clientX:42,clientY:45}, outside={...center,clientX:145};
 function touch(name,t,ongoing=[],extra={}){f.arrow.fire(name,{changedTouches:[t],touches:ongoing,...extra});}

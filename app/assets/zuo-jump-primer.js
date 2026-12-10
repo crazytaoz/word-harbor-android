@@ -31,6 +31,14 @@
     if(foreground!==true||phase!=='practice-ready')return false;
     elapsed=0;return change('practice-jump',reason);
    },
+   jumpWhileListening(foreground){
+    if(foreground!==true||phase!=='waiting'&&phase!=='heard')return false;
+    elapsed=0;return change('practice-jump','arrow');
+   },
+   replay(foreground){
+    if(foreground!==true||phase!=='waiting'&&phase!=='heard')return false;
+    return change('waiting','');
+   },
    tick(ms,foreground){
     if(phase!=='practice-jump'||foreground!==true||!Number.isFinite(ms)||ms<=0)return false;
     elapsed+=ms;

@@ -9,12 +9,13 @@ const floor=Number(process.env.ZUO_GUARD_KIB||3565158);
 const free=()=>Number(fs.readFileSync('/proc/meminfo','utf8').match(/^MemAvailable:\s+(\d+)/m)?.[1]);
 const attachFixture=async p=>{
  const source=fs.readFileSync(path.resolve(__dirname,'../app/assets/game.js'),'utf8');
- const anchor="zuoUi=ZuoCourseUi.mount(by('zuo-course-mount'),{\n        hidden:inBackground,muted:()=>muted,";
+ const anchor='prepareCue:voice.prepare,disposeCue:voice.dispose,';
  assert.equal(source.split(anchor).length,2);
- const fixtureSource=source.replace(anchor,anchor+`
+ const fixtureSource=source.replace(anchor,`
         prepareCue:(key,receive)=>{
           const log=window.__primerCueLog||(window.__primerCueLog=[]);
           log.push({key,kind:'request'});
+          if(window.__primerCueMode==='unavailable'){receive({type:'unavailable',isTrusted:true});return;}
           if(window.__primerCueMode==='error'){
             const broken=new Audio('data:audio/mpeg;base64,');
             const failure=e=>{log.push({key,kind:'error',trusted:e.isTrusted});receive(e);};
@@ -24,7 +25,7 @@ const attachFixture=async p=>{
           }
           window.__primerStale=receive; // A transport stub, no clip or sound.
           return ()=>{log.push({key,kind:'stop'});};
-        },`);
+        },disposeCue:voice.dispose,`);
  await p.route('**/game.js',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body:fixtureSource}));
  await p.reload();
  await p.waitForFunction(()=>window.wordHarborReady===true);
@@ -66,6 +67,7 @@ async function run(browser,width,height){
      passThrough:[hint,...hint.querySelectorAll('svg,path')].every(e=>getComputedStyle(e).pointerEvents==='none')};
    },[scope('practice-cue'),scope('action')]);
   }
+  if(width===823){await attachFixture(p);await p.evaluate(()=>{window.__primerCueMode='unavailable';});}
   await enter();
   const geometry=await ready();
   assert(geometry.gap>0&&geometry.passThrough&&geometry.probes.every(Boolean)&&geometry.hot.every(x=>x>=44),JSON.stringify(geometry));
@@ -126,7 +128,6 @@ async function run(browser,width,height){
   await enter();await ready();await home();await waitMap();
   let extra=null;
   if(width===823){
-   await attachFixture(p);
    await p.evaluate(()=>{window.__primerCueMode='pending';});
    await enter();await phase('ready');assert.equal(await attr('opening-cue'),'pending');
    await by('start-run').tap();await ready();

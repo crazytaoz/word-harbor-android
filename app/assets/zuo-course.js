@@ -73,7 +73,30 @@ const ZuoCourseUi=(()=>{
    if(state==='heard')quizHeard=true;
    syncQuiz();
   }});
-  const guide=ZuoCueWindow.create({prepare,eligible:canHear});
+  let guideKey=null;
+  const guide=ZuoCueWindow.create({prepare,eligible:canHear,publish:status=>{
+   if(guideKey)by('stage').dataset.guideState=status;
+  }});
+  function paintGuideReplay(){
+   const opening=mode==='ready'&&(primer.view().phase==='waiting'||primer.view().phase==='heard');
+   by('guide-replay').hidden=typeof prepare!=='function'||!opening&&!guideKey;
+  }
+  function clearGuide(){
+   guide.clear();guideKey=null;
+   delete by('stage').dataset.guideKey;delete by('stage').dataset.guideState;
+   paintGuideReplay();
+  }
+  function showGuide(key,autoplay=true){
+   clearGuide();guideKey=key;by('stage').dataset.guideKey=key;
+   by('stage').dataset.guideState='idle';paintGuideReplay();
+   if(autoplay)guide.request(key);
+  }
+  action(by('guide-replay'),()=>{
+   if(mode==='ready'&&primer.replay(!hidden())){
+    openingCue.request('zuo-jump-guide');return;
+   }
+   if(guideKey)guide.request(guideKey);
+  });
   function closeQuiz(){
    quizOpen=false;quizReady=null;quizHeard=false;quizCue.clear();
    by('listen-controls').hidden=true;by('text-answer').hidden=true;by('text-answer').textContent='';
@@ -115,6 +138,7 @@ const ZuoCourseUi=(()=>{
    if(cueTimer!==null)clearInterval(cueTimer);
    for(const id of timers)clearTimeout(id);
    timers.clear();deferred.length=0;primer.close();openingCue.clear();guide.clear();closeQuiz();
+   if(options.disposeCue)options.disposeCue();
    if(recCleanup)recCleanup();
    gestureResets.clear();
    if(writerCleanup)writerCleanup();
@@ -400,7 +424,7 @@ const ZuoRecognition=(()=>{
   layer.removeAttribute('display');by('learn').textContent='认';by('lane-title').textContent='坐下与坐车';
   let cleanup=()=>{};
   function set(phase,label,art,inside=0){
-   cleanup();cleanup=()=>{};guide.clear();
+   cleanup();cleanup=()=>{};clearGuide();
    stage.dataset.phase=phase;stage.dataset.inside=String(inside);
    by('status').textContent=label;renderBits(layer,cream+art);
   }
@@ -431,7 +455,7 @@ const ZuoRecognition=(()=>{
    const r=[449,218,190,126],id='rec-car-button';
    set('rec-car','「坐下」。点蓝白小车。',cards(2)+ground+
     person('bow',689,175,'bow',.57)+person('cap',785,175,'cap',.57)+control(id,'点蓝白小车',r,car(545)+hint(535,271)));
-   wire(id,r,'rec-car',()=>board(0));guide.request('zuo-car-guide');
+   wire(id,r,'rec-car',()=>board(0));showGuide('zuo-car-guide');
   }
   function sit(){
    set('rec-sit','两位「人」坐到了「土」的两边，合起来是「坐」。',soil(480,328)+worm(601,328)+
@@ -441,7 +465,7 @@ const ZuoRecognition=(()=>{
   }
   const r=[379,186,202,153],id='rec-soil-button';
   set('rec-soil','点带绿草的「土」台。',control(id,'点土台',r,soil(480,328)+hint(480,209))+worm(613,328));
-  wire(id,r,'rec-soil',sit);guide.request('zuo-soil-guide');
+  wire(id,r,'rec-soil',sit);showGuide('zuo-soil-guide');
   recCleanup=()=>cleanup();
  }
  return {mount};
@@ -475,7 +499,8 @@ const ZuoRecognition=(()=>{
  function renderPrimer(state){
    const start=by('start-run'), cue=by('practice-cue');
    const practice=state.phase==='practice-ready'||state.phase==='practice-jump';
-   stage.dataset.primer=state.phase;cue.hidden=!practice;
+   const listening=state.phase==='waiting'||state.phase==='heard';
+   stage.dataset.primer=state.phase;cue.hidden=!practice&&!listening;
    start.hidden=state.phase!=='waiting'&&state.phase!=='heard';
    if(state.phase==='waiting'||state.phase==='heard'){
      const waiting=state.phase==='waiting';
@@ -491,7 +516,7 @@ const ZuoRecognition=(()=>{
      stage.dataset.launched='true';stage.dataset.launchReason=state.reason;
      launch();
    }
-   draw();
+   draw();paintGuideReplay();
  }
  action(by('start-run'),()=>{
    if(mode!=='ready'||hidden()||!primer.begin(true))return;
@@ -503,11 +528,14 @@ const ZuoRecognition=(()=>{
  }
  function doAction(){
    if(hidden()||dead)return;
+   if(mode==='ready'){
+     openingCue.clear();primer.jumpWhileListening(true);return;
+   }
    if(mode==='practice-ready'){primer.jump(true);return;}
-   if(mode==='seat-ready'){guide.clear();phase('seating','两个人一起坐到「土」的两边。',.82);}
+   if(mode==='seat-ready'){clearGuide();phase('seating','两个人一起坐到「土」的两边。',.82);}
    else if(mode==='run'&&elapsed-jumpAt>.95){jumpAt=elapsed;jumps++;}
  }
- const canAct=()=>!dead&&!hidden()&&(mode==='practice-ready'||mode==='run'||mode==='seat-ready');
+ const canAct=()=>!dead&&!hidden()&&(mode==='ready'||mode==='practice-ready'||mode==='run'||mode==='seat-ready');
  const nativeTouch=typeof TouchEvent==='function'&&navigator.maxTouchPoints>0;
  const inputId=t=>typeof t.identifier==='number'?'touch:'+t.identifier:'pointer:'+t.pointerId;
  function begin(e,t){
@@ -568,7 +596,7 @@ const ZuoRecognition=(()=>{
      if(row.kind==='seat'&&x<=SEAT){
        camera=row.x-SEAT;jumpAt=-10;
        phase('seat-ready','到了带绿草的「土」台。按紫色「坐」，让两个人都坐下。');
-       draw();if(seats===0)guide.request('zuo-sit-guide');return;
+       draw();showGuide('zuo-sit-guide',seats===0);return;
      }
      if(row.kind==='finish'){
        if(x<=B&&!ribbon){
@@ -600,14 +628,14 @@ const ZuoRecognition=(()=>{
    }
  }
  function draw(){
-   const row=route[place],active=mode==='practice-ready'||mode==='run'||mode==='seat-ready',sit=mode==='seat-ready';
+   const row=route[place],active=mode==='ready'||mode==='practice-ready'||mode==='run'||mode==='seat-ready',sit=mode==='seat-ready';
    Object.assign(stage.dataset,{phase:mode,seats,hearts:3,jumps,splashes,obstacle:row.kind,
      range:Math.round(row.x-camera),ribbon:ribbon?'split':'waiting'});
    show('intro',mode==='intro');show('forest',mode!=='intro');show('celebrate',mode==='complete');
    runAction.disabled=!active;
    runAction.dataset.kind=sit||mode==='seating'||mode==='seated'||mode==='leaving'?'sit':'jump';
    const label=runAction.dataset.kind==='sit'?'坐':'↑';
-   const name=runAction.dataset.kind==='sit'?'让两个人坐下':mode==='practice-ready'?'试着跳一下':'跳跃';
+   const name=runAction.dataset.kind==='sit'?'让两个人坐下':mode==='practice-ready'||mode==='ready'?'试着跳一下':'跳跃';
    if(runAction.textContent!==label)runAction.textContent=label;
    if(runAction.getAttribute('aria-label')!==name)runAction.setAttribute('aria-label',name);
    show('hint-hand',mode==='run'&&place===0&&jumps===0);

@@ -370,7 +370,7 @@
   if(zhanAvailable)lessons[zhanLesson.id]=zhanLesson;
   const zhanOrder=zhanAvailable?daOrder.concat(zhanLesson.id):daOrder;
   const zuoAvailable=zhanAvailable&&!lessons[zuoLesson.id]&&typeof ZuoCourseUi!=='undefined'&&
-    typeof ZuoCueWindow!=='undefined'&&typeof ZuoJumpPrimer!=='undefined'&&typeof ZuoFrame!=='undefined';
+    typeof ZuoCueWindow!=='undefined'&&typeof ZuoVoice!=='undefined'&&typeof ZuoJumpPrimer!=='undefined'&&typeof ZuoFrame!=='undefined';
   if(zuoAvailable)lessons[zuoLesson.id]=zuoLesson;
   const courseOrder=zuoAvailable?zhanOrder.concat(zuoLesson.id):zhanOrder;
   const nextPreview=zuoAvailable?kaiPreview:zhanAvailable?zuoPreview:test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
@@ -3119,8 +3119,10 @@
     if(scene==='zuo-course'){
       shell.innerHTML='<button id="zuo-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
         '<section id="zuo-course-mount" aria-label="坐字关卡"></section>';
+      const voice=ZuoVoice.create({hidden:inBackground,muted:()=>muted});
       zuoUi=ZuoCourseUi.mount(by('zuo-course-mount'),{
         hidden:inBackground,muted:()=>muted,
+        prepareCue:voice.prepare,disposeCue:voice.dispose,
         onComplete:()=>{
           if(scene!=='zuo-course'||lesson!==zuoLesson||!zuoOpen())return false;
           try{localStorage.setItem(progressKey(zuoLesson.id),JSON.stringify({high:4,done:true,started:true}));}

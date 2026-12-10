@@ -69,3 +69,8 @@
 .wh-zuo [data-zuo-id="stage"][data-phase="practice-ready"] [data-zuo-id="action"]{
  box-shadow:0 .15em #56468e,0 0 0 3px #fff5a8;
 }
+
+.wh-zuo [data-zuo-id="guide-replay"]{position:absolute;z-index:3;top:3%;right:19%;
+ min-width:44px;min-height:44px;padding:4px 10px;border:2px solid #aa8759;border-radius:20px;
+ background:#fff2ce;color:#514634;font-weight:bold;font-size:19px;touch-action:manipulation}
+.wh-zuo [data-zuo-id="guide-replay"][hidden]{display:none}
