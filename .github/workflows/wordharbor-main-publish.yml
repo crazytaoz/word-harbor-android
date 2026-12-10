@@ -1,0 +1,108 @@
+name: Publish tested Word Harbor
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Proposed public version, without v
+        required: true
+        type: string
+      version_code:
+        description: Exact Android version code verified in the candidate
+        required: true
+        type: string
+      previous_tag:
+        description: Expected latest signed public release tag
+        required: true
+        type: string
+      candidate_run:
+        type: string
+        required: true
+        description: Run ID of the approved main-branch sign-only workflow
+      accepted_apk_sha256:
+        type: string
+        required: true
+        description: Exact signed APK SHA-256 independently verified on Android 10
+permissions: {}
+concurrency: wordharbor-main-official-publish
+env:
+  VERSION: ${{ inputs.version }}
+  VERSION_CODE: ${{ inputs.version_code }}
+  PREVIOUS_TAG: ${{ inputs.previous_tag }}
+  SOURCE_SHA: ${{ github.sha }}
+jobs:
+  publish:
+    if: github.repository == 'crazytaoz/word-harbor-android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Fetch and verify the exact reviewed candidate without executing its source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.candidate_run }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          ACCEPTED_APK_SHA: ${{ inputs.accepted_apk_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$VERSION_CODE" =~ ^[1-9][0-9]{0,8}$ ]]
+          [[ "$PREVIOUS_TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ACCEPTED_APK_SHA" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg trusted "$WORKFLOW_SHA" '
+            .head_repository.full_name == $repo and .head_branch == "main" and .head_sha == $trusted and
+            .event == "workflow_dispatch" and .conclusion == "success" and
+            .path == ".github/workflows/wordharbor-main-sign.yml"
+          ' run.json
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name wordharbor-main-signed-candidate --dir candidate
+          (
+            cd candidate
+            [[ "$(wc -l < SHA256SUMS)" == 2 ]]
+            printf '%s\n' "WordHarbor-$VERSION.apk" "WordHarbor-$VERSION-source.zip" | sort > "$RUNNER_TEMP/names"
+            awk '{print $2}' SHA256SUMS | sort | cmp - "$RUNNER_TEMP/names"
+            ! find . -type l -print | grep -q .
+            sha256sum --strict -c SHA256SUMS
+            [[ "$(sha256sum "WordHarbor-$VERSION.apk" | cut -d' ' -f1)" == "$ACCEPTED_APK_SHA" ]]
+            [[ "$(cat SOURCE_COMMIT)" == "$SOURCE_SHA" ]]
+            printf '%s\n' "$VERSION" "$VERSION_CODE" "$PREVIOUS_TAG" | cmp - RELEASE_PLAN
+            [[ "$(unzip -z "WordHarbor-$VERSION-source.zip" | tail -n 1)" == "$SOURCE_SHA" ]]
+          )
+      - name: Stage a new draft and verify every file before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          assets=("WordHarbor-$VERSION.apk" "WordHarbor-$VERSION-source.zip" SHA256SUMS)
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" == "$PREVIOUS_TAG" ]]
+          # Fail closed on any existing release, tag, or lookup error other than a confirmed 404.
+          untouched() {
+            local expected_path=$1 response status
+            response=$(curl -sS --max-time 30 --output /dev/null --write-out '%{http_code}'               -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json'               "https://api.github.com/repos/$GITHUB_REPOSITORY/$expected_path")
+            [[ "$response" == 404 ]]
+          }
+          untouched "releases/tags/$tag"
+          untouched "git/ref/tags/$tag"
+          gh api "repos/$GITHUB_REPOSITORY/contents/docs/release/$tag-notes.md?ref=$SOURCE_SHA" --jq '.content' |
+            base64 --decode > release-notes.md
+          [[ -s release-notes.md && "$(wc -c < release-notes.md)" -le 16384 ]]
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$SOURCE_SHA" \
+            --title "Word Harbor $tag" --notes-file release-notes.md \
+            "candidate/${assets[0]}" "candidate/${assets[1]}" "candidate/${assets[2]}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish |
+            jq -e --arg sha "$SOURCE_SHA" '.isDraft and .targetCommitish == $sha'
+          mkdir draft
+          for name in "${assets[@]}"; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir draft
+            cmp "candidate/$name" "draft/$name"
+          done
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          mkdir published
+          for name in "${assets[@]}"; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120               "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name" --output "published/$name"
+            cmp "candidate/$name" "published/$name"
+          done
+          (cd published; sha256sum --strict -c SHA256SUMS)
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha | grep -Fx "$SOURCE_SHA"
