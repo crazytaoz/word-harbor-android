@@ -45,6 +45,18 @@ assert.equal(native.state().pointer,'touch:6');
 native.fire('touchcancel',{changedTouches:[t(6,230,310)]});
 assert.equal(native.state().pointer,null);
 assert.equal(native.state().moved,false);
+// Android WebView can deliver a non-cancelable move, then a duplicate
+// pointercancel, before it sends the active TouchEvent's own cancellation.
+native.fire('touchstart',{changedTouches:[t(0,114*1.28,216*1.44)]});
+const uncancelable=native.fire('touchmove',{changedTouches:[t(0,179*1.28,216*1.44)],cancelable:false});
+assert.equal(uncancelable.prevented,undefined);
+native.fire('pointercancel',{pointerId:10,pointerType:'touch'});
+assert.equal(native.state().pointer,'touch:0');
+assert.equal(native.state().moved,true);
+assert(Math.abs(native.state().x-179)<1e-8);
+assert(Math.abs(native.state().y-216)<1e-8);
+native.fire('touchcancel',{changedTouches:[t(0,179*1.28,216*1.44)]});
+assert.equal(native.state().pointer,null);
 const old=mountInput(false);
 assert(!old.handlers.has('touchmove'));
 old.fire('pointerdown',{pointerId:12,pointerType:'touch',clientX:140,clientY:310});
