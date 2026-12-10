@@ -60,11 +60,11 @@ public final class V2RouteSmoke extends Instrumentation {
             if(!piOnly){
                 reach("[data-lesson='60']");
                 await(has("[data-lesson='59']"),"real bundled Fish course visible");
-                tap("[data-lesson='60']");
+                tapWithCancellationCheck("[data-lesson='60']",has("#trace[aria-label='白字描红田字格']"),
+                                         "White lesson opens native writing");
                 await("BaiFinalModel.paths.length===5&&BaiFinalModel.paths[2].slice(4).every(function(p){return p[0]===239;})", "regular-script right edge");
                 write("白");
-                tap("[data-bai-finish]");
-                await(saved(60),"White reward persists");
+                tapWithCancellationCheck("[data-bai-finish]",saved(60),"White reward persists");
             }
             reach("[data-lesson='61']");
             await("!"+has("[data-lesson='62']"), "Zhi locked before Pi");
@@ -163,28 +163,31 @@ public final class V2RouteSmoke extends Instrumentation {
         }
         write("皮");
         await("!"+saved(61),"Pi does not save before reward");
-        confirmPiReward();
+        tapWithCancellationCheck("#pi-course-continue",saved(61),"Pi reward persists");
     }
-    private void confirmPiReward() throws Exception {
-        await(has("#pi-stage[data-stage='done'] #pi-course-continue"),"Pi reward button shown");
-        eval("(function(){window.qaPiReward=[];['touchstart','touchend','touchcancel','click'].forEach(function(n){"+
-             "document.addEventListener(n,function(e){var t=e.changedTouches?e.changedTouches[0]:e;"+
-             "var b=e.target.closest('button');if(t&&qaPiReward.length<30)qaPiReward.push(["+
-             "n,b&&b.id,t.identifier,t.clientX,t.clientY,e.cancelable]);},true);});return true;})()");
+    private void tapWithCancellationCheck(String selector,String outcome,String label)throws Exception {
+        await(has(selector),label+" button shown");
+        final String quoted=JSONObject.quote(selector);
+        eval("(function(){window.qaNativeTap={selector:"+quoted+",events:[]};"+
+             "if(window.qaNativeTapInstalled)return true;window.qaNativeTapInstalled=true;"+
+             "['touchstart','touchend','touchcancel','click'].forEach(function(n){"+
+             "document.addEventListener(n,function(e){var w=qaNativeTap,t=e.changedTouches?e.changedTouches[0]:e;"+
+             "var b=e.target.closest('button');if(t&&w.events.length<30)w.events.push(["+
+             "n,!!(b&&b.matches(w.selector)),t.identifier,t.clientX,t.clientY,e.cancelable,b&&b.id]);},true);});return true;})()");
         for(int attempt=1;attempt<=3;attempt++){
-            String hit=eval("(function(){var b=document.querySelector('#pi-course-continue'),r=b.getBoundingClientRect(),"+
+            String hit=eval("(function(){var b=document.querySelector("+quoted+"),r=b.getBoundingClientRect(),"+
                  "x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);"+
                  "return (h&&h.closest('button')===b)?'button':JSON.stringify([x,y,h&&h.id]);})()");
-            if(!JSONObject.quote("button").equals(hit))throw new AssertionError("Native Pi reward button is not hit at its center: "+hit);
-            eval("qaPiReward.length=0;true");
-            tap("#pi-course-continue");
-            if(waitFor(saved(61),8000))return;
-            boolean cancelled="true".equals(eval("(function(){var start=qaPiReward.find(function(e){return "+
-                 "e[0]==='touchstart'&&e[1]==='pi-course-continue';});return !!start&&qaPiReward.some(function(e){"+
+            if(!JSONObject.quote("button").equals(hit))throw new AssertionError(label+" native tap target misses its center: "+hit);
+            eval("qaNativeTap.events.length=0;true");
+            tap(selector);
+            if(waitFor(outcome,12000))return;
+            boolean cancelled="true".equals(eval("(function(){var a=qaNativeTap.events;var start=a.find(function(e){return "+
+                 "e[0]==='touchstart'&&e[1];});return !!start&&a.some(function(e){"+
                  "return e[0]==='touchcancel'&&e[2]===start[2];});})()"));
-            String trace=eval("JSON.stringify(qaPiReward)");
-            if(!cancelled||attempt==3)throw new AssertionError("Pi reward did not save after native activation: "+trace);
-            milestone("Android cancelled the Pi reward touch; retrying real input.");
+            String trace=eval("JSON.stringify(qaNativeTap.events)");
+            if(!cancelled||attempt==3)throw new AssertionError(label+" did not occur after native activation: "+trace);
+            milestone("Android cancelled the native touch ("+label+"); retrying real input.");
         }
     }
     private String piTrace() throws Exception {
