@@ -71,7 +71,7 @@ class UI:
     @staticmethod
     def match(nodes, label, partial=False, enabled=False):
         for node in nodes:
-            if enabled and node.get("enabled") != "true":
+            if enabled and (node.get("enabled") != "true" or node.get("clickable") != "true"):
                 continue
             for value in (node.get("text", ""), node.get("content-desc", "")):
                 if (label in value if partial else label == value):
@@ -135,7 +135,7 @@ def offline():
 
 def mark_prior_courses(ui):
     ui.get("设置", tap=True, seconds=180)
-    ui.get("地图进度管理", tap=True)
+    ui.get("地图进度管理", tap=True, partial=True)
     ui.get("选全部未学", tap=True)
     ui.get("标为已学（", tap=True, partial=True)
     ui.get("已标为已学：", partial=True)
@@ -221,7 +221,7 @@ def main():
     ui.course("打开皮字关卡", tap=False)
     ui.shot("04-candidate-best-and-unlocked-pi")
     ui.get("设置", tap=True)
-    ui.get("地图进度管理", tap=True)
+    ui.get("地图进度管理", tap=True, partial=True)
     ui.get("手动已学", partial=True)
     ui.shot("05-candidate-manual-marks-preserved")
     ui.get("返回设置", tap=True)
