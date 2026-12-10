@@ -6,3 +6,22 @@
 #zhi-course-mount .wordharbor-zhi .top{left:10%}
 
 .wordharbor-zhi #wh-zhi-prompt:empty{display:none}
+
+/* The orchard cards reach y=395 of 410. Reserve space below the whole SVG
+   instead of absolutely overlaying its last rows. Flex and word-wrap are
+   supported by the legacy Android WebView; the explicit font size precedes clamp. */
+.wordharbor-zhi.zhi-quiz-layout {
+ box-sizing:border-box;height:100%;min-height:0;
+ display:flex;flex-direction:column;padding-bottom:4px;
+ background:#f5bc76;
+}
+.wordharbor-zhi.zhi-quiz-layout > #wh-zhi-scene {
+ flex:1 1 0px;height:0;min-height:0;
+}
+.wordharbor-zhi.zhi-quiz-layout > #wh-zhi-prompt {
+ position:static;transform:none;flex:0 0 auto;align-self:center;box-sizing:border-box;
+ margin:4px auto 0;max-width:94%;line-height:1.35;
+ font-size:12px;font-size:clamp(12px,2.1vw,18px);
+ word-wrap:break-word;overflow-wrap:break-word;
+}
+.wordharbor-zhi.zhi-quiz-layout > #wh-zhi-prompt:empty {display:none}

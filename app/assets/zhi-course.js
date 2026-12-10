@@ -221,6 +221,8 @@ var traces=[
 ].map(stroke=>stroke.map(([x,y])=>[x-275,y-47])), names=['竖','横折','横','撇','点'];
 function stage(m,label,tip){
  mode=m; root.dataset.stage=m;
+ // Use an in-flow hint band only while the orchard cards use the lower playfield.
+ content.classList.toggle('zhi-quiz-layout',m==='quiz');
  steps.innerHTML=['学','认','读','练','写'].map(function(s,i){return label===i?'<b>'+s+'</b>':s;}).join('　');
  trip.textContent='只 · '+['渡船','认字','读','练习','描写'][label]; prompt.textContent=tip||'';
 }

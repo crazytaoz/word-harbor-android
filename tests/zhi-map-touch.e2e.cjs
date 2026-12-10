@@ -66,6 +66,40 @@ async function goLast(p) {
  const next=p.getByRole('button',{name:'看后面的汉字'});
  for(let i=0;i<15&&await next.isEnabled();i++)await next.tap();
 }
+const choiceLayoutOnly=process.argv.includes('--choice-layout');
+const reproduceOriginal=process.argv.includes('--reproduce-original-layout');
+async function choiceGeometry(page){
+ return page.evaluate(()=>{
+  const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+  const items=Array.from(document.querySelectorAll('#wh-zhi-follow [data-action^="choice-"]'));
+  const prompt=document.querySelector('#wh-zhi-prompt');
+  const foot=rect(prompt), stage=rect(document.getElementById('stage'));
+  const rects=items.map(g=>rect(g.querySelector('rect')));
+  const intersects=r=>r.left<foot.right&&r.right>foot.left&&r.top<foot.bottom&&r.bottom>foot.top;
+  const overlap=rects.map(intersects);
+  const hits=rects.map((r,i)=>{
+   const y=(r.top+r.bottom)/2, x=(r.left+r.right)/2;
+   return [[x,y],[x,r.top+3],[x,r.bottom-3],[r.left+3,y],[r.right-3,y]].every(([px,py])=>{
+    const hit=document.elementFromPoint(px,py);
+    return hit&&hit.closest('[data-action^="choice-"]')===items[i];
+   });
+  });
+  return {foot,stage,rects,overlap,hits};
+ });
+}
+async function assertChoiceGeometry(page){
+ const m=await choiceGeometry(page), within=(r,s)=>r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top-1&&r.bottom<=s.bottom+1;
+ assert.equal(m.rects.length,4);
+ assert(m.foot.height>0&&within(m.foot,m.stage),JSON.stringify(m));
+ for(const r of m.rects){
+  assert(within(r,m.stage),JSON.stringify(m));
+  assert(r.width>=35&&r.height>=30,JSON.stringify(m));
+  assert(r.bottom+3<=m.foot.top,JSON.stringify(m));
+ }
+ assert.deepEqual(m.overlap,[false,false,false,false]);
+ assert.deepEqual(m.hits,[true,true,true,true]);
+ return m;
+}
 async function playZhi(page,context,{full=false}={}){
  const I=page,scene=I.locator('#wh-zhi-scene');
  await scene.waitFor();
@@ -121,8 +155,26 @@ async function playZhi(page,context,{full=false}={}){
  if(!full){await page.getByRole('button',{name:'回到地图'}).tap();return;}
  await tap('read-next');
  await later('quiz');
+ if(reproduceOriginal){
+  const first=await choiceGeometry(page);
+  assert(first.overlap.some(Boolean),JSON.stringify(first));
+  console.log('REPRODUCED original '+page.viewportSize().width+'x'+page.viewportSize().height+': '+JSON.stringify(first));
+  return;
+ }
  for(let i=0;i<3;i++){
   await f.waitForFunction(q=>document.querySelector('#wh-zhi-follow').dataset.question===String(q),i);
+  if(choiceLayoutOnly){
+   const initial=await assertChoiceGeometry(page);
+   if(i===0){
+    const text='先点喇叭，再选正确的字。听完题目读音以后，请在四张字卡中仔细选择合适的字。需要时可以再点一次喇叭重新听。请确认每一张字卡都在画面内。';
+    const prompt=I.locator('#wh-zhi-prompt'), saved=await prompt.textContent();
+    await prompt.evaluate((element,text)=>{element.textContent=text;},text);
+    const long=await assertChoiceGeometry(page);
+    assert(long.foot.height>initial.foot.height,'fixture must make the footer wrap');
+    assert.equal(await prompt.textContent(),text);
+    await prompt.evaluate((element,saved)=>{element.textContent=saved;},saved);
+   }
+  }
   if(i===0){
    await page.evaluate(()=>{
     window.zhiCueEnds=0;
@@ -136,12 +188,29 @@ async function playZhi(page,context,{full=false}={}){
    for(let j=1;j<=2;j++){
     await tap('play-listening');
     await page.waitForFunction(count=>window.zhiCueEnds===count,j);
+    if(choiceLayoutOnly)await assertChoiceGeometry(page);
    }
   }
   const opts=await follow.locator('[data-action^="choice-"]').allTextContents();
   assert.deepEqual(opts,[['皮','伞','只','男'],['白','厂','只','伞'],['只','厂','鱼','中']][i]);
-  await tap('choice-'+(i===2?3:0));assert.equal(await follow.getAttribute('data-question'),String(i));assert.equal(await follow.locator('.falling').count(),0);
-  await tap('choice-'+(i===2?0:2));assert.equal(await follow.locator('.falling').count(),5);
+  if(choiceLayoutOnly){
+   const q=await follow.getAttribute('data-question'), good=i===2?0:2, wrong=i===2?3:0;
+   const goodX=218+good*121+43, wrongX=218+wrong*121+43;
+   await send('touchStart',goodX,391);await send('touchCancel',goodX,391);
+   assert.equal(await follow.getAttribute('data-question'),q);
+   assert.equal(await follow.locator('.falling').count(),0);
+   // Tap at the former overlap, including the 4-unit lower edge of the cards.
+   await send('touchStart',wrongX,391);await send('touchEnd',wrongX,391);
+   assert.match(await I.locator('#wh-zhi-prompt').textContent(),/再看看题目/);
+   await assertChoiceGeometry(page);
+   assert.equal(await follow.getAttribute('data-question'),q);
+   assert.equal(await follow.locator('.falling').count(),0);
+   await send('touchStart',goodX,391);await send('touchEnd',goodX,391);
+   assert.equal(await follow.locator('.falling').count(),5);
+  }else{
+   await tap('choice-'+(i===2?3:0));assert.equal(await follow.getAttribute('data-question'),String(i));assert.equal(await follow.locator('.falling').count(),0);
+   await tap('choice-'+(i===2?0:2));assert.equal(await follow.locator('.falling').count(),5);
+  }
  }
  await later('write');
  const writing=I.locator('.shared-writing-host'), board=writing.locator('#trace');
@@ -277,6 +346,26 @@ async function playBaiAndPiWriting(browser){
 (async()=>{
  const browser=await chromium.launch(configs);
  try{
+  if(choiceLayoutOnly||reproduceOriginal){
+   for(const [width,height] of [[640,360],[823,393]]){
+    const context=await browser.newContext({...configs,viewport:{width,height}});
+    try{
+     const old={...seed(61,true),[akey(60)]:{best:5,last:4}};
+     const u=await setup(context,true,old),p=u.page;
+     await assertTarget(p,62);
+     await p.getByRole('button',{name:/打开只/}).tap();
+     await playZhi(p,context,{full:true});
+     if(!reproduceOriginal){
+      await assertTarget(p,63);
+      assert.deepEqual(await get(p,pkey(62)),{high:4,done:true,started:true});
+      assert.equal(await get(p,pkey(63)),null);
+      console.log(width+'x'+height+' layout PASS: true edges, cancel, replay, long Chinese footer, genuine completion.');
+     }
+     assert.deepEqual(u.errors,[]);assert.deepEqual(u.unexpected,[]);
+    }finally{await context.close();}
+   }
+   return;
+  }
   await playBaiAndPiWriting(browser);
   for(const fish of [false,true]){
    const context=await browser.newContext(configs);
