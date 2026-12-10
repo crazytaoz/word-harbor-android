@@ -64,6 +64,7 @@ node scripts/check-pian-release.cjs "$manifest" "$assets"
 node scripts/check-duo-release.cjs "$manifest" "$assets"
 node scripts/check-da-release.cjs "$manifest" "$assets"
 node scripts/check-test65-zhan-release.cjs "$manifest" "$assets"
+node scripts/check-zuo-release.cjs "$manifest" "$assets"
 rm -rf build/runtime-assets
 mkdir -p build/runtime-assets
 cp -a "$assets"/. build/runtime-assets/
