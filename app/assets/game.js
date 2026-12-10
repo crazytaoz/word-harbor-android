@@ -556,7 +556,7 @@
   function readingSettingsButton(){
     if(!readingBridge||scene!=='map-settings')return '';
     if(!readingAvailable)return '<button id="reading-settings" type="button" class="bubble map-settings-item">'+
-      '<b>开启判音</b><small>暂未开放，做到 100 个字后统一补上</small></button>';
+      '<b>开启判音</b><small>暂未开放，300 字课程完成后再统一接入</small></button>';
     return '<button id="reading-settings" type="button" class="bubble map-settings-item" aria-pressed="'+nativeReadEnabled+'">'+
       '<b>跟读判音</b><small>'+(nativeReadEnabled?'已开启':'未开启')+'</small></button>';
   }
@@ -971,11 +971,12 @@
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===pianPreview.id?pianPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
-        const stateName=!playable?'未开放':p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
+        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':'';
+        const stateName=!playable?(prereq?'待解锁':'未开放'):p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
         return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
           '<button data-lesson="'+id+'" '+(id===14?'id="lesson-marker" ':'')+'class="map-gem '+state+(id===next.id?' map-target':'')+'" aria-label="打开'+han+'字关卡" aria-describedby="map-status-'+id+'">'+han+chip+'</button>':
-          '<span title="'+(han?'尚未开放':'暂无源视频')+'" aria-label="'+(han||'缺集')+'">'+(han||'…')+chip+'</span>')+'</i>';
+          '<span title="'+(prereq||(han?'尚未开放':'暂无源视频'))+'" aria-label="'+(prereq?han+'：'+prereq:(han||'缺集'))+'">'+(han||'…')+chip+'</span>')+'</i>';
       }).join('')}</div>
       <div class="maptoys">${Art.mascot('alpaca','mapmoss')}${Art.mascot('swing','mapbead')}</div>
       <div class="map-walker" aria-hidden="true" data-target="${next.id}">${Art.mascot('dog','route-dog')}</div>

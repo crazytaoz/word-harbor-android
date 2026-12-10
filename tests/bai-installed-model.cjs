@@ -15,6 +15,18 @@ assert.equal(lesson.data.id,60);
 assert.deepEqual(normalized(lesson.data.readWords),[{word:'白',pinyin:'bái',sound:'bai-han'}]);
 assert.deepEqual(normalized(lesson.data.quiz.map(q=>q.choices)),[['伞','厂','白','中'],['爸','白','工','厂'],['妈','白','飞','头']]);
 assert.deepEqual(normalized(lesson.data.strokeNames),['撇','竖','横折','横','横']);
+const [fall,left,hook,middle,bottom]=normalized(lesson.data.strokes);
+assert(fall.every(([x,y],i)=>i===0||(x<fall[i-1][0]&&y>fall[i-1][1])));
+assert.deepEqual(left[0],hook[0],'outer stroke must meet the left vertical');
+assert(left.every(([x])=>x===left[0][0]),'upright left edge');
+const right=hook.slice(4), xRight=right[0][0];
+assert(right.every(([x])=>x===xRight),'upright right edge after the turn');
+for(const horizontal of [hook.slice(0,5),middle,bottom]){
+ assert(horizontal.every(([,y])=>y===horizontal[0][1]),'level horizontal');
+ assert.equal(horizontal[0][0],left[0][0]);
+ assert.equal(horizontal.at(-1)[0],xRight);
+}
+assert(middle[0][1]>hook[0][1]&&bottom[0][1]>middle[0][1]);
 const full=env.MapAssessment.route(order.concat(60),env.MapAssessment.all.concat(lesson.assessment));
 assert.deepEqual(normalized(full.slice(-3)),[59,60,'test-60']);
 const model=env.BaiAssessmentModel;

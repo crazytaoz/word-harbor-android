@@ -218,12 +218,9 @@ async function playBaiAndPiWriting(browser){
   const u=await setup(context,true,values),page=u.page;
   await goLast(page);
   await page.locator('button[data-lesson="60"]').tap();
-  const bai=[[ [144,45],[137,59],[125,74],[113,90],[103,116] ],
-   [[82,119],[79,147],[81,179],[83,208],[85,258]],
-   [[83,119],[118,116],[157,110],[193,101],[221,101],[214,132],[211,164],[202,197],[192,229]],
-   [[87,163],[112,161],[142,156],[175,154]],[[88,209],[117,207],[144,204],[172,203],[188,210]]];
+  const bai=require('../app/assets/bai-final-model.js').paths;
   const move=data=>data.map(p=>p.map(([x,y])=>[x+25,y+5]));
-  await verifyCommonWriting(page,context,'白',move(bai),['撇','竖','横折','横','横']);
+  await verifyCommonWriting(page,context,'白',bai,['撇','竖','横折','横','横']);
   await page.locator('[data-bai-finish]').waitFor();
   assert.equal((await get(page,pkey(60))).done,false,'White reward must be accepted before progress is earned');
   const released=await page.locator('[data-bai-finish]').evaluate(button=>{

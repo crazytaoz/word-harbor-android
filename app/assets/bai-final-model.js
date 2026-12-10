@@ -5,12 +5,14 @@
   {label:'？菜',options:['爸','白','工','厂']},
   {label:'？兔',options:['妈','白','飞','头']}
  ];
+ // Regular-script proportions: a centered top left-fall and three parallel horizontals.
+ // Outline, demonstration, and tracing all use these same stroke centerlines.
  var paths=[
-   [[144,45],[137,59],[125,74],[113,90],[103,116]],
-   [[82,119],[79,147],[81,179],[83,208],[85,258]],
-   [[83,119],[118,116],[157,110],[193,101],[221,101],[214,132],[211,164],[202,197],[192,229]],
-   [[87,163],[112,161],[142,156],[175,154]],
-   [[88,209],[117,207],[144,204],[172,203],[188,210]]
+   [[179,51],[169,65],[156,80],[144,94],[129,108]],
+   [[112,108],[112,144],[112,183],[112,221],[112,248]],
+   [[112,108],[151,108],[191,108],[229,108],[239,108],[239,144],[239,183],[239,221],[239,248]],
+   [[112,174],[151,174],[191,174],[239,174]],
+   [[112,239],[151,239],[191,239],[239,239]]
  ];
  var names=['撇','竖','横折','横','横'];
  function create(){
@@ -26,6 +28,6 @@
    }
    return {state:state,answer:answer,settled:settled};
  }
- var api={create:create,questions:questions,paths:paths.map(p=>p.map(([x,y])=>[x+25,y+5])),names:names};
+ var api={create:create,questions:questions,paths:paths,names:names};
  if(typeof module==='object'&&module.exports)module.exports=api;else host.BaiFinalModel=api;
 })(this);

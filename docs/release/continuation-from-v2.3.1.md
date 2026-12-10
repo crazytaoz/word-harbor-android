@@ -1,0 +1,15 @@
+# v2.3.1 后的课程与发版验收
+
+## 基线与顺序
+
+- 以正式 [v2.3.1](https://github.com/crazytaoz/word-harbor-android/releases/tag/v2.3.1) 为基线：提交 `e57a97fb5cba36c061fe57e93bf0f33650f1ac7a`、包名 `studio.wordharbor.v2`、versionCode 69。不要为修复重打历史标签。
+- 皮（第 61 课）及只（第 62 课）已经在正式 APK 内。皮须完成鱼、白及有效的测60；只在完成皮后解锁。若旧存档卡在鱼/测60，需要 Android 复现排查，不能以删门槛或清空数据代替修复。
+- 鱼 → 白 → 测60 → 皮 → 只 → 片。目前下一课片是地图预留，仓库归档另含五阶段桌面原型，参考 [BV1Q64y1K72K 第 8 P](https://www.bilibili.com/video/BV1Q64y1K72K/?p=8)。之后按实际录像核对关卡顺序、操作、反馈、奖励及描红，逐字做到 300 字、最后一课「候」。记录录像 URL、分 P、时间点和关卡 ID，它们不一定相同。未核验的片段或音轨单独标注，不把占位当成已完成关卡。
+- 普通范读照旧，300 字课程完成前不集成录音、识别或判音。发布 APK 必须通过 `tests/check-paused-reading-apk.py`。
+
+## 每字发布门槛
+
+1. 在独立云电脑逐阶段提交和备份。用 `scripts/build-major-v2-local-test.sh` 编译和校验本地测试 APK；Chromium 回归不能代替 Android 验收。
+2. 用 Android 模拟器通过 ADB 安装并运行：验证离线启动、本次关卡完整触屏流程、上下关解锁及退出重回地图；另用正式签名候选包测试覆盖升级保留进度。用 `tests/verify-apk-upgrade.py` 校验包名、递增 versionCode 和正式签名，覆盖测试不得用卸载替代。正式 v2.3.1 APK 的 SHA-256 已对照发布清单；用 `apksigner` 验证的证书与 `docs/release/major-v2-android-certificate.sha256` 一致。根目录 `docs/release-certificate.sha256` 是旧预览线的证书指纹，不能用于这条 v2 发行线。
+3. 同一候选产物应绑定源码提交、递增版本、正式签名和 SHA-256。只在全部通过后发布新标签，附 APK、源码归档及校验清单；再从公开链接重新下载核对，不覆盖历史 Release。若需要更新应用内清单，必须在同签名与公开下载校验之后。
+4. 现有签名、模拟器和发布工作流固定到 v2.3.1，不要用旧工作流发布下一版。新版本应沿用 `apk-release` 的原签名（不导出密钥），且只在目标仓库授权和保护规则允许的范围内执行。过去的探测成功不能证明下一版已经能够无人值守。权限、签名或验证缺失时停止，不绕过保护。

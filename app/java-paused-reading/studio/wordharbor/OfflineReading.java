@@ -34,7 +34,7 @@ public final class OfflineReading {
             if (!visible || closed || notice != null) return;
             notice = new AlertDialog.Builder(host)
                 .setTitle("开启判音")
-                .setMessage("暂未开放。课程做满 100 个字后会统一补上，普通范读不受影响。")
+                .setMessage("暂未开放。300 字课程完成后再统一接入，普通范读不受影响。")
                 .setPositiveButton("知道了", null)
                 .create();
             notice.setOnDismissListener(dialog -> notice = null);

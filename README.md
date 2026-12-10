@@ -10,7 +10,7 @@
 
 - 学：对照左侧通缉照，点街上紫色墨镜、黄色独眼、红色耳机的角色。答对飞行舱抓人，自动换照片。
 - 认：逐张出现「目」「目光」「眉目」和例句，点画面上的卡片可再听。
-- 读：每张词卡先自动播完范读，再点翼形麦克风跟读。黄色环走完表示练习时间结束，不代表发音正确。默认模式不使用麦克风、不录音、不打分。设置保留「开启判音」入口，课程做满 100 个字后再统一补上[离线判读](docs/offline-reading-main.md)。
+- 读：每张词卡先自动播完范读，再点翼形麦克风跟读。黄色环走完表示练习时间结束，不代表发音正确。默认模式不使用麦克风、不录音、不打分。设置保留「开启判音」入口，300 字课程完成后再统一接入[离线判读](docs/offline-reading-main.md)。
 - 练：按原录像四组选项答题，乘客逐个登船；答完开船进入描红。
 - 写：按五笔在田字格描金色笔迹，完成后自动出通关画面并保存进度。
 
@@ -35,6 +35,19 @@
 [离线判读与隐私](docs/offline-reading-main.md) · [单字范读节奏修复](docs/repeat-cue-pacing.md)
 
 ## 构建
+
+### 当前 v2 主线（本地测试）
+
+安装 JDK 17 或 21、Android SDK Platform 35、Build-tools 35.0.0、Node.js、Python 3、OpenSSL 和 zip 后运行：
+
+```bash
+export ANDROID_SDK_ROOT=/你的/Android/sdk
+./scripts/build-major-v2-local-test.sh
+```
+
+脚本用 v2 清单和已提交的课程公钥构建，并校验离线范读和课程资源。输出 `out/WordHarbor-v2-local-test.apk` 使用开发签名，只供空白模拟器或未安装正式版的测试设备使用，不能覆盖正式版。不要卸载正式版来测试，以免丢失学习进度。
+
+### 旧版预览
 
 安装 JDK 17 或 21、Android SDK Platform 35、Build-tools 35.0.0，以及 Bash 和 zip。运行：
 

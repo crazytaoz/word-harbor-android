@@ -36,10 +36,12 @@ function boot({enable=true,fish=true,pi=false,zhi=false,test60=true}={}){
 }
 
 const closed=boot();
-assert.match(closed,/data-node="62".*?只.*?未开放/s);
+assert.match(closed,/data-node="62"><span title="完成「皮」后解锁"[^>]*>只<small[^>]*>待解锁<\/small>/);
 assert.doesNotMatch(closed,/data-lesson="62"/);
 assert.match(closed,/data-target="61"/);
-assert.doesNotMatch(boot({pi:true,test60:false}),/data-lesson="62"/);
+const missingTest=boot({pi:true,test60:false});
+assert.match(missingTest,/data-target="test-60"/);
+assert.doesNotMatch(missingTest,/data-lesson="6[12]"/);
 assert.doesNotMatch(boot({fish:false}),/data-node="6[123]"/);
 const open=boot({pi:true});
 assert.match(open,/data-lesson="62"/);
