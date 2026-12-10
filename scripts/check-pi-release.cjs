@@ -15,6 +15,10 @@ if(!enabled)process.exit(0);
 const xml=fs.readFileSync(manifest,'utf8');
 if(!/\bpackage="studio\.wordharbor\.v2"/.test(xml)||Number(xml.match(/\bandroid:versionCode="([0-9]+)"/)?.[1])<67||
    !xml.match(/\bandroid:versionCode="([0-9]+)"/))throw Error('Pi requires the v2 Android package with versionCode >= 67');
-const audio=fs.readFileSync(path.join(dir,'audio','pi-han.mp3'));
-if(audio.length<1500||audio.length>2*1024*1024||
-   (audio.subarray(0,3).toString()!=='ID3'&&!(audio[0]===255&&(audio[1]&224)===224)))throw Error('Missing or invalid Pi listening audio');
+const code=Number(xml.match(/\bandroid:versionCode="([0-9]+)"/)[1]);
+const cues=code>=71?['pi-han','pi-lantern-guide']:['pi-han'];
+for(const cue of cues){
+  const audio=fs.readFileSync(path.join(dir,'audio',cue+'.mp3'));
+  if(audio.length<1500||audio.length>2*1024*1024||
+     (audio.subarray(0,3).toString()!=='ID3'&&!(audio[0]===255&&(audio[1]&224)===224)))throw Error('Missing or invalid Pi audio: '+cue);
+}

@@ -2,7 +2,7 @@
 const PiLesson=(()=>{
   const id=61,testId='test-60',questionCount=5;
   const listeningCue='pi-han'; // Reuse for the first question of Test 65 after voice approval.
-  const data=Object.freeze({id,han:'皮',activity:'拖动手电筒，找出披羊皮的狼',
+  const data=Object.freeze({id,han:'皮',activity:'拖动手电筒，找出披羊皮的狼',guide:'pi-lantern-guide',
     words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
   function validTest60(value){
     if(!value||typeof value!=='object'||Array.isArray(value))return false;

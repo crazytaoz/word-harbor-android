@@ -539,6 +539,7 @@
       (l.readWords||[]).map(w=>w.sound),l.quiz.map(q=>q.sound)).forEach(key=>wordsSound.add(key));
   });
   routeAssessments.forEach(test=>test.questions.forEach(q=>wordsSound.add(q.audio)));
+  wordsSound.add(PiLesson.data.guide);
   if(PiRelease.listeningCueVerified)wordsSound.add(PiLesson.listeningCue);
   const voice=new Map();
   let nativePaused=false, replayStageVoice=null, readFrame=0, readDeadline=0;
@@ -615,9 +616,9 @@
     shell.classList.remove('speaking');
     if(run.done)run.done();
   }
-  function stopAudio(){
+  function stopAudio(key){
     const run=currentVoice;
-    if(run){run.audio.pause();settleVoice(run);}
+    if(run&&(!key||run.key===key)){run.audio.pause();settleVoice(run);}
   }
   function say(k,done,playing){
     if(inBackground())return;
@@ -643,7 +644,7 @@
       voice.set(k,a);
     }
     if(a.readyState>0)a.currentTime=0;
-    const run={audio:a,done,playing};
+    const run={audio:a,done,playing,key:k};
     currentVoice=run;
     try{
       const result=a.play();if(result&&result.catch)result.catch(()=>settleVoice(run));
@@ -2875,8 +2876,11 @@
       shell.innerHTML='<button id="pi-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
         '<section id="pi-course-mount" aria-label="皮字关卡"></section>';
       piCleanup=PiLessonUi.mount(by('pi-course-mount'),{
+        guideIcon:speaker,
+        guide:()=>{if(scene==='pi-course')say(PiLesson.data.guide);},
+        stopGuide:()=>stopAudio(PiLesson.data.guide),
         listen:PiRelease.listeningCueVerified?(done,playing)=>say(PiLesson.listeningCue,done,playing):null,
-        stopListening:stopAudio,
+        stopListening:()=>stopAudio(PiLesson.listeningCue),
         writing:mountSharedWriting,
         hidden:inBackground,
         muted:()=>muted,
@@ -2906,7 +2910,9 @@
       const next=name=>{if(isBai()&&scene===phase)sceneTo(name);};
       if(phase==='learn'){
         root.innerHTML=BaiFlightScene.html();
-        baiCleanup=BaiFlightScene.mount(root.firstElementChild,{hidden:inBackground,collect:()=>jingle(true),done:()=>next('know')});
+        baiCleanup=BaiFlightScene.mount(root.firstElementChild,{hidden:inBackground,
+          guide:()=>{if(isBai()&&scene==='learn')say(BaiLesson.data.guide);},
+          collect:()=>jingle(true),done:()=>next('know')});
       }else baiCleanup=BaiChapter.mount(root,phase,{hidden:inBackground,say,done:next});
       return;
     }

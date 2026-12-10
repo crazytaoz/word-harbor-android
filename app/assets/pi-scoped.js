@@ -9,6 +9,11 @@ function mount(root, options){
  const scene=(function(){
 const by=id=>root.querySelector('[id="pi-'+id+'"]');
 const canvas=by('field'), g=canvas.getContext('2d'), stage=by('stage');
+const guideButton=document.createElement('button');
+guideButton.id='pi-guide-play';guideButton.type='button';guideButton.setAttribute('aria-label','再听一次玩法');
+guideButton.innerHTML=options.guideIcon||'';
+guideButton.hidden=typeof options.guide!=='function';
+stage.appendChild(guideButton);
 const W=canvas.width,H=canvas.height;
 const flock=[
  [48,174,.74,'plain'],[179,216,1,'wolf'],[245,252,.96,'plain'],
@@ -21,6 +26,11 @@ const picked=new Set(), icons=[];
 let mode='learn', x=500,y=236, pointer=null,start=null,moved=false, focus=null, focusSince=0, catchReadyAt=0,
  last=0, elapsed=0, pop=null, finish=0, finishAt=0, paused=false, pausedAt=0, doneCount=0, wrong=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function playGuide(){
+ if(!disposed&&mode==='learn'&&!paused&&!finish&&(!options.hidden||!options.hidden())&&options.guide)options.guide();
+}
+function stopGuide(){if(options.stopGuide)options.stopGuide();}
+guideButton.addEventListener('click',playGuide);
 for(let i=0;i<5;i++){
  by('count').insertAdjacentHTML('beforeend','<svg viewBox="0 0 42 32" aria-hidden="true"><path fill="currentColor" d="M5 8 15 11 19 6 27 9 36 4 35 15 40 22 32 28 14 29 3 23 7 16Z"/><circle cx="16" cy="18" r="2" fill="#e1f4bd"/><circle cx="27" cy="18" r="2" fill="#e1f4bd"/></svg>');
  icons.push(by('count').lastElementChild);
@@ -141,7 +151,7 @@ function tick(t){
     picked.add(a.id);updateCount();
     pop={x:a.x,y:a.y,until:elapsed+720};focus=null;focusSince=0;catchReadyAt=now+620;
     by('hint').textContent=picked.size===5?'五只都找到了！':'找到了！继续找剩下的羊皮狼';
-    if(picked.size===5){finish=elapsed+1420;finishAt=now+1420;}
+    if(picked.size===5){finish=elapsed+1420;finishAt=now+1420;guideButton.disabled=true;stopGuide();}
    }else if(a&&held>=370&&a.kind!=='wolf'&&(!wrong||wrong.id!==a.id)){
     wrong={id:a.id,x:a.x,y:a.y,until:elapsed+500};
     by('hint').textContent='这不是狼，继续拖动看看';
@@ -199,14 +209,14 @@ function release(){pointer=null;start=null;moved=false;focus=null;focusSince=0;}
 function updateCount(){by('count').setAttribute('aria-valuenow',String(picked.size));icons.forEach((icon,i)=>icon.classList.toggle('found',i<picked.size));}
 function pause(value){
  const now=performance.now();
- if(value&&!paused){pausedAt=now;release();}
+ if(value&&!paused){pausedAt=now;release();stopGuide();}
  if(!value&&paused){
   const gap=Math.max(0,now-pausedAt);
   if(finishAt)finishAt+=gap;
   if(catchReadyAt)catchReadyAt+=gap;
   pausedAt=0;
  }
- paused=value;by('resume').hidden=!paused;by('pause').setAttribute('aria-label',paused?'恢复':'暂停');
+ paused=value;guideButton.disabled=paused||!!finish;by('resume').hidden=!paused;by('pause').setAttribute('aria-label',paused?'恢复':'暂停');
 }
 by('pause').addEventListener('click',()=>pause(!paused));by('resume').addEventListener('click',()=>pause(false));
 const visibility=()=>{if(document.hidden&&mode==='learn')pause(true);};
@@ -215,10 +225,11 @@ by('restart').addEventListener('click',()=>{
  release();picked.clear();updateCount();elapsed=0;last=0;finish=0;finishAt=0;catchReadyAt=0;pop=null;wrong=null;x=500;y=236;mode='learn';stage.dataset.stage='learn';pause(false);
  by('recognition').hidden=true;by('hint').textContent='按住画面拖动手电筒，找出披羊皮的狼';
  canvas.setAttribute('aria-label','按住画面拖动手电筒，找到五只披羊皮的狼');
+ playGuide();
 });
 
 lanternFrame=requestAnimationFrame(tick);
-return {dispose:function(){cancelAnimationFrame(lanternFrame);document.removeEventListener('visibilitychange',visibility);release();}};
+return {playGuide,dispose:function(){cancelAnimationFrame(lanternFrame);document.removeEventListener('visibilitychange',visibility);release();stopGuide();}};
 })();
  const course=(function(){
 const by=id=>root.querySelector('[id="pi-'+id+'"]');
@@ -366,6 +377,7 @@ return {dispose:function(){
   timers.clear();seq++;stopWriting();
 }};
 })();
+ scene.playGuide();
  return function(){
   if(disposed)return;disposed=true;
   scene.dispose();course.dispose();root.textContent='';root.classList.remove('pi-host');

@@ -20,6 +20,10 @@
 .pi-host #pi-recognition small{position:absolute;bottom:4%;right:3%;color:#653b57}
 .pi-host [data-stage=know] #pi-hint,.pi-host [data-stage=know] #pi-count,.pi-host [data-stage=know] #pi-pause{visibility:hidden}
 .pi-host [hidden]{display:none!important}
+.pi-host #pi-guide-play{position:absolute;z-index:2;left:3%;bottom:4%;display:grid;place-items:center;width:44px;height:44px;padding:0;color:#754766}
+.pi-host #pi-guide-play svg{display:block;width:28px;height:28px}
+.pi-host #pi-guide-play:disabled{opacity:.55}
+.pi-host #pi-stage:not([data-stage=learn]) #pi-guide-play{display:none}
 @media (max-width:420px){
 .pi-host nav{padding:5px}
 .pi-host nav>*{margin:0 .24em}

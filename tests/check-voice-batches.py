@@ -21,10 +21,16 @@ for node in ast.walk(tree):
             continue
         if getattr(expr.value.func, "id", None) != "render_group":
             continue
-        clips = ast.literal_eval(expr.value.args[1])
+        # Older render batches can supply a computed list rather than a literal.
+        # Scoped batches below must still supply an exact, statically known list.
+        try:
+            clips = ast.literal_eval(expr.value.args[1])
+        except ValueError:
+            continue
         for choice in choices:
             batches.setdefault(choice, []).extend(clips)
 expected = {
+    "pi-guide": "pi-lantern-guide",
     "four": "four-si sige sibian sijie four-sentence four-guide four-win",
     "four-tail": "four-sentence four-guide four-win",
     "horse": "horse-ma qima mache xiaoma baima horse-sentence horse-guide horse-win",

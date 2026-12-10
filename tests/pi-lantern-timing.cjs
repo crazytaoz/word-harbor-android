@@ -18,6 +18,7 @@ function scene(){
   const performance={now:()=>clock};
   const target=()=>pickTarget&&(!picked.has(pickTarget.id))?pickTarget:null;
   const by=n=>nodes[n],draw=()=>{},picked=new Set(),updateCount=()=>{count=picked.size;};
+  const guideButton={},stopGuide=()=>{};
   ${timing}
   setTarget=(target,when)=>{pickTarget=target;trackLanternTarget(when);};
   step=(t,now=t)=>{clock=now;tick(t);return {count,mode,wrong:!!wrong};};

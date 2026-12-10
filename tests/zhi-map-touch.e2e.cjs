@@ -68,6 +68,58 @@ async function goLast(p) {
 }
 const choiceLayoutOnly=process.argv.includes('--choice-layout');
 const reproduceOriginal=process.argv.includes('--reproduce-original-layout');
+const spokenGuideOnly=process.argv.includes('--spoken-guide');
+async function playSpokenGuides(browser){
+ for(const [width,height] of [[640,360],[823,393]]){
+  const context=await browser.newContext({...configs,viewport:{width,height}});
+  try{
+   await context.addInitScript(()=>{
+    const Audio=window.Audio;
+    window.guideEvents=[];
+    window.Audio=function(src){
+     const audio=new Audio(src);
+     if(/(?:bai-flight|pi-lantern)-guide\.mp3$/.test(src||'')){
+      for(const type of ['playing','pause','error'])audio.addEventListener(type,()=>window.guideEvents.push({src,type,ready:audio.readyState}));
+     }
+     return audio;
+    };
+   });
+   const u=await setup(context,true,{...seed(60,true),[akey(60)]:{best:5,last:4}}),p=u.page;
+   const white='bai-flight-guide',pi='pi-lantern-guide',speaker='再听一次玩法';
+   const count=(key,type)=>p.evaluate(([key,type])=>window.guideEvents.filter(e=>e.src.endsWith(key+'.mp3')&&e.type===type).length,[key,type]);
+   const event=(key,type,n)=>p.waitForFunction(([key,type,n])=>window.guideEvents.filter(e=>e.src.endsWith(key+'.mp3')&&e.type===type).length>=n,[key,type,n]);
+   const replay=()=>p.getByRole('button',{name:speaker}).tap();
+   await goLast(p);
+   await p.getByRole('button',{name:'打开白字关卡'}).tap();
+   await event(white,'playing',1);
+   const box=await p.getByRole('button',{name:speaker}).boundingBox();
+   assert(box.x>=0&&box.y>=0&&box.width>=44&&box.y+box.height<=height);
+   await replay();await event(white,'playing',2);
+   await p.getByRole('button',{name:'关闭声音'}).tap();
+   await replay();assert.equal(await count(white,'playing'),2);
+   await p.getByRole('button',{name:'打开声音'}).tap();
+   await replay();await event(white,'playing',3);
+   await p.getByRole('button',{name:'回到地图'}).tap();await event(white,'pause',1);
+   await p.getByRole('button',{name:'打开皮字关卡'}).tap();
+   await event(pi,'playing',1);
+   const pause=await count(pi,'pause');
+   await replay();await event(pi,'playing',2);
+   await p.locator('#pi-pause').tap();await event(pi,'pause',pause+1);
+   assert(await p.getByRole('button',{name:speaker}).isDisabled());
+   await p.locator('#pi-resume').tap();assert.equal(await count(pi,'playing'),2);
+   await replay();await event(pi,'playing',3);
+   await p.evaluate(()=>window.wordHarborPauseAudio());await event(pi,'pause',pause+2);
+   await replay();assert.equal(await count(pi,'playing'),3);
+   await p.evaluate(()=>window.wordHarborResumeAudio());
+   await replay();await event(pi,'playing',4);
+   assert.equal(await p.locator('#pi-count').getAttribute('aria-valuenow'),'0');
+   assert.equal(await p.getByRole('button',{name:/录音|麦克风|判音/}).count(),0);
+   await p.getByRole('button',{name:'回到地图'}).tap();await event(pi,'pause',pause+3);
+   assert.deepEqual(u.errors,[]);assert.deepEqual(u.unexpected,[]);
+   console.log(width+'x'+height+' actual MP3 playing PASS: 白 and 皮 entry/replay, mute/pause/exit, no microphone action.');
+  }finally{await context.close();}
+ }
+}
 async function choiceGeometry(page){
  return page.evaluate(()=>{
   const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
@@ -346,6 +398,7 @@ async function playBaiAndPiWriting(browser){
 (async()=>{
  const browser=await chromium.launch(configs);
  try{
+  if(spokenGuideOnly){await playSpokenGuides(browser);return;}
   if(choiceLayoutOnly||reproduceOriginal){
    for(const [width,height] of [[640,360],[823,393]]){
     const context=await browser.newContext({...configs,viewport:{width,height}});

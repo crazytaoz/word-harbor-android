@@ -7,11 +7,16 @@ const BaiFlightScene=(()=>{
       '<div class="bai-meter" role="progressbar" aria-label="飞行收集" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">'+
       '<span class="bai-meter-fill"></span><b class="bai-meter-mark" aria-hidden="true">白</b></div>'+
       '<span class="bai-compass" aria-hidden="true"><i></i></span>'+
+      '<button class="bai-guide-play" type="button" aria-label="再听一次玩法"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M7 19h9l12-9v28l-12-9H7z"/><path d="M34 17q7 7 0 14m5-20q13 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>'+
       '<p class="bai-tip" role="status">按住飞行舱，拖动收集白字</p></section>';
   }
   function mount(el,events){
     const select=s=>el.querySelector(s), canvas=select('canvas'), ctx=canvas.getContext('2d',{alpha:false});
     const meter=select('.bai-meter'),fill=select('.bai-meter-fill'),mark=select('.bai-meter-mark'),tip=select('.bai-tip');
+    const guide=select('.bai-guide-play');
+    const replay=()=>{if(!stopped&&!events.hidden()&&events.guide)events.guide();};
+    guide.hidden=!events.guide;
+    guide.addEventListener('click',replay);
     let last=0,frame=0,stopped=false,score=-1,phase='',wasHidden=false;
     const flight=BaiFlightState.create((name,current)=>{
       if(name==='launch')tip.textContent='拖动飞行舱接住飘来的白字';
@@ -20,7 +25,7 @@ const BaiFlightScene=(()=>{
         if(events.collect)events.collect(current);
       }
       if(name==='portal')tip.textContent='飞向旋涡';
-      if(name==='warp'||name==='stars')tip.hidden=true;
+      if(name==='warp'||name==='stars'){tip.hidden=true;guide.hidden=true;}
       if(name==='complete'){
         dispose();
         events.done();
@@ -47,6 +52,7 @@ const BaiFlightScene=(()=>{
     function dispose(){
       if(stopped)return;
       stopped=true;cancelAnimationFrame(frame);flight.setPaused(true);
+      guide.removeEventListener('click',replay);
       listeners.forEach(pair=>canvas.removeEventListener(pair[0],pair[1]));
     }
     function draw(ts){
