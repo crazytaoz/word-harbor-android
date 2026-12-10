@@ -7,7 +7,7 @@ const GuanCourseUi=(()=>{
   const markup=html=>html
    .replace(/(\s)id="([\w-]+)"/g,(_m,ws,id)=>ws+'id="'+prefix+id+'" data-guan-id="'+id+'"')
    .replace(/(url\(\s*#|(?:xlink:)?href="#)([\w-]+)/g,(_m,ref,id)=>ref+prefix+id);
-  root.classList.add('wh-kai');root.innerHTML=markup(GuanFrame);
+  root.classList.add('wh-guan');root.innerHTML=markup(GuanFrame);
   const el=id=>root.querySelector('[data-guan-id="'+id+'"]');
   const paint=(node,html)=>{node.innerHTML=markup(html);};
   const append=(node,html)=>node.insertAdjacentHTML('beforeend',markup(html));
@@ -48,7 +48,7 @@ const GuanCourseUi=(()=>{
    if(options.disposeCue)options.disposeCue();
    if(stopWriter)stopWriter();
    for(const remove of off.splice(0))remove();
-   root.textContent='';root.classList.remove('wh-kai');
+   root.textContent='';root.classList.remove('wh-guan');
   }
   const media=options.prepareCue;
   const native=typeof TouchEvent==='function'&&navigator.maxTouchPoints>0;

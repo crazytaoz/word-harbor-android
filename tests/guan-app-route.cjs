@@ -17,6 +17,7 @@ function fixture({silent=false}={}){
  function node(tag=''){
   const map=new Map(),listeners=new Map();
   let children=[],html='',text='';
+  const classNames=new Set();
   const data={},probe=(n,sel)=>{
    if(sel.includes(','))return sel.split(',').some(part=>probe(n,part));
    if(sel==='*')return true;
@@ -25,7 +26,7 @@ function fixture({silent=false}={}){
    const m=/^\[([^=\]]+)(?:="?([^"\]]+)"?)?\]$/.exec(sel);
    return !!(m&&n.hasAttribute(m[1])&&(!m[2]||n.getAttribute(m[1])===m[2]));
   };
-  const n={tag,dataset:data,hidden:false,disabled:false,isConnected:true,classList:{add(){},remove(){}},
+  const n={tag,dataset:data,hidden:false,disabled:false,isConnected:true,classList:{add(x){classNames.add(x);},remove(x){classNames.delete(x);},contains:x=>classNames.has(x)},
    appendChild:k=>(k.parent=n,children.push(k),k),
    addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(fn);},
    removeEventListener(type,fn){listeners.set(type,(listeners.get(type)||[]).filter(cb=>cb!==fn));},
@@ -98,6 +99,7 @@ function fixture({silent=false}={}){
  load(ctx,['zuo-cue-window.js','guan-frame.js','guan-flow.js','guan-course.js']);
  const ui=vm.runInContext('GuanCourseUi.mount(root,options)',ctx);
  const get=id=>root.querySelector('[data-guan-id="'+id+'"]'), stage=get('stage');
+ assert(root.classList.contains('wh-guan'));assert(!root.classList.contains('wh-kai'));
  function advance(ms){
   const end=now+ms;
   while(now<end){
@@ -243,7 +245,7 @@ function remaining(f){
  f.touch(choice,'touchstart',p);f.touch(choice,'touchend',p);
  assert.equal(stage.cars,'1');
  remaining(f);
- f.ui.close();assert.equal(f.root.innerHTML,'');assert.equal(f.intervals.size,0);assert.equal(f.timers.size,0);
+ f.ui.close();assert.equal(f.root.innerHTML,'');assert(!f.root.classList.contains('wh-guan'));assert.equal(f.intervals.size,0);assert.equal(f.timers.size,0);
  assert.deepEqual(f.clips.map(x=>x.url),['doors','doors','door','window','light','quiz','quiz','writing'].map(x=>'audio/'+Flow.cues[x]+'.mp3'));
 }
 {
