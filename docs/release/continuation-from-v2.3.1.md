@@ -10,7 +10,7 @@
 ## 每字发布门槛
 
 1. 在独立云电脑逐阶段提交和备份。用 `scripts/build-major-v2-local-test.sh` 编译和校验本地测试 APK；Chromium 回归不能代替 Android 验收。
-2. 用 Android 模拟器通过 ADB 安装并运行：验证离线启动、本次关卡完整触屏流程、上下关解锁及退出重回地图；另用正式签名候选包测试覆盖升级保留进度。用 `tests/verify-apk-upgrade.py` 校验包名、递增 versionCode 和正式签名，覆盖测试不得用卸载替代。正式 v2.3.1 APK 的 SHA-256 已对照发布清单；用 `apksigner` 验证的证书与 `docs/release/major-v2-android-certificate.sha256` 一致。根目录 `docs/release-certificate.sha256` 是旧预览线的证书指纹，不能用于这条 v2 发行线。
+2. 用 Android 模拟器通过 ADB 安装并运行：验证离线启动、本次关卡完整触屏流程、上下关解锁及退出重回地图；另用正式签名候选包测试覆盖升级保留进度。用 `tests/verify-apk-upgrade.py` 校验包名、递增 versionCode 和正式签名，覆盖测试不得用卸载替代。准备最近分和最高分不同的「测60」旧存档，两项分数和课程进度都应保留。正式 v2.3.1 APK 的 SHA-256 已对照发布清单；用 `apksigner` 验证的证书与 `docs/release/major-v2-android-certificate.sha256` 一致。根目录 `docs/release-certificate.sha256` 是旧预览线的证书指纹，不能用于这条 v2 发行线。
 3. 同一候选产物应绑定源码提交、递增版本、正式签名和 SHA-256。只在全部通过后发布新标签，附 APK、源码归档及校验清单；再从公开链接重新下载核对，不覆盖历史 Release。若需要更新应用内清单，必须在同签名与公开下载校验之后。
 4. 现有签名、模拟器和发布工作流固定到 v2.3.1，不要用旧工作流发布下一版。新版本应沿用 `apk-release` 的原签名（不导出密钥），且只在目标仓库授权和保护规则允许的范围内执行。过去的探测成功不能证明下一版已经能够无人值守。权限、签名或验证缺失时停止，不绕过保护。
 

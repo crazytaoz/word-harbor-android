@@ -43,6 +43,7 @@ public final class V2RouteSmoke extends Instrumentation {
         eval("(function(){var done=JSON.stringify({done:true,started:true,high:4});"+
              "for(var i=1;i<=59;i++)localStorage.setItem('wordharbor.lesson.'+i,done);"+
              "for(var i=5;i<=60;i+=5)localStorage.setItem('wordharbor.assessment.test-'+i,JSON.stringify({last:5,best:5,total:5}));"+
+             "localStorage.setItem('wordharbor.assessment.test-60',JSON.stringify({last:3,best:5}));"+
              "localStorage.setItem('wordharbor.lesson.60',JSON.stringify({started:true,done:false,high:4}));"+
              "localStorage.removeItem('wordharbor.lesson.61');localStorage.removeItem('wordharbor.lesson.62');return true;})()");
         reload();
@@ -69,13 +70,18 @@ public final class V2RouteSmoke extends Instrumentation {
         activity=startActivitySync(launch);
         await("window.wordHarborReady===true&&"+saved(60)+"&&"+saved(61)+"&&"+saved(62), "progress restored after activity restart");
         await("document.querySelector('.map-walker').dataset.target==='63'", "Pian remains next after restart");
+        await("(function(){var s=JSON.parse(localStorage.getItem('wordharbor.assessment.test-60'));return s&&s.last===3&&s.best===5;})()",
+              "Latest and best Test 60 scores remain distinct after restart");
     }
     private void pi() throws Exception {
         await(has("#pi-stage[data-stage='learn']"),"Pi lantern scene");
         eval("(function(){window.qaPiTouch=[];var c=document.querySelector('#pi-field');"+
-             "['touchstart','touchmove','touchend','pointerdown','pointermove','pointercancel','pointerup'].forEach(function(n){"+
-             "c.addEventListener(n,function(e){var p=e.changedTouches?e.changedTouches[0]:e;"+
-             "qaPiTouch.push([n,Math.round(p.clientX),Math.round(p.clientY)]);if(qaPiTouch.length>64)qaPiTouch.shift();},true);});return true;})()");
+             "window.qaPiBox=function(){var r=c.getBoundingClientRect();return [r.left,r.top,r.width,r.height];};"+
+             "['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointercancel','pointerup'].forEach(function(n){"+
+             "c.addEventListener(n,function(e){var p=e.changedTouches?e.changedTouches[0]:e,b=qaPiBox();"+
+             "qaPiTouch.push([n,Math.round(performance.now()),p.identifier==null?p.pointerId:p.identifier,e.pointerType||'touch',"+
+             "Math.round((p.clientX-b[0])*1000/b[2]),Math.round((p.clientY-b[1])*500/b[3]),e.defaultPrevented]);"+
+             "if(qaPiTouch.length>64)qaPiTouch.shift();});});return true;})()");
         int found=0;
         for (int[] p:new int[][]{{179,216},{559,151},{877,213},{390,344},{815,378}}) {
             JSONArray pts=transform("#pi-field","[["+(p[0]-65)+","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
@@ -91,7 +97,9 @@ public final class V2RouteSmoke extends Instrumentation {
                 // Observe the actual WebView update before lifting the finger; CPU-only emulators can coalesce queued move events.
                 await("document.querySelector('#pi-count').getAttribute('aria-valuenow')==='"+expected+"'", "Pi lantern wolf "+expected);
             } catch (AssertionError failure) {
-                throw new AssertionError(failure.getMessage()+"; canvas events: "+eval("JSON.stringify(window.qaPiTouch)"),failure);
+                throw new AssertionError(failure.getMessage()+"; before finger lift: "+eval(
+                    "JSON.stringify({rect:qaPiBox(),touch:typeof TouchEvent==='function'&&'ontouchstart' in window&&navigator.maxTouchPoints>0,"+
+                    "hidden:document.hidden,paused:!document.querySelector('#pi-resume').hidden,events:qaPiTouch})"),failure);
             } finally {
                 send(MotionEvent.ACTION_UP,down,target.getDouble(0),target.getDouble(1));
             }
@@ -191,9 +199,19 @@ public final class V2RouteSmoke extends Instrumentation {
     }
     private void send(int action,long start,double x,double y) {
         float density=getTargetContext().getResources().getDisplayMetrics().density;
-        MotionEvent e=MotionEvent.obtain(start,SystemClock.uptimeMillis(),action,(float)x*density,(float)y*density,0);
-        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-        runOnMainSync(()->find(activity.getWindow().getDecorView()).dispatchTouchEvent(e)); e.recycle();
+        int[] location=new int[2];
+        runOnMainSync(()->find(activity.getWindow().getDecorView()).getLocationOnScreen(location));
+        MotionEvent.PointerProperties finger=new MotionEvent.PointerProperties();
+        finger.id=0; finger.toolType=MotionEvent.TOOL_TYPE_FINGER;
+        MotionEvent.PointerCoords point=new MotionEvent.PointerCoords();
+        point.x=location[0]+(float)x*density; point.y=location[1]+(float)y*density;
+        point.pressure=action==MotionEvent.ACTION_UP?0:1; point.size=0.1f;
+        MotionEvent e=MotionEvent.obtain(start,SystemClock.uptimeMillis(),action,1,
+            new MotionEvent.PointerProperties[]{finger},new MotionEvent.PointerCoords[]{point},
+            0,0,1,1,0,0,InputDevice.SOURCE_TOUCHSCREEN,0);
+        try {
+            if(!getUiAutomation().injectInputEvent(e,true)) throw new AssertionError("Android rejected touchscreen event "+action);
+        } finally { e.recycle(); }
     }
     private static WebView find(View v) {
         if(v instanceof WebView) return (WebView)v;
