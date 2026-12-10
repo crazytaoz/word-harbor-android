@@ -162,7 +162,30 @@ public final class V2RouteSmoke extends Instrumentation {
             await("document.querySelectorAll('#pi-stage .receivers [data-got=\"true\"]').length==="+count,"Pi quiz answer "+count);
         }
         write("皮");
-        await("!"+saved(61),"Pi does not save before reward"); tap("#pi-course-continue");
+        await("!"+saved(61),"Pi does not save before reward");
+        confirmPiReward();
+    }
+    private void confirmPiReward() throws Exception {
+        await(has("#pi-stage[data-stage='done'] #pi-course-continue"),"Pi reward button shown");
+        eval("(function(){window.qaPiReward=[];['touchstart','touchend','touchcancel','click'].forEach(function(n){"+
+             "document.addEventListener(n,function(e){var t=e.changedTouches?e.changedTouches[0]:e;"+
+             "var b=e.target.closest('button');if(t&&qaPiReward.length<30)qaPiReward.push(["+
+             "n,b&&b.id,t.identifier,t.clientX,t.clientY,e.cancelable]);},true);});return true;})()");
+        for(int attempt=1;attempt<=3;attempt++){
+            String hit=eval("(function(){var b=document.querySelector('#pi-course-continue'),r=b.getBoundingClientRect(),"+
+                 "x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);"+
+                 "return (h&&h.closest('button')===b)?'button':JSON.stringify([x,y,h&&h.id]);})()");
+            if(!JSONObject.quote("button").equals(hit))throw new AssertionError("Native Pi reward button is not hit at its center: "+hit);
+            eval("qaPiReward.length=0;true");
+            tap("#pi-course-continue");
+            if(waitFor(saved(61),8000))return;
+            boolean cancelled="true".equals(eval("(function(){var start=qaPiReward.find(function(e){return "+
+                 "e[0]==='touchstart'&&e[1]==='pi-course-continue';});return !!start&&qaPiReward.some(function(e){"+
+                 "return e[0]==='touchcancel'&&e[2]===start[2];});})()"));
+            String trace=eval("JSON.stringify(qaPiReward)");
+            if(!cancelled||attempt==3)throw new AssertionError("Pi reward did not save after native activation: "+trace);
+            milestone("Android cancelled the Pi reward touch; retrying real input.");
+        }
     }
     private String piTrace() throws Exception {
         return eval("JSON.stringify({rect:qaPiBox(),touch:typeof TouchEvent==='function'&&'ontouchstart' in window&&navigator.maxTouchPoints>0,"+
@@ -280,9 +303,13 @@ public final class V2RouteSmoke extends Instrumentation {
             w.evaluateJavascript(js,v->{result.set(v);latch.countDown();});});
         if(!latch.await(20,TimeUnit.SECONDS)) throw new AssertionError("WebView evaluation timed out");return result.get();
     }
+    private boolean waitFor(String expression,long millis)throws Exception {
+        long end=SystemClock.uptimeMillis()+millis;
+        do { if("true".equals(eval(expression)))return true;SystemClock.sleep(300); } while(SystemClock.uptimeMillis()<end);
+        return false;
+    }
     private void await(String expression,String label)throws Exception {
-        long end=SystemClock.uptimeMillis()+60000;
-        do { if("true".equals(eval(expression)))return;SystemClock.sleep(300); } while(SystemClock.uptimeMillis()<end);
+        if(waitFor(expression,60000))return;
         throw new AssertionError(label+": "+eval("document.body&&document.body.innerText.slice(0,200)"));
     }
 }
