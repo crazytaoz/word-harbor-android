@@ -1,0 +1,16 @@
+.pian-voice{position:absolute;z-index:5;left:34%;top:3%;width:32%;text-align:center;color:#244f62;font-size:12px}
+.pian-voice[data-kind=target]{left:auto;right:3%;width:36%}
+.pian-voice[hidden],.pian-voice button[hidden],.pian-voice p:empty{display:none!important}
+.pian-voice-controls{display:flex;justify-content:center;flex-wrap:wrap}
+.pian-voice button,.pian-voice-mute{font:inherit;min-height:44px;min-width:44px;padding:4px 8px;border:2px solid #c5b07d;border-radius:12px;background:#fff2ce;color:#245461;touch-action:manipulation;cursor:pointer}
+.pian-voice button{margin:0 2px 2px}
+.pian-voice p{background:#fff2ce;padding:4px 7px;border-radius:8px;margin:2px 0;word-wrap:break-word}
+.pian-voice-mute{position:absolute;z-index:6;top:3%;right:3%;font-size:12px}
+[data-scene=pian-course] .pian-voice[data-kind=target]{top:16%}
+.wordharbor-pian .follow-action[aria-disabled=true]{cursor:default}
+.wordharbor-pian .pian-control-cue{stroke:#fff2a9;stroke-width:6;fill:none;pointer-events:none}
+#wh-pian-stage .cue.pian-control-cue{pointer-events:none}
+.wordharbor-pian #wh-pian-prompt{font-size:12px;font-size:clamp(12px,2.1vw,18px)}
+/* The left in-scene hint column never overlaps the SVG answer row, even when the copy wraps. */
+.wordharbor-pian[data-stage=quiz] #wh-pian-prompt{left:2%;bottom:3%;width:19%;max-width:19%;box-sizing:border-box;transform:none;padding:4px 6px;word-wrap:break-word}
+@media(min-height:380px){.pian-voice,.pian-voice-mute{font-size:13px}}

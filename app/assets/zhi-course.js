@@ -347,5 +347,5 @@ svg.addEventListener('zhi:recognized',function(){later(recognize,1550);},{once:t
    timers.clear();frames.clear();if(writingCleanup)writingCleanup();content.remove();
   };
  }
- return Object.freeze({mount,bindTap});
+ return Object.freeze({mount,bindTap,bindMotion});
 })();

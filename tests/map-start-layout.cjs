@@ -15,7 +15,7 @@ const configs=[
  {name:'测60',count:60,expected:'test-60',enabled:true},
  {name:'皮',count:60,expected:61,after60:true,enabled:true,scene:'pi-course'},
  {name:'只',count:61,expected:62,after60:true,enabled:true,scene:'zhi-course'},
- {name:'片',count:62,expected:63,after60:true}
+ {name:'片',count:62,expected:63,after60:true,enabled:true,scene:'pian-course'}
 ];
 const sizes=[[568,320],[640,360],[915,412],[360,640]];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -142,12 +142,12 @@ async function main(){
        if(!await pageEnabled('next'))break;
        await tap(next);
       }
-      for(const id of ['1','test-5','60','test-60','61','62','63'])assert(seen.has(id),id);
+      for(const id of ['1','test-5','60','test-60','61','62','63','64'])assert(seen.has(id),id);
      }
      if(config.scene){
       await tap(`[data-lesson="${config.expected}"]`);
       await until(`document.getElementById('stage').dataset.scene===${JSON.stringify(config.scene)}`);
-      await tap(config.scene==='zhi-course'?'#zhi-host-home':'#pi-host-home');
+      await tap({['zhi-course']:'#zhi-host-home',['pi-course']:'#pi-host-home',['pian-course']:'#pian-host-home'}[config.scene]);
       await until("document.getElementById('stage').dataset.scene==='map'");
       await checkLayout();
       await tap('#start');

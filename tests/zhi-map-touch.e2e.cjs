@@ -395,7 +395,8 @@ async function playBaiAndPiWriting(browser){
  } finally {await context.close();}
 }
 
-(async()=>{
+module.exports={playZhi,cleanupZhiFixture:()=>fs.rmSync(FISH,{recursive:true,force:true})};
+if(require.main===module)(async()=>{
  const browser=await chromium.launch(configs);
  try{
   if(spokenGuideOnly){await playSpokenGuides(browser);return;}
@@ -439,8 +440,8 @@ async function playBaiAndPiWriting(browser){
     await p.locator('button[data-lesson="62"]').tap();
     await playZhi(p,context,{full:true});
     await assertTarget(p,63);
-    assert(await p.locator('#start').isDisabled());
-    assert.match(await p.locator('[data-node="63"]').innerText(),/片.*未开放/s);
+    assert(await p.locator('#start').isEnabled());
+    assert(await p.locator('[data-node="63"] button[data-lesson="63"]').isEnabled());
     assert.equal(await get(p,pkey(63)),null);
     const complete={high:4,done:true,started:true};
     assert.deepEqual(await get(p,pkey(62)),complete);
@@ -451,6 +452,6 @@ async function playBaiAndPiWriting(browser){
     assert.deepEqual(u.unexpected,[]);
    }finally{await context.close();}
   }
-  console.log('PASS production WebView assets in Chromium: Pi gate, two ferry puzzles, recognition, self-read, Serena playback/replay, quiz, strokes and explicit completion, legacy progress and locked Pian after reload. Android device acceptance remains separate.');
+  console.log('PASS production WebView assets in Chromium: Pi gate, two ferry puzzles, recognition, self-read, Serena playback/replay, quiz, strokes and explicit completion, legacy progress and earned Pian access after reload. Android device acceptance remains separate.');
  }finally{await browser.close();fs.rmSync(FISH,{recursive:true,force:true});}
 })().catch(err=>{console.error(err);process.exitCode=1;});
