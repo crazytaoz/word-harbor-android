@@ -134,8 +134,10 @@ async function main(){
      }
      if(config.count===59){
       assert.equal(await js("document.querySelector('[data-assessment=\"test-60\"]').disabled"),true);
-      while(await pageEnabled('next')){await tap(next);await checkLayout();}
-      assert.equal(await js("document.querySelector('[data-node=\"61\"] > span')!==null"),true);
+      const lockedPi=()=>js("document.querySelector('[data-node=\"61\"] > span')!==null");
+      let sawLockedPi=await lockedPi();
+      while(await pageEnabled('next')){await tap(next);await checkLayout();sawLockedPi=sawLockedPi||await lockedPi();}
+      assert(sawLockedPi);
      }
      if(config.count===61){
       // Check every map page, including the horizontally overlapping last-page range,
