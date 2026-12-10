@@ -33,7 +33,9 @@ case "${1:-}" in
       [[ $# -le 2 ]] || usage
       case "${2:-full}" in full|pi|zhi) route="${2:-full}";; *) usage;; esac
     fi
-    request=$(mktemp "$ticket_dir/request.XXXXXX")
+    # Sort by request time, not the random ticket suffix, so an explicit stop
+    # follows any tests that were already queued.
+    request=$(mktemp "$ticket_dir/request.$(date +%s%N).XXXXXX")
     printf '%s\n' "$route" > "$request"
     mv -- "$request" "$request.job"
     printf 'Queued %s on %s. Results: %s.log and %s.result\n' "$route" "$active" "$request" "$request"
