@@ -119,6 +119,7 @@ public final class V2RouteSmoke extends Instrumentation {
             }
             SystemClock.sleep(780);
         }
+        milestone("Pi lantern counted all five wolves");
         tap("#pi-reveal"); tap("#pi-recognize-next"); tap("#pi-extra-reading"); tap("#pi-read-skip");
         tap("#pi-quiz-listen");
         await("document.querySelector('#pi-quiz-listen').getAttribute('aria-label')==='再听一遍'", "Pi offline listening cue");

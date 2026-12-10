@@ -3239,6 +3239,7 @@
     const button=target.closest('button');
     if(!button||button.disabled)return null;
     if(scene==='zhi-course'&&button.id==='zhi-host-home')return button;
+    if(scene==='pi-course'&&(button.id==='pi-host-home'||button.closest('#pi-stage')))return button;
     if(scene==='map')return button.matches(
       '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
     if(scene==='map-settings'||scene==='map-progress')return button;
