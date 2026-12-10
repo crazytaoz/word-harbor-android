@@ -49,22 +49,43 @@ async function playZuo(p,c,width){
    [[.5,.5],[.22,.5],[.78,.5],[.5,.22],[.5,.78]].every(([fx,fy])=>
     e.contains(document.elementFromPoint(b.left+b.width*fx,b.top+b.height*fy)));
  });
- await wait('ready');assert(await fitting(by('start-run')));
- assert.equal(await attr('opening-cue'),'unavailable','no new authored media is present in this candidate');
- assert.equal(await by('action').isDisabled(),true);
- const range=await attr('range');
- assert.equal(range,'900');
- await cancel(by('start-run'));
- await by('start-run').evaluate(n=>n.click());
+ await wait('practice-ready');
+ const arrow=by('action'), cue=by('practice-cue');
+ assert(await fitting(arrow));
+ assert.equal(await arrow.textContent(),'↑');
+ assert.equal(await by('start-run').isVisible(),false,'the silent route does not require reading a start label');
+ assert.equal(await attr('opening-cue'),'unavailable','this candidate has no new audio transport');
+ assert.equal(await cue.isVisible(),true);assert.equal(await cue.evaluate(n=>getComputedStyle(n).pointerEvents),'none');
+ const [hintBox,buttonBox]=await Promise.all([cue.boundingBox(),arrow.boundingBox()]);
+ assert(hintBox.x+hintBox.width<buttonBox.x,'gesture art stays clear of the actual purple arrow');
+ assert.equal(await attr('range'),'900');
+ await cancel(arrow);
+ await arrow.evaluate(n=>n.click());
  await p.evaluate(()=>window.wordHarborPauseAudio());
  await p.waitForTimeout(330);
  await p.evaluate(()=>window.wordHarborResumeAudio());
  await p.waitForTimeout(2350); // Longer than the old first hazard deadline.
- assert.equal(await attr('phase'),'ready');assert.equal(await attr('range'),range);
+ assert.equal(await attr('phase'),'practice-ready');assert.equal(await attr('range'),'900');
  assert.equal(await attr('jumps'),'0');assert.equal(await get(p,zuo),null);
- await by('start-run').tap();
- await wait('run');assert.equal(await attr('launched'),'true');
- assert.equal(await by('start-run').isVisible(),false);assert(await fitting(by('action')));
+ await stage.evaluate(s=>{
+  window.primerStates=[];
+  const observer=new MutationObserver(()=>{
+   window.primerStates.push({phase:s.dataset.primer,range:s.dataset.range,
+    jumps:s.dataset.jumps,hearts:s.dataset.hearts,
+    reduced:s.querySelector('[data-zuo-id="practice-ghost"]').getAttribute('visibility')==='visible'});
+   if(s.dataset.primer==='run')observer.disconnect();
+  });
+  observer.observe(s,{attributes:true,attributeFilter:['data-primer']});
+ });
+ await arrow.tap();
+ await wait('run');
+ assert.equal(await attr('launched'),'true');assert.equal(await attr('launch-reason'),'landed');
+ assert.equal(await cue.isVisible(),false);assert(await fitting(arrow));
+ assert.deepEqual(await p.evaluate(()=>window.primerStates),[
+  {phase:'practice-jump',range:'900',jumps:'0',hearts:'3',reduced:width===640},
+  {phase:'run',range:'900',jumps:'0',hearts:'3',reduced:false}
+ ]);
+ assert.equal(await get(p,zuo),null);
  await by('action').tap();
  await p.waitForFunction(selector=>document.querySelector(selector)?.dataset.jumps==='1',scope('stage'),{timeout:5000});
  for(let i=0;i<3;i++){
@@ -138,7 +159,7 @@ async function playZuo(p,c,width){
  const browser=await chromium.launch(configs);
  try{
   for(const [width,height] of [[640,360],[823,393]].filter(v=>!process.env.ZUO_WIDTH||String(v[0])===process.env.ZUO_WIDTH)){
-   const c=await browser.newContext({...configs,viewport:{width,height},reducedMotion:'reduce'});
+   const c=await browser.newContext({...configs,viewport:{width,height},reducedMotion:width===640?'reduce':'no-preference'});
    await capture(c);
    const v={...seed(65,true),[akey(60)]:{best:5,last:4},[akey(65)]:{last:0,best:0,total:5}};
    const {page:p,unexpected,errors}=await setup(c,true,v,{readyTimeout:24000});

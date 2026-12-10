@@ -370,7 +370,7 @@
   if(zhanAvailable)lessons[zhanLesson.id]=zhanLesson;
   const zhanOrder=zhanAvailable?daOrder.concat(zhanLesson.id):daOrder;
   const zuoAvailable=zhanAvailable&&!lessons[zuoLesson.id]&&typeof ZuoCourseUi!=='undefined'&&
-    typeof ZuoCueWindow!=='undefined'&&typeof ZuoFrame!=='undefined';
+    typeof ZuoCueWindow!=='undefined'&&typeof ZuoJumpPrimer!=='undefined'&&typeof ZuoFrame!=='undefined';
   if(zuoAvailable)lessons[zuoLesson.id]=zuoLesson;
   const courseOrder=zuoAvailable?zhanOrder.concat(zuoLesson.id):zhanOrder;
   const nextPreview=zuoAvailable?kaiPreview:zhanAvailable?zuoPreview:test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;

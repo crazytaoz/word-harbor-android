@@ -41,7 +41,12 @@ const ZuoFrame=`<div id="stage" data-phase="intro" data-seats="0" data-hearts="3
  <text id="combined" x="516" y="360" text-anchor="middle" fill="#fffce1" stroke="#acd862" stroke-width="5" paint-order="stroke" font-size="128" visibility="hidden">坐</text>
   <g id="splash" visibility="hidden" fill="#b1f2eb"><ellipse rx="9" ry="3" transform="rotate(-34)"/><circle cx="22" cy="-19" r="4"/><circle cx="-18" cy="-13" r="5"/></g>
  </g>
- <g id="intro"><rect width="960" height="432" fill="#a4cdb0"/><path d="M0 328Q135 295 309 326T645 322T960 329V432H0Z" fill="#c6dfbd"/><rect x="368" y="116" width="224" height="223" rx="28" fill="#e7cb8f"/><rect x="380" y="128" width="200" height="197" rx="23" fill="url(#paper)"/><text x="480" y="256" fill="#58433e" text-anchor="middle" font-size="105">坐</text><g transform="translate(480 112) scale(.8)"><use xlink:href="#runner"/><use xlink:href="#cap"/></g></g>
+ <g id="practice-ghost" visibility="hidden" aria-hidden="true" pointer-events="none">
+ <path d="M408 371q54-149 115 0" fill="none" stroke="#fff2b0" stroke-width="7" stroke-dasharray="11 8"/>
+ <g opacity=".8"><use xlink:href="#runner" transform="translate(408 326) scale(.8)"/>
+ <use xlink:href="#runner" transform="translate(523 280) scale(.8)"/></g>
+</g>
+<g id="intro"><rect width="960" height="432" fill="#a4cdb0"/><path d="M0 328Q135 295 309 326T645 322T960 329V432H0Z" fill="#c6dfbd"/><rect x="368" y="116" width="224" height="223" rx="28" fill="#e7cb8f"/><rect x="380" y="128" width="200" height="197" rx="23" fill="url(#paper)"/><text x="480" y="256" fill="#58433e" text-anchor="middle" font-size="105">坐</text><g transform="translate(480 112) scale(.8)"><use xlink:href="#runner"/><use xlink:href="#cap"/></g></g>
  <g id="celebrate" visibility="hidden" fill="#ffe287"><path d="M0 0H960V432H0Z" fill="#f0a184" opacity=".91"/><use xlink:href="#star" transform="translate(166 179) scale(4) rotate(-17)"/><use xlink:href="#star" transform="translate(395 302) scale(5.4) rotate(16)" fill="#fff1bc"/><use xlink:href="#star" transform="translate(591 144) scale(4.5) rotate(-14)"/><use xlink:href="#star" transform="translate(775 290) scale(5) rotate(16)" fill="#ffcba7"/></g>
  <g id="recognition" display="none"></g><g id="reading" display="none"></g><g id="practice" display="none"></g><g id="writing-scene" display="none"></g>
 </svg><div id="writing-overlay" hidden></div>
@@ -50,6 +55,14 @@ const ZuoFrame=`<div id="stage" data-phase="intro" data-seats="0" data-hearts="3
 <p id="status" role="status">两个「人」要去森林里找座位。</p>
 
 <button id="start-run" class="zuo-continue" type="button" hidden>开始跑</button>
+<div id="practice-cue" aria-hidden="true" hidden>
+ <svg viewBox="0 0 124 98" aria-hidden="true" focusable="false">
+  <path d="M12 69c13-41 39-48 59-10 M59 50l13 11 4-16" fill="none" stroke="#382859" stroke-width="8" opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 69c13-41 39-48 59-10 M59 50l13 11 4-16" fill="none" stroke="#ffed81" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 83l13-10 23-5 16-9q6 0 5 5l-16 13-7 12q-28 16-34-6z" fill="#fff9dc" stroke="#4f3d71" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M110 51l5-8m3 12l6-3" stroke="#ffed81" stroke-width="4" stroke-linecap="round"/>
+ </svg>
+</div>
 <button id="continue-read" class="zuo-continue" type="button" hidden>继续练习</button>
 <button id="finish" class="zuo-continue" type="button" hidden>完成，回到地图</button>
 <section id="listen-controls" aria-label="练习提示" hidden>

@@ -58,13 +58,13 @@ const ZuoCourseUi=(()=>{
   }
   const prepare=options.prepareCue;
   const canHear=()=>!hidden()&&!(options.muted&&options.muted());
-  const setOpeningStatus=state=>{
+  const noMotion=typeof options.reducedMotion==='boolean'?options.reducedMotion:
+   !!(doc.defaultView&&doc.defaultView.matchMedia&&doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const primer=ZuoJumpPrimer.create({reduced:noMotion,publish:renderPrimer});
+  const openingCue=ZuoCueWindow.create({prepare,eligible:canHear,publish:state=>{
    by('stage').dataset.openingCue=state;
-   const pending=state==='pending'||state==='playing';
-   by('start-run').textContent=pending?'▶ 跳过并开始':'▶ 开始跑';
-   by('status').textContent=pending?'先听提示。也可以点开始。':'准备好再点开始跑。跑起来后，点紫色箭头跳跃。';
-  };
-  const openingCue=ZuoCueWindow.create({prepare,eligible:canHear,publish:setOpeningStatus});
+   primer.signal(state);
+  }});
   let quizHeard=false,quizOpen=false,quizReady=null;
   const syncQuiz=()=>{if(quizReady)quizReady(quizHeard||!by('text-answer').hidden);};
   const quizCue=ZuoCueWindow.create({prepare,eligible:canHear,publish:state=>{
@@ -114,7 +114,7 @@ const ZuoCourseUi=(()=>{
    if(animation!==null)cancelAnimationFrame(animation);
    if(cueTimer!==null)clearInterval(cueTimer);
    for(const id of timers)clearTimeout(id);
-   timers.clear();deferred.length=0;openingCue.clear();guide.clear();closeQuiz();
+   timers.clear();deferred.length=0;primer.close();openingCue.clear();guide.clear();closeQuiz();
    if(recCleanup)recCleanup();
    gestureResets.clear();
    if(writerCleanup)writerCleanup();
@@ -469,25 +469,45 @@ const ZuoRecognition=(()=>{
    press=null;mode=next;milestone=elapsed+duration;note(msg);
  }
  function opening(){
-   phase('ready','准备好再开始跑。');
-   by('start-run').hidden=false;
+   primer.open();
    openingCue.request('zuo-jump-guide');
  }
+ function renderPrimer(state){
+   const start=by('start-run'), cue=by('practice-cue');
+   const practice=state.phase==='practice-ready'||state.phase==='practice-jump';
+   stage.dataset.primer=state.phase;cue.hidden=!practice;
+   start.hidden=state.phase!=='waiting'&&state.phase!=='heard';
+   if(state.phase==='waiting'||state.phase==='heard'){
+     const waiting=state.phase==='waiting';
+     start.textContent=waiting?'▶ 跳过提示':'▶ 开始跑';
+     phase('ready',waiting?'先听提示，也可以跳过。':'准备好再点开始跑。跑起来后，点紫色箭头跳跃。');
+   }else if(state.phase==='practice-ready'){
+     phase('practice-ready','点一下紫色箭头，先试跳。落地后再往前跑。');
+   }else if(state.phase==='practice-jump'){
+     phase('practice-jump','两个人原地试跳；前面的障碍没有移动。');
+   }else if(state.phase==='run'){
+     // Landing is processed before the running frame spends any movement time.
+     openingCue.clear();camera=0;step=0;place=0;
+     stage.dataset.launched='true';stage.dataset.launchReason=state.reason;
+     launch();
+   }
+   draw();
+ }
  action(by('start-run'),()=>{
-   if(mode!=='ready')return;
-   openingCue.clear();by('start-run').hidden=true;
-   stage.dataset.launched='true';launch();draw();
+   if(mode!=='ready'||hidden()||!primer.begin(true))return;
+   openingCue.clear();
  });
  function launch(){
    jumpAt=-10;
    phase('run','看前方：按紫色箭头，让两个人跳起来。');
  }
  function doAction(){
-   if(hidden())return;
+   if(hidden()||dead)return;
+   if(mode==='practice-ready'){primer.jump(true);return;}
    if(mode==='seat-ready'){guide.clear();phase('seating','两个人一起坐到「土」的两边。',.82);}
    else if(mode==='run'&&elapsed-jumpAt>.95){jumpAt=elapsed;jumps++;}
  }
- const canAct=()=>!hidden()&&(mode==='run'||mode==='seat-ready');
+ const canAct=()=>!dead&&!hidden()&&(mode==='practice-ready'||mode==='run'||mode==='seat-ready');
  const nativeTouch=typeof TouchEvent==='function'&&navigator.maxTouchPoints>0;
  const inputId=t=>typeof t.identifier==='number'?'touch:'+t.identifier:'pointer:'+t.pointerId;
  function begin(e,t){
@@ -541,6 +561,7 @@ const ZuoRecognition=(()=>{
      if(elapsed>=1.15)opening();
      return;
    }
+   if(mode==='practice-jump'){primer.tick(dt*1000,true);return;}
    if(mode==='run'){
      camera+=SPEED*dt;step+=dt;
      const row=route[place],x=row.x-camera;
@@ -579,15 +600,18 @@ const ZuoRecognition=(()=>{
    }
  }
  function draw(){
-   const row=route[place],active=mode==='run'||mode==='seat-ready',sit=mode==='seat-ready';
+   const row=route[place],active=mode==='practice-ready'||mode==='run'||mode==='seat-ready',sit=mode==='seat-ready';
    Object.assign(stage.dataset,{phase:mode,seats,hearts:3,jumps,splashes,obstacle:row.kind,
      range:Math.round(row.x-camera),ribbon:ribbon?'split':'waiting'});
    show('intro',mode==='intro');show('forest',mode!=='intro');show('celebrate',mode==='complete');
    runAction.disabled=!active;
    runAction.dataset.kind=sit||mode==='seating'||mode==='seated'||mode==='leaving'?'sit':'jump';
-   const label=runAction.dataset.kind==='sit'?'坐':'↑',name=runAction.dataset.kind==='sit'?'让两个人坐下':'跳跃';
-   if(runAction.textContent!==label){runAction.textContent=label;runAction.setAttribute('aria-label',name);}
-   show('hint-hand',(mode==='ready'||mode==='run')&&place===0&&jumps===0);
+   const label=runAction.dataset.kind==='sit'?'坐':'↑';
+   const name=runAction.dataset.kind==='sit'?'让两个人坐下':mode==='practice-ready'?'试着跳一下':'跳跃';
+   if(runAction.textContent!==label)runAction.textContent=label;
+   if(runAction.getAttribute('aria-label')!==name)runAction.setAttribute('aria-label',name);
+   show('hint-hand',mode==='run'&&place===0&&jumps===0);
+   show('practice-ghost',noMotion&&mode==='practice-jump');
    set('far','transform','translate('+(-(camera*.06)%198)+' 0)');
    set('grove','transform','translate('+(-(camera*.28)%530)+' 0)');
    set('verge','transform','translate('+(-(camera*.6)%140)+' 0)');
@@ -596,7 +620,10 @@ const ZuoRecognition=(()=>{
    function actor(id,base,index){
      const isA=index===0, foot=step*14+index*2;
      let x=base,y=FLOOR-5-(mode==='run'?Math.abs(Math.sin(foot))*5:0),sc=1,tilt=Math.sin(foot)*6;
-     if(wind<1.04&&mode==='run'){
+     if(mode==='practice-jump'&&!noMotion){
+       const sample=primer.view().fraction;
+       y-=104*hop(sample,1);tilt=(isA?-1:1)*10*hop(sample,1);
+     }else if(wind<1.04&&mode==='run'){
        y-=108*hop(wind-index*.09,.95);tilt=(isA?-1:1)*12*hop(wind,.95);
      }
      if(mode==='finish'||mode==='complete'){
