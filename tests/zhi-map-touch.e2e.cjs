@@ -211,6 +211,25 @@ async function verifyCommonWriting(page,context,han,strokes,names,scope=null){
   if(scope)assert.equal(await scope.getAttribute('data-stroke'),String(i+1));
  }
 }
+async function playPiLantern(page,context){
+ const cdp=await context.newCDPSession(page), canvas=page.locator('#pi-field');
+ const rect=await canvas.boundingBox();
+ assert(rect,'real lantern canvas visible');
+ let count=0;
+ for(const [x,y] of [[179,216],[559,151],[877,213],[390,344],[815,378]]){
+  const point=u=>({x:rect.x+u*rect.width/1000,y:rect.y+y*rect.height/500,id:1});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(x-65)]});
+  for(let i=1;i<=6;i++){
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(x-65+65*i/6)]});
+   await new Promise(resolve=>setTimeout(resolve,28));
+  }
+  await page.waitForFunction(count=>document.querySelector('#pi-count').getAttribute('aria-valuenow')===String(count),++count,{timeout:3500});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await new Promise(resolve=>setTimeout(resolve,740));
+ }
+ await page.locator('#pi-reveal').waitFor({timeout:5000});
+}
+
 async function playBaiAndPiWriting(browser){
  const context=await browser.newContext(configs);
  try {
@@ -233,8 +252,7 @@ async function playBaiAndPiWriting(browser){
   assert.equal(released,false,'native White reward tap consumes the duplicate browser click');
   assert.equal((await get(page,pkey(60))).done,true);
   await page.locator('button[data-lesson="61"]').tap();
-  // Reach the route under test without a second run of the separately tested lantern mechanic.
-  await page.locator('#pi-stage').dispatchEvent('wordharbor:pi-lantern-complete');
+  await playPiLantern(page,context);
   await page.locator('#pi-reveal').tap();
   await page.locator('#pi-recognize-next').tap();
   await page.locator('#pi-extra-reading').tap();
