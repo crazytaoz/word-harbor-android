@@ -68,6 +68,7 @@ node scripts/check-zuo-release.cjs "$manifest" "$assets"
 node scripts/check-kai-release.cjs "$manifest" "$assets"
 node scripts/check-guan-release.cjs "$manifest" "$assets"
 node scripts/check-ji-release.cjs "$manifest" "$assets"
+node scripts/check-test70-release.cjs "$manifest" "$assets"
 rm -rf build/runtime-assets
 mkdir -p build/runtime-assets
 cp -a "$assets"/. build/runtime-assets/

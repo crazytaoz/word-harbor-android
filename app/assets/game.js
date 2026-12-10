@@ -395,9 +395,9 @@
     typeof JiFlow!=='undefined'&&typeof JiVoice!=='undefined'&&typeof JiFrame!=='undefined';
   if(jiAvailable)lessons[jiLesson.id]=jiLesson;
   const courseOrder=jiAvailable?guanOrder.concat(jiLesson.id):guanOrder;
-  // Future QA only: neither URL parameters nor saved data can enable this candidate.
-  const test70Available=jiAvailable&&typeof window!=='undefined'&&window.__WORD_HARBOR_LOCAL_TEST70__===true&&
-    typeof Test70Core!=='undefined'&&typeof Test70Course!=='undefined'&&typeof Test70Audio!=='undefined';
+  // Test70 is part of the normal route; the separate Di lesson is still only a preview.
+  const test70Available=jiAvailable&&typeof Test70Core!=='undefined'&&
+    typeof Test70Course!=='undefined'&&typeof Test70Audio!=='undefined';
   const test70Data=test70Available?Test70Core.data:null;
   const nextPreview=test70Available?diPreview:jiAvailable?test70Preview:guanAvailable?jiPreview:kaiAvailable?guanPreview:zuoAvailable?kaiPreview:zhanAvailable?zuoPreview:test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
   const previousAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;

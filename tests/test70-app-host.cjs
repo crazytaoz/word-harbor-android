@@ -70,7 +70,7 @@ function node(tag){
   event(type,data={}){listeners.get(type)?.({type,isTrusted:true,preventDefault(){},...data});}
  };
 }
-function fixture(flag,initialMarks=[]){
+function fixture(resources=true,initialMarks=[]){
  const prior='{"last":0,"best":4,"total":5}',store=new Map([['wordharbor.assessment.test-65',prior],['wordharbor.lesson.69','{"high":4,"done":true,"started":true}']]),writes=[],media=[];
  const root=node('div'),config={chain:true,hidden:false,reject:false},shell={innerHTML:''},timers=new Map();
  const tick=()=>{for(const [k,fn] of [...timers]){timers.delete(k);fn();}};
@@ -82,8 +82,8 @@ function fixture(flag,initialMarks=[]){
   };media.push(p);return p;
  }})};
  const Test70Course={mount:(n,opt)=>Course.mount(n,{...opt,clock:{setTimeout(fn){const t={};timers.set(t,fn);return t;},clearTimeout:t=>timers.delete(t)}})};
- const win={__WORD_HARBOR_LOCAL_TEST70__:flag,location:{search:'?test70=1'}};
- const api=vm.runInNewContext(code,{root,config,shell,store,localStorage,initialMarks,Test70Core,Test65Core,MapAssessment:{...MapAssessment,all:[]},Test70Audio,Test70Course,window:win});
+ const win={location:{search:'?test70=1'}};
+ const api=vm.runInNewContext(code,{root,config,shell,store,localStorage,initialMarks,Test70Core,Test65Core,MapAssessment:{...MapAssessment,all:[]},Test70Audio:resources?Test70Audio:undefined,Test70Course,window:win});
  const by=cls=>root.children.find(n=>n.className===cls),tile=i=>by('tiles').children[i];
  function press(n,which=1){
   const a={identifier:which,clientX:25,clientY:26};
@@ -103,15 +103,15 @@ function fixture(flag,initialMarks=[]){
  return {...api,root,store,config,prior,writes,key:Test70Core.attemptKey,by,press,complete,shell,media};
 }
 const done={high:4,done:true,started:true};
-for(const flag of [undefined,'true',false,1]){
- const f=fixture(flag,['test-70',70]);f.store.set(f.key,'{"last":5,"best":5,"total":5}');
+{
+ const f=fixture(false,['test-70',70]);f.store.set(f.key,'{"last":5,"best":5,"total":5}');
  assert.deepEqual(Array.from(f.route).slice(-3),[70,'test-70',71]);
  assert.equal(f.tests.has('test-70'),false);assert.equal(f.assessmentProgress('test-70'),null);
  assert(!f.shownProgressEntries().includes('test-70'));f.open('test-70');f.open(71);
  assert.equal(f.getScene(),'map');assert.deepEqual(f.writes,[]);
 }
 {
- const f=fixture(true,['test-70']);assert.equal(f.test70Open(),false);
+ const f=fixture(undefined,['test-70']);assert.equal(f.test70Open(),false);
  assert.equal(f.tests.has('test-70'),true);assert.deepEqual(Array.from(f.route).slice(-3),[70,'test-70',71]);
  f.open('test-70');assert.equal(f.getScene(),'map','an exam manual mark cannot bypass prior chicken gate');
  assert(f.manualProgressChoices().includes('test-70'),'previous manual mark can still be withdrawn while prerequisite is locked');
@@ -143,4 +143,4 @@ for(const flag of [undefined,'true',false,1]){
  assert(!f.store.has('wordharbor.lesson.70'));
  f.open('test-70');f.complete(true);f.config.chain=false;f.by('finish').event('click');assert(!f.store.has(f.key));
 }
-console.log('PASS actual Test70 map, Settings and UI: opt-in only; no mark/score coupling; five qualified answers plus explicit one-use save; retry/back; honest zero; Di locked; pinned voices.');
+console.log('PASS actual Test70 normal map, Settings and UI, no QA flag needed; no mark/score coupling; five qualified answers plus explicit one-use save; retry/back; honest zero; Di locked; pinned voices.');

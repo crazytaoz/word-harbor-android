@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),assets=path.join(root,'app/assets'),manifest=path.join(root,'app/AndroidManifest.major-v2.xml');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'test70-guard-'));
+const ids=['zhan','zuo','kai','guan','ji'];
+const guard=(xml,dir)=>spawnSync(process.execPath,[path.join(root,'scripts/check-test70-release.cjs'),xml,dir],{encoding:'utf8'});
+function invalid(result,message){assert.notEqual(result.status,0);assert.match(result.stderr,message);}
+try{
+ const base=guard(manifest,assets);assert.equal(base.status,0,base.stderr);
+ const ver=fs.readFileSync(manifest,'utf8');assert.match(ver,/android:versionCode="80" android:versionName="2.3.12"/);
+ const old=path.join(temp,'v79.xml');fs.writeFileSync(old,ver.replace('versionCode="80"','versionCode="79"'));
+ assert.equal(guard(old,temp).status,0,'v79 unchanged');
+ const rootMock=path.join(temp,'assets');fs.mkdirSync(rootMock);
+ fs.mkdirSync(path.join(rootMock,'audio'));
+ for(const id of ids)fs.copyFileSync(path.join(assets,'audio',id+'-han.mp3'),path.join(rootMock,'audio',id+'-han.mp3'));
+ for(const id of ['index.html','game.js','test70-guide-data.js','test70-guide-asset.js'])fs.copyFileSync(path.join(assets,id),path.join(rootMock,id));
+ assert.equal(guard(manifest,rootMock).status,0);
+ const ji=path.join(rootMock,'audio/ji-han.mp3');
+ fs.appendFileSync(ji,Buffer.from([0]));
+ invalid(guard(manifest,rootMock),/Unreviewed Test70 narration: audio\/ji-han/);
+ fs.copyFileSync(path.join(assets,'audio/ji-han.mp3'),ji);
+ const data=path.join(rootMock,'test70-guide-data.js'),original=fs.readFileSync(data,'utf8');
+ fs.writeFileSync(data,original.replace(/\n'[A-Z]/,'\n\'T'));
+ invalid(guard(manifest,rootMock),/Unreviewed Test70 narration: embedded/);
+ fs.writeFileSync(data,original+'\nalert(1);');
+ invalid(guard(manifest,rootMock),/Malformed embedded Test70 guide/);
+ fs.writeFileSync(data,original);
+ const runtime=path.join(rootMock,'test70-guide-asset.js');
+ fs.writeFileSync(runtime,fs.readFileSync(runtime,'utf8').replace(/const sha256='[a-f0-9]{64}';/,"const sha256='"+'a'.repeat(64)+"';"));
+ invalid(guard(manifest,rootMock),/Runtime Test70 guide pin mismatch/);
+ fs.copyFileSync(path.join(assets,'test70-guide-asset.js'),runtime);
+ const testOnly=path.join(rootMock,'test70-qa-prelude.js');
+ fs.writeFileSync(testOnly,'nothing is loaded');
+ invalid(guard(manifest,rootMock),/QA prelude must not be packaged/);
+ fs.unlinkSync(testOnly);
+ const game=path.join(rootMock,'game.js');
+ fs.appendFileSync(game,'\nwindow.__WORD_HARBOR_LOCAL_TEST70__=true;\n');
+ invalid(guard(manifest,rootMock),/QA prelude or activation/);
+ console.log('PASS exact five word tracks and literal embedded guide bytes; corrupted files, JS execution, mismatched runtime pin and QA prelude rejected.');
+}finally{fs.rmSync(temp,{recursive:true,force:true});}
