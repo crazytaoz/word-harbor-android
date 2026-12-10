@@ -67,5 +67,14 @@ done
 grep -Eiq 'Active default network: (none|null|-1)' build/v2-connectivity.log
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-test.apk
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-instrumentation.apk
-timeout 420 "$adb" shell am instrument -w studio.wordharbor.qa.v2/.V2RouteSmoke | tee build/native-v2-full.log
-grep -Fxq 'PASS native v2: White, Pi, Zhi and persisted lesson completion.' build/native-v2-full.log
+case "${1:-}" in
+  '') args=(); report=build/native-v2-full.log; expected='PASS native v2: White, Pi, Zhi and persisted lesson completion.';;
+  pi) args=(-e route pi); report=build/native-v2-pi.log; expected='PASS native Pi: offline course and reward.';;
+  *) echo 'Usage: tests/run-android10-v2-local.sh [pi]' >&2; exit 2;;
+esac
+test_status=0
+timeout 420 "$adb" shell am instrument -w "${args[@]}" studio.wordharbor.qa.v2/.V2RouteSmoke | tee "$report" || test_status=$?
+if [[ "$test_status" != 0 ]] || ! grep -Fxq "$expected" "$report"; then
+  timeout 12 "$adb" logcat -d -t 2000 > "$report.logcat" || true
+  exit 1
+fi

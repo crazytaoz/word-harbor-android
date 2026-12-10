@@ -19,12 +19,17 @@ import org.json.JSONObject;
 /** Offline Android API 29 touch regression. Instrumentation is never included in the shipped APK. */
 public final class V2RouteSmoke extends Instrumentation {
     private Activity activity;
-    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    private boolean piOnly;
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        piOnly=args!=null&&"pi".equals(args.getString("route"));
+        start();
+    }
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
             exercise();
-            result.putString("stream", "\nPASS native v2: White, Pi, Zhi and persisted lesson completion.\n");
+            result.putString("stream", piOnly?"\nPASS native Pi: offline course and reward.\n":"\nPASS native v2: White, Pi, Zhi and persisted lesson completion.\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable failure) {
             result.putString("stream", "\nFAIL native v2: " + failure + "\n");
@@ -44,9 +49,11 @@ public final class V2RouteSmoke extends Instrumentation {
              "for(var i=1;i<=59;i++)localStorage.setItem('wordharbor.lesson.'+i,done);"+
              "for(var i=5;i<=60;i+=5)localStorage.setItem('wordharbor.assessment.test-'+i,JSON.stringify({last:5,best:5,total:5}));"+
              "localStorage.setItem('wordharbor.assessment.test-60',JSON.stringify({last:3,best:5}));"+
-             "localStorage.setItem('wordharbor.lesson.60',JSON.stringify({started:true,done:false,high:4}));"+
+             "localStorage.setItem('wordharbor.lesson.60',JSON.stringify({started:true,done:"+piOnly+",high:4}));"+
              "localStorage.removeItem('wordharbor.lesson.61');localStorage.removeItem('wordharbor.lesson.62');return true;})()");
         reload();
+        milestone("Android WebView map ready");
+        if(!piOnly){
         reach("[data-lesson='60']");
         await(has("[data-lesson='59']"),"real bundled Fish course visible");
         tap("[data-lesson='60']");
@@ -54,12 +61,15 @@ public final class V2RouteSmoke extends Instrumentation {
         write("白");
         tap("[data-bai-finish]");
         await(saved(60),"White reward persists");
+        }
         reach("[data-lesson='61']");
         await("!document.querySelector('[data-lesson=\"62\"]')", "Zhi locked before Pi");
-        milestone("White native writing passed; entering Pi");
+        milestone(piOnly?"Entering Pi with earlier history prepared":"White native writing passed; entering Pi");
+        eval("(function(){window.qaPiErrors=[];addEventListener('error',function(e){qaPiErrors.push(e.message);});return true;})()");
         tap("[data-lesson='61']");
         pi();
         await(saved(61),"Pi reward persists");
+        if(piOnly)return;
         reach("[data-lesson='62']");
         milestone("Pi completed through real touches; entering Zhi without reseeding");
         tap("[data-lesson='62']");
@@ -76,11 +86,14 @@ public final class V2RouteSmoke extends Instrumentation {
     private void pi() throws Exception {
         await(has("#pi-stage[data-stage='learn']"),"Pi lantern scene");
         eval("(function(){window.qaPiTouch=[];var c=document.querySelector('#pi-field');"+
+             "window.qaPiTimeline={frames:0,ts:0,now:0,timers:0};"+
+             "function frame(t){if(!c.isConnected)return;qaPiTimeline.frames++;qaPiTimeline.ts=t;qaPiTimeline.now=performance.now();requestAnimationFrame(frame);}"+
+             "requestAnimationFrame(frame);(function pulse(){if(!c.isConnected)return;qaPiTimeline.timers++;setTimeout(pulse,250);})();"+
              "window.qaPiBox=function(){var r=c.getBoundingClientRect();return [r.left,r.top,r.width,r.height];};"+
              "['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointercancel','pointerup'].forEach(function(n){"+
-             "c.addEventListener(n,function(e){var p=e.changedTouches?e.changedTouches[0]:e,b=qaPiBox();"+
+             "c.addEventListener(n,function(e){var p=e.changedTouches?e.changedTouches[0]:e,b=qaPiBox();if(!p)return;"+
              "qaPiTouch.push([n,Math.round(performance.now()),p.identifier==null?p.pointerId:p.identifier,e.pointerType||'touch',"+
-             "Math.round((p.clientX-b[0])*1000/b[2]),Math.round((p.clientY-b[1])*500/b[3]),e.defaultPrevented]);"+
+             "Math.round((p.clientX-b[0])*1000/b[2]),Math.round((p.clientY-b[1])*500/b[3]),e.defaultPrevented,e.cancelable,qaPiTimeline.frames]);"+
              "if(qaPiTouch.length>64)qaPiTouch.shift();});});return true;})()");
         int found=0;
         for (int[] p:new int[][]{{179,216},{559,151},{877,213},{390,344},{815,378}}) {
@@ -99,7 +112,8 @@ public final class V2RouteSmoke extends Instrumentation {
             } catch (AssertionError failure) {
                 throw new AssertionError(failure.getMessage()+"; before finger lift: "+eval(
                     "JSON.stringify({rect:qaPiBox(),touch:typeof TouchEvent==='function'&&'ontouchstart' in window&&navigator.maxTouchPoints>0,"+
-                    "hidden:document.hidden,paused:!document.querySelector('#pi-resume').hidden,events:qaPiTouch})"),failure);
+                    "hidden:document.hidden,paused:!document.querySelector('#pi-resume').hidden,events:qaPiTouch,"+
+                    "timeline:qaPiTimeline,now:performance.now(),errors:qaPiErrors})"),failure);
             } finally {
                 send(MotionEvent.ACTION_UP,down,target.getDouble(0),target.getDouble(1));
             }
