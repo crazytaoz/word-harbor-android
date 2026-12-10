@@ -343,8 +343,8 @@
   const daPreview=Object.freeze({id:65,han:'打'});
   const daLesson=Object.freeze({id:65,han:'打',activity:'敲钉搭鸟屋，再认字写字',
     words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
-  // A separate assessment label. This candidate never inserts it into mapTests.
   const test65Preview=Object.freeze({id:'test-65',han:'测65'});
+  const zhanPreview=Object.freeze({id:66,han:'站'}); // No lesson, reward or assessment pass rule.
   const zhiAvailable=piAvailable&&!lessons[zhiLesson.id];
   if(zhiAvailable)lessons[zhiLesson.id]=zhiLesson;
   const pianAvailable=zhiAvailable&&!lessons[pianLesson.id]&&typeof PianCourseUi!=='undefined'&&typeof PianVoice!=='undefined';
@@ -357,8 +357,11 @@
   if(daAvailable)lessons[daLesson.id]=daLesson;
   const duoOrder=duoAvailable?pianOrder.concat(duoLesson.id):pianOrder;
   const courseOrder=daAvailable?duoOrder.concat(daLesson.id):duoOrder;
-  const nextPreview=daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
-  const routeAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
+  const test65Available=daAvailable&&typeof Test65Course!=='undefined'&&typeof Test65Core!=='undefined';
+  const test65Data=test65Available?Test65Core.data:null;
+  const nextPreview=test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
+  const previousAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
+  const routeAssessments=test65Available?previousAssessments.concat(test65Data):previousAssessments;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
   const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
   const playableMap=MapAssessment.route(courseOrder,routeAssessments);
@@ -366,6 +369,7 @@
   const assessmentKey=id=>'wordharbor.assessment.'+id;
   const assessmentProgress=id=>{
     const v=load(assessmentKey(id),null);
+    if(id===test65Preview.id)return test65Available&&Test65Core.validResult(v)?v:null;
     return piAvailable&&id==='test-60'&&!PiLesson.validTest60(v)?null:v;
   };
   const assessmentCleared=id=>!!assessmentProgress(id)||manualMarks.has(id);
@@ -375,9 +379,10 @@
   const pianOpen=()=>pianAvailable&&zhiOpen()&&readProgress(zhiLesson.id).done;
   const duoOpen=()=>duoAvailable&&pianOpen()&&readProgress(pianLesson.id).done;
   const daOpen=()=>daAvailable&&duoOpen()&&readProgress(duoLesson.id).done;
+  const test65Open=()=>test65Available&&daOpen()&&readProgress(daLesson.id).done;
   const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen()||pianAvailable&&id===pianLesson.id&&!pianOpen()||
     duoAvailable&&id===duoLesson.id&&!duoOpen()||daAvailable&&id===daLesson.id&&!daOpen();
-  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null;
+  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null,test65Ui=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
@@ -809,6 +814,7 @@
   function cancelStageTask(){stageTask=null;replayStageVoice=null;}
   function syncVoiceVisibility(){
     duoWarm.sync();
+    if(test65Ui)test65Ui.sync();
     if(pianVoice)pianVoice.sync();
     if(duoVoice)duoVoice.sync();
     if(daVoice)daVoice.sync();
@@ -832,7 +838,7 @@
         playReadPrompt();
       }
     }else if(scene==='read'&&assessedRead()&&!readSuccess&&nativeReadStatus==='suspended')playReadPrompt();
-    else if(scene==='assessment'&&activeAssessment!==BaiLesson.assessment&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
+    else if(scene==='assessment'&&activeAssessment!==BaiLesson.assessment&&activeAssessment!==test65Data&&assessmentState.phase==='question')say(activeAssessment.questions[assessmentState.index].audio);
     else if(replayStageVoice&&!stageTask)replayStageVoice();
   }
 
@@ -894,14 +900,20 @@
     // assessment may still follow every lesson the learner already finished.
     const nextRank=readProgress(next.id).done?mapRoute.length:mapRoute.indexOf(next.id);
     const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
-      lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
+      (test!==test65Data||test65Open())&&lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
     if(due)return due;
     return (daAvailable?daOpen():duoAvailable?duoOpen():pianOpen())&&lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
   }
   const progressEntries=mapRoute.filter(id=>mapTests.has(id)||lessonIds.includes(id));
   const genuinelyDone=id=>mapTests.has(id)?!!assessmentProgress(id):readPlayedProgress(id).done;
+  function shownProgressEntries(){
+    // Prior Test65 scores/marks remain visible if the learner later undoes an earlier mark.
+    return progressEntries.filter(id=>id!==test65Preview.id||test65Open()||manualMarks.has(id)||genuinelyDone(id));
+  }
   function manualProgressChoices(){
-    return progressEntries.filter(id=>!genuinelyDone(id));
+    return shownProgressEntries().filter(id=>id===test65Preview.id
+      ?manualMarks.has(id)||test65Open()&&!genuinelyDone(id)
+      :!genuinelyDone(id));
   }
   function manualTileId(button){
     if(button.dataset.mapProgressAssessment!==undefined)return button.dataset.mapProgressAssessment;
@@ -925,12 +937,14 @@
   }
   function mapProgressScreen(){
     const n=manualCounts();
-    const cells=progressEntries.map(id=>{
+    const cells=shownProgressEntries().map(id=>{
       const test=mapTests.get(id),earned=genuinelyDone(id),manual=!earned&&manualMarks.has(id);
-      const status=test?(earned?'已测':manual?'手动已完成':'未测'):(earned?'已通关':manual?'手动已学':'未学');
+      const armedManual=test65Available&&test===test65Data&&manualMarks.has(id);
+      const status=armedManual&&earned?'已测 · 可撤手动标记':
+        test?(earned?'已测':manual?'手动已完成':'未测'):(earned?'已通关':manual?'手动已学':'未学');
       const han=test?test.han:lessons[id].han;
       const attr=test?'data-map-progress-assessment':'data-map-progress-lesson';
-      return `<button type="button" class="map-progress-tile${test?' assessment':''}${earned?' earned':manual?' manual':''}" ${attr}="${id}" aria-pressed="${manualSelection.has(id)}" aria-label="${han}，${status}" ${earned?'disabled':''}><b>${han}</b><small>${status}</small></button>`;
+      return `<button type="button" class="map-progress-tile${test?' assessment':''}${earned?' earned':manual?' manual':''}" ${attr}="${id}" aria-pressed="${manualSelection.has(id)}" aria-label="${han}，${status}" ${earned&&!armedManual?'disabled':''}><b>${han}</b><small>${status}</small></button>`;
     }).join('');
     return `<main class="map-progress-panel" aria-labelledby="map-progress-title">
       <header class="map-progress-heading"><button id="map-progress-back" type="button" class="bubble">返回设置</button><h1 id="map-progress-title">地图进度管理</h1></header>
@@ -1029,9 +1043,13 @@
         if(test){
           const result=assessmentProgress(id);
           const done=assessmentCleared(id);
-          const desc=result?'已测 '+Math.round(100*result.best/test.questions.length)+'%':done?'手动已完成':'听音选字';
+          const isTest65=test===test65Data;
+          const blocked=isTest65?!test65Open():id==='test-60'&&!readProgress(60).done;
+          const desc=blocked&&isTest65?'完成「打」后解锁':result?
+            (isTest65?'最佳 ':'已测 ')+Math.round(100*result.best/test.questions.length)+'%':done?'手动已完成':'听音选字';
+          const gemState=isTest65?(blocked?'locked':result?'test65-recorded':done?'manually-marked':'fresh'):(done?'passed':'fresh');
           return '<i class="maptrack-'+i+'" data-node="'+id+'"><button class="map-gem assessment-gem '+
-            (done?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
+            gemState+(id===next.id?' map-target':'')+'" '+(blocked?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
             '摸底测验" aria-describedby="map-status-'+id+'">'+test.han+'<small class="map-state" id="map-status-'+id+'">'+desc+'</small></button></i>';
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===nextPreview.id?nextPreview.han:Curriculum[id-1]), p=readProgress(id);
@@ -1048,7 +1066,7 @@
       <div class="islandStep"><span>${next.han}</span><small>${next.activity}</small></div>`;
   }
   function openRouteItem(id){
-    if(id==='test-60'&&!readProgress(60).done)return;
+    if(id==='test-60'&&!readProgress(60).done||id===test65Preview.id&&!test65Open())return;
     if(id===PiLesson.id||id===String(PiLesson.id)){
       if(!piOpen())return;
       clear();stopAudio();cancelNativeRead();activate(PiLesson.data);
@@ -1081,11 +1099,12 @@
     if(lessons[id])openLesson(lessons[id]);
   }
   function startAssessment(test){
+    if(test===test65Data&&!test65Open())return;
     clear();stopAudio();cancelNativeRead();
     scene='assessment';activeAssessment=test;
     assessmentState=MapAssessment.initial();assessmentSelection='';
     assessmentCertificate=false;earnedAssessmentStar=false;
-    render();if(test!==BaiLesson.assessment)say(test.questions[0].audio);
+    render();if(test!==BaiLesson.assessment&&test!==test65Data)say(test.questions[0].audio);
   }
   function leaveAssessment(returnTo){
     const id=returnTo||activeAssessment.id;
@@ -2904,6 +2923,7 @@
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(duoEntry=null){
     if(scene!=='map')duoWarm.clear();
+    if(test65Ui){test65Ui.dispose();test65Ui=null;}
     if(daVoice){daVoice.dispose();daVoice=null;}
     if(daCleanup){daCleanup();daCleanup=null;}
     if(duoVoice){duoVoice.dispose();duoVoice=null;}
@@ -2941,6 +2961,21 @@
           record:score=>{
             const old=assessmentProgress('test-60');
             save(assessmentKey('test-60'),{best:Math.max(old?old.best:0,score),last:score});
+          }
+        });return;
+      }
+      if(activeAssessment===test65Data){
+        shell.innerHTML='<section id="test65-course-mount" aria-label="测65热狗车"></section>';
+        test65Ui=Test65Course.mount(by('test65-course-mount'),{
+          hidden:inBackground,muted:()=>muted,bindTap:ZhiCourseUi.bindTap,
+          changeMute:()=>{muted=!muted;save('wordharbor.muted',muted);},
+          previous:assessmentProgress(test65Data.id),
+          leave:()=>leaveAssessment(),
+          record:attempt=>{
+            if(scene!=='assessment'||activeAssessment!==test65Data||!test65Open()||!Test65Core.validResult(attempt))return null;
+            const key=assessmentKey(test65Data.id), old=assessmentProgress(test65Data.id);
+            const result={last:attempt.last,best:Math.max(attempt.best,old?old.best:0),total:5};
+            try{localStorage.setItem(key,JSON.stringify(result));return result;}catch(_){return null;}
           }
         });return;
       }
@@ -3423,6 +3458,7 @@
       b.innerHTML=muted?'静音':speaker;b.setAttribute('aria-label',muted?'打开声音':'关闭声音');return;
     }
     if(scene==='assessment'){
+      if(activeAssessment===test65Data)return;
       if(b.id==='home'){leaveAssessment();return;}
       if(b.hasAttribute('data-assessment-cue'))say(activeAssessment.questions[assessmentState.index].audio);
       if(b.dataset.assessmentChoice)submitAssessment(b.dataset.assessmentChoice);
@@ -3751,7 +3787,7 @@
       if(anim)cancelAnimationFrame(anim);jingle(true);anim=requestAnimationFrame(tick);
     };
   }
-  window.wordHarborBack=()=>{if(scene==='map-progress')closeMapProgress();else if(scene==='map-settings')closeMapSettings();else if(scene!=='map')sceneTo('map');};
+  window.wordHarborBack=()=>{if(scene==='map-progress')closeMapProgress();else if(scene==='map-settings')closeMapSettings();else if(scene==='assessment'&&activeAssessment===test65Data)leaveAssessment();else if(scene!=='map')sceneTo('map');};
   window.wordHarborPauseAudio=()=>{nativePaused=true;syncVoiceVisibility();};
   window.wordHarborResumeAudio=()=>{nativePaused=false;syncVoiceVisibility();};
   document.addEventListener('visibilitychange',syncVoiceVisibility);

@@ -1,0 +1,32 @@
+#test65-course-mount,.wh-test65{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;overflow:hidden}
+.wh-test65{background:#a2daa8;color:#304e59;text-align:center}
+.wh-test65 [hidden]{display:none!important}
+.wh-test65>svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.wh-test65 button{min-height:38px;border:2px solid #85b7b2;border-radius:12px;background:#fff9de;color:#275563;font:inherit;cursor:pointer;touch-action:manipulation}
+.wh-test65 button:focus-visible{outline:2px solid #583890;outline-offset:3px}
+.wh-test65 button:disabled{opacity:.68;cursor:default}
+.t65-bar{position:absolute;top:3%;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.t65-bar b,.t65-bar #t65-count{padding:5px 13px;border-radius:15px;background:#fff8df}
+.t65-intro,.t65-results{position:absolute;left:22%;right:22%;top:23%;border:3px solid #f1926f;border-radius:18px;background:#fff8e4;padding:9px 14px;box-shadow:0 0 0 100vmax #30394f42}
+.t65-intro h1,.t65-results h1{margin:0 0 5px;font-size:20px}
+.t65-intro p,.t65-results p{margin:5px 0;font-size:13px}
+.t65-intro button,.t65-results button{margin:4px;padding:3px 12px;font-size:13px}
+#t65-begin,#t65-continue{background:#ffdf80;color:#6b4615}
+.t65-quiz{position:absolute;left:7%;right:7%;bottom:3%;display:flex;align-items:flex-end;text-align:left}
+.t65-cue{flex:0 0 24%;margin-right:4%;display:flex;align-items:stretch;flex-direction:column;background:#fff8e2;border-radius:14px;padding:5px 7px;font-size:12px;text-align:center;min-height:70px}
+.t65-cue #t65-status{display:block;min-height:25px;padding-top:4px;line-height:1.15}
+.t65-options{flex:1;display:flex;justify-content:space-between}
+.t65-options button{background:#e2fff9;width:22%;height:48px;box-shadow:0 3px #79b4ab;text-align:center;font-size:26px}
+.t65-options button[data-answer=correct]{border-color:#3a8261;background:#c9f5d2;opacity:1}
+.t65-options button[data-answer=wrong]{border-color:#a26554;background:#ffe4d5;opacity:1}
+.t65-window{fill:#fff1a4;stroke:#e6b24e;stroke-width:3}.t65-window[data-lit=yes]{fill:#a7e8f4;stroke:#f48668}
+.t65-exit{animation:t65-roll-out .76s ease-in both}@keyframes t65-roll-out{to{transform:translateX(960px)}}
+.t65-results ol{display:flex;justify-content:center;list-style:none;padding:0;margin:6px auto}
+.t65-results li{width:18%;font-size:18px;border-radius:7px;margin:0 1%;background:#fbecd4}
+.t65-results li span{display:block;font-size:11px;color:#855340}
+.t65-results li[data-correct=yes] span{color:#2c7050}
+@media(min-height:380px){.t65-options button{height:55px;font-size:32px}.t65-bar,.t65-cue{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.t65-exit{animation-duration:1ms}}
+
+/* A Test65 grade is a completed attempt, not a passing grade or reward. */
+.map-gem.assessment-gem.test65-recorded .map-state{color:#286278}
