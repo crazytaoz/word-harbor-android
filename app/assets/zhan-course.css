@@ -78,3 +78,6 @@
 .wh-zhan .zhan-action[hidden]{display:none}
 .wh-zhan [data-ice-choice][aria-disabled="true"]{cursor:default}
 .wh-zhan [data-zhan-id="zhan-voice"] button{min-height:44px}
+
+#stage[data-scene="zhan-course"]{background:#33495a}
+#zhan-host-home{position:absolute;left:1%;top:12%;z-index:6;min-width:44px;min-height:44px}

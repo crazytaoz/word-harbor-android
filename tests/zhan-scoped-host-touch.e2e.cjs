@@ -11,16 +11,8 @@ const xs={cap:313,bowtie:388,headbow:463,shades:538};
 const phase='[data-zhan-id="stage"]';
 const locate=id=>'[data-zhan-id="'+id+'"]';
 
-(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,headless:true,
-   args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- try{
-  for(const [width,height] of [[640,360],[823,393]]){
-   const context=await browser.newContext({viewport:{width,height},offline:true,hasTouch:true});
-   const page=await context.newPage(), requests=[], errors=[];
-   page.on('request',req=>{if(!req.url().startsWith('file:'))requests.push(req.url());});
-   page.on('pageerror',err=>errors.push(err.stack));
-   await page.addInitScript(()=>{
+async function capture(target){
+   await target.addInitScript(()=>{
     window.clips=[];window.denyHan=false;window.signals=[];
     const AudioOriginal=window.Audio;
     window.Audio=function(url){
@@ -38,10 +30,10 @@ const locate=id=>'[data-zhan-id="'+id+'"]';
     if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>{window.signals.push('mic');throw Error('mic');};
     window.addEventListener('message',()=>window.signals.push('message'));
    });
-   await page.goto(pathToFileURL(source).href,{waitUntil:'domcontentloaded'});
+}
+async function playZhan(page,context,{width,height,checkUnclaimed,finish,remount,exit,checkAfterExit}){
    const g=id=>page.locator(locate(id)), stage=page.locator(phase);
    const cdp=await context.newCDPSession(page);
-   const click=id=>page.locator('#'+id).tap();
    const wait=(expected,stop)=>page.waitForFunction(([selector,expected,stop])=>{
     const d=document.querySelector(selector)?.dataset;
     return d&&d.phase===expected&&(!stop||d.stop===stop);
@@ -60,7 +52,6 @@ const locate=id=>'[data-zhan-id="'+id+'"]';
    const media=(key,event)=>page.waitForFunction(([key,event])=>window.clips.some(a=>a.key===key&&a.event===event&&a.trust),[key,event]);
    const touch=(type,p=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p});
    const tap=async(x,y,end='touchEnd')=>{await touch('touchStart',await pts(stage,[[x,y]]));await touch(end);};
-   await click('zhan-start');
    await wait('waiting','bowtie');
    await media('zhan-bus-guide','playing');
    const windows=await geometry();
@@ -148,21 +139,42 @@ const locate=id=>'[data-zhan-id="'+id+'"]';
     assert.equal(await drawpad.getAttribute('data-stroke'),String(i+1));
    }
    assert.equal(await attr('written'),'10');
-   assert.equal(await page.locator('#zhan-completed').textContent(),'');
+   await checkUnclaimed();
    assert.equal(await g('claim').isVisible(),false);
    await wait('claim');
    await g('claim').evaluate(b=>b.click());assert.equal(await attr('phase'),'claim','synthetic claim is ignored');
    const before=await stage.getAttribute('id');
+   await checkUnclaimed();
    await g('claim').tap();
-   assert.match(await page.locator('#zhan-completed').textContent(),/1/);
+   await finish();
    assert.equal(await stage.count(),0);
-   await click('zhan-start');
+   await remount();
    await wait('waiting','bowtie');assert.notEqual(await stage.getAttribute('id'),before);
    assert.equal(await attr('remaining'),'4');
-   await click('zhan-exit');
+   await exit();
    await page.waitForTimeout(1800);
    assert.equal(await stage.count(),0);
-   assert.equal(await page.locator('#zhan-completed').textContent(),'','early leave and pending timers never claim');
+   await checkAfterExit();
+   await cdp.detach();
+}
+module.exports={capture,playZhan};
+if(require.main===module)(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,headless:true,
+   args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+ try{
+  for(const [width,height] of [[640,360],[823,393]]){
+   const context=await browser.newContext({viewport:{width,height},offline:true,hasTouch:true});
+   const page=await context.newPage(), requests=[], errors=[];
+   page.on('request',req=>{if(!req.url().startsWith('file:'))requests.push(req.url());});
+   page.on('pageerror',err=>errors.push(err.stack));
+   await capture(page);
+   await page.goto(pathToFileURL(source).href,{waitUntil:'domcontentloaded'});
+   const button=id=>page.locator('#'+id).tap();
+   await button('zhan-start');
+   const noClaim=async()=>assert.equal(await page.locator('#zhan-completed').textContent(),'');
+   await playZhan(page,context,{width,height,checkUnclaimed:noClaim,
+      finish:async()=>assert.match(await page.locator('#zhan-completed').textContent(),/1/),
+      remount:()=>button('zhan-start'),exit:()=>button('zhan-exit'),checkAfterExit:noClaim});
    assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length,window.signals]),[0,0,[]]);
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
    await context.close();

@@ -30,8 +30,34 @@ const ZhanCourseUi=(()=>{
   }
   function renderBits(node,html){node.innerHTML=markup(html);}
   function appendBits(node,html){node.insertAdjacentHTML('beforeend',markup(html));}
-  function action(el,fn){on(el,'click',e=>{if(e.isTrusted&&!hidden()&&!dead)fn();});}
-  const voice=ZhanVoice.mount({by,on,hidden,muted:options.muted,toggleMute:options.toggleMute,
+  // A real WebView touch can arrive without a compatibility click. Use the
+  // same cancel, single touch and distance rules for the HTML controls.
+  function action(el,fn){
+   const active=()=>!hidden()&&!dead&&!el.hidden&&!el.disabled;
+   let finger=null;
+   on(el,'click',e=>{if(e.isTrusted&&active())fn();});
+   on(el,'touchstart',e=>{
+    const t=e.changedTouches[0];
+    finger=e.isTrusted&&active()&&t&&e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY}:null;
+   },{passive:true});
+   const moved=t=>Math.hypot(t.clientX-finger.x,t.clientY-finger.y)>13;
+   on(el,'touchmove',e=>{
+    if(!finger)return;
+    const t=Array.from(e.changedTouches).find(touch=>touch.identifier===finger.id);
+    if(e.touches.length!==1||t&&moved(t))finger=null;
+   },{passive:true});
+   on(el,'touchcancel',()=>{finger=null;});
+   on(el,'touchend',e=>{
+    if(!finger)return;
+    const t=Array.from(e.changedTouches).find(touch=>touch.identifier===finger.id);
+    if(!t)return;
+    const inPlace=!moved(t)&&el.contains(doc.elementFromPoint(t.clientX,t.clientY));
+    finger=null;
+    if(!e.isTrusted||!active()||!inPlace||!e.cancelable)return;
+    e.preventDefault();fn();
+   },{passive:false});
+  }
+  const voice=ZhanVoice.mount({by,action,hidden,muted:options.muted,toggleMute:options.toggleMute,
    media:options.media,assetRoot:options.assetRoot});
   function visibility(){
    if(dead)return;
@@ -107,7 +133,12 @@ const ZhanWriting=(()=>{
      action(button,()=>{
       if(stage.dataset.phase!=='claim'||claimed)return;
       claimed=true;button.disabled=true;
-      if(options.onComplete)options.onComplete();else close();
+      if(!options.onComplete){close();return;}
+      if(options.onComplete()===false){
+       claimed=false;button.disabled=false;
+       by('status').textContent='未能保存「站」。请再点一次完成按钮。';
+       button.textContent='保存失败，重试';
+      }
      });
     },2290);
    },1100);

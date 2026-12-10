@@ -160,10 +160,10 @@ async function playDa(p,c,{listen=null,guide=null}={}){
    await p.locator('.da-reward-claim').tap();
    await fixture.assertTarget(p,'test-65');
    assert.deepEqual(await fixture.get(p,fixture.pkey(65)),genuine);
-   assert.equal(await fixture.get(p,fixture.akey(65)),null,'inert assessment must never store a score');
+   assert.equal(await fixture.get(p,fixture.akey(65)),null,'merely finishing 打 must never store an assessment score');
    assert.equal(await fixture.get(p,'wordharbor.stars'),null,'no synthetic star balance is recorded');
    assert(await p.locator('button[data-assessment="test-65"]').isEnabled());
-   assert.match(await p.locator('[data-node="66"]').innerText(),/站.*未开放/s);
+   assert.match(await p.locator('[data-node="66"]').innerText(),/站.*(?:未开放|待解锁)/s);
    assert(await p.locator('#start').isEnabled());
   }
 }

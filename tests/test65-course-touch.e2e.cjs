@@ -127,7 +127,7 @@ async function round(p, width, wrong){
    assert.equal(await get(p,resultKey),null,'manual completion does not generate a score');
    await backSettings(p);await assertTarget(p,66);await goLast(p);
    assert(await gem(p).isEnabled(),'a manually marked assessment remains open for a real attempt');
-   assert(await p.locator('#start').isDisabled(),'manual Test65 cannot open the next lesson');
+   assert(await p.locator('#start').isEnabled(),'manual Test65 opens 站 without a real score');
    await gem(p).tap();await phase(p,'intro');
    assert.equal(await p.locator('#t65-mark').count(),0,'ordinary Settings owns manual changes');
    await tap(p,'begin');await phase(p,'question');
@@ -163,7 +163,7 @@ async function round(p, width, wrong){
    const bytes=await p.evaluate(k=>localStorage.getItem(k),resultKey);
    await tap(p,'continue');
    assert.equal(await p.locator('#stage').getAttribute('data-scene'),'map');await assertTarget(p,66);
-   assert.equal(await p.locator('button[data-lesson="66"]').count(),0);
+   assert(await p.locator('button[data-lesson="66"]').isEnabled());
    // No prefilling on reload; explicitly read the same raw real-score bytes.
    await p.reload();await assertTarget(p,66);await goLast(p);
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),resultKey),bytes);
@@ -194,7 +194,7 @@ async function round(p, width, wrong){
    }
    assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
    await c.close();
-   console.log(width+'×'+height+': real Da prerequisite, five local listening cues, authentic touches, stored last/best, independent manual undo, inert Zhan.');
+   console.log(width+'×'+height+': real Da prerequisite, five local listening cues, authentic touches, stored last/best, independent manual undo, Zhan eligibility without earning it.');
   }
   if(!process.env.T65_WIDTH||process.env.T65_WIDTH==='640'){
    const c=await browser.newContext({...configs,viewport:{width:640,height:360}});
@@ -215,6 +215,6 @@ async function round(p, width, wrong){
    assert.equal(await get(p,resultKey),null);assert.deepEqual(errors,[]);
    await c.close();
   }
-  console.log('PASS Test65 canonical scores/Settings/prerequisites/locked next course through ordinary startup, no reward or default textual answer.');
+  console.log('PASS Test65 canonical scores/Settings/prerequisites/next course eligibility through ordinary startup, no reward or default textual answer.');
  }finally{await browser.close();cleanup();cleanupZhiFixture();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

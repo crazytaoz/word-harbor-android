@@ -45,7 +45,7 @@
   }
   return Object.freeze({play,stop});
  }
- function mount({by,on,hidden,muted,toggleMute,media,assetRoot}){
+ function mount({by,on,action,hidden,muted,toggleMute,media,assetRoot}){
   const panel=by('zhan-voice'), replay=by('zhan-voice-replay'), help=by('zhan-voice-help'),
     mute=by('zhan-voice-mute'), text=by('zhan-voice-text');
   let scope=null,localMuted=false, gate=null, heard=false;
@@ -73,7 +73,7 @@
    replay.textContent=next==='zhan-han'?'重听题目':'重听操作提示';
    help.hidden=next!=='zhan-han';renderMute();play();
   }
-  const bind=(b,fn)=>on(b,'click',e=>{if(e.isTrusted&&!hidden())fn();});
+  const bind=action||((b,fn)=>on(b,'click',e=>{if(e.isTrusted&&!hidden())fn();}));
   bind(replay,()=>{if(scope)play();});
   bind(help,()=>{
    if(scope!=='zhan-han')return;

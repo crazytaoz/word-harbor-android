@@ -344,7 +344,10 @@
   const daLesson=Object.freeze({id:65,han:'打',activity:'敲钉搭鸟屋，再认字写字',
     words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
   const test65Preview=Object.freeze({id:'test-65',han:'测65'});
-  const zhanPreview=Object.freeze({id:66,han:'站'}); // No lesson, reward or assessment pass rule.
+  const zhanPreview=Object.freeze({id:66,han:'站'});
+  const zhanLesson=Object.freeze({id:66,han:'站',activity:'让公交乘客到站，再认字写字',
+    words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
+  const zuoPreview=Object.freeze({id:67,han:'坐'});
   const zhiAvailable=piAvailable&&!lessons[zhiLesson.id];
   if(zhiAvailable)lessons[zhiLesson.id]=zhiLesson;
   const pianAvailable=zhiAvailable&&!lessons[pianLesson.id]&&typeof PianCourseUi!=='undefined'&&typeof PianVoice!=='undefined';
@@ -356,10 +359,14 @@
   const daAvailable=duoAvailable&&!lessons[daLesson.id]&&typeof DaWorkshopUi!=='undefined'&&typeof DaVoice!=='undefined';
   if(daAvailable)lessons[daLesson.id]=daLesson;
   const duoOrder=duoAvailable?pianOrder.concat(duoLesson.id):pianOrder;
-  const courseOrder=daAvailable?duoOrder.concat(daLesson.id):duoOrder;
+  const daOrder=daAvailable?duoOrder.concat(daLesson.id):duoOrder;
   const test65Available=daAvailable&&typeof Test65Course!=='undefined'&&typeof Test65Core!=='undefined';
   const test65Data=test65Available?Test65Core.data:null;
-  const nextPreview=test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
+  const zhanAvailable=test65Available&&!lessons[zhanLesson.id]&&typeof ZhanCourseUi!=='undefined'&&
+    typeof ZhanVoice!=='undefined'&&typeof ZhanFrame!=='undefined';
+  if(zhanAvailable)lessons[zhanLesson.id]=zhanLesson;
+  const courseOrder=zhanAvailable?daOrder.concat(zhanLesson.id):daOrder;
+  const nextPreview=zhanAvailable?zuoPreview:test65Available?zhanPreview:daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
   const previousAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
   const routeAssessments=test65Available?previousAssessments.concat(test65Data):previousAssessments;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
@@ -380,13 +387,21 @@
   const duoOpen=()=>duoAvailable&&pianOpen()&&readProgress(pianLesson.id).done;
   const daOpen=()=>daAvailable&&duoOpen()&&readProgress(duoLesson.id).done;
   const test65Open=()=>test65Available&&daOpen()&&readProgress(daLesson.id).done;
+  // App progression mirrors Test60 → 皮: a complete valid result or a reversible
+  // Settings mark, never a purported video pass threshold or a reward.
+  const zhanOpen=()=>zhanAvailable&&test65Open()&&
+    (!!assessmentProgress(test65Preview.id)||manualMarks.has(test65Preview.id));
+  const mapPrerequisites=id=>id===test65Preview.id?test65Open():id===zhanLesson.id?zhanOpen():true;
+  const gatedProgress=id=>id===test65Preview.id||id===zhanLesson.id;
   const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen()||pianAvailable&&id===pianLesson.id&&!pianOpen()||
-    duoAvailable&&id===duoLesson.id&&!duoOpen()||daAvailable&&id===daLesson.id&&!daOpen();
-  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null,test65Ui=null;
+    duoAvailable&&id===duoLesson.id&&!duoOpen()||daAvailable&&id===daLesson.id&&!daOpen()||
+    zhanAvailable&&id===zhanLesson.id&&!zhanOpen();
+  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null,test65Ui=null,zhanUi=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
-      item&&(!mapTests.has(item.id)||!assessmentCleared(item.id)));
+      item&&(!mapTests.has(item.id)||!assessmentCleared(item.id))&&
+        (item!==zhanLesson||zhanOpen()));
   };
   const nextMapLesson=()=>{
     const eligible=lessonIds.filter(id=>!scopedLocked(id));
@@ -818,6 +833,7 @@
     if(pianVoice)pianVoice.sync();
     if(duoVoice)duoVoice.sync();
     if(daVoice)daVoice.sync();
+    if(zhanUi)zhanUi.visibility();
     if(inBackground()){
       // Pausing is not completion. Disarm the old deadline and keep the
       // current cue to replay when both the app and the page are visible.
@@ -902,17 +918,18 @@
     const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
       (test!==test65Data||test65Open())&&lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
     if(due)return due;
-    return (daAvailable?daOpen():duoAvailable?duoOpen():pianOpen())&&lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
+    return (zhanAvailable?zhanOpen():daAvailable?daOpen():duoAvailable?duoOpen():pianOpen())&&
+      lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
   }
   const progressEntries=mapRoute.filter(id=>mapTests.has(id)||lessonIds.includes(id));
   const genuinelyDone=id=>mapTests.has(id)?!!assessmentProgress(id):readPlayedProgress(id).done;
   function shownProgressEntries(){
-    // Prior Test65 scores/marks remain visible if the learner later undoes an earlier mark.
-    return progressEntries.filter(id=>id!==test65Preview.id||test65Open()||manualMarks.has(id)||genuinelyDone(id));
+    // Prior real progress and undoable marks remain visible if a prerequisite is undone.
+    return progressEntries.filter(id=>!gatedProgress(id)||mapPrerequisites(id)||manualMarks.has(id)||genuinelyDone(id));
   }
   function manualProgressChoices(){
-    return shownProgressEntries().filter(id=>id===test65Preview.id
-      ?manualMarks.has(id)||test65Open()&&!genuinelyDone(id)
+    return shownProgressEntries().filter(id=>gatedProgress(id)
+      ?manualMarks.has(id)||mapPrerequisites(id)&&!genuinelyDone(id)
       :!genuinelyDone(id));
   }
   function manualTileId(button){
@@ -939,8 +956,8 @@
     const n=manualCounts();
     const cells=shownProgressEntries().map(id=>{
       const test=mapTests.get(id),earned=genuinelyDone(id),manual=!earned&&manualMarks.has(id);
-      const armedManual=test65Available&&test===test65Data&&manualMarks.has(id);
-      const status=armedManual&&earned?'已测 · 可撤手动标记':
+      const armedManual=gatedProgress(id)&&manualMarks.has(id);
+      const status=armedManual&&earned?(test?'已测':'已通关')+' · 可撤手动标记':
         test?(earned?'已测':manual?'手动已完成':'未测'):(earned?'已通关':manual?'手动已学':'未学');
       const han=test?test.han:lessons[id].han;
       const attr=test?'data-map-progress-assessment':'data-map-progress-lesson';
@@ -1054,7 +1071,7 @@
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===nextPreview.id?nextPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
-        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':id===pianLesson.id&&pianAvailable?'完成「只」后解锁':id===duoLesson.id&&duoAvailable?'完成「片」后解锁':id===daLesson.id&&daAvailable?'完成「多」后解锁':'';
+        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':id===pianLesson.id&&pianAvailable?'完成「只」后解锁':id===duoLesson.id&&duoAvailable?'完成「片」后解锁':id===daLesson.id&&daAvailable?'完成「多」后解锁':id===zhanLesson.id&&zhanAvailable?'完成「打」和「测65」后解锁':'';
         const stateName=!playable?(prereq?'待解锁':'未开放'):p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
         return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
@@ -1094,6 +1111,11 @@
       if(!daOpen())return;
       clear();stopAudio();cancelNativeRead();activate(daLesson);
       scene='da-course';render();return;
+    }
+    if(zhanAvailable&&String(id)===String(zhanLesson.id)){
+      if(!zhanOpen())return;
+      clear();stopAudio();cancelNativeRead();activate(zhanLesson);
+      scene='zhan-course';render();return;
     }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
@@ -2923,6 +2945,7 @@
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(duoEntry=null){
     if(scene!=='map')duoWarm.clear();
+    if(zhanUi){zhanUi.close();zhanUi=null;}
     if(test65Ui){test65Ui.dispose();test65Ui=null;}
     if(daVoice){daVoice.dispose();daVoice=null;}
     if(daCleanup){daCleanup();daCleanup=null;}
@@ -2970,7 +2993,7 @@
           hidden:inBackground,muted:()=>muted,bindTap:ZhiCourseUi.bindTap,
           changeMute:()=>{muted=!muted;save('wordharbor.muted',muted);},
           previous:assessmentProgress(test65Data.id),
-          leave:()=>leaveAssessment(),
+          leave:()=>leaveAssessment(zhanOpen()?zhanLesson.id:null),
           record:attempt=>{
             if(scene!=='assessment'||activeAssessment!==test65Data||!test65Open()||!Test65Core.validResult(attempt))return null;
             const key=assessmentKey(test65Data.id), old=assessmentProgress(test65Data.id);
@@ -3057,6 +3080,22 @@
         onComplete:()=>{
           if(scene!=='da-course'||lesson!==daLesson||!daOpen())return;
           highest=4;finished=true;started=true;persist();sceneTo('map');
+        }
+      });
+      return;
+    }
+    if(scene==='zhan-course'){
+      shell.innerHTML='<button id="zhan-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
+        '<section id="zhan-course-mount" aria-label="站字关卡"></section>';
+      zhanUi=ZhanCourseUi.mount(by('zhan-course-mount'),{
+        hidden:inBackground,muted:()=>muted,toggleMute:()=>{
+          muted=!muted;save('wordharbor.muted',muted);
+        },
+        onComplete:()=>{
+          if(scene!=='zhan-course'||lesson!==zhanLesson||!zhanOpen())return false;
+          try{localStorage.setItem(progressKey(zhanLesson.id),JSON.stringify({high:4,done:true,started:true}));}
+          catch(_){return false;}
+          highest=4;finished=true;started=true;sceneTo('map');return true;
         }
       });
       return;
@@ -3417,7 +3456,7 @@
   ZhiCourseUi.bindTap(shell,target=>{
     const button=target.closest('button');
     if(!button||button.disabled)return null;
-    if(scene==='zhi-course'&&button.id==='zhi-host-home'||scene==='pian-course'&&button.id==='pian-host-home'||scene==='duo-course'&&button.id==='duo-host-home'||scene==='da-course'&&button.id==='da-host-home')return button;
+    if(scene==='zhi-course'&&button.id==='zhi-host-home'||scene==='pian-course'&&button.id==='pian-host-home'||scene==='duo-course'&&button.id==='duo-host-home'||scene==='da-course'&&button.id==='da-host-home'||scene==='zhan-course'&&button.id==='zhan-host-home')return button;
     if(scene==='pi-course'&&(button.id==='pi-host-home'||button.closest('#pi-stage')))return button;
     if(scene==='map')return button.matches(
       '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
@@ -3478,8 +3517,8 @@
       if(isBai()&&scene==='win'&&baiFinalized){finished=true;persist();baiFinalized=false;sceneTo('map');}
       return;
     }
-    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'||b.id==='pian-host-home'&&scene==='pian-course'||b.id==='duo-host-home'&&scene==='duo-course'||b.id==='da-host-home'&&scene==='da-course'){sceneTo('map');return;}
-    if(scene==='pi-course'||scene==='zhi-course'||scene==='pian-course'||scene==='duo-course'||scene==='da-course')return;
+    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'||b.id==='pian-host-home'&&scene==='pian-course'||b.id==='duo-host-home'&&scene==='duo-course'||b.id==='da-host-home'&&scene==='da-course'||b.id==='zhan-host-home'&&scene==='zhan-course'){sceneTo('map');return;}
+    if(scene==='pi-course'||scene==='zhi-course'||scene==='pian-course'||scene==='duo-course'||scene==='da-course'||scene==='zhan-course')return;
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
     if(b.dataset.assessment){openRouteItem(b.dataset.assessment);return;}
     if(b.dataset.lesson){openRouteItem(b.dataset.lesson);return;}

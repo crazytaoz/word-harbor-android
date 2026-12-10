@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
-const root=path.join(__dirname,'../prototypes/zhan-scoped-host');
-const {player,mount}=require('../prototypes/zhan-scoped-host/voice.js');
+const root=path.join(__dirname,'../app/assets');
+const {player,mount}=require('../app/assets/zhan-voice.js');
 
 const assets={
  'zhan-han':['08590c65c40163f139c6ebfd7b768810b243b129da489b7e8733c81a87d303dd',1608],
