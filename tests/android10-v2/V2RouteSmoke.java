@@ -19,17 +19,18 @@ import org.json.JSONObject;
 /** Offline Android API 29 touch regression. Instrumentation is never included in the shipped APK. */
 public final class V2RouteSmoke extends Instrumentation {
     private Activity activity;
-    private boolean piOnly;
+    private boolean piOnly,zhiOnly;
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
         piOnly=args!=null&&"pi".equals(args.getString("route"));
+        zhiOnly=args!=null&&"zhi".equals(args.getString("route"));
         start();
     }
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
             exercise();
-            result.putString("stream", piOnly?"\nPASS native Pi: offline course and reward.\n":"\nPASS native v2: White, Pi, Zhi and persisted lesson completion.\n");
+            result.putString("stream", piOnly?"\nPASS native Pi: offline course and reward.\n":zhiOnly?"\nPASS native Zhi: offline course and persisted completion.\n":"\nPASS native v2: White, Pi, Zhi and persisted lesson completion.\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable failure) {
             result.putString("stream", "\nFAIL native v2: " + failure + "\n");
@@ -44,37 +45,42 @@ public final class V2RouteSmoke extends Instrumentation {
         if (launch==null) throw new AssertionError("App entry point missing");
         activity=startActivitySync(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
         await("window.wordHarborReady===true", "WebView offline map boot");
-        // Seed earlier history and White's writing stage only. White, Pi, Zhi earn their own completion.
+        // The complete route seeds earlier history and White's writing stage only.
+        // Isolated cases seed saved prerequisites; the selected lesson still earns its completion.
         eval("(function(){var done=JSON.stringify({done:true,started:true,high:4});"+
              "for(var i=1;i<=59;i++)localStorage.setItem('wordharbor.lesson.'+i,done);"+
              "for(var i=5;i<=60;i+=5)localStorage.setItem('wordharbor.assessment.test-'+i,JSON.stringify({last:5,best:5,total:5}));"+
              "localStorage.setItem('wordharbor.assessment.test-60',JSON.stringify({last:3,best:5}));"+
-             "localStorage.setItem('wordharbor.lesson.60',JSON.stringify({started:true,done:"+piOnly+",high:4}));"+
-             "localStorage.removeItem('wordharbor.lesson.61');localStorage.removeItem('wordharbor.lesson.62');return true;})()");
+             "localStorage.setItem('wordharbor.lesson.60',JSON.stringify({started:true,done:"+(piOnly||zhiOnly)+",high:4}));"+
+             (zhiOnly?"localStorage.setItem('wordharbor.lesson.61',done);":"localStorage.removeItem('wordharbor.lesson.61');")+
+             "localStorage.removeItem('wordharbor.lesson.62');return true;})()");
         reload();
         milestone("Android WebView map ready");
-        if(!piOnly){
-        reach("[data-lesson='60']");
-        await(has("[data-lesson='59']"),"real bundled Fish course visible");
-        tap("[data-lesson='60']");
-        await("BaiFinalModel.paths.length===5&&BaiFinalModel.paths[2].slice(4).every(function(p){return p[0]===239;})", "regular-script right edge");
-        write("白");
-        tap("[data-bai-finish]");
-        await(saved(60),"White reward persists");
+        if(!zhiOnly){
+            if(!piOnly){
+                reach("[data-lesson='60']");
+                await(has("[data-lesson='59']"),"real bundled Fish course visible");
+                tap("[data-lesson='60']");
+                await("BaiFinalModel.paths.length===5&&BaiFinalModel.paths[2].slice(4).every(function(p){return p[0]===239;})", "regular-script right edge");
+                write("白");
+                tap("[data-bai-finish]");
+                await(saved(60),"White reward persists");
+            }
+            reach("[data-lesson='61']");
+            await("!"+has("[data-lesson='62']"), "Zhi locked before Pi");
+            milestone(piOnly?"Entering Pi with earlier history prepared":"White native writing passed; entering Pi");
+            eval("(function(){window.qaPiErrors=[];addEventListener('error',function(e){qaPiErrors.push(e.message);});return true;})()");
+            tap("[data-lesson='61']");
+            pi();
+            await(saved(61),"Pi reward persists");
+            if(piOnly)return;
         }
-        reach("[data-lesson='61']");
-        await("!document.querySelector('[data-lesson=\"62\"]')", "Zhi locked before Pi");
-        milestone(piOnly?"Entering Pi with earlier history prepared":"White native writing passed; entering Pi");
-        eval("(function(){window.qaPiErrors=[];addEventListener('error',function(e){qaPiErrors.push(e.message);});return true;})()");
-        tap("[data-lesson='61']");
-        pi();
-        await(saved(61),"Pi reward persists");
-        if(piOnly)return;
         reach("[data-lesson='62']");
-        milestone("Pi completed through real touches; entering Zhi without reseeding");
+        milestone(zhiOnly?"Entering Zhi after preparing its saved prerequisites":"Pi completed through real touches; entering Zhi without reseeding");
         tap("[data-lesson='62']");
         zhi();
         await(saved(62),"Zhi reward persists");
+        milestone("Zhi saved; checking restart and assessment history");
         await("document.querySelector('.map-walker').dataset.target==='63'", "map advances to Pian");
         runOnMainSync(()->activity.finish());
         activity=startActivitySync(launch);
@@ -169,10 +175,12 @@ public final class V2RouteSmoke extends Instrumentation {
         phase("unload",1);
         for(int[] p:new int[][]{{2,0},{0,0},{0,1},{1,1}}) unload(p[0],p[1]);
         phase("load",2);
+        milestone("First Zhi ferry trip passed");
         load(749,194,0,1); load(865,308,0,0); load(826,134,1,0); load(790,299,2,0);
         phase("unload",2);
         for(int[] p:new int[][]{{2,1},{0,1},{0,0},{2,0}}) unload(p[0],p[1]);
         phase("recognize",2);
+        milestone("Both Zhi ferry trips passed");
         gesture(transform("#wh-zhi-scene","[[450,218]]",true),80);
         stage("words");
         for(int i=1;i<=3;i++){

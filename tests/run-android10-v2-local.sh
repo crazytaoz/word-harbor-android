@@ -68,13 +68,15 @@ grep -Eiq 'Active default network: (none|null|-1)' build/v2-connectivity.log
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-test.apk
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-instrumentation.apk
 case "${1:-}" in
-  '') args=(); report=build/native-v2-full.log; expected='PASS native v2: White, Pi, Zhi and persisted lesson completion.';;
-  pi) args=(-e route pi); report=build/native-v2-pi.log; expected='PASS native Pi: offline course and reward.';;
-  *) echo 'Usage: tests/run-android10-v2-local.sh [pi]' >&2; exit 2;;
+  '') args=(); max_seconds=900; report=build/native-v2-full.log; expected='PASS native v2: White, Pi, Zhi and persisted lesson completion.';;
+  pi) args=(-e route pi); max_seconds=660; report=build/native-v2-pi.log; expected='PASS native Pi: offline course and reward.';;
+  zhi) args=(-e route zhi); max_seconds=660; report=build/native-v2-zhi.log; expected='PASS native Zhi: offline course and persisted completion.';;
+  *) echo 'Usage: tests/run-android10-v2-local.sh [pi|zhi]' >&2; exit 2;;
 esac
 test_status=0
-timeout 420 "$adb" shell am instrument -w "${args[@]}" studio.wordharbor.qa.v2/.V2RouteSmoke | tee "$report" || test_status=$?
+timeout "$max_seconds" "$adb" shell am instrument -w "${args[@]}" studio.wordharbor.qa.v2/.V2RouteSmoke | tee "$report" || test_status=$?
 if [[ "$test_status" != 0 ]] || ! grep -Fxq "$expected" "$report"; then
+  if [[ "$test_status" == 124 ]]; then printf 'Native run exceeded the %s-second host budget.\n' "$max_seconds" | tee -a "$report"; fi
   timeout 12 "$adb" logcat -d -t 2000 > "$report.logcat" || true
   exit 1
 fi

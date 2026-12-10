@@ -22,8 +22,9 @@
 ./scripts/build-major-v2-local-test.sh
 ./tests/build-android10-v2-smoke.sh
 ./tests/run-android10-v2-local.sh
-# 只定位「皮」的问题：同样离线启动，但用测试存档略过旧课。
+# 只定位「皮」或「只」的问题：同样离线启动，但用测试存档略过旧课。
 ./tests/run-android10-v2-local.sh pi
+./tests/run-android10-v2-local.sh zhi
 ```
 
 脚本新建独立模拟器，用测试签名构建，检查离线状态并运行原生触屏回归。它不会清除已连接设备的存档。初始测试历史只预置旧课和「测60」；新取得的「白」「皮」「只」完成记录应由实际操作产生。正式签名 APK 的覆盖升级仍是独立的发版验收。
