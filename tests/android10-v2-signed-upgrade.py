@@ -134,7 +134,7 @@ def offline():
 
 
 def mark_prior_courses(ui):
-    ui.get("设置", tap=True)
+    ui.get("设置", tap=True, seconds=180)
     ui.get("地图进度管理", tap=True)
     ui.get("选全部未学", tap=True)
     ui.get("标为已学（", tap=True, partial=True)
@@ -188,11 +188,14 @@ def main():
     check(re.fullmatch(r"wh-[\w.-]+", args.avd), "Word Harbor disposable AVD required")
     check(adb("emu", "avd", "name").splitlines()[0] == args.avd, "Wrong emulator instance")
     check(shell("getprop", "ro.build.version.sdk") == "29", "Android 10 required")
-    check("package:" not in shell("pm", "path", APP), "App already installed; use a clean AVD")
+    check("package:" + APP not in shell("pm", "list", "packages", APP).splitlines(),
+          "App already installed; use a clean AVD")
     offline()
     check("Success" in adb("install", "--no-streaming", args.baseline), "Baseline install failed")
+    print("Installed exact public v2.3.1; waiting for its local courses.", flush=True)
     launch(69)
     mark_prior_courses(ui)
+    print("Baseline progress set with Android UI.", flush=True)
     # Enter the final map page via the enabled page controls before opening the assessment.
     ui.course("打开测60摸底测验")
     play_test60(ui, set())

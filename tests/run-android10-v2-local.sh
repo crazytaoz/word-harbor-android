@@ -71,8 +71,9 @@ for _ in {1..8}; do
 done
 grep -Eiq 'Active default network: (none|null|-1)' build/v2-connectivity.log
 if [[ "$mode" == signed ]]; then
-  python3 tests/android10-v2-signed-upgrade.py --avd "$avd" "$@"
-  exit
+  if python3 tests/android10-v2-signed-upgrade.py --avd "$avd" "$@"; then exit 0; fi
+  timeout 12 "$adb" logcat -d -t 2000 > build/signed-upgrade.logcat || true
+  exit 1
 fi
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-test.apk
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-instrumentation.apk
