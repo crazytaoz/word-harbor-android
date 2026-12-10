@@ -80,5 +80,5 @@ function fixture(){
 }
 assert.match(game,/window\.wordHarborBack=.*else if\(scene!=='map'\)sceneTo\('map'\)/);
 assert.match(game,/if\(kaiUi\)\{kaiUi\.close\(\);kaiUi=null;\}/);
-assert.match(index,/<script src="zuo-course\.js"><\/script><script src="kai-frame\.js"><\/script><script src="kai-flow\.js"><\/script><script src="kai-voice\.js"><\/script><script src="kai-course\.js"><\/script><script src="game\.js">/);
+assert.match(index,/<script src="zuo-course\.js"><\/script><script src="kai-frame\.js"><\/script><script src="kai-flow\.js"><\/script><script src="kai-voice\.js"><\/script><script src="kai-course\.js"><\/script>(?:<script src="guan-[\w-]+\.js"><\/script>)*<script src="game\.js">/);
 console.log('PASS actual Kai host guards for earned/manual 67, chain, isolated 68 store, old result unchanged, gray 69, and host teardown.');
