@@ -21,3 +21,6 @@
 #test70-preview .listen-hand{position:absolute;top:-9px;right:1px;line-height:1;pointer-events:none;animation:t70-listen-invite 1.15s ease-in-out infinite alternate;font-size:19px}
 @keyframes t70-listen-invite{from{transform:translateY(-2px)}to{transform:translateY(1px)}}
 @media(prefers-reduced-motion:reduce){#test70-preview .listen-hand{animation:none}}#test70-preview button[hidden]{display:none}
+
+/* Intro action and next-pane speaker do not occupy the same physical area. */
+#test70-preview[data-phase="intro"] .begin{position:absolute;left:8%;bottom:16px}

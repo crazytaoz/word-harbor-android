@@ -10,9 +10,9 @@
   const doc=root.ownerDocument;
   if(!book)throw Error('Missing Test70 ledger');
   let phase='intro',session=null,shown=null,buttons=[],marks=[],press=null,
-   live=true,timer=null,muted=initialMuted===true,touchBlockUntil=0;
+   live=true,timer=null,muted=initialMuted===true,touchBlockUntil=0,usedTouch=false;
   let status,listen,muteButton,options,count,history,lastControlTouch=null;
-  let guide=null,invited=false,touchEpoch=0;
+  let guide=null,invited=false,touchEpoch=0,speakerRequiresSeparateInput=false;
   const make=(tag,text='',name='')=>{
    const n=doc.createElement(tag);n.textContent=text;
    if(name)n.className=name;
@@ -20,28 +20,68 @@
   };
   function button(text,fn,name=''){
    const n=make('button',text,name);n.type='button';
-   let held=null,owner=-1;
-   const allowed=e=>live&&!n.disabled&&visible()&&e.isTrusted===true;
+   const nativePointers=!!(doc.defaultView&&doc.defaultView.PointerEvent);
+   let held=null;
+   const allowed=e=>live&&!n.disabled&&!n.hidden&&n.isConnected!==false&&visible()&&e.isTrusted===true;
+   const fromTouch=e=>e.pointerType==='touch'||!!(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);
+   const moves=(x,y)=>!inside(n,x,y)||Math.hypot(x-held.x,y-held.y)>18;
+   function arm(e,kind,id,x,y){
+    held=allowed(e)&&(kind==='key'||inside(n,x,y))?{kind,id,x,y,epoch:touchEpoch}:null;
+   }
+   function release(e,kind,id,x,y){
+    if(!held||held.kind!==kind||held.id!==id)return;
+    const valid=held.epoch===touchEpoch&&allowed(e)&&(kind==='key'||!moves(x,y));
+    held=null;if(!valid)return;
+    // Remove the browser's compatibility click before a synchronous pane replacement.
+    if(e.cancelable)e.preventDefault();
+    if(kind==='touch')lastControlTouch={at:Date.now(),x,y};
+    fn(kind);
+   }
    n.addEventListener('touchstart',e=>{
-    held=allowed(e)&&e.touches.length===1?e.changedTouches[0]:null;owner=touchEpoch;
+    if(e.isTrusted!==true)return;
+    usedTouch=true;
+    const t=e.touches.length===1&&e.changedTouches[0];
+    if(t)arm(e,'touch',t.identifier,t.clientX,t.clientY);else held=null;
    },{passive:true});
    n.addEventListener('touchmove',e=>{
-    const t=held&&Array.from(e.changedTouches).find(a=>a.identifier===held.identifier);
-    if(e.touches.length!==1||t&&(!inside(n,t.clientX,t.clientY)||Math.hypot(t.clientX-held.clientX,t.clientY-held.clientY)>18))held=null;
+    const t=held&&held.kind==='touch'&&Array.from(e.changedTouches).find(a=>a.identifier===held.id);
+    if(e.touches.length!==1||t&&moves(t.clientX,t.clientY))held=null;
    },{passive:true});
    n.addEventListener('touchcancel',()=>{held=null;});
    n.addEventListener('touchend',e=>{
-    const first=held;held=null;
-    const t=first&&Array.from(e.changedTouches).find(a=>a.identifier===first.identifier);
-    if(owner!==touchEpoch||!t||!allowed(e)||!inside(n,t.clientX,t.clientY)||Math.hypot(t.clientX-first.clientX,t.clientY-first.clientY)>18)return;
-    lastControlTouch={at:Date.now(),x:t.clientX,y:t.clientY};
-    fn();
-   },{passive:true});
+    if(e.touches.length!==0){held=null;return;}
+    const t=held&&held.kind==='touch'&&Array.from(e.changedTouches).find(a=>a.identifier===held.id);
+    if(t)release(e,'touch',t.identifier,t.clientX,t.clientY);
+   },{passive:false});
+   // Real mouse/pen input is handled on its own original DOWN/UP. The synthetic
+   // MouseEvent sequence after touch never contains a new mouse/pen PointerEvent.
+   const validPointer=e=>e.isPrimary===true&&e.button===0&&(e.pointerType==='mouse'||e.pointerType==='pen')&&!fromTouch(e);
+   n.addEventListener('pointerdown',e=>{if(validPointer(e))arm(e,'pointer',e.pointerId,e.clientX,e.clientY);});
+   n.addEventListener('pointermove',e=>{if(held&&held.kind==='pointer'&&e.pointerId===held.id&&moves(e.clientX,e.clientY))held=null;});
+   n.addEventListener('pointerup',e=>{if(validPointer(e))release(e,'pointer',e.pointerId,e.clientX,e.clientY);});
+   n.addEventListener('pointercancel',()=>{if(held&&held.kind==='pointer')held=null;});
+   const legacyMouse=e=>!nativePointers&&!fromTouch(e)&&(!usedTouch||e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents===false);
+   n.addEventListener('mousedown',e=>{if(e.button===0&&legacyMouse(e))arm(e,'mouse',0,e.clientX,e.clientY);});
+   n.addEventListener('mousemove',e=>{if(held&&held.kind==='mouse'&&moves(e.clientX,e.clientY))held=null;});
+   n.addEventListener('mouseup',e=>{if(e.button===0&&legacyMouse(e))release(e,'mouse',0,e.clientX,e.clientY);});
+   n.addEventListener('mouseleave',()=>{if(held&&(held.kind==='mouse'||held.kind==='pointer'))held=null;});
+   const key=e=>e.key==='Enter'||e.key===' ';
+   n.addEventListener('keydown',e=>{
+    if(!key(e)||!allowed(e))return;
+    e.preventDefault();if(!e.repeat)arm(e,'key',e.key);
+   });
+   n.addEventListener('keyup',e=>{if(key(e))release(e,'key',e.key);});
+   n.addEventListener('blur',()=>{if(held&&held.kind==='key')held=null;});
    n.addEventListener('click',e=>{
-    if(!allowed(e))return;
-    if(e.detail>0&&lastControlTouch&&Date.now()-lastControlTouch.at<550&&
-       Math.hypot(e.clientX-lastControlTouch.x,e.clientY-lastControlTouch.y)<=18)return;
-    fn();
+    // Only the conventional coordinate-free accessible activation is a raw
+    // click. A delayed touch click with no source metadata cannot start a word.
+    if(!allowed(e)||fromTouch(e)||e.detail!==0||e.clientX!==0||e.clientY!==0)return;
+    if(lastControlTouch&&Date.now()-lastControlTouch.at<850)return;
+    // If a physical touch opened this pane, the first speaker needs its own
+    // original input; even a zero-detail, coordinate-free delayed click is
+    // indistinguishable from a retargeted activation in that single case.
+    if(name==='listen'&&speakerRequiresSeparateInput&&!invited)return;
+    fn('access');
    });
    return n;
   }
@@ -91,7 +131,8 @@
    root.append(header(),make('p','点喇叭听完，再选你听到的字。','instruction'),
     button('▶ 开始答题',start,'begin'),button('返回地图',leave,'back'));
   }
-  function start(){
+  function start(entryKind){
+   speakerRequiresSeparateInput=entryKind==='touch';
    if(session)session.dispose();
    session=book.start({transport:routeAudio,visible});
    if(!session)return;
@@ -163,9 +204,12 @@
     Array.from(e.changedTouches).forEach(a=>drift('touch',a.identifier,a.clientX,a.clientY));
    },{passive:true});
    n.addEventListener('touchend',e=>{
-    if(e.isTrusted===true)touchBlockUntil=Date.now()+800;
+    if(e.isTrusted===true){
+     touchBlockUntil=Date.now()+800;
+     if(press&&press.node===n&&e.cancelable)e.preventDefault();
+    }
     Array.from(e.changedTouches).forEach(a=>up(e,n,'touch',a.identifier,a.clientX,a.clientY));
-   },{passive:true});
+   },{passive:false});
    n.addEventListener('touchcancel',()=>{if(press&&press.node===n)cancel();});
    n.addEventListener('mousedown',e=>{if(Date.now()>touchBlockUntil&&!(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)&&e.button===0)down(e,n,view,i,'mouse',0,e.clientX,e.clientY);});
    n.addEventListener('mousemove',e=>drift('mouse',0,e.clientX,e.clientY));
@@ -254,10 +298,12 @@
   }
   // The model receives only this wrapped transport so actual media updates the current UI;
   // app storage/navigation stay behind explicit host callbacks.
+  function rejectMulti(e){if(e.isTrusted===true&&e.touches.length!==1){touchEpoch++;cancel();}}
+  root.addEventListener('touchstart',rejectMulti,true);
   intro();
   return Object.freeze({sync,interrupt,close:()=>{
    if(!live)return;
-   live=false;clear();stopGuide();cancel();if(session)session.dispose();
+   live=false;root.removeEventListener('touchstart',rejectMulti,true);clear();stopGuide();cancel();if(session)session.dispose();
    session=null;root.textContent='';delete root.dataset.phase;delete root.dataset.color;
   }});
  }
