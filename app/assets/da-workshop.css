@@ -1,0 +1,68 @@
+.wordharbor-da-workshop{position:relative;width:100%;max-width:calc(100vh * 960 / 470);margin:auto;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+.wordharbor-da-workshop #wh-da-stage{display:block;width:100%;height:auto;touch-action:none}
+.wordharbor-da-workshop #wh-da-stage text{font-weight:700;font-size:40px;pointer-events:none}
+.wordharbor-da-workshop [visibility=hidden]{pointer-events:none}
+.wordharbor-da-workshop .da-stage-badge{position:absolute;top:3%;left:3%;padding:.28em .62em;background:#fff0d6;color:#766043;border-radius:20px;white-space:nowrap;pointer-events:none;font-size:13px;font-size:clamp(11px,2.1vw,17px)}
+.wordharbor-da-workshop .da-stage-badge b{color:#ab523d}
+.wordharbor-da-workshop .da-workshop-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.wordharbor-da-workshop .da-workshop-boundary{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);margin:0 0 .4em;padding:.35em .75em;background:#fff0d6;color:#5f5137;border-radius:20px;text-align:center;width:max-content;max-width:90%;font-size:13px;font-size:clamp(12px,2.2vw,20px)}
+.wordharbor-da-workshop #wh-da-strike{cursor:pointer;touch-action:none}
+.wordharbor-da-workshop #wh-da-strike:focus{outline:2px solid #fff3bb;outline-offset:3px}
+.wordharbor-da-workshop #wh-da-strike[aria-disabled=true]{cursor:default}
+.wordharbor-da-workshop #wh-da-swing{transform-origin:391px 228px}
+.wordharbor-da-workshop .da-swing{animation:da-swipe .48s both ease-in-out}
+@keyframes da-swipe{38%,53%{transform:rotate(22deg)}}
+.wordharbor-da-workshop .da-incoming{animation:da-board-drop .56s both ease-out}
+@keyframes da-board-drop{from{transform:translateY(-164px);opacity:0}to{transform:translateY(0);opacity:1}}
+.wordharbor-da-workshop .da-assemble{animation:da-assemble .48s both ease-out;transform-origin:533px 278px}
+@keyframes da-assemble{from{transform:scaleX(.82) skewY(5deg)}to{transform:scaleX(1) skewY(0)}}
+.wordharbor-da-workshop #wh-da-flyingBird{transform-origin:0 0}
+.wordharbor-da-workshop .da-fly-roof{animation:da-roof-hop .9s both ease-in-out}
+@keyframes da-roof-hop{0%{transform:translate(790px,86px) scaleX(-1)}54%{transform:translate(673px,73px) rotate(-8deg) scaleX(-1)}100%{transform:translate(553px,95px) scaleX(-1)}}
+.wordharbor-da-workshop .da-into-hole{animation:da-into-hole .76s both ease-in-out}
+@keyframes da-into-hole{0%{transform:translate(553px,95px) scaleX(-1)}48%{transform:translate(614px,165px) scale(.9)}100%{transform:translate(573px,242px) scale(.53)}}
+.wordharbor-da-workshop .da-twinkle{animation:da-twinkle .6s 2 ease-in alternate}
+@keyframes da-twinkle{50%{opacity:.33}}
+.wordharbor-da-workshop #wh-da-guideHand{animation:da-guide .95s infinite alternate}
+@keyframes da-guide{to{transform:translate(-5px,-5px)}}
+@media(prefers-reduced-motion:reduce){
+ .wordharbor-da-workshop *{animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+.wordharbor-da-workshop #wh-da-nailHero{cursor:pointer;touch-action:none}
+.wordharbor-da-workshop #wh-da-nailHero:focus{outline:2px solid #fff3bb;outline-offset:3px}
+.wordharbor-da-workshop .da-course-move{animation:da-room-move 1.65s both}
+@keyframes da-room-move{from{transform:translateX(-248px);opacity:0}to{transform:translateX(0);opacity:1}}
+.wordharbor-da-workshop .da-frame-fix{animation:da-frame-fix 1s both;transform-origin:690px 150px}
+@keyframes da-frame-fix{0%{transform:rotate(-15deg)}65%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+.wordharbor-da-workshop .da-cleaner-go{animation:da-cleaner-go 2.4s both}
+@keyframes da-cleaner-go{from{transform:translateX(138px)}to{transform:translateX(-115px)}}
+.wordharbor-da-workshop .da-bag-rock{animation:da-bag-rock 1.05s ease-in-out infinite alternate;transform-origin:634px 119px}
+@keyframes da-bag-rock{to{transform:rotate(8deg)}}
+.wordharbor-da-workshop .da-glove-jab{animation:da-glove-jab 1.1s ease-in-out infinite alternate}
+@keyframes da-glove-jab{to{transform:translate(56px,-11px)}}
+.wordharbor-da-workshop #wh-da-practice-room [role=button]{cursor:pointer;touch-action:none}
+.wordharbor-da-workshop #wh-da-practice-room [role=button]:focus{outline:2px solid #fff3bb;outline-offset:3px}
+.wordharbor-da-workshop .da-robot-rise{animation:da-robot-rise 1.75s both}
+@keyframes da-robot-rise{0%{transform:translate(-175px,35px) scale(.5);opacity:0}to{transform:translate(0) scale(1);opacity:1}}
+.wordharbor-da-workshop .da-robot-fly{animation:da-robot-fly 1.8s both}
+@keyframes da-robot-fly{to{transform:translate(-205px,-208px) scale(.18);opacity:0}}
+.wordharbor-da-workshop .da-writing-overlay{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+.wordharbor-da-workshop .da-writing-overlay[hidden]{display:none}
+.wordharbor-da-workshop .writecard{position:absolute;top:12%;left:32%;width:36%;height:76%;display:flex;align-items:center;flex-direction:column;gap:3%;box-sizing:border-box;padding:1.45%;border-radius:1.6vw;background:#e3ddfa;box-shadow:0 .6vw 0 #7062ad66;color:#4f4777;pointer-events:auto}
+.wordharbor-da-workshop .writebar{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:13px;font-size:clamp(10px,1.52vw,16px);font-weight:750}
+.wordharbor-da-workshop .trace{display:block;width:100%;height:82%;min-height:0;background:#f8f6f1;border-radius:1vw;touch-action:none;cursor:crosshair}
+.wordharbor-da-workshop .outline,.wordharbor-da-workshop .ink{fill:none;stroke:#9b9ba8;stroke-width:20;stroke-linejoin:round;stroke-linecap:round}
+.wordharbor-da-workshop .ink{stroke:#42cdbf;stroke-width:19}
+.wordharbor-da-workshop .hintDot{fill:#fff3ac;stroke:#ed974e;stroke-width:4}
+.wordharbor-da-workshop .invisible{opacity:0}
+.wordharbor-da-workshop #trace-status{font-weight:700;font-size:13px;font-size:clamp(10px,1.45vw,16px);margin:0;text-align:center}
+.wordharbor-da-workshop .help{position:absolute;right:7%;top:48%;border:0;border-radius:1em;padding:.6em 1em;color:#53457b;background:#ffedc5;cursor:pointer;font:inherit;font-weight:700;pointer-events:auto}
+.wordharbor-da-workshop .da-celebration{animation:da-celebrate .75s both}
+@keyframes da-celebrate{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.wordharbor-da-workshop .da-reward-train{animation:da-reward-train 2.25s both}
+@keyframes da-reward-train{from{transform:translate(-630px,22px)}53%{transform:none}to{transform:translate(575px,-38px) scale(.8);opacity:0}}
+/* Explicit edges keep this host usable in WebView 74. */
+#da-course-mount{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#d6e5ad}
+#da-host-home{position:absolute;left:1%;top:12%;z-index:6}
+.wordharbor-da-workshop .da-reward-claim{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:2;min-height:44px;padding:8px 18px;border:2px solid #d29776;border-radius:22px;background:#ffe8b1;color:#755338;font:inherit;font-weight:bold;touch-action:manipulation}
+.wordharbor-da-workshop .da-reward-claim[hidden]{display:none}

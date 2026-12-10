@@ -113,9 +113,9 @@ async function playDuo(page,c,{listen,guide}={}){
  await stage('reward');assert.equal(await get(page,pkey(64)),null);
  await by('rewardButton').tap();await assertTarget(page,65);
  assert.deepEqual(await get(page,pkey(64)),completed);
- assert(await page.locator('#start').isDisabled());
- assert.match(await page.locator('[data-node="65"]').textContent(),/打.*未开放/s);
- assert.equal(await page.locator('button[data-lesson="65"],[data-node="test-65"],[data-node="66"]').count(),0);
+ assert(await page.locator('#start').isEnabled());
+ assert(await page.locator('[data-node="65"] button[data-lesson="65"]').isEnabled());
+ assert.equal(await page.locator('button[data-assessment="test-65"],[data-node="66"]').count(),0);
 }
 module.exports={playDuo};
 
@@ -277,7 +277,7 @@ if(require.main===module)(async()=>{
   assert.equal(await get(page,'wordharbor.stars'),null);
   for(const [k,v] of Object.entries(old))assert.deepEqual(await get(page,k),v,k);
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
-  console.log(width+'×'+height+': Duo standalone official route, full 48s, four local cues, six strokes, independent completion, Da remains locked.');
+  console.log(width+'×'+height+': Duo standalone official route, full 48s, four local cues, six strokes, independent completion, Da now ready; Test65 remains inactive.');
   await c.close();
  }
  }finally{await browser.close();cleanup();cleanupZhiFixture();}

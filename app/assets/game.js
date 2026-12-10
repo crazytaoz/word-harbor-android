@@ -341,6 +341,10 @@
   const duoLesson=Object.freeze({id:64,han:'多',activity:'拖肉片给小怪吃，再认字写字',
     words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
   const daPreview=Object.freeze({id:65,han:'打'});
+  const daLesson=Object.freeze({id:65,han:'打',activity:'敲钉搭鸟屋，再认字写字',
+    words:[],knowSounds:[],quiz:[],strokes:[],strokeNames:[]});
+  // A separate assessment label. This candidate never inserts it into mapTests.
+  const test65Preview=Object.freeze({id:'test-65',han:'测65'});
   const zhiAvailable=piAvailable&&!lessons[zhiLesson.id];
   if(zhiAvailable)lessons[zhiLesson.id]=zhiLesson;
   const pianAvailable=zhiAvailable&&!lessons[pianLesson.id]&&typeof PianCourseUi!=='undefined'&&typeof PianVoice!=='undefined';
@@ -349,8 +353,11 @@
   const duoAvailable=pianAvailable&&!lessons[duoLesson.id]&&typeof DuoCourseUi!=='undefined'&&typeof DuoVoice!=='undefined';
   if(duoAvailable)lessons[duoLesson.id]=duoLesson;
   const pianOrder=pianAvailable?zhiOrder.concat(pianLesson.id):zhiOrder;
-  const courseOrder=duoAvailable?pianOrder.concat(duoLesson.id):pianOrder;
-  const nextPreview=duoAvailable?daPreview:duoPreview;
+  const daAvailable=duoAvailable&&!lessons[daLesson.id]&&typeof DaWorkshopUi!=='undefined'&&typeof DaVoice!=='undefined';
+  if(daAvailable)lessons[daLesson.id]=daLesson;
+  const duoOrder=duoAvailable?pianOrder.concat(duoLesson.id):pianOrder;
+  const courseOrder=daAvailable?duoOrder.concat(daLesson.id):duoOrder;
+  const nextPreview=daAvailable?test65Preview:duoAvailable?daPreview:duoPreview;
   const routeAssessments=baiAvailable?MapAssessment.all.concat(BaiLesson.assessment):MapAssessment.all;
   const lessonIds=Object.keys(lessons).map(Number).sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b));
   const mapTests=new Map(routeAssessments.map(item=>[item.id,item]));
@@ -367,9 +374,10 @@
   const zhiOpen=()=>zhiAvailable&&piOpen()&&readProgress(PiLesson.id).done;
   const pianOpen=()=>pianAvailable&&zhiOpen()&&readProgress(zhiLesson.id).done;
   const duoOpen=()=>duoAvailable&&pianOpen()&&readProgress(pianLesson.id).done;
+  const daOpen=()=>daAvailable&&duoOpen()&&readProgress(duoLesson.id).done;
   const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen()||pianAvailable&&id===pianLesson.id&&!pianOpen()||
-    duoAvailable&&id===duoLesson.id&&!duoOpen();
-  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null;
+    duoAvailable&&id===duoLesson.id&&!duoOpen()||daAvailable&&id===daLesson.id&&!daOpen();
+  let piCleanup=null,zhiCleanup=null,pianCleanup=null,pianVoice=null,duoCleanup=null,duoVoice=null,daCleanup=null,daVoice=null;
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
@@ -803,6 +811,7 @@
     duoWarm.sync();
     if(pianVoice)pianVoice.sync();
     if(duoVoice)duoVoice.sync();
+    if(daVoice)daVoice.sync();
     if(inBackground()){
       // Pausing is not completion. Disarm the old deadline and keep the
       // current cue to replay when both the app and the page are visible.
@@ -887,7 +896,7 @@
     const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
       lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
     if(due)return due;
-    return (duoAvailable?duoOpen():pianOpen())&&lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
+    return (daAvailable?daOpen():duoAvailable?duoOpen():pianOpen())&&lessonIds.every(id=>readProgress(id).done)?nextPreview:next;
   }
   const progressEntries=mapRoute.filter(id=>mapTests.has(id)||lessonIds.includes(id));
   const genuinelyDone=id=>mapTests.has(id)?!!assessmentProgress(id):readPlayedProgress(id).done;
@@ -1027,7 +1036,7 @@
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===nextPreview.id?nextPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';
-        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':id===pianLesson.id&&pianAvailable?'完成「只」后解锁':id===duoLesson.id&&duoAvailable?'完成「片」后解锁':'';
+        const prereq=id===PiLesson.id?'完成「鱼」「白」和「测60」后解锁':id===zhiLesson.id?'完成「皮」后解锁':id===pianLesson.id&&pianAvailable?'完成「只」后解锁':id===duoLesson.id&&duoAvailable?'完成「片」后解锁':id===daLesson.id&&daAvailable?'完成「多」后解锁':'';
         const stateName=!playable?(prereq?'待解锁':'未开放'):p.manual?'手动已学':p.done?'✓ 已学':p.started?'学习中':'未学';
         const chip='<small class="map-state '+state+'" id="map-status-'+id+'">'+stateName+'</small>';
         return '<i class="maptrack-'+i+'" data-node="'+id+'">'+(playable?
@@ -1062,6 +1071,11 @@
       if(!prepared&&!muted&&!inBackground()&&typeof Audio==='function')prepared=duoWarm.prepareEntry();
       clear();stopAudio();cancelNativeRead();activate(duoLesson);
       scene='duo-course';render({prepared,warmTrace,entryAt});return;
+    }
+    if(daAvailable&&(id===daLesson.id||id===String(daLesson.id))){
+      if(!daOpen())return;
+      clear();stopAudio();cancelNativeRead();activate(daLesson);
+      scene='da-course';render();return;
     }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
@@ -2890,6 +2904,8 @@
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
   function render(duoEntry=null){
     if(scene!=='map')duoWarm.clear();
+    if(daVoice){daVoice.dispose();daVoice=null;}
+    if(daCleanup){daCleanup();daCleanup=null;}
     if(duoVoice){duoVoice.dispose();duoVoice=null;}
     if(duoCleanup){duoCleanup();duoCleanup=null;}
     if(pianVoice){pianVoice.dispose();pianVoice=null;}
@@ -2990,6 +3006,21 @@
           WordHarborWriting.mount(root,han,strokes,names,complete,{hidden:inBackground,feedback:jingle}),
         complete:()=>{
           if(scene!=='duo-course'||lesson!==duoLesson||!duoOpen())return;
+          highest=4;finished=true;started=true;persist();sceneTo('map');
+        }
+      });
+      return;
+    }
+    if(scene==='da-course'){
+      shell.innerHTML='<button id="da-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
+        '<section id="da-course-mount" aria-label="打字关卡"></section>';
+      daVoice=DaVoice.mount(shell,{hidden:inBackground, muted:()=>muted, toggleMute:()=>{
+        muted=!muted;save('wordharbor.muted',muted);
+      }});
+      daCleanup=DaWorkshopUi.mount(by('da-course-mount'),{
+        cueVoice:daVoice,hidden:inBackground,
+        onComplete:()=>{
+          if(scene!=='da-course'||lesson!==daLesson||!daOpen())return;
           highest=4;finished=true;started=true;persist();sceneTo('map');
         }
       });
@@ -3351,7 +3382,7 @@
   ZhiCourseUi.bindTap(shell,target=>{
     const button=target.closest('button');
     if(!button||button.disabled)return null;
-    if(scene==='zhi-course'&&button.id==='zhi-host-home'||scene==='pian-course'&&button.id==='pian-host-home'||scene==='duo-course'&&button.id==='duo-host-home')return button;
+    if(scene==='zhi-course'&&button.id==='zhi-host-home'||scene==='pian-course'&&button.id==='pian-host-home'||scene==='duo-course'&&button.id==='duo-host-home'||scene==='da-course'&&button.id==='da-host-home')return button;
     if(scene==='pi-course'&&(button.id==='pi-host-home'||button.closest('#pi-stage')))return button;
     if(scene==='map')return button.matches(
       '#start,#map-settings-open,[data-lesson],[data-assessment],[data-map-move]')?button:null;
@@ -3411,8 +3442,8 @@
       if(isBai()&&scene==='win'&&baiFinalized){finished=true;persist();baiFinalized=false;sceneTo('map');}
       return;
     }
-    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'||b.id==='pian-host-home'&&scene==='pian-course'||b.id==='duo-host-home'&&scene==='duo-course'){sceneTo('map');return;}
-    if(scene==='pi-course'||scene==='zhi-course'||scene==='pian-course'||scene==='duo-course')return;
+    if(b.id==='home'||b.id==='replay'||b.id==='pi-host-home'&&scene==='pi-course'||b.id==='zhi-host-home'&&scene==='zhi-course'||b.id==='pian-host-home'&&scene==='pian-course'||b.id==='duo-host-home'&&scene==='duo-course'||b.id==='da-host-home'&&scene==='da-course'){sceneTo('map');return;}
+    if(scene==='pi-course'||scene==='zhi-course'||scene==='pian-course'||scene==='duo-course'||scene==='da-course')return;
     if(b.dataset.mapMove){mapPage=Math.max(0,Math.min(mapPages.length-1,mapPage+Number(b.dataset.mapMove)));render();return;}
     if(b.dataset.assessment){openRouteItem(b.dataset.assessment);return;}
     if(b.dataset.lesson){openRouteItem(b.dataset.lesson);return;}

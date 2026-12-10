@@ -1,0 +1,13 @@
+.da-voice{position:absolute;z-index:5;left:34%;top:3%;width:32%;text-align:center;color:#244f62;font-size:12px}
+.da-voice[data-kind=target]{left:auto;right:3%;top:16%;width:36%}
+.da-voice[data-lane=write]{left:2%;top:30%;width:16%}
+.da-voice[hidden],.da-voice button[hidden],.da-voice p:empty{display:none!important}
+.da-voice-controls{display:flex;justify-content:center;flex-wrap:wrap}
+.da-voice button,.da-voice-mute{font:inherit;min-height:44px;min-width:44px;padding:4px 8px;border:2px solid #c5b07d;border-radius:12px;background:#fff2ce;color:#245461;touch-action:manipulation;cursor:pointer}
+.da-voice button{margin:0 2px 2px}
+.da-voice p{background:#fff2ce;padding:4px 7px;border-radius:8px;margin:2px 0;word-wrap:break-word}
+.da-voice-mute{position:absolute;z-index:6;top:3%;right:3%;font-size:12px}
+.wordharbor-da-workshop [role=button][aria-disabled=true]{cursor:default}
+@media(min-height:380px){.da-voice,.da-voice-mute{font-size:13px}}
+/* Keep the recognition badge above the voice settings control. */
+.da-voice[data-lane=nail] ~ .da-voice-mute{top:22%;right:3%}

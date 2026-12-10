@@ -17,7 +17,8 @@ const configs=[
  {name:'只',count:61,expected:62,after60:true,enabled:true,scene:'zhi-course'},
  {name:'片',count:62,expected:63,after60:true,enabled:true,scene:'pian-course'},
  {name:'多',count:63,expected:64,after60:true,enabled:true,scene:'duo-course'},
- {name:'锁定打',count:64,expected:65,after60:true,enabled:false}
+ {name:'打',count:64,expected:65,after60:true,enabled:true,scene:'da-course'},
+ {name:'锁定测65',count:65,expected:'test-65',after60:true,enabled:false}
 ];
 const sizes=[[568,320],[640,360],[915,412],[360,640]];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -144,7 +145,7 @@ async function main(){
        if(!await pageEnabled('next'))break;
        await tap(next);
       }
-      for(const id of ['1','test-5','60','test-60','61','62','63','64','65'])assert(seen.has(id),id);
+      for(const id of ['1','test-5','60','test-60','61','62','63','64','65','test-65'])assert(seen.has(id),id);
      }
      if(config.count===62){
       if(canStart)assert.equal(await js("document.querySelector('[data-node=\"63\"] > button')!==null"),true);
@@ -153,7 +154,7 @@ async function main(){
      if(config.scene){
       await tap(`[data-lesson="${config.expected}"]`);
       await until(`document.getElementById('stage').dataset.scene===${JSON.stringify(config.scene)}`);
-      await tap({['zhi-course']:'#zhi-host-home',['pi-course']:'#pi-host-home',['pian-course']:'#pian-host-home',['duo-course']:'#duo-host-home'}[config.scene]);
+      await tap({['zhi-course']:'#zhi-host-home',['pi-course']:'#pi-host-home',['pian-course']:'#pian-host-home',['duo-course']:'#duo-host-home',['da-course']:'#da-host-home'}[config.scene]);
       await until("document.getElementById('stage').dataset.scene==='map'");
       await checkLayout();
       await tap('#start');
@@ -162,7 +163,7 @@ async function main(){
     }catch(error){throw Error(`${config.name} ${width}×${height}\n${error.stack}`);}
    }
   }
-  console.log('PASS Android asset geometry and CDP touch: 4 viewports, every page, 白/测60/皮/只/片/多和锁定打; direct character and Continue open the same lessons.');
+  console.log('PASS Android asset geometry and CDP touch: 4 viewports, every page, 白/测60/皮/只/片/多/打和锁定测65; direct character and Continue open the same lessons.');
  }finally{chrome.kill();await sleep(150);fs.rmSync(profile,{force:true,recursive:true});}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
