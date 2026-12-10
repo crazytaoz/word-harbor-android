@@ -158,7 +158,12 @@ async function main(){
       else assert.equal(await js("document.querySelector('[data-node=\"63\"] > span .map-state').textContent"),'未开放');
      }
      if(config.scene){
-      await tap(`[data-${config.scene==='assessment'?'assessment':'lesson'}="${config.expected}"]`);
+      const target=`[data-${config.scene==='assessment'?'assessment':'lesson'}="${config.expected}"]`;
+      const isVisible=()=>js(`!!document.querySelector(${JSON.stringify(target)})`);
+      // A full pagination sweep above ends on the last page, which no longer
+      // necessarily contains the target once another course is appended.
+      while(!await isVisible()&&await pageEnabled('prev')){await tap(prev);await checkLayout();}
+      await tap(target);
       await until(`document.getElementById('stage').dataset.scene===${JSON.stringify(config.scene)}`);
       await tap({['zhi-course']:'#zhi-host-home',['pi-course']:'#pi-host-home',['pian-course']:'#pian-host-home',['duo-course']:'#duo-host-home',['da-course']:'#da-host-home',['zhan-course']:'#zhan-host-home',['zuo-course']:'#zuo-host-home',assessment:'#t65-home'}[config.scene]);
       await until("document.getElementById('stage').dataset.scene==='map'");
