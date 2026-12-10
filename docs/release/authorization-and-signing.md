@@ -13,3 +13,15 @@
 钥匙和权限应在 GitHub 内可撤销；仅验证公开仓库元数据，不等于完成授权、绑定已有凭据或拿到发版权限。旧发布流水线仅作已审核的签名步骤参考，不能重跑旧版本发新包。
 
 官方参考：[部署环境和保护规则](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)，[Actions 权限](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)，[GitHub 的 Actions 安全使用建议](https://docs.github.com/en/actions/reference/security/secure-use)，[GitHub App 与访问令牌](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/deciding-when-to-build-a-github-app)。
+
+### 本地核对签名产物
+
+`tests/verify-v2-release-candidate.py` 不联网、不安装、不发布。将构建产生的 APK、同版本源码 ZIP 和 `SHA256SUMS` 放在同一目录：
+
+```bash
+python3 tests/verify-v2-release-candidate.py ./candidate \
+  --version "$VERSION_NAME" --source "$SOURCE_COMMIT" \
+  --after-version-code "$LATEST_PUBLIC_VERSION_CODE"
+```
+
+它用 Git 导出的预期文件逐项核对源码归档内容，不只信任归档注释；检查安装身份、API 29 生产证书、内置课程公钥和无识别资源。也可以对从草稿或正式下载链接重新获取的三个文件执行。报告不会把静态校验误称为 Android 安装通过，不替代真实模拟器验收。
