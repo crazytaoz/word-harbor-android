@@ -11,10 +11,15 @@ function came(p,id,type,timeout=16000){
  return p.waitForFunction(([id,type])=>window.coldProbe.events.some(e=>
   e.id===id&&e.type===type&&(!['playing','canplay','ended','error'].includes(type)||e.trusted)),[id,type],{timeout});
 }
-async function fixture(browser,viewport,{delay=0,readyDelay=0,noIdle=false,finished=63,muted=false}={}){
+async function fixture(browser,viewport,{delay=0,readyDelay=0,noIdle=false,idleNever=false,finished=63,muted=false}={}){
  const c=await browser.newContext({...configs,viewport,reducedMotion:'reduce'});
- await c.addInitScript(({delay,readyDelay,noIdle})=>{
-  if(noIdle){window.requestIdleCallback=()=>1;window.cancelIdleCallback=()=>{};}
+ await c.addInitScript(({delay,readyDelay,noIdle,idleNever})=>{
+  if(noIdle||idleNever){window.requestIdleCallback=()=>1;window.cancelIdleCallback=()=>{};}
+  if(noIdle){
+   // Test-only: hold the map's bounded job so the true click takes the fast-entry route.
+   const nativeTimeout=window.setTimeout.bind(window);
+   window.setTimeout=(fn,ms,...rest)=>nativeTimeout(fn,ms===300?60000:ms,...rest);
+  }
   const Native=window.Audio, probe=window.coldProbe={events:[],media:[]};
   const mark=(id,type,el,event)=>probe.events.push({id,type,when:performance.now(),
    state:el.readyState,time:el.currentTime,trusted:!!(event&&event.isTrusted)});
@@ -47,7 +52,7 @@ async function fixture(browser,viewport,{delay=0,readyDelay=0,noIdle=false,finis
    };
    return el;
   };
- },{delay,readyDelay,noIdle});
+ },{delay,readyDelay,noIdle,idleNever});
  const old=seed(finished,true);old[akey(60)]=allResults;
  if(muted)old['wordharbor.muted']=true;
  const u=await setup(c,true,old,{readyTimeout:24000});
@@ -69,9 +74,9 @@ async function readyToSkip(p){
  const browser=await chromium.launch(configs); // Native user activation, no autoplay test override.
  const v=(width,height)=>({width,height});
  try{
- if(process.env.DUO_PREWARM_ONLY!=='ready-extension'){
+ if(!process.env.DUO_PREWARM_ONLY){
   for(const [width,height] of [[640,360],[823,393]]){
-   const {page:p,done}=await fixture(browser,v(width,height));
+   const {page:p,done}=await fixture(browser,v(width,height),{idleNever:width===823});
    await assertTarget(p,64);await came(p,1,'canplay'); // Real resource decode before any play request.
    assert.equal(await p.locator('#stage').getAttribute('data-scene'),'map');
    assert.equal(await p.locator('.duo-voice').count(),0);
@@ -82,6 +87,11 @@ async function readyToSkip(p){
    await tap(p);await phase(p,'preroll');await readyToSkip(p);
    const root=p.locator('#wh-duo-stage');
    assert.equal(await root.getAttribute('data-preroll-audio-owner'),'map-prewarmed');
+   assert.equal(await root.getAttribute('data-preroll-audio-construct'),'map');
+   assert.equal(await root.getAttribute('data-preroll-map-schedule-state'),'held');
+   if(width===823)assert.equal(await root.getAttribute('data-preroll-map-dispatch-via'),'bounded-task',
+    'real idle starvation fixture must still silently warm on its bounded task');
+
    assert(Number(await root.getAttribute('data-preroll-initial-ready-state'))>=3);
    await came(p,1,'play-call');await came(p,1,'playing');
    const timeline=await events(p), call=timeline.find(x=>x.type==='play-call');
@@ -134,6 +144,13 @@ async function readyToSkip(p){
    await came(p,1,'play-call');await readyToSkip(p);
    const view=p.locator('#wh-duo-stage');
    assert.equal(await view.getAttribute('data-preroll-audio-owner'),'fresh');
+   assert.equal(await view.getAttribute('data-preroll-audio-construct'),'entry');
+   const entry=Number(await view.getAttribute('data-preroll-entry-at'));
+   const made=Number(await view.getAttribute('data-preroll-entry-audio-at'));
+   const mounted=Number(await view.getAttribute('data-preroll-mounted-at'));
+   const initial=(await events(p)).find(e=>e.type==='new');
+   assert(entry<=made&&made<=initial.when&&initial.when<mounted,JSON.stringify({entry,made,initial,mounted}));
+   assert.equal(await view.getAttribute('data-preroll-map-schedule-state'),'scheduled','idle did not win the actual click');
    // Synthetic events cannot qualify playback or forge a natural ending.
    await p.evaluate(()=>{
     for(const ev of ['canplay','playing','ended'])window.coldProbe.media[0].dispatchEvent(new Event(ev));
@@ -156,7 +173,7 @@ async function readyToSkip(p){
    console.log('640×360 fast map entry: '+(userSkips?'held audio canceled before its eventual arrival.':'simulated 7.5s decode safely completes from actual playback.'));
   }
  }
-  {
+ if(process.env.DUO_PREWARM_ONLY!=='fast-entry'){
    const {page:p,done}=await fixture(browser,v(640,360),{readyDelay:6600,delay:9300,noIdle:true});
    await assertTarget(p,64);await tap(p);await phase(p,'preroll');
    await came(p,1,'play-call');await readyToSkip(p);
@@ -175,6 +192,24 @@ async function readyToSkip(p){
    await p.locator('#duo-host-home').tap();
    await done();
    console.log('640×360 staged pressure: real canplay extends the actual-call deadline, real delayed playing/ended opens the kitchen.');
-  }
+ }
+ if(process.env.DUO_PREWARM_ONLY==='fast-entry'){
+  const {page:p,done}=await fixture(browser,v(640,360),{delay:700,noIdle:true});
+  await assertTarget(p,64);assert.deepEqual(await events(p),[]);
+  await tap(p);await phase(p,'preroll');await readyToSkip(p);
+  await came(p,1,'play-call');
+  const root=p.locator('#wh-duo-stage');
+  assert.equal(await root.getAttribute('data-preroll-audio-construct'),'entry');
+  assert.equal(await root.getAttribute('data-preroll-map-schedule-state'),'scheduled');
+  const attrs=await root.evaluate(el=>({...el.dataset}));
+  const timeline=await events(p), created=timeline.find(e=>e.type==='new'), play=timeline.find(e=>e.type==='play-call');
+  assert(Number(attrs.prerollEntryAt)<=created.when&&created.when<Number(attrs.prerollMountedAt)&&
+   Number(attrs.prerollMountedAt)<=Number(attrs.prerollIntentAt)&&Number(attrs.prerollIntentAt)<=play.when);
+  await came(p,1,'playing');await came(p,1,'ended');await phase(p,'play');
+  assert.equal(await root.getAttribute('data-preroll-exit'),'ended');
+  assert.equal((await events(p)).filter(e=>e.type==='new').length,1);
+  await p.locator('#duo-host-home').tap();await done();
+  console.log('640×360 fast actual map click: no warm player; one fresh audio created before mounting, then true playing and ended.');
+ }
  }finally{await browser.close();cleanup();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

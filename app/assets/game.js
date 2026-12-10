@@ -630,9 +630,21 @@
      shell.querySelector('.map-walker[data-target="64"]')&&shell.querySelector('#start:not(:disabled)'));
   const duoWarm=DuoAudioPrewarm.create({
     eligible:duoMapVisible,makeMedia:url=>new Audio(url),now:()=>performance.now(),
-    schedule:task=>typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function'
-      ?{idle:true,id:window.requestIdleCallback(task)}:{idle:false,id:setTimeout(task,240)},
-    cancel:job=>{if(job){if(job.idle)window.cancelIdleCallback(job.id);else clearTimeout(job.id);}}
+    schedule:task=>{
+      let live=true,idle=null,timer=null;
+      function cancel(){
+        if(!live)return;live=false;
+        if(idle!==null)window.cancelIdleCallback(idle);
+        if(timer!==null)clearTimeout(timer);
+      }
+      function dispatch(via){if(live){cancel();task(via);}}
+      if(typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function'){
+        idle=window.requestIdleCallback(event=>dispatch(event.didTimeout?'idle-deadline':'idle'),{timeout:480});
+      }
+      timer=setTimeout(()=>dispatch('bounded-task'),300);
+      return cancel;
+    },
+    cancel:job=>{if(job)job();}
   });
   const audioContext=()=>{try{if(!gfx)gfx=new (window.AudioContext||window.webkitAudioContext)();return gfx;}catch(err){return null;}};
   function settleVoice(run){
@@ -1045,9 +1057,11 @@
     }
     if(duoAvailable&&(id===duoLesson.id||id===String(duoLesson.id))){
       if(!duoOpen())return;
-      const prepared=duoWarm.take(); // Transfer before render changes the map owner.
+      const entryAt=performance.now(), warmTrace=duoWarm.snapshot();
+      let prepared=duoWarm.take(); // Transfer before render changes the map owner.
+      if(!prepared&&!muted&&!inBackground()&&typeof Audio==='function')prepared=duoWarm.prepareEntry();
       clear();stopAudio();cancelNativeRead();activate(duoLesson);
-      scene='duo-course';render(prepared);return;
+      scene='duo-course';render({prepared,warmTrace,entryAt});return;
     }
     if(mapTests.has(id)){startAssessment(mapTests.get(id));return;}
     if(lessons[id])openLesson(lessons[id]);
@@ -2874,7 +2888,7 @@
         <button class="pill" id="replay">回到字卡地图</button>${after?'<button class="pill" data-lesson="'+after.id+'">继续学「'+after.han+'」</button>':''}</section>`;
   }
   const screens={map,intro:()=>isNan()||isChang()||isGong()||isUmbrella()||isMom()||isMiddle()||isHead()||isDad()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):isNine()?NineArt.know(0):isMoon()?MoonArt.intro():isGrain()?GrainArt.intro():isSmall()?SmallArt.intro():isSoil()?SoilLessonArt.intro():isShang()?ShangArt.intro():isGe()?GeArt.know(0):isPerson()||isField()||isStone()||isRain()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWind()?WindArt.lawn(0,false)+Art.mascot("dog","big-intro-dog"):isFire()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isWater()?WaterArt.garden():isMountain()?MountainArt.intro():isCloud()?CloudArt.intro():isFly()?BigArt.warmup(lesson.han)+Art.mascot("dog","big-intro-dog"):isPaint()?PaintArt.intro():isBamboo()?BambooArt.intro():isShell()?ShellArt.intro():isTen()?TenArt.intro():isEight()?EightArt.intro():isWood()?WoodArt.intro():isSix()?SixArt.intro():isMouth()?MouthArt.intro():isSeven()?SevenArt.intro():isTooth()?ToothArt.intro():isCar()?CarArt.intro():isGirl()?GirlArt.intro():isPower()?PowerArt.intro():isFive()?FiveArt.intro():isKnife()?KnifeArt.intro():isFoot()?FootArt.intro():isHorse()?HorseArt.intro():isFour()?FourArt.intro():isOx()?OxArt.intro():isTwo()||isThree()?TwoArt.intro(isThree()):isBig()||isOne()||isSky()||isBug()?BigArt.warmup(lesson.han)+Art.mascot('dog','big-intro-dog'):earIntro(),learn,know,read:readPage,quiz:quizPage,write:writePage,win};
-  function render(preparedDuoGuide=null){
+  function render(duoEntry=null){
     if(scene!=='map')duoWarm.clear();
     if(duoVoice){duoVoice.dispose();duoVoice=null;}
     if(duoCleanup){duoCleanup();duoCleanup=null;}
@@ -2967,11 +2981,11 @@
     if(scene==='duo-course'){
       shell.innerHTML='<button id="duo-host-home" type="button" class="bubble icon" aria-label="回到地图">‹</button>'+
         '<section id="duo-course-mount" aria-label="多字关卡"></section>';
-      duoVoice=DuoVoice.mount(shell,{preparedGuide:preparedDuoGuide,hidden:inBackground, muted:()=>muted, toggleMute:()=>{
+      duoVoice=DuoVoice.mount(shell,{preparedGuide:duoEntry&&duoEntry.prepared,hidden:inBackground, muted:()=>muted, toggleMute:()=>{
         muted=!muted;save('wordharbor.muted',muted);
       }});
       duoCleanup=DuoCourseUi.mount(by('duo-course-mount'),{
-        cueVoice:duoVoice,hidden:inBackground,
+        cueVoice:duoVoice,hidden:inBackground,entry:duoEntry,
         writing:(root,han,strokes,names,complete)=>
           WordHarborWriting.mount(root,han,strokes,names,complete,{hidden:inBackground,feedback:jingle}),
         complete:()=>{

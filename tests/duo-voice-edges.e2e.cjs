@@ -11,7 +11,11 @@ const {setup,seed,get,configs,pkey,akey,allResults,assertTarget,cleanup}=require
    const context=await browser.newContext({...configs,viewport:{width:640,height:360}});
    await context.addInitScript(kind=>{
     // Isolate actual cold decode failure; the new dedicated test covers map warm and transfer.
-    if(kind==='missing-cue'){window.requestIdleCallback=()=>1;window.cancelIdleCallback=()=>{};}
+    if(kind==='missing-cue'){
+     window.requestIdleCallback=()=>1;window.cancelIdleCallback=()=>{};
+     const t=window.setTimeout.bind(window);
+     window.setTimeout=(fn,ms,...args)=>t(fn,ms===300?60000:ms,...args);
+    }
     window.mediaEdges=[];
     const Audio=window.Audio;
     window.Audio=function(url){

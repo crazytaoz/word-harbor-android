@@ -5,7 +5,7 @@
 })(this,function(){
  'use strict';
 const budget=Object.freeze({
- construct:4000, startup:9000, readyToPlaying:3500, maxStartup:12000, playingToEnded:8200, hard:24200
+ construct:7500, startup:9000, readyToPlaying:3500, maxStartup:12000, playingToEnded:8200, hard:27700
 });
 function createPreroll(begin){
  let phase='preparing', last=null, wasVisible=false, elapsed=0, startedAt=null, readyAt=null, playingAt=null, reason=null;

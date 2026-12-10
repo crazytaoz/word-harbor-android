@@ -456,15 +456,25 @@ const DuoCourseUi=(()=>{
     paint(model.snapshot());paintDial(ROUND_MS);
     const prerollMountedAt=performance.now();
     svg.dataset.prerollMountedAt=String(prerollMountedAt);
+    if(options.entry){
+      const {entryAt,warmTrace}=options.entry;
+      svg.dataset.prerollEntryAt=String(entryAt);
+      svg.dataset.prerollMapScheduleState=warmTrace.state;
+      if(warmTrace.scheduledAt!==undefined)svg.dataset.prerollMapScheduledAt=String(warmTrace.scheduledAt);
+      if(warmTrace.dispatchAt!==undefined)svg.dataset.prerollMapDispatchedAt=String(warmTrace.dispatchAt);
+      if(warmTrace.via)svg.dataset.prerollMapDispatchVia=warmTrace.via;
+    }
     pre.tick(prerollMountedAt,!isHidden());
     options.cueVoice.show({kind:'guide',lane:'kitchen',key:'duo-kitchen-guide',
       text:'只把盘子里的肉片拖到小怪物嘴里。虾不要喂哦。',
       report:status=>pre.media(status,performance.now(),!isHidden()),
       audioOwner:media=>{
         if(svg.hasAttribute('data-preroll-audio-owner'))return;
-        svg.dataset.prerollAudioOwner=media.warm?'map-prewarmed':'fresh';
+        svg.dataset.prerollAudioOwner=media.origin==='map'?'map-prewarmed':'fresh';
+        svg.dataset.prerollAudioConstruct=media.origin;
         svg.dataset.prerollInitialReadyState=String(media.readyState);
-        if(media.warm)svg.dataset.prerollMapWarmAt=String(media.startedAt);
+        if(media.origin==='map')svg.dataset.prerollMapWarmAt=String(media.startedAt);
+        if(media.origin==='entry')svg.dataset.prerollEntryAudioAt=String(media.startedAt);
       },
       playIntent:when=>{
         if(!active||phase!=='preroll'||isHidden())return;

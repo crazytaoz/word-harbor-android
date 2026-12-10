@@ -77,7 +77,7 @@ const DuoVoice=(()=>{
     }
     const audio=owner.audio=warm?warm.audio:new Audio('audio/'+cue.key+'.mp3');
     run=owner;
-    if(cue.audioOwner)cue.audioOwner({warm:!!warm,readyState:audio.readyState,startedAt:warm&&warm.startedAt});
+    if(cue.audioOwner)cue.audioOwner({origin:warm?warm.origin:'scene',readyState:audio.readyState,startedAt:warm&&warm.startedAt});
     if(audio.error){finish('unavailable');return;}
     const sound=()=>!audio.muted&&audio.volume>0&&!audio.seeking;
     const bind=(type,fn)=>{

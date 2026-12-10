@@ -28,6 +28,7 @@ function setup(){
  objects[0].readyState=4;
  const borrowed=m.take();assert.equal(borrowed.startedAt,23);
  assert.equal(borrowed.audio,objects[0],'transfer the identical media object, not just its URL');
+ assert.equal(borrowed.origin,'map');assert.equal(m.snapshot().state,'held');
  assert.equal(m.take(),null,'cannot borrow again');
  m.clear();assert.deepEqual(log,[],'after take, map does not close the scene-owned object');
  release(borrowed.audio);assert.deepEqual(log,['pause','release','load-on-release']);
@@ -48,5 +49,17 @@ function setup(){
  assert.equal(m.take(),null);assert.deepEqual(log,['pause','release','load-on-release']);
  m.sync();jobs[2].fn();objects[1].currentTime=1;
  assert.equal(m.take(),null,'cannot reuse any already-heard/played audio position');
+}
+{
+ const {m,jobs,objects,allow,time,log}=setup();
+ allow(true);time(8);m.sync();assert.equal(m.snapshot().state,'scheduled');
+ assert.equal(m.snapshot().scheduledAt,8);
+ time(15);assert.equal(m.take(),null);
+ const early=m.prepareEntry();assert.equal(early.origin,'entry');assert.equal(early.startedAt,15);
+ assert.equal(early.audio,objects[0]);jobs[0].fn('bounded-task');assert.equal(objects.length,1);
+ assert.deepEqual(log,[],'legitimate fresh entry creates early but does not play or restart');
+ release(early.audio);
+ time(33);m.sync();time(35);jobs[1].fn('bounded-task');
+ assert.deepEqual({...m.snapshot()},{state:'held',scheduledAt:33,dispatchAt:35,via:'bounded-task'});
 }
 console.log('PASS Duo silent idle map lifecycle: eligibility, cancel, identical single-use handoff, no playback, stale/fault rejection.');

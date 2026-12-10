@@ -26,9 +26,9 @@ function setup(){
 }
 {
  const {g,runs}=setup();
- g.tick(3999,true);assert.deepEqual(runs,[]);
- g.tick(4000,true);assert.deepEqual(runs,['construct-timeout']);
- g.media('play-intent',4050,true);g.media('playing',5100,true);
+ g.tick(7499,true);assert.deepEqual(runs,[]);
+ g.tick(7500,true);assert.deepEqual(runs,['construct-timeout']);
+ g.media('play-intent',7550,true);g.media('playing',8100,true);
  assert.deepEqual(runs,['construct-timeout'],'late construction cannot open twice');
 }
 {
@@ -49,11 +49,11 @@ function setup(){
 }
 {
  const {g,runs}=setup();
- g.media('play-intent',3999,true);g.media('canplay',12990,true);g.media('playing',15998,true);
- g.media('playing',16400,true);
- assert.equal(g.snapshot().deadline,24198);
- g.tick(24197,true);assert.deepEqual(runs,[]);
- g.tick(24198,true);assert.deepEqual(runs,['finish-timeout']);
+ g.media('play-intent',7499,true);g.media('canplay',16490,true);g.media('playing',19498,true);
+ g.media('playing',20400,true);
+ assert.equal(g.snapshot().deadline,27698);
+ g.tick(27697,true);assert.deepEqual(runs,[]);
+ g.tick(27698,true);assert.deepEqual(runs,['finish-timeout']);
 }
 {
  const {g,runs}=setup();
@@ -102,6 +102,18 @@ for(const type of ['muted','unavailable','interrupted']){
  g.media('ended',15701,true);
  assert.deepEqual(runs,['finish-timeout'],'an overdue EOF is fail-open, not a qualified ending');
 }
+{
+ const {g,runs}=setup();
+ // a957's exact native failure: mount 69558.8 → intent 74290.0, ~4.731s
+ // elapsed before the actual playback edge. Later points are a test fixture.
+ g.tick(4730,true);assert.deepEqual(runs,[]);
+ g.media('play-intent',4731.2,true);
+ assert.equal(g.snapshot().startedAt,4731.2);
+ g.tick(4731.2+6936,true);assert.deepEqual(runs,[]);
+ g.media('canplay',4731.2+8000,true);g.media('playing',4731.2+9400,true);
+ g.media('ended',4731.2+9400+6808,true);
+ assert.deepEqual(runs,['ended']);
+}
 assert(budget.hard>=budget.construct+budget.maxStartup+budget.playingToEnded);
-assert.equal(budget.hard,24200);
+assert.equal(budget.hard,27700);
 console.log('PASS Duo foreground play-intent anchoring, native timing stress, bounded construct/start/finish, stale/replay/skip/background/error.');
