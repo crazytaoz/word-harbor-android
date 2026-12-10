@@ -6,7 +6,12 @@ sdk=$(realpath "${ANDROID_SDK_ROOT:-"$PWD/.local/sdk"}")
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 adb="$sdk/platform-tools/adb"
 [[ -x "$adb" && -x "$sdk/emulator/emulator" && -s "$sdk/system-images/android-29/default/x86_64/encryptionkey.img" ]]
-[[ -s out/WordHarbor-v2-local-test.apk && -s out/WordHarbor-v2-local-instrumentation.apk ]]
+mode="${1:-}"
+case "$mode" in
+  signed) shift;;
+  ''|pi|zhi) [[ -s out/WordHarbor-v2-local-test.apk && -s out/WordHarbor-v2-local-instrumentation.apk ]];;
+  *) echo 'Usage: tests/run-android10-v2-local.sh [pi|zhi|signed BASELINE EVIDENCE OPTIONS...]' >&2; exit 2;;
+esac
 mkdir -p build
 workspace=$(mktemp -d "$PWD/build/android10-v2-avd.XXXXXX")
 export HOME="$workspace" ANDROID_USER_HOME="$workspace" ANDROID_AVD_HOME="$workspace/avd"
@@ -65,6 +70,10 @@ for _ in {1..8}; do
   sleep 2
 done
 grep -Eiq 'Active default network: (none|null|-1)' build/v2-connectivity.log
+if [[ "$mode" == signed ]]; then
+  python3 tests/android10-v2-signed-upgrade.py --avd "$avd" "$@"
+  exit
+fi
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-test.apk
 timeout 100 "$adb" install --no-streaming out/WordHarbor-v2-local-instrumentation.apk
 case "${1:-}" in

@@ -28,3 +28,17 @@
 ```
 
 脚本新建独立模拟器，用测试签名构建，检查离线状态并运行原生触屏回归。它不会清除已连接设备的存档。初始测试历史只预置旧课和「测60」；新取得的「白」「皮」「只」完成记录应由实际操作产生。正式签名 APK 的覆盖升级仍是独立的发版验收。
+
+### 正式签名包覆盖升级（独立验收）
+
+只对云电脑上新建的 Android 10 模拟器操作。先用公开 v2.3.1 在正常 UI 建立地图进度，「测60」先答成 100%，再答成 60%，重启核对地图仍显示最高 100%。不用应用内调试接口，不给测试程序生产签名。下面首条只演练旧包，不会产生升级通过报告：
+
+```bash
+./tests/run-android10-v2-local.sh signed /path/to/WordHarbor-2.3.1.apk build/signed-baseline-qa --baseline-only
+./tests/run-android10-v2-local.sh signed /path/to/WordHarbor-2.3.1.apk build/signed-upgrade-qa \
+  --candidate /path/to/signed-candidate.apk --candidate-sha256 "$APK_SHA256" --source-commit "$SOURCE_COMMIT"
+```
+
+正式候选必须由同一签名发布线构建。脚本校验公开旧包的 SHA-256、实际候选的 SHA-256、Android 10 APK 签名、应用包名、递增 versionCode、无录音权限以及内置课程包发布公钥（`98f971db…`，和 APK 证书是两件事）。覆盖安装必须用 `adb install -r`，不能清除数据或卸载。用 Android 自带 UI Automator 及实际触点核对重启后已标课程、测60最高分及「皮」仍解锁；新旧包都须在无网络的 Android 10 上进入「鱼跃龙门」，不能只数 APK 内的音频。报告与截图绑定测试的 APK 与源码提交。
+
+这个黑盒脚本自身不证明正常通关存档、升级后的最近测60分，以及新课完整通关；地图只显示最高分。仍需独立验收，不能用本脚本或之前的工作流绿灯替代。发布前要确认证据来自将实际上传的 APK，并回读草稿及公开文件，核对下载字节与校验清单。
