@@ -349,7 +349,8 @@
     const v=load(assessmentKey(id),null);
     return piAvailable&&id==='test-60'&&!PiLesson.validTest60(v)?null:v;
   };
-  const piOpen=()=>PiLesson.canOpen(piAvailable,readProgress,assessmentProgress);
+  const assessmentCleared=id=>!!assessmentProgress(id)||manualMarks.has(id);
+  const piOpen=()=>PiLesson.canOpen(piAvailable,readProgress,assessmentProgress,manualMarks.has('test-60'));
   const piLocked=id=>id===PiLesson.id&&!piOpen();
   const zhiOpen=()=>zhiAvailable&&piOpen()&&readProgress(PiLesson.id).done;
   const scopedLocked=id=>piLocked(id)||id===zhiLesson.id&&!zhiOpen();
@@ -357,7 +358,7 @@
   const following=id=>{
     const routeIndex=mapRoute.indexOf(id);
     return mapRoute.slice(routeIndex+1).map(next=>mapTests.get(next)||lessons[next]).find(item=>
-      item&&(!mapTests.has(item.id)||!assessmentProgress(item.id)));
+      item&&(!mapTests.has(item.id)||!assessmentCleared(item.id)));
   };
   const nextMapLesson=()=>{
     const eligible=lessonIds.filter(id=>!scopedLocked(id));
@@ -480,11 +481,13 @@
   const load=(k,f)=>{try{const value=JSON.parse(localStorage.getItem(k));return value===null?f:value;}catch(err){return f;}};
   const save=(k,v)=>{try{ localStorage.setItem(k,JSON.stringify(v)); }catch(err){} };
   const progressKey=(id)=>'wordharbor.lesson.'+id;
-  // Keep a parent's map marks separate from the learner's genuine course record.
+  // Numeric lesson IDs and string assessment IDs share one atomic set of manual marks.
+  // Neither creates or edits the learner's actual lesson records or test scores.
   const manualProgressKey='wordharbor.manual-lessons.v1';
   const storedManualProgress=load(manualProgressKey,[]);
   let manualMarks=new Set((Array.isArray(storedManualProgress)?storedManualProgress:[]).filter(id=>
-    Number.isSafeInteger(id)&&id>=1&&id<=300));
+    (Number.isSafeInteger(id)&&id>=1&&id<=300)||
+    (typeof id==='string'&&/^test-(?:[1-9]\d{0,2})$/.test(id)&&Number(id.slice(5))<=300&&Number(id.slice(5))%5===0)));
   const manualSelection=new Set();
   let manualNotice='';
   function readPlayedProgress(id){
@@ -841,12 +844,19 @@
     // assessment may still follow every lesson the learner already finished.
     const nextRank=readProgress(next.id).done?mapRoute.length:mapRoute.indexOf(next.id);
     const due=routeAssessments.find(test=>mapRoute.indexOf(test.id)<nextRank&&
-      lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentProgress(test.id));
+      lessonIds.slice(0,lessonIds.indexOf(test.after)+1).every(id=>readProgress(id).done)&&!assessmentCleared(test.id));
     if(due)return due;
     return zhiOpen()&&lessonIds.every(id=>readProgress(id).done)?pianPreview:next;
   }
+  const progressEntries=mapRoute.filter(id=>mapTests.has(id)||lessonIds.includes(id));
+  const genuinelyDone=id=>mapTests.has(id)?!!assessmentProgress(id):readPlayedProgress(id).done;
   function manualProgressChoices(){
-    return lessonIds.filter(id=>!readPlayedProgress(id).done);
+    return progressEntries.filter(id=>!genuinelyDone(id));
+  }
+  function manualTileId(button){
+    if(button.dataset.mapProgressAssessment!==undefined)return button.dataset.mapProgressAssessment;
+    if(button.dataset.mapProgressLesson!==undefined)return Number(button.dataset.mapProgressLesson);
+    return null;
   }
   function manualCounts(){
     const ids=manualProgressChoices().filter(id=>manualSelection.has(id));
@@ -865,17 +875,18 @@
   }
   function mapProgressScreen(){
     const n=manualCounts();
-    const cells=lessonIds.map(id=>{
-      const earned=readPlayedProgress(id).done, manual=!earned&&manualMarks.has(id);
-      const status=earned?'已通关':manual?'手动已学':'未学';
-      const han=lessons[id].han;
-      return `<button type="button" class="map-progress-tile${earned?' earned':manual?' manual':''}" data-map-progress-lesson="${id}" aria-pressed="${manualSelection.has(id)}" aria-label="${han}，${status}" ${earned?'disabled':''}><b>${han}</b><small>${status}</small></button>`;
+    const cells=progressEntries.map(id=>{
+      const test=mapTests.get(id),earned=genuinelyDone(id),manual=!earned&&manualMarks.has(id);
+      const status=test?(earned?'已测':manual?'手动已完成':'未测'):(earned?'已通关':manual?'手动已学':'未学');
+      const han=test?test.han:lessons[id].han;
+      const attr=test?'data-map-progress-assessment':'data-map-progress-lesson';
+      return `<button type="button" class="map-progress-tile${test?' assessment':''}${earned?' earned':manual?' manual':''}" ${attr}="${id}" aria-pressed="${manualSelection.has(id)}" aria-label="${han}，${status}" ${earned?'disabled':''}><b>${han}</b><small>${status}</small></button>`;
     }).join('');
     return `<main class="map-progress-panel" aria-labelledby="map-progress-title">
       <header class="map-progress-heading"><button id="map-progress-back" type="button" class="bubble">返回设置</button><h1 id="map-progress-title">地图进度管理</h1></header>
-      <p class="map-progress-help">选一个或多个字，可直接标为已学。测验成绩不变，测验解锁规则照旧。</p>
-      <div class="map-progress-grid" id="map-progress-grid" role="group" aria-label="已上线的字">${cells}</div>
-      <p id="map-progress-notice" class="map-progress-notice" role="status">${manualNotice||'只可撤销手动标记，不会清除通关或学习进度。'}</p>
+      <p class="map-progress-help">可手动标记课程字和摸底测验，或撤销标记。标记测验不生成成绩，之后仍可参加测验。</p>
+      <div class="map-progress-grid" id="map-progress-grid" role="group" aria-label="已上线的字和摸底测验">${cells}</div>
+      <p id="map-progress-notice" class="map-progress-notice" role="status">${manualNotice||'只能撤销手动标记，不会清除真实通关记录或测验成绩。'}</p>
       <footer class="map-progress-actions">
         <button id="map-progress-select-all" type="button" class="bubble" ${manualProgressChoices().some(id=>!manualMarks.has(id))?'':'disabled'}>选全部未学</button>
         <button id="map-progress-clear" type="button" class="bubble" ${n.mark||n.undo?'':'disabled'}>清空选择</button>
@@ -901,14 +912,14 @@
     return `<main class="map-settings-panel" aria-labelledby="map-settings-title">
       <header class="map-progress-heading"><button id="map-settings-back" type="button" class="bubble">返回地图</button><h1 id="map-settings-title">设置</h1></header>
       <div class="map-settings-items">${readingSettingsButton()}
-        <button id="map-progress-settings" type="button" class="bubble map-settings-item"><b>地图进度管理</b><small>将课程字手动标为已学</small></button>
+        <button id="map-progress-settings" type="button" class="bubble map-settings-item"><b>地图进度管理</b><small>手动标记课程字和摸底测验</small></button>
       </div></main>`;
   }
   function handleMapProgress(button){
     if(button.id==='map-progress-back'){closeMapProgress();return;}
     const grid=by('map-progress-grid');
-    if(button.dataset.mapProgressLesson!==undefined){
-      const id=Number(button.dataset.mapProgressLesson);
+    const id=manualTileId(button);
+    if(id!==null){
       if(!manualProgressChoices().includes(id))return;
       if(manualSelection.has(id))manualSelection.delete(id);else manualSelection.add(id);
       button.setAttribute('aria-pressed',String(manualSelection.has(id)));
@@ -919,8 +930,8 @@
       if(button.id==='map-progress-select-all')manualProgressChoices().forEach(id=>{
         if(!manualMarks.has(id))manualSelection.add(id);
       });
-      if(grid)grid.querySelectorAll('[data-map-progress-lesson]').forEach(tile=>
-        tile.setAttribute('aria-pressed',String(manualSelection.has(Number(tile.dataset.mapProgressLesson)))));
+      if(grid)grid.querySelectorAll('.map-progress-tile').forEach(tile=>
+        tile.setAttribute('aria-pressed',String(manualSelection.has(manualTileId(tile)))));
       updateManualActions();return;
     }
     const undo=button.id==='map-progress-undo';
@@ -930,7 +941,10 @@
     const next=new Set(manualMarks);
     change.forEach(id=>{if(undo)next.delete(id);else next.add(id);});
     try{
-      localStorage.setItem(manualProgressKey,JSON.stringify(Array.from(next).sort((a,b)=>a-b)));
+      localStorage.setItem(manualProgressKey,JSON.stringify(Array.from(next).sort((a,b)=>{
+        const rank=id=>typeof id==='number'?id*2:Number(id.slice(5))*2+1;
+        return rank(a)-rank(b);
+      })));
     }catch(error){
       const status=by('map-progress-notice');
       if(status)status.textContent='没能保存标记，请重试。地图进度未改变。';
@@ -938,7 +952,7 @@
     }
     manualMarks=next;
     change.forEach(id=>manualSelection.delete(id));
-    manualNotice=(undo?'已撤销 ':'已标为已学：')+change.length+' 个字。';
+    manualNotice=(undo?'已撤销 ':'已标为已学：')+change.length+' 项。';
     const scroll=grid?grid.scrollTop:0;
     render();
     const replacement=by('map-progress-grid');
@@ -964,10 +978,11 @@
         const test=mapTests.get(id);
         if(test){
           const result=assessmentProgress(id);
-          const desc=result?'已测 '+Math.round(100*result.best/test.questions.length)+'%':'听音选字';
+          const done=assessmentCleared(id);
+          const desc=result?'已测 '+Math.round(100*result.best/test.questions.length)+'%':done?'手动已完成':'听音选字';
           return '<i class="maptrack-'+i+'" data-node="'+id+'"><button class="map-gem assessment-gem '+
-            (result?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
-            '摸底测验">'+test.han+'<small class="map-state">'+desc+'</small></button></i>';
+            (done?'passed':'fresh')+(id===next.id?' map-target':'')+'" '+(id==='test-60'&&!readProgress(60).done?'disabled ':'')+'data-assessment="'+id+'" aria-label="打开'+test.han+
+            '摸底测验" aria-describedby="map-status-'+id+'">'+test.han+'<small class="map-state" id="map-status-'+id+'">'+desc+'</small></button></i>';
         }
         const playable=scopedLocked(id)?null:lessons[id], han=lessons[id]?lessons[id].han:(id===pianPreview.id?pianPreview.han:Curriculum[id-1]), p=readProgress(id);
         const state=!playable?'locked':p.done?'passed':p.started?'started':'fresh';

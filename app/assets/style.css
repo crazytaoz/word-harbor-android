@@ -423,6 +423,7 @@ button.bird-target:not([disabled]):active{transform:translate(-50%,-50%) scale(.
 .map-progress-tile b,.map-progress-tile small{display:block}
 .map-progress-tile b{font-size:calc(var(--u)*2.65)}
 .map-progress-tile small{margin-top:.25em;font-size:calc(var(--u)*1.35);white-space:nowrap}
+.map-progress-tile.assessment:not(.earned):not(.manual){background:#fff0d3}
 .map-progress-tile.earned{color:#2c6548;background:#dff4dc}
 .map-progress-tile.manual{color:#235378;background:#def0fc}
 .map-progress-tile[aria-pressed="true"]{border-color:#286294;box-shadow:inset 0 0 0 1px #286294}

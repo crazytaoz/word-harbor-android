@@ -30,6 +30,7 @@ const manualKey='wordharbor.manual-lessons.v1';
     },{fish,earned,started,score});
     const tap=id=>p.locator('#'+id).tap();
     const tile=id=>p.locator('[data-map-progress-lesson="'+id+'"]');
+    const testTile=id=>p.locator('[data-map-progress-assessment="test-'+id+'"]');
     // WebView 74 can focus a map/settings button without a compatibility click.
     // Send only native touch events to prove the controls still act once.
     const touchOnly=(locator,mode='tap')=>locator.evaluate((node,kind)=>{
@@ -54,9 +55,21 @@ const manualKey='wordharbor.manual-lessons.v1';
     assert.equal(await p.locator('#stage').getAttribute('data-scene'),'map');
     assert.equal(await touchOnly(settings),false);
     assert.equal(await touchOnly(p.locator('#map-progress-settings')),false);
-    assert.equal(await p.locator('.map-progress-tile').count(),62);
+    assert.equal(await p.locator('[data-map-progress-lesson]').count(),62);
+    assert.equal(await p.locator('[data-map-progress-assessment]').count(),12,'each released five-character assessment is markable');
     assert.equal(await tile(63).count(),0,'unreleased preview is not a markable lesson');
-    assert.equal(await tile('test-60').count(),0,'assessments never appear as markable lessons');
+    assert.equal(await testTile(65).count(),0,'unreleased assessment is not exposed');
+    assert.equal(await testTile(5).isEnabled(),false,'real score cannot be marked or undone');
+    assert.equal(await testTile(60).isEnabled(),true);
+    await touchOnly(testTile(60));await tap('map-progress-mark');
+    assert.deepEqual(await stored(manualKey),['test-60']);
+    assert.equal(await stored('wordharbor.assessment.test-60'),null,'manual test must never fabricate a result');
+    await back();
+    assert.equal(await p.locator('[data-lesson="61"]').count(),0,'manual Test60 alone does not remove Fish or White prerequisites');
+    await open();
+    assert.equal(await testTile(60).getAttribute('aria-label'),'测60，手动已完成');
+    await testTile(60).tap();await tap('map-progress-undo');
+    assert.deepEqual(await stored(manualKey),[]);
     assert.equal(await tile(1).isEnabled(),false,'earned completion is immutable');
     assert.equal(await p.locator('#map-progress-mark').isEnabled(),false);
     assert.equal(await touchOnly(tile(2)),false);
@@ -84,7 +97,10 @@ const manualKey='wordharbor.manual-lessons.v1';
     assert.match(await tile(3).textContent(),/手动已学/);
     await tap('map-progress-select-all');await tap('map-progress-mark');
     const batch=await stored(manualKey);
-    assert.equal(batch.length,61,'all released characters can be marked at once, excluding earned records');
+    assert.equal(batch.filter(id=>typeof id==='number').length,61,'all released characters can be marked at once, excluding earned records');
+    assert.equal(batch.filter(id=>typeof id==='string').length,11,'batch includes all untested released assessments');
+    assert.ok(batch.includes('test-60'));
+    assert.equal(batch.includes('test-5'),false,'genuine Test5 is not modified');
     assert.equal(batch.includes(63),false);
     assert.deepEqual(await stored('wordharbor.lesson.3'),started);
     assert.equal(await stored('wordharbor.assessment.test-60'),null);
@@ -93,23 +109,28 @@ const manualKey='wordharbor.manual-lessons.v1';
     await tap('reading-settings');
     assert.equal(await p.evaluate(()=>window.readingOpened),true,'old native reading setting coexists');
     await p.evaluate(()=>window.wordHarborBack());
-    assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'test-10','earliest unanswered assessment is still recommended after all lessons are marked');
-    const next=p.getByRole('button',{name:'看后面的汉字',exact:true}),test60=p.locator('[data-assessment="test-60"]');
-    let sawTest60=false,sawLastLessons=false;
-    for(let i=0;i<65;i++){
-      if(await test60.count()){
-        assert.equal(await test60.isEnabled(),true,'marked White opens the existing Test60 entry, without forging any score');
-        sawTest60=true;
-      }
-      if(await p.locator('.maptrack [data-node="63"]').count())sawLastLessons=true;
-      assert.equal(await p.locator('[data-lesson="61"], [data-lesson="62"], [data-lesson="63"]').count(),0,'manual marks do not skip original Test60 gate or open future lessons');
-      if(!await next.isEnabled())break;
-      await next.tap();
-    }
-    assert.ok(sawTest60&&sawLastLessons,'visited pages showing the real assessment and locked future slot');
+    assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'63','completed tests stop blocking the next map stop');
+    const test60=p.locator('[data-assessment="test-60"]');
+    const pageForward=p.getByRole('button',{name:'看后面的汉字',exact:true});
+    for(let i=0;i<20&&await pageForward.isEnabled();i++)await pageForward.tap();
+    assert.match(await test60.innerText(),/手动已完成/);
+    assert.equal(await test60.isEnabled(),true,'a manually completed assessment can still be taken');
+    assert.equal(await p.locator('[data-lesson="61"]').isEnabled(),true,'manually completed Test60 opens Pi when Fish and White are done');
+    assert.equal(await p.locator('[data-lesson="63"]').count(),0,'manual selection still cannot open unreleased Pian');
+    assert.deepEqual(await stored('wordharbor.assessment.test-5'),score);
+    await p.reload();await open();
+    assert.match(await testTile(60).innerText(),/手动已完成/,'test marks survive ordinary restart');
+    await testTile(60).tap();await tap('map-progress-undo');await back();
+    assert.equal(await stored('wordharbor.assessment.test-60'),null);
+    assert.equal((await stored(manualKey)).includes('test-60'),false);
+    assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'test-60','undo brings back the gate and recommendation');
+    assert.equal(await p.locator('[data-lesson="61"]').count(),0);
+    assert.equal(await test60.isEnabled(),true,'real Test60 remains playable after undo');
+    await test60.tap();
+    assert.match(await p.locator('#stage').getAttribute('aria-label'),/测60/);
     assert.deepEqual(await stored('wordharbor.assessment.test-5'),score);
     assert.deepEqual(errors,[]);
     assert.deepEqual(network,[]);
-    console.log('PASS offline settings and map: multi/all selection, persisted mark/undo, real replay, native reading route and unchanged assessment gates.');
+    console.log('PASS offline settings and map: multi/all selection, persisted mark/undo, real replay, native reading route and manual assessment completion and reversible gates without fake scores.');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1);});

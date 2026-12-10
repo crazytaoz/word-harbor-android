@@ -13,8 +13,8 @@ const PiLesson=(()=>{
   function canMount(baiAvailable,lessons,enabled){
     return enabled===true&&baiAvailable===true&&!lessons[id];
   }
-  function canOpen(available,readLesson,readAssessment){
-    return available===true&&readLesson(59).done===true&&readLesson(60).done===true&&validTest60(readAssessment(testId));
+  function canOpen(available,readLesson,readAssessment,manualTest60){
+    return available===true&&readLesson(59).done===true&&readLesson(60).done===true&&(manualTest60===true||validTest60(readAssessment(testId)));
   }
   return Object.freeze({data,id,listeningCue,validTest60,canMount,canOpen});
 })();
