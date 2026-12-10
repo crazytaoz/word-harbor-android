@@ -108,7 +108,15 @@ const manualKey='wordharbor.manual-lessons.v1';
     assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'test-65','earlier tests stop blocking the newly eligible next assessment');
     const test60=p.locator('[data-assessment="test-60"]');
     const pageForward=p.getByRole('button',{name:'看后面的汉字',exact:true});
-    for(let i=0;i<20&&await pageForward.isEnabled();i++)await pageForward.tap();
+    const pageBack=p.getByRole('button',{name:'看前面的汉字',exact:true});
+    const showTest60=async()=>{
+      // With the added assessment and gray Zhan, the legacy Test60 is not
+      // necessarily one of the seven visible tiles on the final page.
+      for(let i=0;i<20&&!await test60.count()&&await pageForward.isEnabled();i++)await pageForward.tap();
+      for(let i=0;i<20&&!await test60.count()&&await pageBack.isEnabled();i++)await pageBack.tap();
+      assert.equal(await test60.count(),1);
+    };
+    await showTest60();
     assert.match(await test60.innerText(),/手动已完成/);
     assert.equal(await test60.isEnabled(),true,'a manually completed assessment can still be taken');
     assert.equal(await p.locator('[data-lesson="61"]').isEnabled(),true,'manually completed Test60 opens Pi when Fish and White are done');
@@ -121,6 +129,7 @@ const manualKey='wordharbor.manual-lessons.v1';
     assert.equal((await stored(manualKey)).includes('test-60'),false);
     assert.equal(await p.locator('.map-walker').getAttribute('data-target'),'test-60','undo brings back the gate and recommendation');
     assert.equal(await p.locator('[data-lesson="61"]').count(),0);
+    await showTest60();
     assert.equal(await test60.isEnabled(),true,'real Test60 remains playable after undo');
     await test60.tap();
     assert.match(await p.locator('#stage').getAttribute('aria-label'),/测60/);
