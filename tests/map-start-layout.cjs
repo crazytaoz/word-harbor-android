@@ -144,6 +144,10 @@ async function main(){
       }
       for(const id of ['1','test-5','60','test-60','61','62','63','64'])assert(seen.has(id),id);
      }
+     if(config.count===62){
+      if(canStart)assert.equal(await js("document.querySelector('[data-node=\"63\"] > button')!==null"),true);
+      else assert.equal(await js("document.querySelector('[data-node=\"63\"] > span .map-state').textContent"),'未开放');
+     }
      if(config.scene){
       await tap(`[data-lesson="${config.expected}"]`);
       await until(`document.getElementById('stage').dataset.scene===${JSON.stringify(config.scene)}`);
@@ -152,10 +156,6 @@ async function main(){
       await checkLayout();
       await tap('#start');
       await until(`document.getElementById('stage').dataset.scene===${JSON.stringify(config.scene)}`);
-     }
-     if(config.count===62){
-      if(canStart)assert.equal(await js("document.querySelector('[data-node=\"63\"] > button')!==null"),true);
-      else assert.equal(await js("document.querySelector('[data-node=\"63\"] > span .map-state').textContent"),'未开放');
      }
     }catch(error){throw Error(`${config.name} ${width}×${height}\n${error.stack}`);}
    }
