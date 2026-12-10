@@ -61,6 +61,7 @@ fi
 node scripts/check-bai-release.cjs "$manifest" "$assets"
 node scripts/check-pi-release.cjs "$manifest" "$assets"
 node scripts/check-pian-release.cjs "$manifest" "$assets"
+node scripts/check-duo-release.cjs "$manifest" "$assets"
 rm -rf build/runtime-assets
 mkdir -p build/runtime-assets
 cp -a "$assets"/. build/runtime-assets/
