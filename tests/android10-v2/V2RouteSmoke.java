@@ -79,12 +79,21 @@ public final class V2RouteSmoke extends Instrumentation {
         int found=0;
         for (int[] p:new int[][]{{179,216},{559,151},{877,213},{390,344},{815,378}}) {
             JSONArray pts=transform("#pi-field","[["+(p[0]-65)+","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
-            gesture(pts,1000);
+            JSONArray startPoint=pts.getJSONArray(0), target=pts.getJSONArray(1);
+            long down=SystemClock.uptimeMillis();
+            send(MotionEvent.ACTION_DOWN,down,startPoint.getDouble(0),startPoint.getDouble(1));
+            for(int step=1;step<=6;step++) {
+                send(MotionEvent.ACTION_MOVE,down,startPoint.getDouble(0)+(target.getDouble(0)-startPoint.getDouble(0))*step/6,target.getDouble(1));
+                SystemClock.sleep(45);
+            }
             final int expected=++found;
             try {
+                // Observe the actual WebView update before lifting the finger; CPU-only emulators can coalesce queued move events.
                 await("document.querySelector('#pi-count').getAttribute('aria-valuenow')==='"+expected+"'", "Pi lantern wolf "+expected);
             } catch (AssertionError failure) {
                 throw new AssertionError(failure.getMessage()+"; canvas events: "+eval("JSON.stringify(window.qaPiTouch)"),failure);
+            } finally {
+                send(MotionEvent.ACTION_UP,down,target.getDouble(0),target.getDouble(1));
             }
             SystemClock.sleep(780);
         }
