@@ -1,0 +1,195 @@
+package studio.wordharbor.qa.v2;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** Offline Android API 29 touch regression. Instrumentation is never included in the shipped APK. */
+public final class V2RouteSmoke extends Instrumentation {
+    private Activity activity;
+    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        try {
+            exercise();
+            result.putString("stream", "\nPASS native v2: White, Pi, Zhi and persisted lesson completion.\n");
+            finish(Activity.RESULT_OK, result);
+        } catch (Throwable failure) {
+            result.putString("stream", "\nFAIL native v2: " + failure + "\n");
+            finish(Activity.RESULT_CANCELED, result);
+        }
+    }
+    private void milestone(String label) {
+        Bundle b=new Bundle(); b.putString("stream", "\n"+label+"\n"); sendStatus(2,b);
+    }
+    private void exercise() throws Exception {
+        Intent launch=getTargetContext().getPackageManager().getLaunchIntentForPackage("studio.wordharbor.v2");
+        if (launch==null) throw new AssertionError("App entry point missing");
+        activity=startActivitySync(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        await("window.wordHarborReady===true", "WebView offline map boot");
+        // Seed earlier history and White's writing stage only. White, Pi, Zhi earn their own completion.
+        eval("(function(){var done=JSON.stringify({done:true,started:true,high:4});"+
+             "for(var i=1;i<=59;i++)localStorage.setItem('wordharbor.lesson.'+i,done);"+
+             "for(var i=5;i<=60;i+=5)localStorage.setItem('wordharbor.assessment.test-'+i,JSON.stringify({last:5,best:5,total:5}));"+
+             "localStorage.setItem('wordharbor.lesson.60',JSON.stringify({started:true,done:false,high:4}));"+
+             "localStorage.removeItem('wordharbor.lesson.61');localStorage.removeItem('wordharbor.lesson.62');return true;})()");
+        reload();
+        reach("[data-lesson='60']");
+        await(has("[data-lesson='59']"),"real bundled Fish course visible");
+        tap("[data-lesson='60']");
+        await("BaiFinalModel.paths.length===5&&BaiFinalModel.paths[2].slice(4).every(function(p){return p[0]===239;})", "regular-script right edge");
+        write("白");
+        tap("[data-bai-finish]");
+        await(saved(60),"White reward persists");
+        reach("[data-lesson='61']");
+        await("!document.querySelector('[data-lesson=\"62\"]')", "Zhi locked before Pi");
+        milestone("White native writing passed; entering Pi");
+        tap("[data-lesson='61']");
+        pi();
+        await(saved(61),"Pi reward persists");
+        reach("[data-lesson='62']");
+        milestone("Pi completed through real touches; entering Zhi without reseeding");
+        tap("[data-lesson='62']");
+        zhi();
+        await(saved(62),"Zhi reward persists");
+        await("document.querySelector('.map-walker').dataset.target==='63'", "map advances to Pian");
+        runOnMainSync(()->activity.finish());
+        activity=startActivitySync(launch);
+        await("window.wordHarborReady===true&&"+saved(60)+"&&"+saved(61)+"&&"+saved(62), "progress restored after activity restart");
+        await("document.querySelector('.map-walker').dataset.target==='63'", "Pian remains next after restart");
+    }
+    private void pi() throws Exception {
+        await(has("#pi-stage[data-stage='learn']"),"Pi lantern scene");
+        for (int[] p:new int[][]{{179,216},{559,151},{877,213},{390,344},{815,378}}) {
+            JSONArray pts=transform("#pi-field","[["+(p[0]-19)+","+p[1]+"],["+p[0]+","+p[1]+"]]",false);
+            gesture(pts,650);
+            SystemClock.sleep(780);
+        }
+        tap("#pi-reveal"); tap("#pi-recognize-next"); tap("#pi-extra-reading"); tap("#pi-read-skip");
+        tap("#pi-quiz-listen");
+        await("document.querySelector('#pi-quiz-listen').getAttribute('aria-label')==='再听一遍'", "Pi offline listening cue");
+        for(int i=0;i<3;i++){
+            tap("#pi-gifts button[aria-label='礼盒 皮']:enabled");
+            final int count=i+1;
+            await("document.querySelectorAll('#pi-stage .receivers [data-got=\"true\"]').length==="+count,"Pi quiz answer "+count);
+        }
+        write("皮");
+        await("!"+saved(61),"Pi does not save before reward"); tap("#pi-course-continue");
+    }
+    private void zhi() throws Exception {
+        phase("load",1);
+        load(840,133,2,0); load(766,279,0,0); load(801,194,0,1); load(854,298,1,1);
+        phase("unload",1);
+        for(int[] p:new int[][]{{2,0},{0,0},{0,1},{1,1}}) unload(p[0],p[1]);
+        phase("load",2);
+        load(749,194,0,1); load(865,308,0,0); load(826,134,1,0); load(790,299,2,0);
+        phase("unload",2);
+        for(int[] p:new int[][]{{2,1},{0,1},{0,0},{2,0}}) unload(p[0],p[1]);
+        phase("recognize",2);
+        gesture(transform("#wh-zhi-scene","[[450,218]]",true),80);
+        stage("words");
+        for(int i=1;i<=3;i++){
+            tap("#wh-zhi-follow [data-action='boat-window']");
+            await("document.querySelector('#wh-zhi-follow').dataset.words==='"+i+"'","Zhi word card "+i);
+        }
+        stage("read"); tap("#wh-zhi-follow [data-action='optional-read']");
+        tap("#wh-zhi-follow [data-action='read-next']"); stage("quiz");
+        for(int i=0;i<3;i++){
+            await("document.querySelector('#wh-zhi-follow').dataset.question==='"+i+"'","Zhi quiz round "+i);
+            if(i==0) tap("#wh-zhi-follow [data-action='play-listening']");
+            tap("#wh-zhi-follow [data-action='choice-"+(i==2?0:2)+"']");
+        }
+        stage("write"); write("只"); stage("reward");
+        await("!"+saved(62),"Zhi does not save before reward");
+        tap("#wh-zhi-follow [data-action='continue']");
+    }
+    private void load(int x,int y,int c,int r)throws Exception { drag(x,y,418+c*75,142+r*75); }
+    private void unload(int c,int r)throws Exception { drag(261+c*75,142+r*75,116,239); }
+    private void drag(int x,int y,int u,int v)throws Exception {
+        gesture(transform("#wh-zhi-scene","[["+x+","+y+"],["+u+","+v+"]]",true),0);
+    }
+    private void phase(String p,int trip)throws Exception {
+        await("(function(){var s=document.querySelector('#wh-zhi-scene');return !!s&&s.dataset.phase==='"+p+"'&&s.dataset.trip==='"+trip+"';})()", "Zhi "+p+" "+trip);
+    }
+    private void stage(String p)throws Exception {await(has("#wh-zhi-follow[data-stage='"+p+"']"),"Zhi "+p);}
+    private void write(String han)throws Exception {
+        await(has("#trace[aria-label='"+han+"字描红田字格']"),han+" writing board");
+        for(int i=0;i<5;i++) {
+            JSONArray pts=transform("#trace","document.querySelectorAll('#trace .outline')["+i+"].getAttribute('d').match(/-?\\d+(?:\\.\\d+)?/g).reduce(function(a,x,j){if(j%2)a[a.length-1].push(+x);else a.push([+x]);return a;},[])",true);
+            gesture(pts,0);
+            await("document.querySelectorAll('#trace .outline.ink').length==="+(i+1),han+" stroke "+(i+1));
+        }
+    }
+    private static String saved(int n) {return "((JSON.parse(localStorage.getItem('wordharbor.lesson."+n+"'))||{}).done===true)";}
+    private void reload()throws Exception {
+        eval("window.wordHarborReady=false;setTimeout(function(){location.reload();},0);true");
+        await("window.wordHarborReady===true", "reloaded offline WebView");
+    }
+    private void reach(String target)throws Exception {
+        await(has(".map-pager"),"map returned");
+        for(int i=0;i<17;i++) {
+            if("true".equals(eval(has(target)))) return;
+            if(!"true".equals(eval(has("[data-map-move='1']:enabled")))) break;
+            tap("[data-map-move='1']:enabled");
+        }
+        throw new AssertionError("Map target missing: "+target);
+    }
+    private JSONArray transform(String selector,String points,boolean svg)throws Exception {
+        return new JSONArray(eval("(function(){var s=document.querySelector("+JSONObject.quote(selector)+");return ("+points+").map(function(p){"+
+            (svg?"var q=s.createSVGPoint();q.x=p[0];q.y=p[1];q=q.matrixTransform(s.getScreenCTM());return [q.x,q.y];":"var b=s.getBoundingClientRect();return [b.left+p[0]*b.width/s.width,b.top+p[1]*b.height/s.height];")+"});})()"));
+    }
+    private void tap(String selector)throws Exception {
+        await("(function(){var x=document.querySelector("+JSONObject.quote(selector)+");return !!x&&!x.disabled&&x.getClientRects().length>0;})()",selector);
+        gesture(new JSONArray(eval("(function(){var b=document.querySelector("+JSONObject.quote(selector)+").getBoundingClientRect();return [[b.left+b.width/2,b.top+b.height/2]];})()")),75);
+        SystemClock.sleep(170);
+    }
+    private void gesture(JSONArray pts,int dwell)throws Exception {
+        long start=SystemClock.uptimeMillis(); JSONArray a=pts.getJSONArray(0);
+        send(MotionEvent.ACTION_DOWN,start,a.getDouble(0),a.getDouble(1));
+        for(int i=1;i<pts.length();i++) {
+            JSONArray b=pts.getJSONArray(i);
+            for(int j=1;j<=6;j++) {
+                send(MotionEvent.ACTION_MOVE,start,a.getDouble(0)+(b.getDouble(0)-a.getDouble(0))*j/6,a.getDouble(1)+(b.getDouble(1)-a.getDouble(1))*j/6);
+                SystemClock.sleep(28);
+            }
+            a=b;
+        }
+        if(dwell>0) SystemClock.sleep(dwell);
+        send(MotionEvent.ACTION_UP,start,a.getDouble(0),a.getDouble(1));
+    }
+    private void send(int action,long start,double x,double y) {
+        float density=getTargetContext().getResources().getDisplayMetrics().density;
+        MotionEvent e=MotionEvent.obtain(start,SystemClock.uptimeMillis(),action,(float)x*density,(float)y*density,0);
+        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        runOnMainSync(()->find(activity.getWindow().getDecorView()).dispatchTouchEvent(e)); e.recycle();
+    }
+    private static WebView find(View v) {
+        if(v instanceof WebView) return (WebView)v;
+        if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){WebView w=find(g.getChildAt(i));if(w!=null)return w;}}
+        return null;
+    }
+    private static String has(String s){ return "!!document.querySelector("+JSONObject.quote(s)+")"; }
+    private String eval(String js)throws Exception {
+        CountDownLatch latch=new CountDownLatch(1); AtomicReference<String> result=new AtomicReference<>();
+        runOnMainSync(()->{WebView w=find(activity.getWindow().getDecorView());if(w==null){latch.countDown();return;}
+            w.evaluateJavascript(js,v->{result.set(v);latch.countDown();});});
+        if(!latch.await(20,TimeUnit.SECONDS)) throw new AssertionError("WebView evaluation timed out");return result.get();
+    }
+    private void await(String expression,String label)throws Exception {
+        long end=SystemClock.uptimeMillis()+60000;
+        do { if("true".equals(eval(expression)))return;SystemClock.sleep(300); } while(SystemClock.uptimeMillis()<end);
+        throw new AssertionError(label+": "+eval("document.body&&document.body.innerText.slice(0,200)"));
+    }
+}
