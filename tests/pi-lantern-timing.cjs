@@ -5,7 +5,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const s=fs.readFileSync(path.join(__dirname,'../app/assets/pi-scoped.js'),'utf8');
 const timing=s.slice(s.indexOf('function trackLanternTarget(now)'),s.indexOf('function input(e)'));
-assert(timing.includes('t-focusSince'));
+assert(timing.includes('now-focusSince'));
 const wolf={id:1,kind:'wolf',x:10,y:15},wolf2={id:2,kind:'wolf',x:35,y:40},sheep={id:3,kind:'plain',x:90,y:15};
 function scene(){
  const ctx=vm.createContext({root:{isConnected:true},wolf,wolf2,sheep,nodes:{hint:{},recognition:{}},
@@ -14,12 +14,13 @@ function scene(){
  vm.runInContext(`
   let disposed=false,last=0,elapsed=0,paused=false,mode='learn',pointer=1,moved=true,
    finish=0,finishAt=0,pop=null,focus=null,focusSince=0,catchReadyAt=0,wrong=null,doneCount=0,lanternFrame=0;
-  let pickTarget=null, count=0;
+  let pickTarget=null, count=0, clock=0;
+  const performance={now:()=>clock};
   const target=()=>pickTarget&&(!picked.has(pickTarget.id))?pickTarget:null;
   const by=n=>nodes[n],draw=()=>{},picked=new Set(),updateCount=()=>{count=picked.size;};
   ${timing}
   setTarget=(target,when)=>{pickTarget=target;trackLanternTarget(when);};
-  step=t=>{tick(t);return {count,mode,wrong:!!wrong};};
+  step=(t,now=t)=>{clock=now;tick(t);return {count,mode,wrong:!!wrong};};
   release=()=>{pointer=null;focus=null;focusSince=0;moved=false;};
  `,ctx);
  return ctx;
@@ -35,6 +36,14 @@ assert.equal(g.step(970).count,2);
 g=scene();
 g.setTarget(wolf,100);
 assert.equal(g.step(2300).count,1,'low-frame-rate guest uses elapsed wall time, not one capped 50ms tick');
+g=scene();
+g.setTarget(wolf,1500);
+assert.equal(g.step(300,1749).count,0,'stale compositor timestamp does not shorten dwell');
+assert.equal(g.step(301,1750).count,1,'dwell uses the same current clock as input, even if the frame started earlier');
+g=scene();
+g.setTarget(wolf,1500);
+g.release();
+assert.equal(g.step(301,1750).count,0,'a real touchcancel never earns a catch from a stale frame');
 g=scene();
 g.setTarget(wolf,100);
 g.setTarget(null,310);

@@ -131,21 +131,23 @@ function tick(t){
  const dt=last?Math.min(50,Math.max(0,t-last)):0;last=t;
  if(!paused){
   elapsed+=dt;
+  // Use the same present-time clock as touchmove. On a slow WebView, the
+  // compositor's rAF timestamp can lag behind input handling by over a second.
+  const now=performance.now();
   if(mode==='learn'&&pointer!==null&&moved&&!finish){
-   // Time the gesture with the monotonic clock, not the capped animation step.
-   // Pointer moves also reset focus so a quick departure between frames never accrues dwell.
-   const a=trackLanternTarget(t), held=Math.max(0,t-focusSince);
-   if(a&&held>=250&&a.kind==='wolf'&&t>=catchReadyAt){
+   // Moving away between frames resets focus without accruing dwell.
+   const a=trackLanternTarget(now), held=Math.max(0,now-focusSince);
+   if(a&&held>=250&&a.kind==='wolf'&&now>=catchReadyAt){
     picked.add(a.id);updateCount();
-    pop={x:a.x,y:a.y,until:elapsed+720};focus=null;focusSince=0;catchReadyAt=t+620;
+    pop={x:a.x,y:a.y,until:elapsed+720};focus=null;focusSince=0;catchReadyAt=now+620;
     by('hint').textContent=picked.size===5?'五只都找到了！':'找到了！继续找剩下的羊皮狼';
-    if(picked.size===5){finish=elapsed+1420;finishAt=t+1420;}
+    if(picked.size===5){finish=elapsed+1420;finishAt=now+1420;}
    }else if(a&&held>=370&&a.kind!=='wolf'&&(!wrong||wrong.id!==a.id)){
     wrong={id:a.id,x:a.x,y:a.y,until:elapsed+500};
     by('hint').textContent='这不是狼，继续拖动看看';
    }
   }
-  if(mode==='learn'&&finish&&t>=finishAt){
+  if(mode==='learn'&&finish&&now>=finishAt){
    mode='know';stage.dataset.stage='know';by('recognition').hidden=false;
    canvas.setAttribute('aria-label','认字开场：披羊皮的狼与汉字皮');doneCount++;
    stage.dispatchEvent(new CustomEvent('wordharbor:pi-lantern-complete',{bubbles:true}));
